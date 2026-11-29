@@ -33,6 +33,7 @@ GEOMETRY_KEY = "history/geometry"
 SPLITTER_KEY = "history/splitter"
 
 
+# feature: DIALOG_HISTORY
 class HistoryDialog(QDialog):
     """`showPackage`: open this name.arch in the main window. `undoRequested`: mark the changes that undo the
     transaction with this id."""
@@ -50,6 +51,7 @@ class HistoryDialog(QDialog):
 
         lay = QVBoxLayout(self)
         top = QHBoxLayout()
+        # feature: DIALOG_HISTORY_FILTER
         self.filter = QLineEdit(placeholderText=_("Filter by package name"), clearButtonEnabled=True)
         self.filter.textChanged.connect(self.history.set_filter)
         top.addWidget(self.filter, 1)
@@ -69,6 +71,7 @@ class HistoryDialog(QDialog):
 
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         buttons.rejected.connect(self.close)
+        # feature: DIALOG_HISTORY_UNDO
         self.undo = QPushButton(QIcon.fromTheme("edit-undo"), _("Mark Changes to Undo"))
         self.undo.setToolTip(undo_tip())
         self.undo.clicked.connect(lambda: self.undoRequested.emit(self.history.current))
@@ -114,6 +117,7 @@ class HistoryDialog(QDialog):
         item = self.list.currentItem()
         return item.data(COL_ID, ROLE_ID) if item is not None else None
 
+    # feature: DIALOG_HISTORY_OPEN_PACKAGE
     def _on_package_double_click(self, item: QTreeWidgetItem, _col: int) -> None:
         key = item.data(COL_ACTION, ROLE_ID)
         if key is None:  # a group or environment: it is not a package the list can show

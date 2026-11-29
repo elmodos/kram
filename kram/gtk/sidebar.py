@@ -41,6 +41,7 @@ class _Row:
         self.entry: _Entry | None = None
 
 
+# feature: SIDEBAR_VIEWS
 class Sidebar(Gtk.Box):
     """`on_context_menu(entry | None, widget, x, y)` and `on_activate(entry)` (a double click) are set by the
     window; the filter itself changes through the model's `filter_changed`."""
@@ -79,6 +80,7 @@ class Sidebar(Gtk.Box):
         self.append(self.stack)
         self.append(Gtk.Separator())
 
+        # feature: SIDEBAR_SECTION_ICONS
         self.views = Adw.ToggleGroup(orientation=Gtk.Orientation.VERTICAL, homogeneous=True,
                                      margin_start=6, margin_end=6, margin_top=6, margin_bottom=6)
         for view_id, label, _builder in VIEWS:
@@ -99,6 +101,7 @@ class Sidebar(Gtk.Box):
         store.splice(0, 0, item.children)
         return store
 
+    # feature: SIDEBAR_ENVIRONMENTS_TREE
     def _draw(self, listing: Listing) -> None:
         self._drawing = True
         try:
@@ -168,6 +171,7 @@ class Sidebar(Gtk.Box):
             del self._by_index[row.entry.index]
         row.entry = None
 
+    # feature: SIDEBAR_COUNTS
     def _redraw_entry(self, index: int, entry: FilterEntry) -> None:
         row = self._by_index.get(index)
         if row is not None:

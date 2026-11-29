@@ -65,6 +65,7 @@ class _NotifierRow(Adw.ActionRow):
         self.toggle.set_tooltip_text(line.toggle_tip)
 
 
+# feature: DIALOG_NOTIFICATIONS
 class NotifierDialog(Adw.PreferencesDialog):
     def __init__(self):
         super().__init__(title=_("Update Notifications"), content_width=620, search_enabled=False)
@@ -100,6 +101,7 @@ class NotifierDialog(Adw.PreferencesDialog):
 
         self.fedora = Adw.PreferencesGroup(title=_("Fedora's update check"))
         page.add(self.fedora)
+        # feature: DIALOG_NOTIFICATIONS_FEDORA_TIMER
         self.fedora_state = Adw.ActionRow(subtitle_lines=0)
         self.fedora_state.add_prefix(_image(FEDORA_ICONS, 32))
         self.fedora_state_icon = Gtk.Image(pixel_size=16)
@@ -125,6 +127,7 @@ class NotifierDialog(Adw.PreferencesDialog):
         self.connect("closed", lambda _d: self.notifications.close())
         self.notifications.refresh()
 
+    # feature: DIALOG_NOTIFICATIONS_STALE_DAYS
     def _set_stale_days(self, days: int) -> None:
         self.stale_days.set_subtitle(preferences.days_suffix(days).strip())
         self.notifications.set_stale_days(days)

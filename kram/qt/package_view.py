@@ -69,6 +69,7 @@ class PackageView(QTableView):
         self.setWordWrap(False)
         self.setAlternatingRowColors(True)
         self.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        # feature: LIST_MULTI_SELECT
         self.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.setTabKeyNavigation(False)  # Tab leaves the list, as it did
         self.setHorizontalScrollMode(QAbstractItemView.ScrollMode.ScrollPerPixel)
@@ -177,6 +178,7 @@ class PackageView(QTableView):
         self.setColumnWidth(COL_DOWNLOAD, SIZE_COLUMN_WIDTH)
         header.setSectionHidden(COL_DOWNLOAD, True)
 
+    # feature: LIST_COLUMNS
     def _header_menu(self, pos) -> None:
         """Right-click on the column titles: show or hide the columns that may be hidden."""
         header = self.header()
@@ -220,6 +222,7 @@ class PackageView(QTableView):
             header.setSectionHidden(logical, old.isSectionHidden(logical))
         header.setSortIndicator(old.sortIndicatorSection(), old.sortIndicatorOrder())
 
+    # feature: LIST_COLUMNS
     def save_columns(self, settings: QSettings) -> None:
         settings.setValue(HEADER_STATE_KEY, self.header().saveState())
         settings.setValue(ADVISORY_COLUMN_KEY, True)

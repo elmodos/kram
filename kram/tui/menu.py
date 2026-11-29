@@ -45,6 +45,7 @@ ENTRIES_MAX = 64  # the entries' column at most, in cells; less when the termina
 STATUS_LINES = 3  # the status line under the columns: its rule and two lines of text (the app's CSS)
 
 
+# feature-partial: MENU_BAR -- a popup, not a permanent bar
 def tui_menu_bar() -> tuple[Menu, ...]:
     """The GUIs' menu bar without what the terminal does not have."""
     return menu_bar(NOT_IN_THE_TERMINAL)
@@ -102,6 +103,7 @@ def menu_entries(main, items: tuple[MenuItem, ...], g, scheme: str, fill: bool =
     return out
 
 
+# feature: SETTINGS_REGISTRY
 def pref_entries(section: str, g, scheme: str, fill: bool = True) -> list[Entry | None]:
     """The registry's preferences for the terminal in `section`; Settings also has Colours… and Columns…."""
     out: list[Entry | None] = []
@@ -125,6 +127,7 @@ def choice_entries(pref: Pref) -> list[Entry | None]:
     return [Entry("value", label, pref=pref, value=value) for value, label in pref.choices]
 
 
+# feature: MENU_DOWNGRADE_SUBMENU
 def dynamic_entries(items: list[DynamicItem]) -> list[Entry | None]:
     return [Entry("dynamic", i.label, enabled=i.enabled and i.run is not None, note=i.tip, item=i) for i in items]
 

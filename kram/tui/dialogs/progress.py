@@ -32,6 +32,7 @@ SHORT = 22     # rows of the screen below which the dialog has no empty lines be
 DIALOG_SHARE = 0.9  # of the screen's height, as every dialog (the app's `.dialog` rule)
 
 
+# feature: DIALOG_PROGRESS_LOG
 class LogDialog(ModalScreen):
     """`l`: the whole log, with its times, scrolling; it follows new lines while it is open."""
 
@@ -63,6 +64,7 @@ class LogDialog(ModalScreen):
         self.dismiss(None)
 
 
+# feature: DIALOG_PROGRESS
 class ProgressDialog(ModalScreen):
     """`done(ok, result)` once it has closed (or was never shown). `start()` sends the request: False when the
     helper is busy with another. `root` (kram.tui.root.RootAccess) shows it and is told about Esc while it
@@ -91,6 +93,7 @@ class ProgressDialog(ModalScreen):
         self._log_dialog: LogDialog | None = None
         self._ready = False  # composed and mounted: its widgets can be drawn
         self._dismissing = self._close_pending = False  # not `_closing`: that is Textual's own
+        # feature: DIALOG_PROGRESS_KEY_QUESTION
         self.progress = Progress(client, request, self, ui)
 
     # the outcome, for the callers
@@ -146,6 +149,7 @@ class ProgressDialog(ModalScreen):
                 yield Static(id="rpm-label", classes="bar-label")
                 yield ProgressBar(id="rpm-bar", show_eta=False)
             yield Log(id="log")
+            # feature: DIALOG_PROGRESS_AUTO_CLOSE
             yield CheckBox(_("Close when finished successfully"), self.auto_close, id="auto-close", classes="gap")
             with Horizontal(classes="buttons"):
                 yield Button(_("Close"), id="close", variant="primary")
@@ -229,6 +233,7 @@ class ProgressDialog(ModalScreen):
 
     # ---------------------------------------------------------------- keys
 
+    # feature: DIALOG_PROGRESS_CLOSE_LOCK
     def action_escape(self) -> None:
         if self.finished is not None:
             self.close()

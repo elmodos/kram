@@ -121,6 +121,7 @@ class FileTreeModel(QAbstractItemModel):
         return None
 
 
+# feature: DETAILS_FILES_LIST
 class FlatModel(QIdentityProxyModel):
     """The list view: a QStringListModel of the full paths (all in C++, the view lays out every row) with icons."""
 
@@ -194,6 +195,7 @@ class MatchDelegate(QStyledItemDelegate):
         painter.restore()
 
 
+# feature: DETAILS_FILES_TREE
 class FileList(QWidget):
     """The Files tab. The tree is built when the tab is shown, not for every package the cursor passes."""
 
@@ -203,6 +205,7 @@ class FileList(QWidget):
         self._installed = False
         self._stale = False  # new paths or a new filter not shown yet
 
+        # feature: DETAILS_FILES_FILTER
         self.filter = QLineEdit()
         self.filter.setPlaceholderText(filter_placeholder())
         self.filter.setClearButtonEnabled(True)
@@ -242,6 +245,7 @@ class FileList(QWidget):
         self.view.setSelectionMode(QTreeView.SelectionMode.ExtendedSelection)
         self.view.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.view.customContextMenuRequested.connect(self._context_menu)
+        # feature: DETAILS_FILES_COPY_PATH
         self.copy_action = QAction(QIcon.fromTheme("edit-copy"), _("Copy Path"), self.view)
         self.copy_action.setShortcut(QKeySequence.StandardKey.Copy)
         self.copy_action.setShortcutContext(Qt.ShortcutContext.WidgetShortcut)
@@ -318,6 +322,7 @@ class FileList(QWidget):
         if paths := self.selected_paths():
             QGuiApplication.clipboard().setText("\n".join(paths))
 
+    # feature: DETAILS_FILES_SHOW_IN_FM
     def _context_menu(self, pos) -> None:
         index = self.view.indexAt(pos)
         if not index.isValid():

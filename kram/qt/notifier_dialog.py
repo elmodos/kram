@@ -115,6 +115,7 @@ class _NotifierRow(QWidget):
         self.toggle.setToolTip(line.toggle_tip)
 
 
+# feature: DIALOG_NOTIFICATIONS
 class NotifierDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -140,6 +141,7 @@ class NotifierDialog(QDialog):
         stale = QHBoxLayout()
         stale_pref = preferences.pref(preferences.STALE_DAYS)
         stale.addWidget(QLabel(stale_pref.label))
+        # feature: DIALOG_NOTIFICATIONS_STALE_DAYS
         self.stale_days = QSpinBox()
         self.stale_days.setRange(*stale_pref.range)
         self.stale_days.valueChanged.connect(self._set_stale_days)
@@ -163,6 +165,7 @@ class NotifierDialog(QDialog):
         self.fedora_state_row.setLayout(_beside(self.fedora_state_icon, self.fedora_state, top=True))
         self.fedora_state_row.layout().setContentsMargins(0, 0, 0, 0)
         lay.addWidget(self.fedora_state_row)
+        # feature: DIALOG_NOTIFICATIONS_FEDORA_TIMER
         self.fedora_button = QPushButton(_icon(TURN_ON_ICONS), _("Turn On Fedora's Update Check…"))
         self.fedora_button.setToolTip(_("Asks for your password"))
         self.fedora_button.clicked.connect(self.notifications.enable_fedora_timer)

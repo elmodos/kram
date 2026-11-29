@@ -50,6 +50,7 @@ class LinkLine(Widget, can_focus=True):
         self.action_open()
 
 
+# feature: DIALOG_ABOUT_TOOLKIT
 class AboutDialog(ModalScreen):
     BINDINGS = [
         Binding("escape", "close", show=False),
@@ -79,6 +80,7 @@ class AboutDialog(ModalScreen):
     def on_mount(self) -> None:
         self.query_one("#close", Button).focus()
 
+    # feature: DIALOG_WHATS_NEW_OVER_ABOUT
     def on_button_pressed(self, event: Button.Pressed) -> None:
         event.stop()
         if event.button.id == "whats-new":
@@ -90,6 +92,7 @@ class AboutDialog(ModalScreen):
         self.dismiss(None)
 
 
+# feature: DIALOG_WHATS_NEW
 class WhatsNewDialog(ModalScreen):
     """What's New (§10.14): the release notes of the metainfo (kram.core.releases), newest first, as the document
     of kram.app.whats_new, scrolling."""

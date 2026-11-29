@@ -93,6 +93,7 @@ class DocBlock(Widget):
         return Text("\n").join(self._lines(self.size.width))
 
 
+# feature: DIALOG_INSTALL_FILE
 class InstallDialog(ModalScreen):
     """`busy()`: the helper runs another request; `run(request, title, done(ok))` runs the installation with its
     progress dialog; `load_catalog`: alone (`kram-tui FILE.rpm`), nobody has loaded the catalog yet."""
@@ -117,6 +118,7 @@ class InstallDialog(ModalScreen):
                  load_catalog: bool = False):
         super().__init__()
         self.run_request = run
+        # feature: DIALOG_INSTALL_FILE_CHECK
         self.logic = Install(path, catalog, dnf, loop.post, self, busy=busy, basearch=basearch, marks=marks,
                              load_catalog=load_catalog)
         self.button = InstallButton(_("Install"), "", True, False)
@@ -284,6 +286,7 @@ class InstallDialog(ModalScreen):
     def show_warning(self, text: str) -> None:
         self.query_one("#warning", Lines).show(lambda: Text(text, role("danger") + Style(bold=True)))
 
+    # feature: DIALOG_INSTALL_FILE_COMMAND
     def show_command(self, text: str | None) -> None:
         self.command = text or ""
         self._show("command", self.command, "muted", "command-title")
@@ -323,6 +326,7 @@ class InstallDialog(ModalScreen):
         self.query_one("#changes-title", Lines).display = bool(sections)
         self._show("problems", "\n".join(problems), "danger")
 
+    # feature: DIALOG_INSTALL_FILE_RECOMMENDATIONS
     def show_recs(self, rows: tuple[list[RecRow], list[RecRow]], visible: bool) -> None:
         recs = self.query_one(RecList)
         recs.show(*rows)

@@ -285,6 +285,7 @@ class TooSmall(Screen):
         self.app.request_quit()
 
 
+# feature-partial: WINDOW_HEADER_BUTTONS -- keys, not buttons: f5, a, U and the menu
 def _window_bindings() -> list[Binding]:
     """The window's keys (§6.5): the panels, the search, the menu, the keys; the actions of kram.tui.keymap with
     their labels in the GUIs' menus, for the Keys dialog (shown in the footer: the panels, the search, the menu,
@@ -546,6 +547,7 @@ class KramApp(App, inherit_bindings=False):
         self.focus_target(name).focus()
         self.update_list_inset()
 
+    # feature: WINDOW_PANES_SAVED
     def action_resize_panel(self, name: str, step: int) -> None:
         """`<` `>` in a pinned panel (WINDOW_PANES_SAVED): the sidebar narrower or wider, the details lower or higher,
         saved at once (§13.3). The list keeps room for its header and a few rows; a slide-over keeps its size."""
@@ -642,6 +644,7 @@ class KramApp(App, inherit_bindings=False):
     async def action_quit(self) -> None:
         self.request_quit()
 
+    # feature: WINDOW_CLOSE_PENDING
     def request_quit(self) -> None:
         """Quit (§10.19), as the GUIs close their window: Browser.can_close. With nothing pending Kram quits at
         once; with marks not applied it asks, Cancel focused, unless the setting says not to (§13.2); while a

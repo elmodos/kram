@@ -170,6 +170,7 @@ class MainWindow:
         # line says so while the setting watches, and the check of the dialog is kept for the session
         self.releases = ReleaseWatcher(loop.post)
         self.releases.changed.connect(self.show_release)
+        # feature: RELEASE_WATCH
         b.refreshed.connect(self.releases.check)
         preferences.changed.connect(self._pref_changed)
         self._watching_prefs = True
@@ -201,6 +202,7 @@ class MainWindow:
             self._watching_prefs = False
             preferences.changed.disconnect(self._pref_changed)
 
+    # feature: SETTINGS_WATCH_RELEASES
     def _pref_changed(self, key: str) -> None:
         if key == preferences.WATCH_RELEASES:  # SETTINGS_WATCH_RELEASES: the notice follows it at once
             self.show_release()
@@ -235,6 +237,7 @@ class MainWindow:
     def show_sort(self, sort: Sort | None) -> None:
         self.list.show_sort(sort)
 
+    # feature: LIST_EMPTY_EXPLANATION
     def set_empty(self, doc: Doc) -> None:
         self.waiting_for_lock = False
         self.list.set_empty(doc)
@@ -266,6 +269,7 @@ class MainWindow:
         if self.app.screen_stack:
             self._show_right()
 
+    # feature: RELEASE_BUTTON, WINDOW_STATUS_BAR
     def _show_right(self) -> None:
         """The right of the top line: what is wrong with the catalog, that a new Fedora release is out, then the
         catalog's age; dropped from the right when narrow, so the age goes first."""
@@ -325,6 +329,7 @@ class MainWindow:
         opens comes after it (kram.tui.root)."""
         self.app.push_screen(ApplyDialog(preview, request, basearch, resolve), done)
 
+    # feature: SYSTEM_POLKIT
     def run_helper(self, request: dict, title: str, done: Callable[[dict | None], None]) -> None:
         """The request with its progress dialog, shown by the root flow: at once, or when the authentication has
         something to say (kram.tui.root)."""
@@ -336,6 +341,7 @@ class MainWindow:
             return
         self.root.present(dialog)
 
+    # feature: DIALOG_REPOSITORIES_REMOVE_IN_PLACE, DIALOG_REPOSITORIES_UPDATES_IN_PLACE
     def show_repos(self, data, done: Callable[[ReposChoice | None], None]) -> None:
         """The Repositories dialog; `done(choice)` from its dismissal, so that the progress dialog of Apply comes
         after it. A removal or a mirror change made from it reloads the catalog: the dialog then shows the new
@@ -354,6 +360,7 @@ class MainWindow:
         b.catalog_loaded.connect(refresh)
         self.app.push_screen(dialog, closed)
 
+    # feature: DIALOG_MIRRORS_APPLY_IN_PLACE, DIALOG_MIRRORS_OVER_REPOSITORIES
     def show_mirrors(self, repo, source, fastestmirror: bool, apply: Callable[[MirrorChoice], None]) -> None:
         """Over the Repositories dialog, which stays open under it; a choice is applied while this one stays open
         too, and the reload shows it the new state."""
@@ -422,6 +429,7 @@ class MainWindow:
 
     # ---------------------------------------------------------------- a package file and Cleanup (§10.8, §10.9)
 
+    # feature: INSTALL_FILE_OPEN_MENU
     def open_package_file(self, path: str | None = None) -> None:
         """File → Open Package File… (kram.gtk.window.open_package_file): a path line in the folder of the last
         file; with `path` (a paste), that file at once."""
@@ -456,6 +464,7 @@ class MainWindow:
                                basearch=b.snapshot.basearch, marks=len(b.packages.marks))
         self.app.push_screen(dialog, closed)
 
+    # feature-partial: INSTALL_FILE_DROP -- drop = paste
     def paste(self, text: str) -> bool:
         """A paste into the window (INSTALL_FILE_DROP): the path of an `.rpm` opens it in the installer, as a drop
         does in the GUIs; nothing while a dialog is open or for anything else. False: not taken."""
@@ -505,6 +514,7 @@ class MainWindow:
 
     # ---------------------------------------------------------------- the sidebar's menu and keys (§7.2.6)
 
+    # feature: MENU_SIDEBAR, SIDEBAR_CUSTOM_FILTER_MENU, SIDEBAR_MARK_UPGRADES, SIDEBAR_GROUP_CHANGE
     def sidebar_menu(self, entry) -> list[DynamicItem | str | None]:
         return self.browser.sidebar_menu(entry)
 
@@ -571,19 +581,27 @@ class MainWindow:
         """What each action runs."""
         b, marker = self.browser, self.browser.marker
         return {
+            # feature: MARK_UPGRADE_ALL
             "reload": b.refresh_metadata, "reload_cache": b.reload, "mark_upgrades": marker.mark_all_upgrades,
+            # feature: MARK_APPLY_BUTTON
             "apply": b.apply, "repos": b.open_repos, "copr": self.open_copr, "history": self.open_history,
             "open_file": self.open_package_file, "cache": self.open_cache,
             "show_in_history": self.show_in_history,
+            # feature: LIST_VERSION_LOCK
             "lock": lambda: b.set_version_lock(True), "unlock": lambda: b.set_version_lock(False),
+            # feature: MARK_UNNEEDED, MARK_UNMARK_ALL
             "mark_unneeded": marker.mark_unneeded, "unmark_all": marker.unmark_all,
             "properties": lambda: self.show_tab("general"), "why_blocked": lambda: self.show_tab("dependencies"),
             "find": self.find, "back": b.go_back, "quit": self.app.request_quit, "about": self.about,
+            # feature: MARK_UNMARK_ONE
             "copy_name": b.copy_names, "copy_nevra": b.copy_nevras, "unmark": b.unmark_selected,
             "filters": b.custom_filters.edit,
+            # feature: DIALOG_CUSTOM_FILTERS_NEW_FROM_VIEW
             "new_filter": lambda: b.custom_filters.new_from_view(b.filter, b.search.text(), b.search.mode()),
+            # feature: MARKINGS_FILE, MARKINGS_CSV_EXPORT
             "save_marks": b.save_marks, "read_marks": b.read_marks, "export_csv": b.export_csv,
             **{mark_upgrades_id(kind): lambda kind=kind: marker.mark_upgrades(kind) for kind in UPGRADE_KINDS},
+            # feature: MARK_INSTALL_REMOVE
             **{mark_id(a): lambda a=a: b.mark_selected(a) for a in MARK_ACTIONS},
         }
 
@@ -599,6 +617,7 @@ class MainWindow:
     def about(self) -> None:
         self.app.push_screen(AboutDialog(self.ui))
 
+    # feature: SIDEBAR_GROUP_CHANGE
     def change_group(self, key: str, action: Action) -> None:
         """`+` / `-` on a group or an environment of the sidebar: what its menu's first item of that kind does
         (Install, or Upgrade when it is installed; Remove), through Browser.change_group. When that item is off,
@@ -639,16 +658,19 @@ class MainWindow:
         col, descending = self.list.sort_shown or self.browser.user_sort
         self.sort(col, not descending)
 
+    # feature: LIST_SORT
     def sort(self, column: int, descending: bool) -> None:
         b = self.browser
         b.user_sorted(column, descending)
         self.show_sort((column, descending))
         b.packages.sort(column, descending)
 
+    # feature: LIST_CONTEXT_MENU, MENU_PACKAGE
     def context_menu(self, at: tuple[int, int]) -> None:
         """The row's menu (§7.7.2) at the screen cell `at`."""
         open_table_menu(self, at)
 
+    # feature: LIST_STATUS_CLICK, SETTINGS_STATUS_CLICK
     def status_click(self, at: tuple[int, int]) -> None:
         """`space`, a click on the status cell (LIST_STATUS_CLICK), as in the GUIs: with the setting, the likely mark
         of the selected rows (kram.gtk.window._status_click); without it, or for rows that have none, the Package
@@ -657,12 +679,15 @@ class MainWindow:
             return
         open_table_menu(self, at, package_menu_items())
 
+    # feature: LIST_DOUBLE_CLICK_MARK
     def likely_mark(self) -> bool:
         """A double click (LIST_DOUBLE_CLICK_MARK): unmark a marked row, mark one for installation or upgrade
         (Marker.toggle_likely), each selected row; False when none of them has one."""
         marker = self.browser.marker
         return any([marker.toggle_likely(row) for row in self.selected_rows()])
 
+    # feature: MARK_UPGRADE_BY_ADVISORY
+    # feature-partial: MARK_UPGRADE_SPLIT_BUTTON -- the U list
     def mark_upgrades(self) -> None:
         """`U`, ctrl+u: with upgrades that have advisories, the list of Edit → Mark Upgrades (all, or by advisory
         kind: MARK_UPGRADE_BY_ADVISORY), which the GUIs' split button offers; else all upgrades at once."""

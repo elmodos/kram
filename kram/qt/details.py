@@ -37,6 +37,7 @@ def _browser() -> QTextBrowser:
     return b
 
 
+# feature: DETAILS_TABS
 class DetailsTabs(QTabWidget):
     # ("dep", requirement string) or ("pkg", "name.arch")
     linkActivated = Signal(str, str)
@@ -52,11 +53,13 @@ class DetailsTabs(QTabWidget):
         self._deps_body = Doc()
         self.general.anchorClicked.connect(self._on_link)
         self.files = FileList()
+        # feature: DETAILS_VERSIONS
         self.versions = QTreeWidget()
         self.versions.setHeaderLabels([_("Version"), _("Repository"), _("State")])
         self.versions.setRootIsDecorated(False)
         self.versions.setColumnWidth(0, 260)
         self.versions.setColumnWidth(1, 360)
+        # feature: DETAILS_CHANGELOG
         self.changelog = _browser()
         # only there for an upgrade with advisories, with a dot in the colour of the most important one
         self.advisories = _browser()
@@ -76,6 +79,7 @@ class DetailsTabs(QTabWidget):
     def _name_of(self, widget) -> str:
         return next(name for name, (w, _title) in self._tabs.items() if w is widget)
 
+    # feature: DETAILS_REMEMBER_TAB
     def _on_current_changed(self, _index) -> None:
         if not self._switching:
             self._choice.user_selected(self._name_of(self.currentWidget()))
@@ -89,6 +93,7 @@ class DetailsTabs(QTabWidget):
         if (name := self._choice.to_select(name, shown)) is not None:
             self.setCurrentWidget(self._tabs[name][0])
 
+    # feature: DETAILS_ADVISORIES_TAB
     def show_advisories(self, row: PkgRow | None) -> None:
         """Show or hide the advisories tab for the selected package; at once, without waiting for its details."""
         index = self.indexOf(self.advisories)
@@ -109,6 +114,7 @@ class DetailsTabs(QTabWidget):
         finally:
             self._switching = False
 
+    # feature: DETAILS_BLOCKED_REASON
     def show_blocked(self, reason: str | None) -> None:
         """Mark the dependencies tab when the selected upgrade cannot be installed now; at once, like the advisories.
         `reason` is None for an upgrade that can be installed; "" for a blocked one whose reason is not known (yet)."""
@@ -135,6 +141,7 @@ class DetailsTabs(QTabWidget):
         self.show_advisories(None)
 
     def show_package(self, row: PkgRow, d: PkgDetails) -> None:
+        # feature: DETAILS_DESCRIPTION
         self.desc.setHtml(to_html(description_doc(d)))
         self.general.setHtml(to_html(general_doc(row, d)))
         self._deps_body = dependencies_doc(d)
@@ -154,6 +161,7 @@ class DetailsTabs(QTabWidget):
             self.versions.addTopLevelItem(item)
         self.changelog.setHtml(to_html(changelog_doc(d)))
 
+    # feature: DETAILS_LINKS, SYSTEM_WEB_LINKS
     def _on_link(self, url) -> None:
         s = url.toString()
         kind, _, value = s.partition(":")

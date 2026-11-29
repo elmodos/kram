@@ -67,6 +67,7 @@ def hint_words() -> dict[str, str]:
             "copy": pgettext("details key hint", "copy"), "show": pgettext("details key hint", "show")}
 
 
+# feature: DETAILS_VERSIONS
 def versions_lines(rows: list[VersionRow], width: int, ellipsis: str) -> list[Text]:
     """The Versions tab (§7.4.4): version, repository and state, the installed version and the candidate bold, one
     the version lock leaves out dimmed, as in the GUIs."""
@@ -344,6 +345,7 @@ class DetailsBody(ScrollView, can_focus=True):
             self.details.follow(lines.links[number])
 
 
+# feature: DETAILS_TABS
 class Details(Vertical):
     """The panel. `main` is the MainWindow: the Browser follows the package links, the Ui port the web links, copies
     and shows files."""
@@ -452,6 +454,7 @@ class Details(Vertical):
         compact.truncate(width)
         return compact, regions
 
+    # feature: DETAILS_REMEMBER_TAB
     def choose(self, name: str) -> None:
         """The user picked a tab: kept for the next packages and the next session (§7.4.1, §13.3)."""
         if name not in self.tabs():
@@ -540,10 +543,12 @@ class Details(Vertical):
         self.filter.add_class("hidden")
         self.body.focus()
 
+    # feature: DETAILS_FILES_COPY_PATH
     def action_copy(self) -> None:
         if paths := self.files.selected_paths():
             self.main.ui.copy_text("\n".join(paths))
 
+    # feature-partial: DETAILS_FILES_SHOW_IN_FM -- no desktop, no file manager
     def action_show_file(self) -> None:
         """`o`: the file in the file manager (§12.2). With no desktop there is none: the top line says so."""
         path = self.files.current_path()
@@ -566,6 +571,7 @@ class Details(Vertical):
 
     # ---------------------------------------------------------------- links (§7.4.5)
 
+    # feature: DETAILS_LINKS
     def follow(self, link: Link) -> None:
         """A package or a dependency: selected in the list (alt+← goes back); a web address: the browser, or
         copied without a desktop (the Ui port)."""
@@ -612,6 +618,7 @@ class Details(Vertical):
         self.show_hints()
         self.refresh_bindings()
 
+    # feature: DETAILS_ADVISORIES_TAB
     def show_advisories(self, row: PkgRow | None) -> None:
         if row is not None and self.shown_key is not None and row.key != self.shown_key:
             self.stale = True
@@ -629,10 +636,12 @@ class Details(Vertical):
         if self.stale and self.is_mounted:
             self.body.refresh()  # dimmed
 
+    # feature: DETAILS_BLOCKED_REASON
     def show_blocked(self, reason: str | None) -> None:
         self.blocked = blocked_doc(reason) if reason is not None else Doc()
         self._changed(("dependencies",), to_top=False)
 
+    # feature: DETAILS_CHANGELOG, DETAILS_DESCRIPTION
     def show_package(self, row: PkgRow, d: PkgDetails) -> None:
         self.docs.update(description=description_doc(d), general=general_doc(row, d), changelog=changelog_doc(d))
         self.deps_body = dependencies_doc(d)

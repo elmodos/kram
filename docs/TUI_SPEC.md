@@ -15,7 +15,8 @@ optional. "The GUIs" means `kram-qt` and `kram-gtk`. Feature names (`DIALOG_APPL
 
 1.1 `kram-tui` is a third front end of Kram for text terminals, over the same toolkit-free layer as the GUIs
 (`kram/core`, `kram/app`, `kram/ipc`, `kram/helper`). It has **feature parity** with the GUIs: every feature of
-`kram/app/parity.py` is SUPPORTED, PARTIAL with a note, or NOT_INTENDED with a reason (§16).
+`kram/app/parity.py` is built, built in part with a note, or not intended with a reason (§16; how this is declared:
+docs/PARITY.md).
 
 1.2 It must work over SSH and on the Linux console, with no desktop session, as well as in a terminal emulator on a
 desktop.
@@ -607,8 +608,8 @@ drawing the visible lines ≤ 3 ms; a filter or view change ≤ 100 ms; a sort �
 ≤ 300 ms. Memory: the catalog + ≤ 40 MB.
 
 14.2 **Tests** (pytest, in the `kram-test` container, no terminal; `scripts/tui_check.sh`, Textual 4.0 and 8.1).
-Every feature SUPPORTED for "tui" has a test marked `@pytest.mark.feature(Feature.X, front="tui")`
-(`tests/test_parity.py`). Three levels, the first that can show the point is the one used:
+Every feature built for "tui" has a test marked `@pytest.mark.feature(Feature.X, front="tui")`, or is listed in
+`UNTESTED` of `kram/tui/feature_parity.py` (`tests/test_parity.py`). Three levels, the first that can show the point is the one used:
 
 1. **Unit tests, no App.** What draws is a function that returns a `Text` or a `Strip` (a list row, a hint, a
    Details tab, the top line, `palette.over`), and state is a class of its own (`FileState`): tested directly, in
@@ -651,8 +652,8 @@ right; no string concatenation that breaks word order.
 ## 16. Parity
 
 Each feature of `kram/app/parity.py` in the terminal. **S** = SUPPORTED when done, **P** = PARTIAL (note), **N** =
-NOT_INTENDED (reason). The TUI column of `parity.py` is updated from this table when the work starts: entries marked
-N or P here that are PLANNED there change with the note given.
+NOT_INTENDED (reason). This is the plan the front end was built from; what it supports now is declared in `kram/tui`
+(docs/PARITY.md) and printed by `scripts/parity_report.py`.
 
 | Feature | In the terminal | |
 |---|---|---|

@@ -17,6 +17,7 @@ from .common import Node, frame, standard_button, text_view, tree_model, wrapped
 LOG_HEIGHT = 150
 
 
+# feature: RELEASE_DIALOG
 class UpgradeDialog(Adw.Dialog):
     """Kept by the main window for the session, so a finished check is not repeated when it is opened again."""
 

@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
-"""Prints the feature parity table read from the front ends' markers (tests/parity_scan.py), as Markdown.
-Exits with 1 and lists the problems on stderr when the parity does not hold. No toolkit is needed."""
+"""Prints the feature parity report read from the front ends' sources (tests/parity_scan.py), as Markdown.
+Exits with 1 and lists the problems on stderr when the parity does not hold. No toolkit is needed.
+
+Usage: scripts/parity_report.py [--release X.Y.Z]   (--release: the report scripts/release.sh commits)"""
+import argparse
 import sys
 from pathlib import Path
 
@@ -11,8 +14,11 @@ import parity_scan  # noqa: E402
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--release", metavar="X.Y.Z", default="", help="the report of that release, without line numbers")
+    args = parser.parse_args()
     scan = parity_scan.scan_tree()
-    print(parity_scan.report(scan), end="")
+    print(parity_scan.report(scan, version=args.release), end="")
     found = parity_scan.problems(scan)
     for problem in found:
         print(problem, file=sys.stderr)

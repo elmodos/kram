@@ -71,6 +71,7 @@ class TuiUi:
 
     # ---------------------------------------------------------------- the desktop
 
+    # feature-partial: SYSTEM_WEB_LINKS -- only with a desktop; else the address is copied
     def open_web_link(self, url: str) -> bool:
         if not is_web_link(url):
             return False
@@ -79,6 +80,7 @@ class TuiUi:
         self.copy_text(url, _("No desktop to open it in: the address is copied"))
         return True
 
+    # feature-partial: SYSTEM_FILE_MANAGER -- only with a desktop; else the path is copied
     def show_in_file_manager(self, path: str) -> None:
         folder = str(Path(path).parent) if not Path(path).is_dir() else path
         if has_desktop() and spawn_detached(["xdg-open", folder]):

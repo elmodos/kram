@@ -25,6 +25,7 @@ def _icon_cell() -> Gtk.Widget:
     return box
 
 
+# feature: DIALOG_HISTORY
 class HistoryWindow(Adw.Window):
     """`on_show_package(key)`: open this name.arch in the main window. `on_undo(tid)`: mark the changes that undo
     the transaction with this id."""
@@ -43,6 +44,7 @@ class HistoryWindow(Adw.Window):
         self.set_default_size(saved.get("width", 1100), saved.get("height", 720))
 
         header = Adw.HeaderBar()
+        # feature: DIALOG_HISTORY_UNDO
         self.undo = Gtk.Button(child=Adw.ButtonContent(label=_("Mark Changes to Undo"), icon_name="edit-undo-symbolic"),
                                tooltip_text=undo_tip())
         self.undo.connect("clicked", lambda _b: self.history.current is not None and self.on_undo(self.history.current))
@@ -54,6 +56,7 @@ class HistoryWindow(Adw.Window):
         self.set_content(view)
 
         top = Gtk.Box(spacing=12)
+        # feature: DIALOG_HISTORY_FILTER
         self.filter = Gtk.SearchEntry(placeholder_text=_("Filter by package name"), hexpand=True)
         self.filter.connect("search-changed", lambda e: self.history.set_filter(e.get_text()))
         top.append(self.filter)
@@ -157,6 +160,7 @@ class HistoryWindow(Adw.Window):
         node = self.selection.get_selected_item()
         self.history.current_changed(node.data.id if node is not None else None)
 
+    # feature: DIALOG_HISTORY_OPEN_PACKAGE
     def _activated(self, _view, position: int) -> None:
         key = self.package_selection.get_item(position).data.key
         if key is not None:  # a group or environment is not a package the list can show

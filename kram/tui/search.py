@@ -74,6 +74,7 @@ def mode_strip(mode: Mode, width: int, glyphs: Glyphs) -> tuple[Text, list[tuple
     return compact, regions
 
 
+# feature: SEARCH_MODES
 class ModeStrip(Widget):
     """The modes of the search; a click picks one, or steps with an arrow of the compact form."""
 
@@ -129,6 +130,7 @@ class SearchBox(Vertical):
         self.screen.fill_history()
 
 
+# feature-partial: SEARCH_BAR -- a dialog at the top of the screen, not a bar in the window
 class SearchDialog(ModalScreen):
     """The screen's result: (text, mode) to keep, None to put back the list as it was."""
 
@@ -203,6 +205,7 @@ class SearchDialog(ModalScreen):
         if history.has_focus and highlighted is not None and history.option_count:
             history.highlighted = min(highlighted, history.option_count - 1)
 
+    # feature: SEARCH_FILTER_WHILE_TYPING
     def show_status(self) -> None:
         """What the typed text does: how many packages it leaves in the list, or that dnf answers on Enter."""
         text = self.text.strip()

@@ -27,7 +27,7 @@ EOF
 export QT_QPA_PLATFORM=offscreen
 echo "### ruff"
 ruff check .
-echo "### parity (kram/app/parity.py)"
+echo "### feature parity (docs/PARITY.md)"
 python3 -m pytest -q tests/test_parity.py
 echo "### pytest"
 python3 -m pytest -q -rs

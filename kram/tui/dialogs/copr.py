@@ -59,6 +59,7 @@ def result_columns() -> list[Column]:
     ]
 
 
+# feature: DIALOG_COPR
 class CoprDialog(ModalScreen):
     """`ui`: the questions of the presenter; `run_helper(request, title)` runs a change with its progress dialog and
     reads the catalog again after it. The search goes through kram.core.net, which the tests replace."""
@@ -82,6 +83,7 @@ class CoprDialog(ModalScreen):
     def __init__(self, ui, run_helper):
         super().__init__()
         self.ui = ui
+        # feature: DIALOG_COPR_NO_BUILD_QUESTION
         self.copr = CoprProjects(self, ui, loop.post, run_helper, self.close_with_packages)
         self.projects: dict[str, EnabledProject] = {}
         self.project_order: list[str] = []
@@ -114,8 +116,10 @@ class CoprDialog(ModalScreen):
                                        "Fedora."), role("muted")), id="note", classes="gap")
             with ButtonBar(classes="buttons"):
                 with Horizontal():  # the project's under the cursor of the top table
+                    # feature: DIALOG_COPR_PACKAGES
                     yield Button(_("Packages"), id="packages")
                     yield Button(_("Disable"), id="toggle")
+                    # feature: DIALOG_COPR_REMOVE_QUESTION
                     yield Button(_("Remove…"), id="remove", variant="error")
                 with Horizontal():
                     yield Button(_("Enable selected"), id="enable", variant="primary")
@@ -288,6 +292,7 @@ class CoprDialog(ModalScreen):
             case "enable":
                 self.action_enable()
 
+    # feature: DIALOG_COPR_ENABLE_FROM_SEARCH
     def action_enable(self) -> None:
         if self._button("enable").enabled:
             self.copr.enable(self.selected_result(), self.typed())

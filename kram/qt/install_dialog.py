@@ -55,6 +55,7 @@ def _plain() -> QPlainTextEdit:
     return t
 
 
+# feature: DIALOG_INSTALL_FILE
 class InstallDialog(QDialog):
     def __init__(self, path: str, catalog, dnf: DnfWorker, helper, basearch: str = "x86_64", marks: int = 0,
                  parent=None, load_catalog: bool = False):
@@ -62,6 +63,7 @@ class InstallDialog(QDialog):
         self.setWindowTitle(_("Install Package File"))
         self.resize(880, 760)
         self.helper = helper
+        # feature: DIALOG_INSTALL_FILE_CHECK
         self.install_logic = Install(path, catalog, dnf, post, self, busy=lambda: helper.busy, basearch=basearch,
                                      marks=marks, load_catalog=load_catalog)
 
@@ -114,6 +116,7 @@ class InstallDialog(QDialog):
                               (self.changelog, _("Changelog")), (self.scripts, _("Scripts"))]:
             self.tabs.addTab(widget, title)
 
+        # feature: DIALOG_INSTALL_FILE_RECOMMENDATIONS
         self.recs = RecommendationsList(self.install_logic.recs)
         self.recs.toggled.connect(self.install_logic.recs_changed)
         self.recs.setVisible(False)
@@ -133,6 +136,7 @@ class InstallDialog(QDialog):
         self.warning.setStyleSheet(f"color: {ERROR}; font-weight: bold")
         self.warning.setVisible(False)
         lay.addWidget(self.warning)
+        # feature: DIALOG_INSTALL_FILE_COMMAND
         self.cmd = QLineEdit()
         self.cmd.setReadOnly(True)
         self.cmd.setFont(QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont))

@@ -12,11 +12,13 @@ MODE_TIP = _("Name / Name + summary / Description: instant ranked search.\n"
              "Several words: all must match. ^start, end$, * and ? are wildcards.")
 
 
+# feature: SEARCH_BAR
 class SearchBox(Gtk.Box):
     def __init__(self, controller: SearchController):
         super().__init__()
         self.add_css_class("linked")
         self.controller = c = controller
+        # feature: SEARCH_MODES
         self.mode_box = Gtk.DropDown.new_from_strings([MODE_LABELS[m] for m in Mode])
         self.mode_box.set_tooltip_text(MODE_TIP)
         self._mode_handler = self.mode_box.connect("notify::selected",
@@ -44,6 +46,7 @@ class SearchBox(Gtk.Box):
         self.entry.grab_focus()
         self.entry.select_region(0, -1)
 
+    # feature: SEARCH_FILTER_WHILE_TYPING
     def _update_hint(self) -> None:
         """While the search text filters the list the field says so (Adwaita has no funnel icon: an accent
         outline and a tooltip instead)."""

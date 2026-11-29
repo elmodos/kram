@@ -46,6 +46,7 @@ def columns() -> list[Column]:
     ]
 
 
+# feature: DIALOG_MIRRORS
 class MirrorsDialog(ModalScreen):
     """`ui`: the question before an out-of-date or plain http mirror; `on_choice(choice)` applies a choice while the
     dialog stays open. `network` replaces the fetching and the speed test, for the tests (kram.app.mirrors)."""
@@ -81,14 +82,18 @@ class MirrorsDialog(ModalScreen):
             yield Lines(lambda: Text(self.status), id="status")
             yield Table(columns(), self._cell, self.app.glyphs.ellipsis, id="mirrors-table")
             yield Lines(id="why")
+            # feature: DIALOG_MIRRORS_FASTEST
             yield CheckBox(_("Fastest mirror for every repository"), self.mirrors.fastestmirror, id="fastest",
                            classes="gap")
             yield Lines(lambda: Text(self.fastest, role("muted")), id="fastest-text")
             with ButtonBar(classes="buttons"):
                 with Horizontal():
+                    # feature: DIALOG_MIRRORS_SPEED_TEST
                     yield Button(_("Test speed"), id="test")
                 with Horizontal():  # the repository's mirror
+                    # feature: DIALOG_MIRRORS_PIN
                     yield Button(_("Use selected mirror"), id="use", variant="primary")
+                    # feature: DIALOG_MIRRORS_AUTOMATIC
                     yield Button(_("Automatic"), id="automatic")
 
     def on_mount(self) -> None:
@@ -106,6 +111,7 @@ class MirrorsDialog(ModalScreen):
 
     def _cell(self, url: str, column: str) -> Text:
         line = self.lines[url]
+        # feature: DIALOG_MIRRORS_IN_USE
         bold = Style(bold=True) if line.current else Style()  # In use (DIALOG_MIRRORS_IN_USE)
         match column:
             case "mirror":
@@ -211,6 +217,7 @@ class MirrorsDialog(ModalScreen):
 
     # ---------------------------------------------------------------- the window's
 
+    # feature: DIALOG_MIRRORS_APPLY_IN_PLACE
     def set_state(self, source: MirrorSource, fastestmirror: bool) -> None:
         """What is configured now: after a choice was applied, the dialog shows it."""
         self.mirrors.update(source, fastestmirror)

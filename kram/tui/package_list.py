@@ -96,6 +96,7 @@ def column_label(col: int) -> str:
     return HEADER_TIPS.get(col, HEADERS[col]) if col == COL_STATUS else HEADERS[col]
 
 
+# feature: LIST_COLUMNS
 @dataclass
 class Columns:
     """Which columns the list shows, in which order, and the widths the user gave them (none yet): the one place the
@@ -204,6 +205,7 @@ def mark_role(action: Action) -> str:
     return "danger" if action is Action.REMOVE else "marked"
 
 
+# feature: LIST_LOCK_PADLOCK
 def status_cells(r: PkgRow, mark: Action | None, blocked: bool, symbols: StatusGlyphs) -> tuple[str, str, str, str]:
     """(glyph, its role, flag, its role): a mark shows over the state; the flag says what matters most of a blocked
     upgrade, a version lock and a security advisory, in that order (" " for none)."""
@@ -280,6 +282,7 @@ def header_segments(columns: list[tuple[int, int]], sort: Sort | None, glyphs: G
     return segments, base
 
 
+# feature-partial: LIST_ROW_TINT -- 16 colours tint the glyph and the name, not the row
 def row_segments(packages: PackageList, pos: int, columns: list[tuple[int, int]], cursor: str | None, selected: bool,
                  glyphs: Glyphs, symbols: StatusGlyphs, ansi: bool) -> tuple[list[Segment], Style]:
     """The line of the row at `pos`, whole (not scrolled or cut); `cursor`: "focus", "blur" or None. A marked row
@@ -625,6 +628,7 @@ class PackageTable(ScrollView, can_focus=True):
     def action_jump(self, pos: int) -> None:
         self._go(pos if pos >= 0 else len(self.packages) - 1)
 
+    # feature: LIST_MULTI_SELECT
     def action_extend(self, d: int) -> None:
         self._go(self.cursor + d, extend=True)
 

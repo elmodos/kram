@@ -70,7 +70,6 @@ def test_row_advisory_is_the_first():
     assert ROWS[6].advisory is None
 
 
-@pytest.mark.feature(Feature.MARK_UPGRADE_BY_ADVISORY, front="qt")
 def test_upgrades_by_kind():
     kinds = {kind: [r.name for r in rows] for kind, rows in upgrades_by_kind(ROWS).items()}
     assert kinds == {
@@ -80,7 +79,6 @@ def test_upgrades_by_kind():
     }
 
 
-@pytest.mark.feature(Feature.SIDEBAR_COUNTS, front="qt")
 def test_sidebar_counts():
     counts = {e.id: e.count for e in status_filters(SNAP)}
     assert counts["status:security"] == 3

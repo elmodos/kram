@@ -146,6 +146,7 @@ class PackageTableModel(QAbstractTableModel):
         pos = self.packages.position_of(key)
         return self.index(pos, COL_NAME) if pos is not None else QModelIndex()
 
+    # feature: LIST_SORT
     def sort(self, column: int, order=Qt.SortOrder.AscendingOrder) -> None:
         """Header clicks: sorted on the list's index list, so no QSortFilterProxyModel overhead on 70k rows."""
         self.packages.sort(column, order == Qt.SortOrder.DescendingOrder)
@@ -170,11 +171,13 @@ class PackageTableModel(QAbstractTableModel):
         col = index.column()
         if role == Qt.ItemDataRole.DisplayRole:
             return cell_text(r, col, self._ctx)
+        # feature: LIST_LOCK_PADLOCK
         if role == Qt.ItemDataRole.DecorationRole:
             ref = cell_icon(r, col, self._ctx)
             return icon(ref) if ref is not None else None
         if role == Qt.ItemDataRole.ToolTipRole:
             return cell_tooltip(r, col, self._ctx)
+        # feature: LIST_ROW_TINT
         if role == Qt.ItemDataRole.BackgroundRole:
             action = row_tint(r, self.marks)
             return QColor(*MARK_BACKGROUND[action]) if action is not None else None

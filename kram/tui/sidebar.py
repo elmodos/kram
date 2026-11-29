@@ -145,6 +145,7 @@ class EntryList(ScrollView, can_focus=True):
         self._layout()
         self.ensure_visible()
 
+    # feature: SIDEBAR_COUNTS
     def redraw_entry(self, index: int) -> None:
         """One entry's count changed: its line alone."""
         if index in self.lines:
@@ -256,6 +257,7 @@ class EntryList(ScrollView, can_focus=True):
     def action_jump(self, line: int) -> None:
         self.go(line if line >= 0 else len(self.lines) - 1)
 
+    # feature: SIDEBAR_ENVIRONMENTS_TREE
     def action_fold(self, unfold: bool) -> None:
         """→ unfolds a parent; ← folds it, or goes to the parent of a child (§7.2.4). Only where the view folds."""
         listing = self.listing
@@ -323,6 +325,7 @@ class ViewList(Static):
             self.parent.browse(VIEWS[at.y][0])
 
 
+# feature: SIDEBAR_VIEWS
 class Sidebar(Vertical):
     """The panel. `main` is the MainWindow: the Browser, the actions of the menu and the dialogs of later steps."""
 
@@ -441,6 +444,7 @@ class Sidebar(Vertical):
         if entry is not None and entry.group:
             self.main.change_group(entry.group, Action.INSTALL if install else Action.REMOVE)
 
+    # feature: SIDEBAR_CUSTOM_FILTER_EDIT
     def action_edit(self) -> None:
         entry = self.entries.current_entry()
         if entry is not None and self.main.browser.custom_filters is not None:

@@ -24,6 +24,7 @@ class FileRow:
     folder: bool
 
 
+# feature: DETAILS_FILES_TREE
 def tree_rows(root: Node, glyphs: Glyphs) -> list[FileRow]:
     """"/" and everything under it, depth first, each child after the branches that lead to it."""
     rows = [FileRow("", "/", "/", True)]
@@ -41,6 +42,7 @@ def tree_rows(root: Node, glyphs: Glyphs) -> list[FileRow]:
     return rows
 
 
+# feature: DETAILS_FILES_LIST
 def list_rows(paths: list[str]) -> list[FileRow]:
     return [FileRow("", p, p, False) for p in paths]
 
@@ -67,6 +69,7 @@ class FileState:
         self.paths, self.installed = list(paths), installed
         self._stale = True
 
+    # feature: DETAILS_FILES_FILTER
     def set_filter(self, text: str) -> None:
         if text != self.filter_text:
             self.filter_text = text

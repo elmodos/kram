@@ -53,6 +53,7 @@ def package_columns() -> list[Column]:
     ]
 
 
+# feature: DIALOG_HISTORY
 class HistoryDialog(ModalScreen):
     """`history_args`: the presenter's (DnfWorker, Catalog, Scheduler). `on_undo(tid)` marks the undo of a
     transaction; `name` filters by a package's name from the start (Package → Show in History)."""
@@ -91,6 +92,7 @@ class HistoryDialog(ModalScreen):
         box.border_title = _("Transaction History")
         box.border_subtitle = hint(("tab", _("next")), ("enter", _("show package")), ("esc", _("close")))
         with box:
+            # feature: DIALOG_HISTORY_FILTER
             yield Input(self.name_filter, placeholder=_("Filter by package name"), id="history-filter")
             yield Lines(lambda: Text(self.state, role("muted")), id="state")
             yield Table(transaction_columns(), self._transaction_cell, self.app.glyphs.ellipsis, id="transactions")
@@ -225,6 +227,7 @@ class HistoryDialog(ModalScreen):
         if event.button.id == "undo":
             self.mark_undo()
 
+    # feature: DIALOG_HISTORY_UNDO
     def mark_undo(self) -> None:
         if self.history.undo_button().enabled and self.history.current is not None:
             self.on_undo(self.history.current)
@@ -236,6 +239,7 @@ class HistoryDialog(ModalScreen):
         elif self.focused is self.package_table:
             self.open_package()
 
+    # feature: DIALOG_HISTORY_OPEN_PACKAGE
     def open_package(self) -> None:
         key = self.package_table.current
         line = self.packages[key[1]] if key is not None else None

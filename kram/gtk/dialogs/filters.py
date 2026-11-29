@@ -114,6 +114,7 @@ class ConditionRow(Gtk.Box):
         return Condition(f, op, value)
 
 
+# feature: DIALOG_CUSTOM_FILTERS
 class FiltersDialog(Adw.Dialog):
     """Edits a copy of the filters; `done((filters, current name))` after OK, `done(None)` when cancelled."""
 
@@ -159,6 +160,7 @@ class FiltersDialog(Adw.Dialog):
         self.name.connect("changed", self._on_name)
         form.attach(self.name, 1, 0, 1, 1)
         form.attach(Gtk.Label(label=_("Show packages that match:"), xalign=0), 0, 1, 1, 1)
+        # feature: DIALOG_CUSTOM_FILTERS_MATCH
         self.match = Gtk.DropDown.new_from_strings([_("all conditions"), _("any condition")])
         self.match.set_halign(Gtk.Align.START)
         self._match_handler = self.match.connect("notify::selected", lambda *_a: self.edit.changed())
@@ -295,6 +297,7 @@ class FiltersDialog(Adw.Dialog):
     def editor_contents(self) -> tuple[str, bool, list[Condition]]:
         return self.name.get_text(), self.match.get_selected() == 0, [r.condition() for r in self._rows]
 
+    # feature: DIALOG_CUSTOM_FILTERS_COUNT
     def show_count(self, text: str) -> None:
         self.count.set_text(text)
 

@@ -79,6 +79,7 @@ class _Row:
     button: QPushButton
 
 
+# feature: DIALOG_CLEANUP
 class CacheDialog(QDialog):
     describe = staticmethod(describe)
 
@@ -131,6 +132,7 @@ class CacheDialog(QDialog):
     def leftovers(self):
         return self.cleanup.leftovers
 
+    # feature: DIALOG_CLEANUP_CACHES
     def _build_row(self, icons: tuple[str, ...], title: str, description: str, button: str) -> _Row:
         separator = QFrame()
         separator.setFrameShape(QFrame.Shape.HLine)
@@ -226,9 +228,11 @@ class CacheDialog(QDialog):
         lay.addLayout(text, 1)
         buttons = QVBoxLayout()
         buttons.setSpacing(6)
+        # feature: DIALOG_CLEANUP_SEARCH_ALL
         self.search_root_btn = QPushButton(QIcon.fromTheme("edit-find"), _("Search All Folders…"))
         self.search_root_btn.setToolTip(_("Also search the folders only root can read"))
         self.search_root_btn.clicked.connect(self.cleanup.search_as_root)
+        # feature: DIALOG_CLEANUP_DELETE_UNUSED
         self.delete_unused_btn = QPushButton(QIcon.fromTheme("edit-delete"), _("Delete Unused…"))
         self.delete_unused_btn.setToolTip(_("Delete the copies of files that no longer exist"))
         self.delete_unused_btn.clicked.connect(self.cleanup.delete_unused)
@@ -238,6 +242,7 @@ class CacheDialog(QDialog):
         outer.addWidget(frame)
         return box
 
+    # feature: DIALOG_CLEANUP_LEFTOVERS
     def _build_leftover_row(self, line: LeftoverLine) -> QWidget:
         leftover = line.leftover
         frame = QWidget()
@@ -345,6 +350,7 @@ class _DiffHighlighter(QSyntaxHighlighter):
             self.setFormat(0, len(text), fmt)
 
 
+# feature: DIALOG_CLEANUP_COMPARE
 class _DiffDialog(QDialog):
     def __init__(self, leftover: Leftover, text: str, parent=None):
         super().__init__(parent)

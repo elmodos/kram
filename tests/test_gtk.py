@@ -970,7 +970,6 @@ def test_the_gtk_front_end_names_gtk_and_libadwaita():
     assert text.startswith("GTK 4.") and ", libadwaita 1." in text
 
 
-@pytest.mark.feature(Feature.SIDEBAR_SECTION_ICONS, front="gtk")
 def test_every_section_button_has_an_icon_the_theme_has():
     from kram.app.sidebar import VIEW_ICONS, VIEWS
     theme = Gtk.IconTheme.get_for_display(Gdk.Display.get_default())

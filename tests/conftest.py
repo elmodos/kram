@@ -39,7 +39,7 @@ def _collect_garbage():
 
 def pytest_configure(config):
     config.addinivalue_line("markers", 'feature(feature, front): this test proves the feature for the "qt" or "gtk" '
-                                       "front end (kram.app.parity)")
+                                       "front end (docs/PARITY.md)")
 
 
 def pytest_sessionfinish(session, exitstatus):

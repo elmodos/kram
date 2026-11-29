@@ -1,4 +1,4 @@
-"""Reads what each front end supports from its own sources (the pilot of docs/PARITY.md, "Markers").
+"""Reads what each front end supports from its own sources (docs/PARITY.md).
 
 A front end says where it implements a feature with a comment next to the code:
 
@@ -16,13 +16,9 @@ import tokenize
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from kram.app.parity import DESCRIPTIONS, FRONTS, FRONTS_RELEASED, Feature
+from kram.app.parity import DESCRIPTIONS, FRONT_NAMES, FRONTS_RELEASED, Feature
 
 ROOT = Path(__file__).resolve().parent.parent
-FRONT_NAMES = tuple(FRONTS)
-# the features already moved to markers; the others are still only in the tables of kram.app.parity
-PILOT = frozenset(f for f in Feature if f.name == "DIALOG_APPLY" or f.name.startswith("DIALOG_APPLY_"))
-
 # the lists a feature_parity.py may define, each Feature -> why
 EXCUSES = ("NOT_INTENDED", "PLANNED", "UNTESTED", "NO_SINGLE_PLACE")
 ABSENT = ("NOT_INTENDED", "PLANNED")  # these say the feature is not there: a marker contradicts them
@@ -130,15 +126,23 @@ def _read_excuses(path: Path, rel: str, errors: list[str]) -> dict[str, dict[str
 
 
 def _scan_tests(root: Path, scan: Scan) -> None:
-    """The tests marked `@pytest.mark.feature(Feature.X, front="…")`; tests/test_parity.py checks their form."""
+    """The tests marked `@pytest.mark.feature(Feature.X, front="…")`."""
     for path in sorted((root / "tests").glob("test_*.py")):
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"), path.name)):
             if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 continue
             for deco in node.decorator_list:
-                if isinstance(deco, ast.Call) and isinstance(deco.func, ast.Attribute) and deco.func.attr == "feature":
-                    front = next(k.value.value for k in deco.keywords if k.arg == "front")
-                    scan.tests.setdefault((front, deco.args[0].attr), []).append(f"tests/{path.name}::{node.name}")
+                if not (isinstance(deco, ast.Call) and isinstance(deco.func, ast.Attribute)
+                        and deco.func.attr == "feature"):
+                    continue
+                feature = deco.args[0] if deco.args else None
+                front = next((k.value for k in deco.keywords if k.arg == "front"), None)
+                if not (isinstance(feature, ast.Attribute) and isinstance(front, ast.Constant)
+                        and front.value in FRONT_NAMES):
+                    scan.errors.append(f"tests/{path.name}:{deco.lineno}: write the mark as "
+                                       f'feature(Feature.<NAME>, front="{"|".join(FRONT_NAMES)}")')
+                    continue
+                scan.tests.setdefault((front.value, feature.attr), []).append(f"tests/{path.name}::{node.name}")
 
 
 def scan_tree(root: Path = ROOT) -> Scan:
@@ -167,21 +171,19 @@ def cell(scan: Scan, front: str, name: str) -> Cell:
     return Cell("partial" if partial else "tested" if tests else "untested", notes, places, tests)
 
 
-def problems(scan: Scan, features: frozenset = PILOT, released: frozenset = FRONTS_RELEASED) -> list[str]:
+def problems(scan: Scan, features: frozenset = frozenset(Feature),
+             released: frozenset = FRONTS_RELEASED) -> list[str]:
     """Why the parity of `features` does not hold; empty when it does."""
     found = list(scan.errors)
-    covered = {f.name for f in features}
     named = [(f"{front}: marker", name) for front, name in scan.places]
+    named += [(f"{front}: test mark", name) for front, name in scan.tests]
     named += [(f"{front}: {key}", name) for front, lists in scan.excuses.items()
               for key, entries in lists.items() for name in entries]
-    for where, name in sorted(named):
-        if name not in Feature.__members__:
-            found.append(f"{where} names an unknown feature: {name}")
-        elif name not in covered:
-            found.append(f"{where} names {name}, which is not moved to markers yet (parity_scan.PILOT)")
+    found += [f"{where} names an unknown feature: {name}" for where, name in sorted(named)
+              if name not in Feature.__members__]
     for front in FRONT_NAMES:
         lists = scan.excuses.get(front, {})
-        for name in sorted(covered):
+        for name in sorted(f.name for f in features):
             where = f"{front}: {name}"
             inside = {key for key in EXCUSES if name in lists.get(key, {})}
             marked = (front, name) in scan.places
@@ -207,17 +209,38 @@ def problems(scan: Scan, features: frozenset = PILOT, released: frozenset = FRON
     return found
 
 
-def report(scan: Scan, features: frozenset = PILOT) -> str:
-    """A Markdown table of the features and the front ends, then the notes, places and tests of each."""
+def _status(c: Cell, scan: Scan, front: str, name: str) -> str:
+    untested = name in scan.excuses.get(front, {}).get("UNTESTED", {})
+    return f"{c.status}, untested" if c.status == "partial" and untested else c.status
+
+
+def report(scan: Scan, features: frozenset = frozenset(Feature), version: str = "",
+           released: frozenset = FRONTS_RELEASED) -> str:
+    """A Markdown table of the features and the front ends, then the notes, places and tests of each.
+
+    With `version`, the report a release commits (docs/FEATURES.md): the places are links without line numbers, which
+    would change with every edit of a file and hide what changed in the parity between two releases."""
     ordered = sorted(features, key=lambda f: f.name)
-    out = ["| Feature | " + " | ".join(FRONT_NAMES) + " |", "|---" * (len(FRONT_NAMES) + 1) + "|"]
-    out += ["| {} | {} |".format(f.name, " | ".join(cell(scan, front, f.name).status for front in FRONT_NAMES))
-            for f in ordered]
+    out = []
+    if version:
+        out += [f"# Features of Kram {version}", "",
+                "Generated by `scripts/release.sh` from the sources (docs/PARITY.md); do not edit. It is the state "
+                "of this release: `git diff v<older> v<newer> -- docs/FEATURES.md` shows what changed.", ""]
+    titles = [front if front in released else f"{front} (in development)" for front in FRONT_NAMES]
+    out += ["| Feature | " + " | ".join(titles) + " |", "|---" * (len(FRONT_NAMES) + 1) + "|"]
+    cells = {(front, f): cell(scan, front, f.name) for front in FRONT_NAMES for f in ordered}
+    for f in ordered:
+        statuses = [_status(cells[front, f], scan, front, f.name) for front in FRONT_NAMES]
+        out.append("| {} | {} |".format(f.name, " | ".join(statuses)))
     for f in ordered:
         out += ["", f"## {f.name}", "", DESCRIPTIONS[f]]
         for front in FRONT_NAMES:
-            c = cell(scan, front, f.name)
-            out += ["", f"**{front}**: {c.status}" + (f" ({c.note})" if c.note else "")]
-            out += [f"- code: {p.path}:{p.line}" + (f" `{p.scope}`" if p.scope else "") for p in c.places]
+            c = cells[front, f]
+            out += ["", f"**{front}**: {_status(c, scan, front, f.name)}" + (f" ({c.note})" if c.note else "")]
+            if version:
+                found = dict.fromkeys((p.path, p.scope) for p in c.places)
+                out += [f"- code: [{path}](../{path})" + (f" `{scope}`" if scope else "") for path, scope in found]
+            else:
+                out += [f"- code: {p.path}:{p.line}" + (f" `{p.scope}`" if p.scope else "") for p in c.places]
             out += [f"- test: {t}" for t in c.tests]
     return "\n".join(out) + "\n"

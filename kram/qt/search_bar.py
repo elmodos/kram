@@ -9,6 +9,7 @@ from ..i18n import _
 from .qt_loop import QtScheduler
 
 
+# feature: SEARCH_BAR
 class SearchBar(QObject):
     """The two widgets (`mode_box`, `edit`) go into the toolbar side by side. The window talks to the controller
     through the same names (`text`, `mode`, `set_query`, `changed`…)."""
@@ -21,6 +22,7 @@ class SearchBar(QObject):
                      "stop_history"):
             setattr(self, name, getattr(c, name))
 
+        # feature: SEARCH_MODES
         self.mode_box = QComboBox()
         self.mode_box.addItems([MODE_LABELS[m] for m in Mode])
         self.mode_box.setToolTip(
@@ -58,6 +60,7 @@ class SearchBar(QObject):
         self.edit.setFocus()
         self.edit.selectAll()
 
+    # feature: SEARCH_FILTER_WHILE_TYPING
     def _update_icon(self) -> None:
         """A funnel while the search text filters the list."""
         active = self.controller.filtering

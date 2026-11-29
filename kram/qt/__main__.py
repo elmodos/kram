@@ -47,6 +47,7 @@ def main() -> int:
     return app.exec()
 
 
+# feature: INSTALL_FILE_ARGUMENT
 def install_file(arg: str) -> int:
     from ..core.catalog import Catalog
     from ..core.worker import DnfWorker

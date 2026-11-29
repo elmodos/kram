@@ -75,6 +75,7 @@ def diff_text(text: str) -> Text:
     return out
 
 
+# feature: DIALOG_CLEANUP_COMPARE
 class DiffDialog(ModalScreen):
     """Compare: the diff of a leftover against the current file, scrolling, over the Cleanup dialog."""
 
@@ -116,6 +117,7 @@ class DiffDialog(ModalScreen):
         self.dismiss(None)
 
 
+# feature: DIALOG_CLEANUP
 class CacheDialog(ModalScreen):
     """`clean_system(target, done)` runs the helper's clean_cache; `run_helper(request, title, done)` any other
     request, None when there is no helper (kram.app.cache.Cleanup)."""
@@ -177,8 +179,10 @@ class CacheDialog(ModalScreen):
                         yield Button(_("Compare"), id="compare", disabled=True)
                         yield Button(_("Delete…"), id="delete", variant="error", disabled=True)
                     with Horizontal():  # all of them
+                        # feature: DIALOG_CLEANUP_DELETE_UNUSED
                         yield Button(_("Delete unused…"), id="delete-unused", variant="error", disabled=True)
                     with Horizontal():
+                        # feature: DIALOG_CLEANUP_SEARCH_ALL
                         yield Button(_("Search all folders…"), id="search-root")
             with Horizontal(classes="buttons"):
                 yield Button(_("Close"), id="close", variant="primary")
@@ -213,6 +217,7 @@ class CacheDialog(ModalScreen):
     def _button(self, name: str) -> Button:
         return self.query_one(f"#{name}", Button)
 
+    # feature: DIALOG_CLEANUP_CACHES
     def _cache_cell(self, target: str, column: str) -> Text:
         line = self.caches.get(target)
         match column:
@@ -226,6 +231,7 @@ class CacheDialog(ModalScreen):
                 return Text(line.path if line is not None else "", role("muted"))
         return Text()
 
+    # feature: DIALOG_CLEANUP_LEFTOVERS
     def _leftover_cell(self, index: int, column: str) -> Text:
         line = self.leftover_lines[index]
         date, _sep, size = line.when.partition("\n")

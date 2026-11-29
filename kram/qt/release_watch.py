@@ -18,6 +18,7 @@ class ReleaseWatcher(release_watch.ReleaseWatcher):
         self.update_button()
         self.changed.connect(self.update_button)
 
+    # feature: RELEASE_BUTTON, SETTINGS_WATCH_RELEASES
     def update_button(self) -> None:
         button = self.button()
         self.act_upgrade.setVisible(button.visible)

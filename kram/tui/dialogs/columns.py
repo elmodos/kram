@@ -31,6 +31,7 @@ def columns_label() -> str:
     return _("Columns…")
 
 
+# feature: LIST_COLUMNS
 class ColumnsDialog(ModalScreen):
     """`columns`: the list's; `apply(columns)` shows and saves a change; `shown_width(col)` is the width the list
     gives a column now (Package's, before the user gives it one)."""

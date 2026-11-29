@@ -114,11 +114,13 @@ class MainWindow(Adw.ApplicationWindow):
 
     # ---------------------------------------------------------------- construction
 
+    # feature: WINDOW_HEADER_BUTTONS
     def _build(self) -> None:
         b = self.browser
         header = Adw.HeaderBar(title_widget=Adw.WindowTitle(title="Kram", subtitle=_("Package Manager")))
         reload = Gtk.Button(icon_name=header_icon("reload"), action_name="win.reload",
                             tooltip_text=f"{self.acts.defs['reload'].label} (Ctrl+R)")
+        # feature: MARK_UPGRADE_SPLIT_BUTTON
         mark = Adw.SplitButton(icon_name=header_icon("mark_upgrades"),
                                action_name=f"win.{action_name('mark_upgrades')}",
                                menu_model=self.acts.mark_upgrades_menu(),
@@ -142,6 +144,7 @@ class MainWindow(Adw.ApplicationWindow):
             label="Fedora", icon_name=icons.first_themed((first, fallback)) or header_icon("mark_upgrades")))
         header.pack_start(self.upgrade_button)
         self.releases.changed.connect(self.update_release_button)
+        # feature: RELEASE_WATCH
         b.refreshed.connect(self.releases.check)
         self.update_release_button()
         self.menu_bar = Gtk.PopoverMenuBar.new_from_model(self.acts.menu_bar())
@@ -154,6 +157,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.list.on_sort = self._sorted
         self.list.on_status_click = self._status_click
         self.list.on_context_menu = self._context_menu
+        # feature: LIST_DOUBLE_CLICK_MARK
         self.list.on_activate = lambda pos: self.marker.toggle_likely(b.packages.row(pos))
         self.empty = DocView(margin=24)
         self.empty.set_halign(Gtk.Align.CENTER)
@@ -170,6 +174,7 @@ class MainWindow(Adw.ApplicationWindow):
                                 shrink_end_child=False, resize_end_child=False, position=520)
         self.sidebar = Sidebar(b.sidebar)
         self.sidebar.on_context_menu = self._sidebar_menu
+        # feature: SIDEBAR_CUSTOM_FILTER_EDIT
         self.sidebar.on_activate = self.custom_filters.activated
         self.sidebar.set_size_request(180, -1)
         self.hpaned = Gtk.Paned(start_child=self.sidebar, end_child=self.vpaned, shrink_start_child=False,
@@ -192,29 +197,37 @@ class MainWindow(Adw.ApplicationWindow):
         acts, b = self.acts, self.browser
         for action_id, slot in [
             ("reload", b.refresh_metadata), ("reload_cache", b.reload),
+            # feature: MARK_UPGRADE_ALL, MARK_UNNEEDED
             ("mark_upgrades", self.marker.mark_all_upgrades), ("mark_unneeded", self.marker.mark_unneeded),
+            # feature: MARK_APPLY_BUTTON, MARK_UNMARK_ALL
             ("apply", b.apply), ("unmark_all", self.marker.unmark_all),
             ("properties", lambda: self.details.select_name("general")),
             ("why_blocked", lambda: self.details.select_name("dependencies")),
             ("find", self.search.focus), ("back", b.go_back), ("quit", self.close), ("about", self.about),
+            # feature: MARK_UNMARK_ONE
             ("copy_name", b.copy_names), ("copy_nevra", b.copy_nevras), ("unmark", b.unmark_selected),
+            # feature: LIST_VERSION_LOCK
             ("lock", lambda: b.set_version_lock(True)), ("unlock", lambda: b.set_version_lock(False)),
             ("filters", lambda: self.custom_filters.edit()), ("new_filter", self.new_filter_from_view),
             ("open_file", lambda: self.open_package_file()), ("history", self.open_history), ("show_in_history", self.show_in_history),
             ("repos", b.open_repos), ("copr", self.open_copr), ("cache", self.open_cache), ("notifications", self.open_notifications),
+            # feature: MARKINGS_FILE, MARKINGS_CSV_EXPORT
             ("save_marks", b.save_marks), ("read_marks", b.read_marks), ("export_csv", b.export_csv),
         ]:
             acts.connect(action_id, slot)
         from ..app.actions import MARK_ACTIONS, mark_id, mark_upgrades_id
         from ..app.browser import UPGRADE_KINDS
+        # feature: MARK_UPGRADE_BY_ADVISORY
         for kind in UPGRADE_KINDS:
             acts.connect(mark_upgrades_id(kind), lambda k=kind: self.marker.mark_upgrades(k))
+        # feature: MARK_INSTALL_REMOVE
         for mark in MARK_ACTIONS:
             acts.connect(mark_id(mark), lambda m=mark: b.mark_selected(m))
 
     def _edit_filters(self, filters, snap, select, new, resolve_provides, done) -> None:
         FiltersDialog(filters, snap, done, select=select, new=new, resolve_provides=resolve_provides).present(self)
 
+    # feature: DIALOG_CUSTOM_FILTERS_NEW_FROM_VIEW
     def new_filter_from_view(self) -> None:
         self.custom_filters.new_from_view(self.browser.filter, self.search.entry.get_text(),
                                           Mode(self.search.mode_box.get_selected()))
@@ -249,6 +262,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.browser.restore_settings()
         self.custom_filters.restore()
 
+    # feature: WINDOW_PANES_SAVED
     def _save_settings(self) -> None:
         settings.set(DETAILS_TAB_KEY, self.details.current_name())
         width, height = self.get_default_size()
@@ -263,12 +277,14 @@ class MainWindow(Adw.ApplicationWindow):
         elif key == preferences.WATCH_RELEASES:
             self.update_release_button()
 
+    # feature: RELEASE_BUTTON, SETTINGS_WATCH_RELEASES
     def update_release_button(self) -> None:
         button = self.releases.button()
         self.upgrade_button.set_visible(button.visible)
         self.upgrade_button.get_child().set_label(button.text)
         self.upgrade_button.set_tooltip_text(button.tooltip or None)
 
+    # feature: SETTINGS_MENU_BAR
     def _show_menu_bar(self, on: bool) -> None:
         """D6, D12: the classic menu bar is a setting; while it is shown the hamburger button is not."""
         self.menu_bar.set_visible(on)
@@ -278,6 +294,7 @@ class MainWindow(Adw.ApplicationWindow):
         """BrowserView: a transaction removed this front end."""
         self.close()
 
+    # feature: WINDOW_CLOSE_PENDING
     def _close_request(self, _window) -> bool:
         if self._closing:
             return False
@@ -297,6 +314,7 @@ class MainWindow(Adw.ApplicationWindow):
     def show_view(self, view: str) -> None:
         self.browser.show_view(view)
 
+    # feature: INSTANCE_ACTIVATION_TOKEN, INSTANCE_TRAY
     def activate_from_outside(self, view: str, token: str = "") -> None:
         """The tray or another `kram` asked for this window: to the front, with the activation token on Wayland.
         While a dialog is open over it the user is in the middle of something there: the filter stays."""
@@ -332,6 +350,7 @@ class MainWindow(Adw.ApplicationWindow):
     def show_sort(self, sort: Sort | None) -> None:
         self.list.show_sort(sort)
 
+    # feature: LIST_EMPTY_EXPLANATION
     def set_empty(self, doc: Doc) -> None:
         self.empty.set_doc(doc)
         self.empty.set_visible(bool(doc))
@@ -381,6 +400,7 @@ class MainWindow(Adw.ApplicationWindow):
         # with the recommendations the user unchecked, and download only if chosen; None when cancelled
         ApplyDialog(preview, request, basearch, done, resolve=resolve).present(self)
 
+    # feature: SYSTEM_POLKIT
     def run_helper(self, request: dict, title: str, done: Callable[[dict | None], None]) -> None:
         dlg = ProgressDialog(self.helper, request, title, lambda ok, result: done(result if ok else None))
         if not dlg.start():
@@ -389,6 +409,7 @@ class MainWindow(Adw.ApplicationWindow):
             return
         dlg.present(self)  # over the dialog that started it (COPR, Package Cache): libadwaita stacks them
 
+    # feature: DIALOG_REPOSITORIES_REMOVE_IN_PLACE, DIALOG_REPOSITORIES_UPDATES_IN_PLACE
     def show_repos(self, data, done: Callable[[ReposChoice | None], None]) -> None:
         b = self.browser
         shown = [True]
@@ -406,6 +427,7 @@ class MainWindow(Adw.ApplicationWindow):
         b.catalog_loaded.connect(refresh)
         dlg.present(self)
 
+    # feature: DIALOG_MIRRORS_APPLY_IN_PLACE, DIALOG_MIRRORS_OVER_REPOSITORIES
     def show_mirrors(self, repo, source, fastestmirror: bool, apply: Callable[[MirrorChoice], None]) -> None:
         # libadwaita stacks it over the Repositories dialog, which stays open behind it; a choice is applied while this
         # one stays open too, and the reload shows it the new state
@@ -471,6 +493,7 @@ class MainWindow(Adw.ApplicationWindow):
         if len(rows) == 1:
             self.open_history(rows[0].name)
 
+    # feature: INSTALL_FILE_OPEN_MENU
     def open_package_file(self, path: str | None = None) -> None:
         b = self.browser
         if not b.can_open_file():
@@ -493,6 +516,7 @@ class MainWindow(Adw.ApplicationWindow):
         InstallDialog(path, self.catalog, self.dnf, self.helper, b.snapshot.basearch, marks=len(b.packages.marks),
                       done=closed).present(self)
 
+    # feature: INSTALL_FILE_DROP
     def _dropped(self, _target, files: Gdk.FileList, _x, _y) -> bool:
         paths = [f.get_path() for f in files.get_files()]
         if None in paths or (path := rpm_path(paths)) is None or not self.browser.can_open_file():
@@ -537,6 +561,7 @@ class MainWindow(Adw.ApplicationWindow):
         self._popover.set_pointing_to(rect)
         self._popover.popup()
 
+    # feature: LIST_STATUS_CLICK, SETTINGS_STATUS_CLICK
     def _status_click(self, pos: int, widget: Gtk.Widget) -> None:
         # Synaptic: the status box opens the action menu, or marks the likely action if the user chose that
         row = self.browser.packages.row(pos)
@@ -545,14 +570,17 @@ class MainWindow(Adw.ApplicationWindow):
         self.acts.refresh_downgrade()
         self._popup(self.acts.package_menu(), widget, 0, widget.get_height())
 
+    # feature: LIST_CONTEXT_MENU, MENU_PACKAGE
     def _context_menu(self, pos: int, widget: Gtk.Widget, x: float, y: float) -> None:
         self.acts.refresh_downgrade()
         self._popup(self.acts.table_menu(), widget, x, y)
 
+    # feature: MENU_SIDEBAR, SIDEBAR_CUSTOM_FILTER_MENU, SIDEBAR_MARK_UPGRADES, SIDEBAR_GROUP_CHANGE
     def _sidebar_menu(self, entry, widget: Gtk.Widget, x: float, y: float) -> None:
         items: list[DynamicItem | str | None] = self.browser.sidebar_menu(entry)
         self._popup(self.acts.dynamic_menu(items, "sidebar"), widget, x, y)
 
+    # feature: DIALOG_ABOUT_TOOLKIT
     def about(self) -> None:
         about = Adw.AboutDialog(application_name="Kram · GTK", application_icon=self.get_application().get_application_id(),
                                 version=__version__, website=HOMEPAGE, issue_url=f"{HOMEPAGE}/issues",
@@ -560,6 +588,7 @@ class MainWindow(Adw.ApplicationWindow):
                                 copyright="© 2026 Modo Ltunzher", license_type=Gtk.License.MIT_X11)
         notes = release_notes(releases.load())
         if notes:  # libadwaita's own What's New page
+            # feature: DIALOG_WHATS_NEW
             about.set_release_notes(notes)
             about.set_release_notes_version(__version__)
         about.present(self)

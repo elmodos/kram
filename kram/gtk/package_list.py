@@ -107,6 +107,7 @@ class PackageListView(Gtk.ScrolledWindow):
         self._items: list[Position] = []
         self._n = 0
         self.store = Gio.ListStore(item_type=Position)
+        # feature: LIST_MULTI_SELECT
         self.selection = Gtk.MultiSelection(model=self.store)
         self._cells: dict[Gtk.Box, _Cell] = {}       # every cell set up, by its box
         self._bound: dict[Gtk.Box, _Cell] = {}       # the ones bound now
@@ -186,10 +187,12 @@ class PackageListView(Gtk.ScrolledWindow):
 
     # ---------------------------------------------------------------- columns
 
+    # feature: LIST_COLUMNS
     def _column_toggled(self, act: Gio.SimpleAction, value: GLib.Variant, col: int) -> None:
         act.set_state(value)
         self.columns[col].set_visible(value.get_boolean())
 
+    # feature: LIST_COLUMNS
     def column_state(self) -> dict:
         """Order, widths and the hidden columns, for the settings (`gtk/columns`)."""
         model = self.view.get_columns()
@@ -262,6 +265,7 @@ class PackageListView(Gtk.ScrolledWindow):
     def _teardown(self, _factory, item: Gtk.ListItem) -> None:
         self._cells.pop(item.get_child(), None)
 
+    # feature: LIST_LOCK_PADLOCK
     def _render(self, cell: _Cell) -> None:
         if not 0 <= cell.pos < self._n:
             return
@@ -277,6 +281,7 @@ class PackageListView(Gtk.ScrolledWindow):
                 else:
                     cell.label.remove_css_class(cls)
         cell.box.set_tooltip_text(cell_tooltip(r, col, ctx))
+        # feature: LIST_ROW_TINT
         tint = row_tint(r, ctx.marks)
         for action, cls in TINT_CLASSES.items():
             if action is tint:
@@ -347,6 +352,7 @@ class PackageListView(Gtk.ScrolledWindow):
 
     # ---------------------------------------------------------------- sorting
 
+    # feature: LIST_SORT
     def _header_sorted(self, sorter: Gtk.ColumnViewSorter, _change) -> None:
         column = sorter.get_primary_sort_column()
         if column is None:

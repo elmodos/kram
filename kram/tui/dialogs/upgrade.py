@@ -89,6 +89,7 @@ class UpgradeState:
         self.listener()
 
 
+# feature: RELEASE_DIALOG
 class UpgradeDialog(ModalScreen):
     """`check` runs over `state`; `ui` opens the links and copies the command."""
 

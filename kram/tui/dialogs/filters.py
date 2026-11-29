@@ -152,6 +152,7 @@ class ConditionRow(Horizontal):
             self.app.push_screen(ChoiceList(FIELD_LABELS[self.field], self.options, self.value), chosen)
 
 
+# feature: DIALOG_CUSTOM_FILTERS
 class FiltersDialog(ModalScreen):
     """`done((filters, current name))` after OK, `done(None)` when cancelled: the screen's result, for
     kram.app.custom_filters.CustomFilters. `resolve_provides(queries, done, failed)` asks libdnf5 what provides a
@@ -210,6 +211,7 @@ class FiltersDialog(ModalScreen):
                     yield Input(id="name")
                 with Horizontal(id="match-line"):
                     yield Static(_("Show packages that match:"), classes="label", markup=False)
+                    # feature: DIALOG_CUSTOM_FILTERS_MATCH
                     yield Radio([(True, _("all conditions")), (False, _("any condition"))], True, id="match")
                 yield Lines(lambda: Text(_("Conditions"), role("header")), id="conditions-title")
                 yield VerticalScroll(id="conditions")
@@ -387,6 +389,7 @@ class FiltersDialog(ModalScreen):
     def editor_contents(self) -> tuple[str, bool, list[Condition]]:
         return self.name_text, self.match_all, [r.condition() for r in self.rows]
 
+    # feature: DIALOG_CUSTOM_FILTERS_COUNT
     def show_count(self, text: str) -> None:
         self.count = text
         if self._ready and not self._dismissing:

@@ -9,6 +9,7 @@ from ..app.status import counts_text, error_text, metadata_age, missing_repos, t
 from ..core.model import CatalogSnapshot
 
 
+# feature: WINDOW_STATUS_BAR
 class StatusBar(Gtk.Box):
     def __init__(self, repos_clicked: Callable[[], None]):
         super().__init__(spacing=12, margin_start=8, margin_end=8, margin_top=3, margin_bottom=3)

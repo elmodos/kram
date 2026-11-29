@@ -109,6 +109,7 @@ def _close(proc: subprocess.Popen) -> None:
             pass
 
 
+# feature: SYSTEM_POLKIT
 class TuiHelperClient(HelperClient):
     """The GUIs' client, but the first request that needs pkexec goes through `access` first (the module's
     docstring); as root the helper starts without pkexec."""

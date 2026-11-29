@@ -7,6 +7,7 @@ from ..app.status import counts_text, error_text, metadata_age, missing_repos, t
 from ..core.model import CatalogSnapshot
 
 
+# feature: WINDOW_STATUS_BAR
 class MainStatusBar(QStatusBar):
     reposClicked = Signal()  # the warning about repositories without metadata
 

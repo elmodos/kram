@@ -64,6 +64,7 @@ def name_markup(name: str, path: str, f: PathFilter | None) -> str:
     return "".join(out)
 
 
+# feature: DETAILS_FILES_TREE
 class FileList(Gtk.Box):
     """The Files tab. The tree is built when the tab is shown, not for every package the cursor passes. `ui` shows a
     file in the file manager and copies paths (kram.app.ports.Ui)."""
@@ -79,6 +80,7 @@ class FileList(Gtk.Box):
         self._icons = FileIcons()
 
         bar = Gtk.Box(spacing=6)
+        # feature: DETAILS_FILES_FILTER
         self.filter = Gtk.SearchEntry(placeholder_text=filter_placeholder(),
                                       search_delay=FILTER_DELAY_MS, hexpand=True)
         self.filter.connect("search-changed", lambda _e: self._rebuild())
@@ -90,6 +92,7 @@ class FileList(Gtk.Box):
         modes.add_css_class("linked")
         self.tree_button = Gtk.ToggleButton(active=True, tooltip_text=_("Show the files in their folders"))
         self.tree_button.set_child(self._button_content(_("Tree"), "view-list-symbolic"))
+        # feature: DETAILS_FILES_LIST
         self.list_button = Gtk.ToggleButton(group=self.tree_button, tooltip_text=_(
             "Show the full path of every file, one per line"))
         self.list_button.set_child(self._button_content(_("List"), "format-justify-left-symbolic"))
@@ -214,10 +217,12 @@ class FileList(Gtk.Box):
         bitset = self.selection.get_selection()
         return [self._path_of(self.selection.get_item(bitset.get_nth(i))) for i in range(bitset.get_size())]
 
+    # feature: DETAILS_FILES_COPY_PATH
     def copy_paths(self) -> None:
         if (paths := self.selected_paths()) and self.ui is not None:
             self.ui.copy_text("\n".join(paths))
 
+    # feature: DETAILS_FILES_SHOW_IN_FM
     def _show_in_file_manager(self) -> None:
         if self._menu_path and self.ui is not None:
             self.ui.show_in_file_manager(self._menu_path)

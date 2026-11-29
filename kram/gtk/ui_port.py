@@ -141,12 +141,14 @@ class GtkUi:
 
     # ---------------------------------------------------------------- the desktop
 
+    # feature: SYSTEM_WEB_LINKS
     def open_web_link(self, url: str) -> bool:
         if not is_web_link(url):
             return False
         Gtk.UriLauncher(uri=url).launch(self._window, None, None)
         return True
 
+    # feature: SYSTEM_FILE_MANAGER
     def show_in_file_manager(self, path: str) -> None:
         # GTK asks the FileManager1 interface itself (through the portal when sandboxed)
         Gtk.FileLauncher(file=Gio.File.new_for_path(path)).open_containing_folder(self._window, None, None)

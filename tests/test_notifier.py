@@ -28,7 +28,6 @@ def test_state_round_trip(home):
     assert notifier.state_file() == home / "cache" / "kram" / "update-check.json"
 
 
-@pytest.mark.feature(Feature.DIALOG_NOTIFICATIONS_STALE_DAYS, front="qt")
 def test_stale_days_from_kram_settings(home):
     assert notifier.stale_days() == notifier.STALE_DAYS_DEFAULT
     conf = home / "config" / "kram" / "kram.conf"

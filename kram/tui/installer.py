@@ -26,6 +26,7 @@ from .root import RootAccess, TuiHelperClient, is_root
 from .widgets import KeyFooter
 
 
+# feature: INSTALL_FILE_ARGUMENT
 class InstallerApp(KramApp, inherit_bindings=False):
     """`path`: the package file. `changed_system` afterwards: an installation ran."""
 

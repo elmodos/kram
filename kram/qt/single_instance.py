@@ -8,6 +8,7 @@ from PySide6.QtDBus import QDBus, QDBusConnection, QDBusMessage
 from ..instance import BUS_NAME, CALL_TIMEOUT_MS, INTERFACE, METHOD, PATH
 
 
+# feature: INSTANCE_TRAY
 def hand_over(view: str) -> bool:
     """True when another Kram took the request (this one should exit); False when this one is the first."""
     bus = QDBusConnection.sessionBus()
@@ -28,6 +29,7 @@ class Service(QObject):
         super().__init__()
         self._activate = activate
 
+    # feature: INSTANCE_ACTIVATION_TOKEN
     @Slot(str, str)
     def Activate(self, view: str, token: str) -> None:  # noqa: N802 (the D-Bus method name)
         if token:  # Qt's Wayland backend takes it from here on the next activation request

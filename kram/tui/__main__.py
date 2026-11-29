@@ -10,6 +10,7 @@ from ..i18n import _
 def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="kram-tui", description=_("Kram, the package manager, in a terminal."))
     parser.add_argument("--version", action="version", version=f"kram-tui {__version__}")
+    # feature-partial: INSTANCE_TRAY -- kram-tui --upgradable opens on the upgradable filter; the tray starts the GUI front end
     parser.add_argument("--upgradable", action="store_true", help=_("open on the packages with an upgrade"))
     parser.add_argument("file", nargs="?", metavar="FILE.rpm", help=_("install a package file"))
     return parser.parse_args(argv)

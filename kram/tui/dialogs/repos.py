@@ -76,6 +76,7 @@ def reasons_text(states: list[tuple[str, str]]) -> str:
     return "\n".join(_("{action}: {reason}").format(action=label.rstrip("…"), reason=why) for label, why in found)
 
 
+# feature: DIALOG_REPOSITORIES
 class ReposDialog(ModalScreen):
     """`ui`: the questions (Remove, closing with changes); `on_remove(repo ids)` and `on_mirrors(repo id)` run
     while the dialog stays open (kram.app.repos.Repos)."""
@@ -113,15 +114,19 @@ class ReposDialog(ModalScreen):
         box.border_subtitle = hint(("space", _("on/off")), ("ctrl+d", _("debug/source")), ("ctrl+a", _("apply")),
                                    ("esc", _("close")))
         with box:
+            # feature: DIALOG_REPOSITORIES_FILTER
             yield Input(placeholder=_("Filter…"), id="repos-filter")
             yield Table(columns(), self._cell, self.app.glyphs.ellipsis, id="repos-table")
             yield Lines(id="pending")
             yield Lines(id="why")
+            # feature: DIALOG_REPOSITORIES_SHOW_AUX
             yield CheckBox(_("Show debuginfo and source repositories"), False, id="aux", classes="gap")
             with ButtonBar(classes="buttons"):
                 with Horizontal():  # the selected repository's
                     yield Button(_("Packages"), id="packages")
+                    # feature: DIALOG_REPOSITORIES_MIRRORS
                     yield Button(_("Mirrors…"), id="mirrors")
+                    # feature: DIALOG_REPOSITORIES_REMOVE
                     yield Button(_("Remove file…"), id="remove", variant="error")
                 with Horizontal():
                     yield Button(_("Apply"), id="apply", variant="primary")
@@ -166,6 +171,7 @@ class ReposDialog(ModalScreen):
             case "origin":
                 return Text(line.origin, bold)
             case "mirror":
+                # feature: DIALOG_REPOSITORIES_MIRROR_COLUMN
                 return Text(line.mirror, bold)
             case "metadata":
                 return Text(age_text(line.repo.age_seconds) if line.repo.enabled else "", role("muted") + bold)
@@ -300,6 +306,7 @@ class ReposDialog(ModalScreen):
         """Packages: the main window shows them."""
         self._close(ReposChoice(self.repos.show_repo, None))
 
+    # feature: DIALOG_REPOSITORIES_UPDATES_IN_PLACE
     def set_data(self, data: ReposData) -> None:
         """The repositories as they are now: after a removal or a mirror change made from the dialog."""
         self.repos.update(data)

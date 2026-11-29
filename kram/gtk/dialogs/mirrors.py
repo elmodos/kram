@@ -13,6 +13,7 @@ from ..ui_port import GtkUi
 from .common import Node, column, frame, label, standard_button, text_cell, wrapped
 
 
+# feature: DIALOG_MIRRORS
 class MirrorsDialog(Adw.Dialog):
     def __init__(self, repo: RepoInfo, source: MirrorSource, fastestmirror: bool,
                  done: Callable[["MirrorsDialog"], None], *, on_choice=None, **network):
@@ -39,6 +40,7 @@ class MirrorsDialog(Adw.Dialog):
         def bind_mirror(widget: Gtk.Label, node: Node) -> None:
             widget.set_text(node.data.name)
             widget.set_tooltip_text(node.data.mirror.url)
+            # feature: DIALOG_MIRRORS_IN_USE
             (widget.add_css_class if node.data.current else widget.remove_css_class)("heading")  # bold: in use
 
         column(self.table, _("Mirror"), lambda: label(Pango.EllipsizeMode.MIDDLE), bind_mirror, expand=True)
@@ -50,10 +52,13 @@ class MirrorsDialog(Adw.Dialog):
         body.append(Gtk.ScrolledWindow(child=self.table, vexpand=True))
 
         row = Gtk.Box(spacing=6)
+        # feature: DIALOG_MIRRORS_SPEED_TEST
         self.test_btn = Gtk.Button(child=Adw.ButtonContent(label=_("Test Speed"), icon_name="media-playback-start-symbolic"))
         self.test_btn.connect("clicked", lambda _b: self.mirrors.toggle_test())
+        # feature: DIALOG_MIRRORS_PIN
         self.use_btn = Gtk.Button(child=Adw.ButtonContent(label=_("Use Selected Mirror"), icon_name="emblem-ok-symbolic"))
         self.use_btn.connect("clicked", lambda _b: self.mirrors.use(self._selected_url()))
+        # feature: DIALOG_MIRRORS_AUTOMATIC
         self.automatic_btn = Gtk.Button(child=Adw.ButtonContent(label=_("Automatic"), icon_name="view-refresh-symbolic"))
         self.automatic_btn.connect("clicked", lambda _b: self.mirrors.use_automatic())
         for b in (self.test_btn, self.use_btn, self.automatic_btn):
@@ -63,6 +68,7 @@ class MirrorsDialog(Adw.Dialog):
         fastest = Gtk.Box(spacing=12)
         self.fastest_label = wrapped()
         self.fastest_label.set_hexpand(True)
+        # feature: DIALOG_MIRRORS_FASTEST
         self.fastest_btn = Gtk.Button()
         self.fastest_btn.connect("clicked", lambda _b: self.mirrors.toggle_fastest())
         fastest.append(self.fastest_label)
@@ -75,6 +81,7 @@ class MirrorsDialog(Adw.Dialog):
 
     choice = property(lambda self: self.mirrors.choice)  # the choice being applied, until set_state
 
+    # feature: DIALOG_MIRRORS_APPLY_IN_PLACE
     def set_state(self, source: MirrorSource, fastestmirror: bool) -> None:
         """What is configured now: after a choice was applied, the dialog shows it."""
         self.mirrors.update(source, fastestmirror)

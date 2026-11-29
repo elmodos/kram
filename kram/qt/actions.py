@@ -33,6 +33,7 @@ STANDARD_KEYS = {"find": QKeySequence.StandardKey.Find, "quit": QKeySequence.Sta
 WRAP_TIP = 100  # Qt does not wrap a plain-text tooltip: a longer one goes in as rich text, which it wraps
 
 
+# feature: MENU_ICONS
 def qicon(name) -> QIcon:
     """A theme icon by name, or a painted one by kram.app.icons.IconRef."""
     if name is None:
@@ -76,6 +77,7 @@ class WindowActions:
         # the settings of kram.app.preferences: a checkable action per bool, a group of them per choice
         self.prefs: dict[str, QAction] = {}
         self.pref_groups: dict[str, QActionGroup] = {}
+        # feature: SETTINGS_REGISTRY
         for pref in preferences.prefs_for(TOOLKIT):
             if pref.kind == "bool":
                 self.prefs[pref.key] = self._bool_pref(pref)
@@ -86,6 +88,7 @@ class WindowActions:
         self.toolbar_styles = self.pref_groups[preferences.TOOLBAR_STYLE]
         self.set_upgrades_available(False)
 
+    # feature: MENU_ACCELERATORS
     def _action(self, d: ActionDef) -> QAction:
         a = QAction(qicon(d.icon), d.label, self._window)
         if d.id in STANDARD_KEYS:
@@ -183,6 +186,7 @@ class WindowActions:
         """The Package menu, the table's context menu and the status icon's menu."""
         self.fill(menu, package_menu_items())
 
+    # feature: MENU_BAR
     def fill_menu_bar(self, mb: QMenuBar) -> None:
         for menu in menu_bar():
             self.fill(mb.addMenu(menu.title), menu.items)

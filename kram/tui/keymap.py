@@ -60,6 +60,7 @@ def bindings_key(action_id: str) -> str:
     return ",".join(ACTION_KEYS[action_id])
 
 
+# feature: MENU_ACCELERATORS
 def action_key(action_id: str, g: Glyphs = UNICODE) -> str:
     """The key the menu shows for an action: its first one; "" when it has none."""
     keys = ACTION_KEYS.get(action_id)

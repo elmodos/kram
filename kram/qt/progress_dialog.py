@@ -24,6 +24,7 @@ from .qt_ui import QtUi
 ERROR_COLOR = "#c03030"
 
 
+# feature: DIALOG_PROGRESS
 class ProgressDialog(QDialog):
     def __init__(self, client: HelperClient, request: dict, title: str, parent=None):
         super().__init__(parent)
@@ -31,6 +32,7 @@ class ProgressDialog(QDialog):
         self.resize(720, 460)
         self.client = client
         self.request = request
+        # feature: DIALOG_PROGRESS_KEY_QUESTION
         self.progress = Progress(client, request, self, QtUi(self))
 
         lay = QVBoxLayout(self)
@@ -51,6 +53,7 @@ class ProgressDialog(QDialog):
         self.download_bar.setVisible(shows_download(request))
         self.download_bar.setRange(0, 0)  # busy until the first download reports its size
 
+        # feature: DIALOG_PROGRESS_LOG
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
         self.log.setFont(QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont))
@@ -58,6 +61,7 @@ class ProgressDialog(QDialog):
         QVBoxLayout(box).addWidget(self.log)
         lay.addWidget(box, 1)
 
+        # feature: DIALOG_PROGRESS_AUTO_CLOSE
         self.auto_close = QCheckBox(_("Close when finished successfully"))
         self.auto_close.setChecked(settings.get("progress/auto_close", False))
         lay.addWidget(self.auto_close)
@@ -77,6 +81,7 @@ class ProgressDialog(QDialog):
             return QDialog.DialogCode.Rejected
         return super().exec()
 
+    # feature: DIALOG_PROGRESS_CLOSE_LOCK
     def done(self, result: int) -> None:
         if self.progress.running:  # no closing mid-transaction (Esc, window close)
             return
