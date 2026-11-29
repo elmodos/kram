@@ -152,6 +152,7 @@ class MainWindow:
         self.details = Details(self, app.glyphs, id="details", classes="panel")
         self.scheduler = loop.TuiScheduler()
         self.root = RootAccess(app, self.ui)
+        # feature: DIALOG_APPLY_CONFLICTS
         self.browser = b = Browser(self, self.ui, self.scheduler, self.details, loop.post,
                                    helper=TuiHelperClient(loop.post, self.root), front_package=FRONT_PACKAGE)
         # the user's filters, edited in the Custom Filters dialog (§10.10)

@@ -90,6 +90,7 @@ class GtkUi:
         if self._status is not None:
             self._status(text, timeout_ms)
 
+    # feature: DIALOG_APPLY_CANNOT_APPLY
     def ask(self, question: Question, done: Callable[[str | None], None]) -> None:
         self._alert(question, done)
 

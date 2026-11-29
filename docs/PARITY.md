@@ -58,6 +58,45 @@ Do this first, before the code: the list is the plan. Give every separately visi
    with a note where it does not fit.
 3. If you set an entry to `SUPPORTED`, mark the test that proves it.
 
+## Markers (pilot)
+
+A new way of declaring support is being tried on the Apply changes features (`DIALOG_APPLY` and `DIALOG_APPLY_*`,
+`PILOT` in `tests/parity_scan.py`). The names and descriptions stay in `kram/app/parity.py`; what a front end supports
+is read from its own sources. The tables above stay in force during the pilot, and a test checks that both agree.
+
+A marker is a comment next to the code that implements the feature, in `kram/qt`, `kram/gtk` or `kram/tui`:
+
+```python
+# feature: DIALOG_APPLY_DOWNLOAD_ONLY
+self.download_only = QCheckBox(_("Download packages only"))
+
+# feature-partial: SEARCH_BAR -- a dialog at the top of the screen, not a bar in the window
+class SearchDialog(ModalScreen):
+```
+
+One marker may name several features (separated by commas), and a feature may have several markers. A marker in shared
+code is an error: it does not show that a front end uses that code. Where the whole flow is shared, the marker goes on
+the front end's part of it (for example the method that shows its question).
+
+`kram/<front>/feature_parity.py` lists what a marker and a test do not cover, each entry with its reason:
+
+| Dict | Meaning |
+|---|---|
+| `NOT_INTENDED` | deliberately absent or different; no marker |
+| `PLANNED` | not built yet; no marker, not allowed in a released front end |
+| `UNTESTED` | built, but no marked test; the entry must go once there is one |
+| `NO_SINGLE_PLACE` | built across the whole front end, so no marker; still needs a test or `UNTESTED` |
+
+`tests/test_parity_markers.py` fails when a front end has neither a marker nor a reason for a feature, when the lists
+contradict the markers, and on an unknown name or a malformed marker. The check is static: it shows that a marked test
+exists, not that it passes or that it checks the feature.
+
+The table of features, statuses, places and tests (no toolkit needed):
+
+```bash
+python3 scripts/parity_report.py
+```
+
 ## Adding a front end
 
 1. Add a table `NAME: dict[Feature, Entry]` with an entry for every feature (start with `PLANNED`).

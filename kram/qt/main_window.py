@@ -73,6 +73,7 @@ class MainWindow(QMainWindow):
         self.setStatusBar(self.status)
         self.ui = QtUi(self, self.status.showMessage)
         self.details = DetailsTabs()
+        # feature: DIALOG_APPLY_CONFLICTS
         self.browser = b = Browser(self, self.ui, QtScheduler(self), self.details, post,
                                        front_package="kram-qt")
         self.dnf, self.catalog, self.helper, self.marker = b.dnf, b.catalog, b.helper, b.marker

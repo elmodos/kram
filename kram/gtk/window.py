@@ -90,6 +90,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.ui = GtkUi(self, self.status.message)
         self.details = DetailsView(self.ui)
         self.scheduler = GtkScheduler()
+        # feature: DIALOG_APPLY_CONFLICTS
         self.browser = b = Browser(self, self.ui, self.scheduler, self.details, post,
                                        front_package="kram-gtk")
         self.dnf, self.catalog, self.helper, self.marker = b.dnf, b.catalog, b.helper, b.marker

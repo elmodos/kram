@@ -253,6 +253,7 @@ class RecList(Vertical):
             header.show(Text)
 
 
+# feature: DIALOG_APPLY
 class ApplyDialog(ModalScreen):
     """`resolve`: resolves the request again when a recommendation is unticked (Browser's)."""
 
@@ -289,15 +290,20 @@ class ApplyDialog(ModalScreen):
         with box:
             yield Lines(self._summary, id="summary")
             yield Lines(id="warning")
+            # feature: DIALOG_APPLY_FREE_SPACE
             yield Lines(id="space")
             with VerticalScroll(id="apply-scroll"):
+                # feature: DIALOG_APPLY_SKIPPED
                 yield Lines(id="skipped-title")
                 yield Lines(id="skipped")
                 yield ChangeList(self.app.glyphs, id="changes")
                 yield Lines(id="note", classes="head")
+                # feature: DIALOG_APPLY_RECOMMENDATIONS
                 yield RecList(id="rec-list")
+                # feature: DIALOG_APPLY_COMMAND
                 yield Lines(lambda: Text(_("Equivalent command"), role("header")), classes="head")
                 yield Lines(lambda: Text(self.command, role("muted")), id="command")
+            # feature: DIALOG_APPLY_DOWNLOAD_ONLY
             yield CheckBox(_("Download packages only"), False, id="download-only", classes="head")
             with Horizontal(classes="buttons"):
                 yield Button(_("Apply"), id="apply", variant="primary")
