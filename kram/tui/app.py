@@ -163,19 +163,22 @@ ProgressDialog, LogDialog { align: center middle; }
 .dialog.progress ProgressBar { width: 100%; height: 1; }
 .dialog.progress ProgressBar Bar { width: 1fr; }
 .dialog.progress .bar-label { margin-top: 1; height: 1; }
-/* the log in a frame, as a panel: it scrolls, and the frame says which has the focus */
-.dialog.progress #log { height: 10; margin-top: 1; padding: 0 1; background: $surface;
-                        border: $panel-border $foreground 30%;
-                        scrollbar-size-horizontal: 0; }  /* a bar coming with a long line would hide the last one */
-.dialog.progress #log:focus { border: $panel-border $accent; background-tint: transparent; }
-App:ansi .dialog.progress #log { background: $background; border: $panel-border $border-blurred; }
-App:ansi .dialog.progress #log:focus { border: $panel-border $accent; }
+.dialog.progress #log { height: 10; scrollbar-size-horizontal: 0; }  /* a bar coming with a long line would
+                                                                           hide the last one */
+/* what scrolls in a dialog (the progress log, the changes to apply) is in a frame, as a panel: the frame says
+   which has the focus */
+.dialog.progress #log, .dialog.apply #apply-scroll {
+    margin-top: 1; padding: 0 1; background: $surface; border: $panel-border $foreground 30%; }
+.dialog.progress #log:focus, .dialog.apply #apply-scroll:focus {
+    border: $panel-border $accent; background-tint: transparent; }
+App:ansi .dialog.progress #log, App:ansi .dialog.apply #apply-scroll {
+    background: $background; border: $panel-border $border-blurred; }
+App:ansi .dialog.progress #log:focus, App:ansi .dialog.apply #apply-scroll:focus {
+    border: $panel-border $accent; }
 /* a short terminal: no empty lines, so that the buttons stay in */
 .dialog.progress.-short .bar-label, .dialog.progress.-short #log, .dialog.progress.-short .gap,
-.dialog.progress.-short .buttons { margin-top: 0; }
-.dialog.progress-log { height: 90%; }
-.progress-log Log { height: 1fr; background: $surface; }
-App:ansi .progress-log Log { background: $background; }
+.dialog.progress.-short .buttons, .dialog.apply.-short #apply-scroll, .dialog.apply.-short #download-only,
+.dialog.apply.-short .buttons { margin-top: 0; }
 
 TooSmall { align: center middle; }
 TooSmall > Static { width: 100%; height: auto; }

@@ -193,13 +193,28 @@ def test_a_narrow_dialog_drops_columns_not_words():
     async def test(app, pilot):
         dialog, _results = await show(app, pilot, preview())
         rows_ = changes(dialog).splitlines()
-        assert all(len(line) <= dialog.query_one(ChangeList).size.width for line in rows_)
+        # the packages' lines fit; a section's title longer than the frame is cut with an ellipsis as it is drawn
+        assert all(len(line) <= dialog.query_one(ChangeList).size.width for line in rows_ if line.startswith(" "))
         row = next(line for line in rows_ if "glib2" in line)
         assert row.split() == ["glib2", "2.84-2", "2.9", "kB"]  # the version it ends up at, no repository
         box = dialog.query_one("#apply-box")
         buttons = dialog.query_one(".buttons")
         assert buttons.region.bottom <= box.region.bottom - 1  # the buttons stay in the frame
     run_dialog(test, size=(64, 22))
+
+
+def test_the_lists_scroll_in_a_frame_with_download_only_and_the_buttons_under_it():
+    async def test(app, pilot):
+        dialog, _results = await show(app, pilot, preview())
+        await pilot.pause(0.1)
+        scroll, box = dialog.query_one("#apply-scroll"), dialog.query_one("#apply-box")
+        assert scroll.styles.border_top[0] and scroll.max_scroll_y > 0
+        for below in (dialog.query_one("#download-only"), dialog.query_one(".buttons")):
+            assert scroll.region.bottom <= below.region.y and below.region.bottom < box.region.bottom
+        dialog.action_page(1)  # PgDn
+        await pilot.pause()
+        assert scroll.scroll_y > 0
+    run_dialog(test, size=(80, 18))
 
 
 @pytest.mark.feature(Feature.DIALOG_APPLY_RECOMMENDATIONS, front="tui")

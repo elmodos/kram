@@ -443,7 +443,9 @@ it holds no logic of its own.
 10.1 **Apply changes.** Summary line (counts by kind, download size, free space on the filesystems it touches), the
 removal warning of `removal_warning` in the danger role, skipped marks above the list (`DIALOG_APPLY_SKIPPED`), the
 changes by group of `GROUPS` with their colour role (install: ok, upgrade: info, remove: danger, others: muted):
-name, versions (`old → new`), size, reason. Recommendations as `[x]` checkboxes; unticking resolves again, with
+name, versions (`old → new`), size, reason. The lists (skipped marks, changes, recommendations, command) are in a framed
+area that scrolls (`PgUp`/`PgDn`, the wheel, arrows when focused); `[ ] Download packages only` and the buttons stay
+under it. Recommendations as `[x]` checkboxes; unticking resolves again, with
 "Resolving…" on the summary line meanwhile (`DIALOG_APPLY_RECOMMENDATIONS`). `[ ] Download packages only`
 (`DIALOG_APPLY_DOWNLOAD_ONLY`). The `dnf5` command, muted, wrapped, `y` copies it (`DIALOG_APPLY_COMMAND`). Buttons
 `< Apply >` (`ctrl+a`) and `< Cancel >`; Apply is off when the disk cannot hold the change, with the reason on the

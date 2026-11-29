@@ -3,9 +3,9 @@ kram.gtk.dialogs.apply is.
 
 At the top, where it stays in sight: the summary line (what the transaction does, its sizes, the free space of the
 filesystems it takes room on), the warning of `removal_warning` and why Apply is off when the disk is too full, both
-in the danger role. Under them one scrolling area holds the rest, so that a narrow terminal still shows some of
+in the danger role. Under them one scrolling area in a frame holds the lists, so that a narrow terminal still shows some of
 everything: the marked changes the resolver left out, the changes by what happens to them (each kind in its role),
-the recommendations as checkboxes, Download only and the dnf5 command. The buttons stay at the bottom.
+the recommendations as checkboxes and the dnf5 command. Download only and the buttons stay under it.
 
 What does not fit the width is dropped by column, never by word wrapping a row: a narrow dialog shows a package's
 name, the version it ends up at and the size; a wide one adds the old version and the repository.
@@ -49,6 +49,7 @@ INDENT = 2
 # the colour roles of the sections (§10.1): the GUIs' colours of installing, upgrading and removing; others muted
 ACTION_ROLES = {"install": "ok", "upgrade": "info", "remove": "danger"}
 SECTION_ROLES = {colour: ACTION_ROLES[action] for action, _title, colour in GROUP_SECTIONS}
+SHORT = 22  # rows of the screen below which the dialog has no empty lines around the frame
 DIALOG_SHARE = 0.9     # of the screen's height, as every dialog (the app's `.dialog` rule)
 
 
@@ -265,7 +266,6 @@ class ApplyDialog(ModalScreen):
     DEFAULT_CSS = """
     ApplyDialog { align: center middle; }
     ApplyDialog #apply-scroll { height: auto; }
-    ApplyDialog #changes { margin-top: 1; }
     ApplyDialog .head { margin-top: 1; }
     """
 
@@ -291,14 +291,14 @@ class ApplyDialog(ModalScreen):
             yield Lines(id="warning")
             yield Lines(id="space")
             with VerticalScroll(id="apply-scroll"):
-                yield Lines(id="skipped-title", classes="head")
+                yield Lines(id="skipped-title")
                 yield Lines(id="skipped")
                 yield ChangeList(self.app.glyphs, id="changes")
                 yield Lines(id="note", classes="head")
                 yield RecList(id="rec-list")
-                yield CheckBox(_("Download packages only"), False, id="download-only", classes="head")
                 yield Lines(lambda: Text(_("Equivalent command"), role("header")), classes="head")
                 yield Lines(lambda: Text(self.command, role("muted")), id="command")
+            yield CheckBox(_("Download packages only"), False, id="download-only", classes="head")
             with Horizontal(classes="buttons"):
                 yield Button(_("Apply"), id="apply", variant="primary")
                 yield Button(_("Cancel"), id="cancel")
@@ -319,8 +319,9 @@ class ApplyDialog(ModalScreen):
             box, scroll = self.query_one("#apply-box"), self.query_one("#apply-scroll")
             others = sum(w.outer_size.height + w.styles.margin.top + w.styles.margin.bottom
                          for w in box.children if w is not scroll and w.display)
-            room = int(self.size.height * DIALOG_SHARE) - 2 - others  # 2: the frame
+            room = int(self.size.height * DIALOG_SHARE) - 2 - others - scroll.styles.margin.top  # 2: the dialog's frame
             scroll.styles.max_height = max(3, room)
+        self.query_one("#apply-box").set_class(self.size.height < SHORT, "-short")
         self.call_after_refresh(fit_now)
 
     def _summary(self) -> Text:
@@ -394,6 +395,8 @@ class ApplyDialog(ModalScreen):
         self._lines("warning", warning, "danger")
         self._lines("skipped-title", skipped_title, "danger")
         self._lines("skipped", skipped, "muted")
+        # apart from what stands above it; at the top of the frame there is nothing to stand apart from
+        self.query_one("#changes").styles.margin = (1 if skipped_title else 0, 0, 0, 0)
         self._fit()
 
     def show_space(self, text: str) -> None:
