@@ -2,7 +2,8 @@
 request, as kram.gtk.dialogs.progress is.
 
 The stage line in bold, the download bar and, for a transaction, the package bar, as wide as the dialog with their
-labels above them (T17); the last lines of the log under them, `l` for the whole log; `[x] Close when finished
+labels above them (T17); the log under them in a frame of its own, scrolling (arrows when it has the
+focus, `PgUp`/`PgDn` from anywhere in the dialog, the wheel), `l` for the whole log; `[x] Close when finished
 successfully`, the GUIs' setting. `< Close >` only once the request is over. Nothing can stop the helper once it has
 the request, and a transaction must not be stopped anyway: until then, while the authentication runs, Esc stops;
 after that Esc does nothing and the hint says so. Quitting is refused meanwhile by Browser.can_close.
@@ -17,7 +18,6 @@ from textual.app import ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
 from textual.screen import ModalScreen
-from textual.widget import Widget
 from textual.widgets import Log, ProgressBar, Static
 
 from ...app.progress import BUSY_BAR, WAITING, Bar, Progress, Stage, shows_download, shows_rpm
@@ -27,28 +27,9 @@ from ..palette import role
 from ..widgets import Button, CheckBox, hint
 
 AUTO_CLOSE_KEY = "progress/auto_close"  # shared with the GUIs
-LOG_TAIL = 4  # lines of the log under the bars
-
-
-class LogTail(Widget):
-    """The last lines of the log, each cut to the width: a long line must not push the others out."""
-
-    DEFAULT_CSS = f"LogTail {{ height: {LOG_TAIL}; margin-top: 1; }}"
-
-    def __init__(self, **kw):
-        super().__init__(**kw)
-        self.lines: list[str] = []
-
-    def render(self) -> Text:
-        width = max(self.size.width, 1)
-        out = Text(style=role("muted"))
-        for i, line in enumerate(self.lines[-LOG_TAIL:]):
-            part = Text(line.replace("\n", " "))
-            part.truncate(width, overflow="ellipsis")
-            if i:
-                out.append("\n")
-            out.append_text(part)
-        return out
+LOG_ROWS = 10  # the log under the bars with its frame, at most; a short terminal gives it less
+SHORT = 22     # rows of the screen below which the dialog has no empty lines between its parts
+DIALOG_SHARE = 0.9  # of the screen's height, as every dialog (the app's `.dialog` rule)
 
 
 class LogDialog(ModalScreen):
@@ -87,7 +68,12 @@ class ProgressDialog(ModalScreen):
     helper is busy with another. `root` (kram.tui.root.RootAccess) shows it and is told about Esc while it
     authenticates."""
 
-    BINDINGS = [Binding("escape", "escape", show=False), Binding("l", "log", show=False)]
+    BINDINGS = [
+        Binding("escape", "escape", show=False),
+        Binding("l", "log", show=False),
+        Binding("pageup", "page(-1)", show=False),
+        Binding("pagedown", "page(1)", show=False),
+    ]
 
     def __init__(self, client, request: dict, title: str, done: Callable[[bool, dict], None], ui, root=None):
         super().__init__()
@@ -159,17 +145,41 @@ class ProgressDialog(ModalScreen):
             if shows_rpm(self.request):
                 yield Static(id="rpm-label", classes="bar-label")
                 yield ProgressBar(id="rpm-bar", show_eta=False)
-            yield LogTail(id="log-tail")
+            yield Log(id="log")
             yield CheckBox(_("Close when finished successfully"), self.auto_close, id="auto-close", classes="gap")
             with Horizontal(classes="buttons"):
                 yield Button(_("Close"), id="close", variant="primary")
 
     def on_mount(self) -> None:
-        self.query_one("#log-tail", LogTail).lines = self.lines
+        self.query_one("#log", Log).write_lines(self.lines)
         self._ready = True
         self._paint()
         if self.finished is not None:  # shown only to say why it failed (kram.tui.root)
             self.query_one("#close", Button).focus()
+        else:
+            self.query_one("#log", Log).focus()  # the arrows scroll it while the request runs
+
+    def on_resize(self) -> None:
+        self._fit()
+
+    def _fit(self) -> None:
+        """The log takes what the dialog's other lines leave of its height, `LOG_ROWS` at most; on a screen too short
+        even for a line in its frame it is left to `l`. A log that showed its end still does afterwards."""
+        def fit_now() -> None:
+            if not self.query("#log"):  # closed meanwhile
+                return
+            box, log = self.query_one("#progress-box"), self.query_one("#log", Log)
+            others = sum(w.outer_size.height + w.styles.margin.top + w.styles.margin.bottom
+                         for w in box.children if w is not log and w.display)
+            gap = 0 if box.has_class("-short") else 1  # the log's margin
+            room = int(self.size.height * DIALOG_SHARE) - 2 - others - gap  # 2: the dialog's frame
+            follow = log.is_vertical_scroll_end
+            log.display = room >= 3
+            log.styles.height = max(3, min(LOG_ROWS, room))
+            if follow:
+                self.call_after_refresh(log.scroll_end, animate=False, x_axis=False)
+        self.query_one("#progress-box").set_class(self.size.height < SHORT, "-short")
+        self.call_after_refresh(fit_now)
 
     def _paint(self) -> None:
         if not self._ready:
@@ -196,7 +206,6 @@ class ProgressDialog(ModalScreen):
                     widget.update(total=bar.maximum, progress=min(bar.value, bar.maximum))
                 else:
                     widget.update(total=None)
-        self.query_one("#log-tail", LogTail).refresh()
         close = self.query_one("#close", Button)
         close.display = self.finished is not None  # no button that does nothing while it runs
         box = self.query_one("#progress-box")
@@ -215,6 +224,8 @@ class ProgressDialog(ModalScreen):
         elif self.stage == Stage(_(WAITING)):
             self.stage = Stage(self.title_text)
         self._paint()
+        if self._ready:
+            self._fit()  # the note takes a line, or gives it back
 
     # ---------------------------------------------------------------- keys
 
@@ -225,6 +236,13 @@ class ProgressDialog(ModalScreen):
             self._close_when_done = True
             self.root.stop()
         # else: the helper has the request; nothing stops it (the hint says so)
+
+    def action_page(self, direction: int) -> None:
+        log = self.query_one("#log", Log)
+        if direction < 0:
+            log.scroll_page_up(animate=False)
+        else:
+            log.scroll_page_down(animate=False)
 
     def action_log(self) -> None:
         self._log_dialog = LogDialog(_("Details"), list(self.lines))
@@ -259,7 +277,8 @@ class ProgressDialog(ModalScreen):
         self.lines.append(line)
         if self._log_dialog is not None:
             self._log_dialog.append(line)
-        self._paint()
+        if self._ready:
+            self.query_one("#log", Log).write_line(line)  # follows the end unless the user has scrolled up
 
     def request_done(self, ok: bool) -> None:
         self.finished = ok

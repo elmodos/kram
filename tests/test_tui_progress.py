@@ -19,7 +19,7 @@ from kram.core.settings import store as settings  # noqa: E402
 from kram.tui import root  # noqa: E402
 from kram.tui import window as window_module  # noqa: E402
 from kram.tui.app import KramApp  # noqa: E402
-from kram.tui.dialogs.progress import AUTO_CLOSE_KEY, LogDialog, LogTail, ProgressDialog  # noqa: E402
+from kram.tui.dialogs.progress import AUTO_CLOSE_KEY, LogDialog, ProgressDialog  # noqa: E402
 from kram.tui.dialogs.question import QuestionDialog  # noqa: E402
 from kram.tui.widgets import Button, CheckBox  # noqa: E402
 
@@ -63,8 +63,14 @@ def bar(dialog, name: str) -> ProgressBar:
     return dialog.query_one(f"#{name}-bar", ProgressBar)
 
 
-def tail(dialog) -> str:
-    return dialog.query_one(LogTail).render().plain
+def log_of(dialog) -> Log:
+    return dialog.query_one("#log", Log)
+
+
+def shown(dialog) -> str:
+    """The log's lines in sight."""
+    log = log_of(dialog)
+    return "\n".join(log.render_line(y).text.rstrip() for y in range(log.scrollable_content_region.height))
 
 
 @pytest.mark.feature(Feature.DIALOG_PROGRESS, front="tui")
@@ -88,7 +94,7 @@ def test_the_dialog_follows_the_helper_and_stays_until_it_is_done(monkeypatch):
         assert dialog.rpm[1] == "Package 1 of 2"
         await pilot.pause()
         assert bar(dialog, "download").size.width > 60  # as wide as the dialog, not Textual's 32 cells
-        assert "Installing a-1-1.noarch" in tail(dialog)
+        assert "Installing a-1-1.noarch" in shown(dialog)
         # the transaction runs: Esc does nothing, and the hint says so
         assert "not while it runs" in str(dialog.query_one("#progress-box").border_subtitle)
         dialog.action_escape()
@@ -128,23 +134,64 @@ def test_a_refresh_has_no_package_bar_and_a_failure_stays(monkeypatch):
 def test_the_log_under_the_bars_and_the_whole_log_with_its_times(monkeypatch):
     async def test(app, pilot):
         dialog, client, _finished = await show(app, pilot, {"op": "refresh"}, "Refreshing metadata")
-        for i in range(8):
+        for i in range(30):
             client.event.emit({"event": "log", "text": f"line {i} " + "x" * 200})
         await pilot.pause()
-        shown = tail(dialog).splitlines()
-        assert len(shown) == 4 and shown[0].startswith(dialog.lines[4][:20]) and "line 7" in shown[-1]
-        assert all(len(line) <= dialog.query_one(LogTail).size.width for line in shown)  # cut, not wrapped
+        await pilot.pause()
+        log = log_of(dialog)
+        assert log.has_focus and log.size.height == 8  # in its frame, the arrows' while the request runs
+        assert log.styles.border_top[0]
+        assert "line 29" in shown(dialog) and "line 0 " not in shown(dialog)  # it follows the end
         assert dialog.lines[0][2] == ":" and dialog.lines[0][10:].startswith("line 0")  # "12:00:05  line 0 …"
+        dialog.action_page(-1)  # PgUp
+        await pilot.pause()
+        assert "line 29" not in shown(dialog)
+        top = log.scroll_offset.y
+        client.event.emit({"event": "log", "text": "later"})
+        await pilot.pause()
+        assert log.scroll_offset.y == top  # scrolled up: new lines don't pull it down
+        dialog.action_page(1)
+        dialog.action_page(1)
+        await pilot.pause()
+        client.event.emit({"event": "log", "text": "last"})
+        await pilot.pause()
+        assert "last" in shown(dialog)  # back at the end: it follows again
+        await pilot.resize_terminal(80, 18)
+        await pilot.pause(0.1)
+        assert log_of(dialog).size.height < 8 and "last" in shown(dialog)
+        close = dialog.query_one("#close", Button)
+        assert dialog.query_one(CheckBox).region.bottom <= dialog.query_one("#progress-box").region.bottom
+        assert close.parent.region.bottom <= dialog.query_one("#progress-box").region.bottom
+        await pilot.resize_terminal(40, 12)  # the smallest
+        await pilot.pause(0.1)
+        frame = dialog.query_one("#progress-box").region
+        assert close.parent.region.bottom < frame.bottom and dialog.query_one(CheckBox).region.bottom < frame.bottom
+        await pilot.resize_terminal(*WIDE)
+        await pilot.pause(0.1)
+        assert log.display and log.size.height == 8
         dialog.action_log()  # l
         await pilot.pause()
         log_dialog = app.screen
-        assert isinstance(log_dialog, LogDialog) and log_dialog.query_one(Log).line_count == 8
+        assert isinstance(log_dialog, LogDialog) and log_dialog.query_one(Log).line_count == 32
         client.event.emit({"event": "log", "text": "one more"})  # it follows while open
         await pilot.pause()
-        assert log_dialog.query_one(Log).line_count == 9
+        assert log_dialog.query_one(Log).line_count == 33
         log_dialog.action_close()  # Esc
         await pilot.pause()
         assert app.screen is dialog
+    run(monkeypatch, test)
+
+
+def test_a_screen_with_no_room_for_the_log_leaves_it_to_l(monkeypatch):
+    async def test(app, pilot):
+        dialog, _client, _finished = await show(app, pilot, {"op": "transaction"})  # two bars
+        await pilot.resize_terminal(40, 12)
+        await pilot.pause(0.1)
+        assert not log_of(dialog).display
+        assert dialog.query_one(CheckBox).region.bottom < dialog.query_one("#progress-box").region.bottom
+        await pilot.resize_terminal(*WIDE)
+        await pilot.pause(0.1)
+        assert log_of(dialog).display and log_of(dialog).size.height == 8
     run(monkeypatch, test)
 
 
