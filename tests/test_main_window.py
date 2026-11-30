@@ -1,5 +1,6 @@
 """Regressions of the main window and the progress dialog that show only on screen. No catalog is loaded."""
 import os
+import time
 from types import SimpleNamespace
 from urllib.parse import urlsplit
 
@@ -14,6 +15,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtWidgets import QApplication, QDialog, QMessageBox
 
+from kram.app.browser import Wait
 from kram.app.marking import group_menu
 from kram.core import net
 from kram.core.marks import Action, Mark, MarkSet
@@ -893,3 +895,30 @@ def test_the_upgrade_entries_menus_mark_what_they_list(window):
     assert marked_after("status:security", "Mark Critical and Important Security Upgrades") == {"kernel"}
     assert marked_after("status:bugfix", "Mark Bug Fix Upgrades") == {"mesa"}
     assert not any(t.startswith("Mark") for t in labels("status:installed")[1])
+
+
+@pytest.mark.feature(Feature.WINDOW_BUSY_DIALOG, front="qt")
+@pytest.mark.feature(Feature.WINDOW_BUSY_DIALOG_QUIT, front="qt")
+@pytest.mark.feature(Feature.WINDOW_BUSY_DIALOG_RESOLVING, front="qt")
+def test_the_wait_dialog_goes_over_the_top_dialog_and_cannot_be_closed(window, app):
+    window.show()
+    below = QDialog(window)
+    below.setModal(True)
+    below.show()
+    started = []
+    window.show_wait(Wait("Resolving dependencies…"), lambda: started.append(1))
+    dlg = window._wait_dialog
+    assert dlg.parentWidget() is below and dlg.isModal() and dlg.isVisible()
+    assert dlg.buttons.isHidden() and not started  # the work starts once the dialog is drawn
+    deadline = time.monotonic() + 2
+    while not started and time.monotonic() < deadline:
+        app.processEvents()
+    assert started == [1]
+    dlg.reject()  # Esc
+    assert dlg.isVisible()
+    window.show_wait(Wait("Waiting…", can_quit=True))
+    assert window._wait_dialog is dlg and not dlg.buttons.isHidden() and dlg.label.text() == "Waiting…"
+    window.hide_wait()
+    assert not dlg.isVisible() and window._wait_dialog is None
+    below.close()
+    window.hide()

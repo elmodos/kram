@@ -253,6 +253,7 @@ def test_esc_while_waiting_stops_the_request(monkeypatch, pkexec):
         await until(pilot, lambda: progress_dialog(app) is not None)
         progress_dialog(app).action_escape()
         await until(pilot, lambda: progress_dialog(app) is None)
+        await until(pilot, lambda: len(app.screen_stack) == 1)  # past the reload's wait screen
         assert not app.main.browser.busy() and len(app.screen_stack) == 1
     run(monkeypatch, test)
 

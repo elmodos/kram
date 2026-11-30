@@ -204,6 +204,10 @@ on the status cell does what `space` does; a right click opens the context menu.
 list until it is there. A held dnf lock shows "Another package manager is running: waiting" with `Esc` to quit
 (the `on_wait` of `Catalog.load`).
 
+7.1.2 While the catalog loads, also on a reload, and while dependencies are resolved, a modal wait screen is over
+whatever is on top (`WINDOW_BUSY_DIALOG`, `Browser.show_wait`): the text and a busy indicator, which no key closes.
+While a held dnf lock is waited for it has `< Quit >`, and `Esc` and `q` quit (`WINDOW_BUSY_DIALOG_QUIT`).
+
 ### 7.2 Sidebar (`SIDEBAR_*`)
 
 7.2.1 Views: Status, Origin, Groups, Environments, Search results, Custom filters (`kram/app/sidebar.py` `VIEWS`).

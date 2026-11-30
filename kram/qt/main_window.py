@@ -4,7 +4,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from PySide6 import __version__ as pyside_version
-from PySide6.QtCore import QSettings, QStandardPaths, Qt, qVersion
+from PySide6.QtCore import QSettings, QStandardPaths, Qt, QTimer, qVersion
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
@@ -14,11 +14,12 @@ from PySide6.QtWidgets import (
     QToolButton,
     QWidget,
 )
+from shiboken6 import isValid
 
 from .. import HOMEPAGE, __version__
 from ..app import preferences
 from ..app.actions import ActionState, DynamicItem, table_menu
-from ..app.browser import Browser, ReposChoice, rpm_path
+from ..app.browser import Browser, ReposChoice, Wait, rpm_path
 from ..app.custom_filters import CustomFilters
 from ..app.details import DETAILS_TAB_KEY
 from ..app.doc import Doc
@@ -51,11 +52,15 @@ from .sidebar import Sidebar
 from .status_bar import MainStatusBar
 from .toolbar import MainToolBar
 from .upgrade_dialog import UpgradeDialog
+from .wait_dialog import WaitDialog
 
 
 def _order(descending: bool) -> Qt.SortOrder:
     return Qt.SortOrder.DescendingOrder if descending else Qt.SortOrder.AscendingOrder
 
+
+
+WAIT_PAINT_MS = 100   # from showing the wait dialog to work that keeps the interface from drawing
 
 
 def toolkit_versions() -> str:
@@ -86,6 +91,8 @@ class MainWindow(QMainWindow):
         b.refreshed.connect(self.releases.check)
         self._upgrade_dialog: UpgradeDialog | None = None
         self._history_dialog: HistoryDialog | None = None
+        self._wait: Wait | None = None  # what the wait dialog says, None: nothing is waited for
+        self._wait_dialog: WaitDialog | None = None
         self.search = SearchBar(self, b.search)
 
         self._build_central()
@@ -258,6 +265,7 @@ class MainWindow(QMainWindow):
         if not (answer and answer[0]):
             event.ignore()
             return
+        self.hide_wait()
         self._save_settings()
         self.browser.shutdown()
         super().closeEvent(event)
@@ -335,6 +343,39 @@ class MainWindow(QMainWindow):
 
     def set_apply_enabled(self, on: bool) -> None:
         self.acts.apply.setEnabled(on)
+
+    # ---------------------------------------------------------------- BrowserView: the wait dialog
+
+    def show_wait(self, wait: Wait, shown: Callable[[], None] | None = None) -> None:
+        self._wait = wait
+        if not self.isVisible():  # the first load starts before the window is up: showEvent shows it
+            if shown is not None:
+                shown()
+            return
+        self._show_wait_dialog()
+        if shown is not None:
+            QTimer.singleShot(WAIT_PAINT_MS, self, shown)
+
+    def _show_wait_dialog(self) -> None:
+        if self._wait is None:
+            return
+        if self._wait_dialog is None or not isValid(self._wait_dialog):
+            self._wait_dialog = WaitDialog(QApplication.activeModalWidget() or self)
+            self._wait_dialog.quitRequested.connect(self.close)
+        self._wait_dialog.set_wait(self._wait)
+        self._wait_dialog.show()
+
+    def hide_wait(self) -> None:
+        self._wait = None
+        dlg, self._wait_dialog = self._wait_dialog, None
+        if dlg is not None and isValid(dlg):
+            dlg.hide()
+            dlg.deleteLater()
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        if self._wait is not None and self._wait_dialog is None:
+            QTimer.singleShot(0, self, self._show_wait_dialog)
 
     # ---------------------------------------------------------------- BrowserView: dialogs
 

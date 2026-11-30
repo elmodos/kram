@@ -139,6 +139,9 @@ class Feature(Enum):
     SYSTEM_THEME_FOLLOWS_DESKTOP = "system_theme_follows_desktop"
     SYSTEM_WEB_LINKS = "system_web_links"
     TRANSLATIONS_CATALOGS = "translations_catalogs"
+    WINDOW_BUSY_DIALOG = "window_busy_dialog"
+    WINDOW_BUSY_DIALOG_QUIT = "window_busy_dialog_quit"
+    WINDOW_BUSY_DIALOG_RESOLVING = "window_busy_dialog_resolving"
     WINDOW_CLOSE_PENDING = "window_close_pending"
     WINDOW_FRACTIONAL_SCALE = "window_fractional_scale"
     WINDOW_HEADER_BUTTONS = "window_header_buttons"
@@ -276,6 +279,9 @@ DESCRIPTIONS: dict[Feature, str] = {
     Feature.SYSTEM_THEME_FOLLOWS_DESKTOP: 'Light and dark follow the desktop, in GNOME sessions',
     Feature.SYSTEM_WEB_LINKS: 'Web links open in the browser; only web addresses are followed',
     Feature.TRANSLATIONS_CATALOGS: 'Every string is translated in the 12 catalogs',
+    Feature.WINDOW_BUSY_DIALOG: 'A modal dialog over the window while the package catalog loads',
+    Feature.WINDOW_BUSY_DIALOG_QUIT: 'That dialog offers Quit while another package manager holds the lock',
+    Feature.WINDOW_BUSY_DIALOG_RESOLVING: 'The same dialog while dependencies are resolved',
     Feature.WINDOW_CLOSE_PENDING: 'Closing the window asks about what is still running or pending',
     Feature.WINDOW_FRACTIONAL_SCALE: 'Sharp at 125 % and 150 %',
     Feature.WINDOW_HEADER_BUTTONS: 'Header: Reload, Apply, Mark upgrades, COPR, Repositories',

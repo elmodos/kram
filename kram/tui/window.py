@@ -61,7 +61,7 @@ from ..app.actions import (
     mark_upgrades_menu,
     package_menu_items,
 )
-from ..app.browser import STATUS_MESSAGE_MS, UPGRADE_KINDS, Browser, ReposChoice
+from ..app.browser import STATUS_MESSAGE_MS, UPGRADE_KINDS, Browser, ReposChoice, Wait
 from ..app.custom_filters import CustomFilters
 from ..app.details import DETAILS_TAB_KEY
 from ..app.doc import Doc, para
@@ -91,6 +91,7 @@ from .dialogs.mirrors import MirrorsDialog
 from .dialogs.progress import ProgressDialog
 from .dialogs.repos import ReposDialog
 from .dialogs.upgrade import UpgradeDialog, UpgradeState
+from .dialogs.wait import WaitDialog
 from .menu import menu_title, open_table_menu
 from .package_list import Columns, PackageTable, column_label
 from .palette import role
@@ -163,6 +164,7 @@ class MainWindow:
         self.list.on_selection = b.update_actions
         self.list.show_sort(b.packages.sort_column)  # the sort the list starts with
         self.waiting_for_lock = False
+        self._wait_dialog: WaitDialog | None = None
         self.defs: dict[str, ActionDef] = {d.id: d for d in action_defs()}
         self.actions: ActionState | None = None  # from Browser.update_actions; None until it first says
         self.reload_enabled = self.apply_enabled = False
@@ -314,6 +316,22 @@ class MainWindow:
     def apply_actions(self, state: ActionState, catalog: bool, busy: bool) -> None:
         self.actions = state  # the menus (§7.7) and the keys (§6.5) read it when used
         self.app.refresh_bindings()  # the footer shows Apply and Mark All Upgrades only while they are on
+
+    # ---------------------------------------------------------------- BrowserView: the wait dialog
+
+    def show_wait(self, wait: Wait, shown: Callable[[], None] | None = None) -> None:
+        if self._wait_dialog is None:
+            self._wait_dialog = WaitDialog(wait)
+            self.app.push_screen(self._wait_dialog)
+        else:
+            self._wait_dialog.set_wait(wait)
+        if shown is not None:
+            self._wait_dialog.when_shown(shown)
+
+    def hide_wait(self) -> None:
+        dialog, self._wait_dialog = self._wait_dialog, None
+        if dialog is not None:
+            dialog.close()
 
     def set_reload_enabled(self, on: bool) -> None:
         self.reload_enabled = on

@@ -12,7 +12,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 from .. import HOMEPAGE, __version__
 from ..app import preferences
 from ..app.actions import ActionState, DynamicItem
-from ..app.browser import Browser, ReposChoice, rpm_path
+from ..app.browser import Browser, ReposChoice, Wait, rpm_path
 from ..app.custom_filters import CustomFilters
 from ..app.details import DETAILS_TAB_KEY
 from ..app.doc import Doc
@@ -40,6 +40,7 @@ from .dialogs.notifier import NotifierDialog
 from .dialogs.progress import ProgressDialog
 from .dialogs.repos import ReposDialog
 from .dialogs.upgrade import UpgradeDialog
+from .dialogs.wait import WaitDialog
 from .doc_view import DocView, release_notes
 from .loop import GtkScheduler, post
 from .package_list import PackageListView
@@ -70,6 +71,7 @@ def header_icon(key: str) -> str:
 WINDOW_KEY = "gtk/window"             # {"width", "height", "maximized"}
 PANES_KEY = "gtk/panes"               # {"sidebar", "details"}: the two dividers' positions
 COLUMNS_KEY = "gtk/columns"           # the package list's {"order", "widths", "hidden"}
+WAIT_PAINT_MS = 100   # from showing the wait dialog to work that keeps the interface from drawing
 # the actions whose dialogs the GTK front end does not have yet (phase 2, §7.4 steps 4–5); not translated yet
 
 
@@ -86,6 +88,7 @@ class MainWindow(Adw.ApplicationWindow):
         self._restore_size()
         self._closing = False
         self._history: HistoryWindow | None = None
+        self._wait_dialog: WaitDialog | None = None
         self.status = StatusBar(lambda: self.browser.open_repos())
         self.ui = GtkUi(self, self.status.message)
         self.details = DetailsView(self.ui)
@@ -302,6 +305,7 @@ class MainWindow(Adw.ApplicationWindow):
         def answered(ok: bool) -> None:
             if ok:
                 self._closing = True
+                self.hide_wait()
                 self._save_settings()
                 self.browser.shutdown()
                 if self._history is not None:  # hidden, it would keep the application running
@@ -392,6 +396,27 @@ class MainWindow(Adw.ApplicationWindow):
 
     def set_apply_enabled(self, on: bool) -> None:
         self.acts.by_id["apply"].set_enabled(on)
+
+    # ---------------------------------------------------------------- BrowserView: the wait dialog
+
+    def show_wait(self, wait: Wait, shown: Callable[[], None] | None = None) -> None:
+        if self._wait_dialog is None:
+            self._wait_dialog = WaitDialog(self.close)
+            self._wait_dialog.set_wait(wait)
+            self._wait_dialog.present(self)  # libadwaita stacks it over a dialog that is open
+        else:
+            self._wait_dialog.set_wait(wait)
+        if shown is None:
+            return
+        if not self.get_mapped():
+            shown()
+            return
+        GLib.timeout_add(WAIT_PAINT_MS, lambda: shown() or GLib.SOURCE_REMOVE)
+
+    def hide_wait(self) -> None:
+        dialog, self._wait_dialog = self._wait_dialog, None
+        if dialog is not None:
+            dialog.force_close()
 
     # ---------------------------------------------------------------- BrowserView: dialogs
 

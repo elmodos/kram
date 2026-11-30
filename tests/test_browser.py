@@ -66,6 +66,14 @@ class View:
     def set_status(self, text):
         self.status = text
 
+    def show_wait(self, wait, shown=None):
+        self.calls.append(("wait", wait.title, wait.can_quit))
+        if shown is not None:
+            shown()
+
+    def hide_wait(self):
+        self.calls.append(("wait_over",))
+
     def status_text(self):
         return self.status
 
@@ -341,3 +349,27 @@ def test_status_counts_follow_the_marks():
     b.marker.mark([ROWS[0]], Action.INSTALL)
     counts = views(view, "show_counts")[-1]
     assert counts[2:5] == (2, 1, 0)
+
+
+def test_the_wait_dialog_is_up_while_dependencies_resolve_and_gone_before_the_review():
+    b, view, _ui, jobs = browser()
+    b.packages.marks.set(ROWS[0], Action.INSTALL)
+    b.apply()
+    assert view.calls[-1] == ("wait", "Resolving dependencies…", False)
+    jobs.run(TransactionPreview([], [], 0, 0))
+    names = [c[0] for c in view.calls]
+    assert names.index("wait_over") < names.index("review")
+
+
+def test_the_wait_dialog_stays_until_the_last_load_and_offers_to_quit_while_the_lock_is_held():
+    b, view, ui, jobs = browser()
+    b.reload()
+    b.reload()
+    assert views(view, "wait") == [("wait", "Loading the package catalog…", False)] * 2
+    b._waiting_for_lock()
+    assert views(view, "wait")[-1] == ("wait", "Waiting for another package manager to finish…", True)
+    assert not b.busy()  # Kram can still be quit
+    jobs.run(error=OSError("boom"))
+    assert views(view, "wait_over") == []
+    jobs.run(error=OSError("boom"))
+    assert views(view, "wait_over") == [("wait_over",)] and ui.kinds()[-1] == "error"

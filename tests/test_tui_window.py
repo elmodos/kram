@@ -16,7 +16,7 @@ from tui_kit import InlineWorker, ManualClock  # noqa: E402
 
 from kram import __version__  # noqa: E402
 from kram.app import preferences, release_watch  # noqa: E402
-from kram.app.browser import Browser  # noqa: E402
+from kram.app.browser import Browser, Wait  # noqa: E402
 from kram.app.columns import COL_ADVISORY, COL_DOWNLOAD, COL_NAME, COL_REASON, COL_SIZE, COL_SUMMARY  # noqa: E402
 from kram.app.parity import Feature  # noqa: E402
 from kram.core.marks import Action  # noqa: E402
@@ -33,6 +33,7 @@ from kram.core.search import Mode  # noqa: E402
 from kram.tui import loop  # noqa: E402
 from kram.tui import window as window_module  # noqa: E402
 from kram.tui.app import KramApp  # noqa: E402
+from kram.tui.dialogs.wait import WaitDialog  # noqa: E402
 from kram.tui.package_list import Columns, name_lengths, name_width  # noqa: E402
 from kram.tui.palette import role  # noqa: E402
 from kram.tui.widgets import ChoiceList  # noqa: E402
@@ -615,4 +616,39 @@ def test_nothing_is_drawn_black_on_the_terminals_own_colours(monkeypatch):
         words = "".join(s.text for s in _drawn(app.query_one(KeyFooter)))
         assert "Sidebar" in words or "Groups" in words or "Search" in words
 
+    run(test)
+
+
+# ---------------------------------------------------------------- the wait screen
+
+@pytest.mark.feature(Feature.WINDOW_BUSY_DIALOG, front="tui")
+@pytest.mark.feature(Feature.WINDOW_BUSY_DIALOG_QUIT, front="tui")
+@pytest.mark.feature(Feature.WINDOW_BUSY_DIALOG_RESOLVING, front="tui")
+def test_the_wait_screen_cannot_be_closed_and_what_it_starts_answers_to_the_app(monkeypatch):
+    from test_tui_root import until
+    from textual.screen import ModalScreen
+
+    from kram.tui.dialogs import wait
+    monkeypatch.setattr(wait, "PAINT_SECONDS", 0.05)  # the real path, through the app's timer
+
+    async def test(app, pilot):
+        window, results = app.main, []
+
+        def started() -> None:
+            window.hide_wait()
+            app.push_screen(ModalScreen(), results.append)
+        window.show_wait(Wait("Resolving dependencies…"))
+        await pilot.pause()
+        dialog = app.screen
+        assert isinstance(dialog, WaitDialog) and not dialog.query_one(".buttons").display
+        dialog.action_quit_kram()  # Esc: nothing, this wait cannot be quit
+        await pilot.pause()
+        assert app.screen is dialog
+        window.show_wait(Wait("Waiting…", can_quit=True))
+        assert dialog.query_one(".buttons").display
+        window.show_wait(Wait("Resolving dependencies…"), started)
+        await until(pilot, lambda: type(app.screen) is ModalScreen)
+        app.screen.dismiss("answer")
+        await until(pilot, lambda: results == ["answer"])  # not lost with the closed wait screen
+        assert len(app.screen_stack) == 1
     run(test)

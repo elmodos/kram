@@ -74,6 +74,14 @@ class ReposChoice:
     changes: dict | None = None
 
 
+@dataclass(frozen=True)
+class Wait:
+    """What the modal wait dialog says while Kram works and the window cannot be used. `can_quit`: the wait may take
+    long (another package manager holds the lock), so the dialog offers to quit."""
+    title: str
+    can_quit: bool = False
+
+
 class BrowserView(Protocol):
     """What `Browser` needs from the window."""
 
@@ -117,6 +125,17 @@ class BrowserView(Protocol):
     def set_reload_enabled(self, on: bool) -> None: ...
 
     def set_apply_enabled(self, on: bool) -> None: ...
+
+    # the wait dialog
+    def show_wait(self, wait: Wait, shown: Callable[[], None] | None = None) -> None:
+        """Show the modal wait dialog over whatever is on top, or change what it says; nothing but `hide_wait` and its
+        Quit button closes it. `shown()` once it is drawn: work that keeps the interface from drawing (libdnf5 holds
+        the GIL while it resolves) starts from it."""
+        ...
+
+    def hide_wait(self) -> None:
+        """Close the wait dialog, if it is there; before any other dialog of the same flow is shown."""
+        ...
 
     # dialogs that are flows of their own
     def review_changes(self, preview: TransactionPreview, request: dict, basearch: str,
@@ -176,6 +195,7 @@ class Browser:
         # True from the start of a resolve until its preview arrives: the helper is idle then, but the apply flow
         # is not done, and a second apply or refresh started meanwhile would run the same request twice
         self._reviewing = False
+        self._loads = 0  # catalog loads submitted and not finished: the wait dialog stays until the last one
         self._restore_filter = ("status", "status:all")
         self.custom_filters = None  # set by the window: queries(), resolve_missing(done), menu_items(entry)
         self.catalog_loaded = Signal()
@@ -255,14 +275,26 @@ class Browser:
         if self.snapshot is None:
             self.view.set_empty(empty_list.loading())
         queries = self.custom_filters.queries() if self.custom_filters is not None else set()
+        self._loads += 1
+        self.view.show_wait(Wait(_("Loading the package catalog…")))
         self.dnf.submit(lambda: self.catalog.load(queries, self._waiting_for_lock, self.dnf.cancelled),
                         self._on_loaded, self._on_error)
 
     def _waiting_for_lock(self) -> None:
         """On the worker thread: another package manager holds the system repo lock, the load waits for it."""
-        self._post(lambda: self.view.set_status(_("Waiting for another package manager to finish…")))
+        def show() -> None:
+            text = _("Waiting for another package manager to finish…")
+            self.view.set_status(text)
+            self.view.show_wait(Wait(text, can_quit=True))
+        self._post(show)
+
+    def _load_ended(self) -> None:
+        self._loads = max(0, self._loads - 1)
+        if not self._loads:
+            self.view.hide_wait()
 
     def _on_loaded(self, snap: CatalogSnapshot) -> None:
+        self._load_ended()  # first: what follows may show dialogs of its own
         keep = self.view.current_key()
         self.snapshot = snap
         self.view.set_reload_enabled(True)
@@ -292,6 +324,8 @@ class Browser:
     def _on_error(self, e: BaseException) -> None:
         if isinstance(e, Cancelled):  # the window is closing: nothing to report
             return
+        self._load_ended()
+        self.update_actions()  # with the wait dialog gone
         self.view.set_reload_enabled(True)
         self.view.show_error(e)
         if self.snapshot is None:
@@ -659,11 +693,16 @@ class Browser:
         self._reviewing = True
         self.update_actions()
         self.view.set_status(_("Resolving dependencies…"))
-        self.dnf.submit(lambda: self.catalog.resolve(request),
-                        lambda p: self._on_preview(p, request, marked, keys=keys),
-                        self._on_review_failed)
+        self._resolve_waiting(lambda: self.catalog.resolve(request),
+                              lambda p: self._on_preview(p, request, marked, keys=keys),
+                              self._on_review_failed)
+
+    def _resolve_waiting(self, job: Callable, done: Callable, failed: Callable) -> None:
+        """A job of the dnf thread that resolves dependencies, behind the wait dialog."""
+        self.view.show_wait(Wait(_("Resolving dependencies…")), lambda: self.dnf.submit(job, done, failed))
 
     def _on_review_failed(self, e: BaseException) -> None:
+        self.view.hide_wait()
         self._reviewing = False
         self.update_status()
         self.update_actions()
@@ -673,6 +712,7 @@ class Browser:
                     can_skip: bool | None = None, keys: frozenset = frozenset()) -> None:
         """`can_skip` (an undo that cannot be done whole): whether leaving out what is unavailable would work; None
         until that has been tried."""
+        self.view.hide_wait()
         self._reviewing = False
         self.update_status()
         self.update_actions()
@@ -682,9 +722,9 @@ class Browser:
             partial = {**request, "skip_unavailable": True}
             self._reviewing = True
             self.update_actions()
-            self.dnf.submit(lambda: self.catalog.resolve(partial, sizes=False).ok,
-                            lambda ok: self._on_preview(preview, request, marked, ok, keys),
-                            lambda _e: self._on_preview(preview, request, marked, False, keys))
+            self._resolve_waiting(lambda: self.catalog.resolve(partial, sizes=False).ok,
+                                  lambda ok: self._on_preview(preview, request, marked, ok, keys),
+                                  lambda _e: self._on_preview(preview, request, marked, False, keys))
             return
         if not preview.ok:
             if marked and not request.get("revert"):
@@ -722,6 +762,7 @@ class Browser:
         self.update_actions()
 
         def found(conflicting: list[tuple[str, str]]) -> None:
+            self.view.hide_wait()
             self._reviewing = False
             self.update_status()
             self.update_actions()
@@ -755,11 +796,12 @@ class Browser:
             self.ui.ask(question, answered)
 
         def failed(_e: BaseException) -> None:
+            self.view.hide_wait()
             self._reviewing = False
             self.update_status()
             self.update_actions()
             self._cannot_apply(preview, request, True, None)
-        self.dnf.submit(lambda: self.catalog.conflict_removals(request), found, failed)
+        self._resolve_waiting(lambda: self.catalog.conflict_removals(request), found, failed)
 
     def _removes_front_end(self, request: dict) -> bool:
         package = self.front_package

@@ -1158,3 +1158,37 @@ def test_the_repositories_table_shows_which_mirror_each_repository_uses(tmp_path
     texts = [w.get_text() for w in _walk(dlg.table) if isinstance(w, Gtk.Label)]
     assert "mirror.karneval.cz" in texts and "Automatic" in texts
     win.destroy()
+
+
+@pytest.mark.feature(Feature.WINDOW_BUSY_DIALOG, front="gtk")
+@pytest.mark.feature(Feature.WINDOW_BUSY_DIALOG_QUIT, front="gtk")
+@pytest.mark.feature(Feature.WINDOW_BUSY_DIALOG_RESOLVING, front="gtk")
+def test_the_wait_dialog_cannot_be_closed_and_offers_quit_only_for_the_lock(monkeypatch):
+    import kram.gtk.window as window_module
+    from kram.app.browser import Browser, Wait
+    snap = CatalogSnapshot(rows(3), 1, 0, 0.1)
+    catalog = SimpleNamespace(load=lambda *a, **k: snap, blocked_upgrades=lambda: {},
+                              details=lambda key: (_ for _ in ()).throw(LookupError(key)))
+    monkeypatch.setattr(window_module, "Browser",
+                        lambda view, ui, scheduler, details, post, **kw: Browser(view, ui, scheduler, details, post,
+                                                                                 catalog=catalog, **kw))
+    from kram.gtk.app import KramApplication
+    app = KramApplication()
+    app.register(None)
+    win = window_module.MainWindow(app)
+    win.present()
+    spin(lambda: win.browser.snapshot is not None and win.get_visible_dialog() is None, 5)
+    assert win.get_visible_dialog() is None  # gone once the catalog is there
+    started = []
+    win.show_wait(Wait("Resolving dependencies…"), lambda: started.append(1))
+    dlg = win._wait_dialog
+    spin(lambda: bool(started), 3)
+    assert started == [1] and win.get_visible_dialog() is dlg
+    assert not dlg.get_can_close() and not dlg.quit_button.get_visible()
+    win.show_wait(Wait("Waiting…", can_quit=True))
+    assert win._wait_dialog is dlg and dlg.quit_button.get_visible() and dlg.label.get_text() == "Waiting…"
+    win.hide_wait()
+    spin(lambda: win.get_visible_dialog() is None, 3)
+    assert win.get_visible_dialog() is None
+    win.close()
+    spin(seconds=0.3)

@@ -23,6 +23,9 @@ def _tui_made_up_catalog(request, monkeypatch):
         except ImportError:
             return
         from test_tui_window import snapshot, use_catalog
+
+        from kram.tui.dialogs import wait
+        monkeypatch.setattr(wait, "PAINT_SECONDS", 0)  # nothing here keeps the screen from drawing
         use_catalog(monkeypatch, snapshot(40))
 
 
