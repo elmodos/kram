@@ -24,7 +24,7 @@ from kram.tui.palette import Palette, Roles
 
 SNAPSHOTS = Path(__file__).parent / "snapshots" / "tui"
 UPDATE = os.environ.get("KRAM_UPDATE_SNAPSHOTS") == "1"
-SCHEMES = ("kram-terminal", "kram-turbo", "kram-console", "kram-ayu-dark", "kram-ayu-light")
+SCHEMES = tuple(theme.name for theme in palette.THEMES)
 
 
 # ---------------------------------------------------------------- the roles of a scheme

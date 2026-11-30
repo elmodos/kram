@@ -1,0 +1,28 @@
+text:
+| S  Package ↑      Installed        Latest           Repository        Size Summary                 |
+| ■  bash           1.0-1            1.0-1            fedora          2.0 kB The bash package        |
+| ↑  vim-enhanced   1.0-1            2.0-1            fedora          2.0 kB The vim-enhanced package|
+| +  zsh                             1.0-1            fedora          2.0 kB The zsh package         |
+| -  htop           1.0-1            1.0-1            fedora          2.0 kB The htop package        |
+| □  tree                            1.0-1            fedora          2.0 kB The tree package        |
+styles:
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|bcdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|efgeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeehhhhhhhhhhhhhhhheeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|efgeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|ijkiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii|
+|lmmlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll|
+legend:
+a: header
+b: cursor
+c: Style(color=Color('#73700d', ColorType.TRUECOLOR, triplet=ColorTriplet(red=115, green=112, blue=13)), bgcolor=Color('#ebdbb2', ColorType.TRUECOLOR, triplet=ColorTriplet(red=235, green=219, blue=178)), bold=True)
+d: Style(color=Color('#64604f', ColorType.TRUECOLOR, triplet=ColorTriplet(red=100, green=96, blue=79)), bgcolor=Color('#ebdbb2', ColorType.TRUECOLOR, triplet=ColorTriplet(red=235, green=219, blue=178)), bold=True)
+e: tint-marked
+f: Style(color=Color('#946110', ColorType.TRUECOLOR, triplet=ColorTriplet(red=148, green=97, blue=16)), bgcolor=Color('#dcc590', ColorType.TRUECOLOR, triplet=ColorTriplet(red=220, green=197, blue=144)), bold=True)
+g: Style(color=Color('#64604f', ColorType.TRUECOLOR, triplet=ColorTriplet(red=100, green=96, blue=79)), bgcolor=Color('#dcc590', ColorType.TRUECOLOR, triplet=ColorTriplet(red=220, green=197, blue=144)))
+h: Style(bgcolor=Color('#dcc590', ColorType.TRUECOLOR, triplet=ColorTriplet(red=220, green=197, blue=144)), bold=True)
+i: tint-danger
+j: Style(color=Color('#9c0006', ColorType.TRUECOLOR, triplet=ColorTriplet(red=156, green=0, blue=6)), bgcolor=Color('#dea88d', ColorType.TRUECOLOR, triplet=ColorTriplet(red=222, green=168, blue=141)), bold=True)
+k: Style(color=Color('#64604f', ColorType.TRUECOLOR, triplet=ColorTriplet(red=100, green=96, blue=79)), bgcolor=Color('#dea88d', ColorType.TRUECOLOR, triplet=ColorTriplet(red=222, green=168, blue=141)))
+l: plain
+m: muted

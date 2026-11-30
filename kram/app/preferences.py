@@ -92,6 +92,16 @@ def _tui_prefs() -> tuple[Pref, ...]:
             # high colour, by the palette's own name
             ("kram-ayu-dark", "Ayu dark"),
             ("kram-ayu-light", "Ayu light"),
+            ("kram-catppuccin-mocha", "Catppuccin Mocha"),
+            ("kram-catppuccin-latte", "Catppuccin Latte"),
+            ("kram-dracula", "Dracula"),
+            ("kram-gruvbox-dark", "Gruvbox dark"),
+            ("kram-gruvbox-light", "Gruvbox light"),
+            ("kram-monokai", "Monokai"),
+            ("kram-rose-pine", "Rosé Pine"),
+            ("kram-rose-pine-dawn", "Rosé Pine Dawn"),
+            ("kram-tango-dark", "Tango dark"),
+            ("kram-tango-light", "Tango light"),
         )),
         Pref(TUI_CENTRE_SCROLLING, "bool", True, _("Centre the cursor when scrolling"), toolkits=TUI),
         Pref(TUI_STATUS_GLYPHS, "choice", "auto", _("Status glyphs"), toolkits=TUI, choices=(

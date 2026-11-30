@@ -687,10 +687,10 @@ def test_a_coloured_glyph_under_the_16_colour_cursor_keeps_its_colour():
 def test_muted_text_contrasts_with_light_and_dark_schemes():
     """$text-muted is "auto 60%": against the hidden palette's transparent background it came out white, unreadable
     on light schemes."""
-    from kram.tui.palette import _contrast
+    from kram.tui.palette import HIGH_COLOUR_THEMES, _contrast
 
     async def test(app, pilot):
-        for scheme in ("kram-ayu-light", "kram-ayu-dark"):
+        for scheme in (theme.name for theme in HIGH_COLOUR_THEMES):
             app.set_scheme(scheme, save=False)
             await pilot.pause()
             await pilot.pause()

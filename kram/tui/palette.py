@@ -262,26 +262,68 @@ ANSI_THEMES = (
 )
 
 
-def _ayu(name: str, dark: bool, *, text: str, blue: str, cyan: str, gold: str, orange: str, red: str, green: str,
-         background: str, surface: str, panel: str, line: str, selection: str, idle: str) -> Theme:
-    """A high-colour theme of the ayu palette (github.com/ayu-theme/ayu-colors). The cursor is a quiet `selection`
-    (`idle` without focus), not the accent: a status keeps its colour under the cursor, so it has to show on it."""
-    return Theme(name=name, dark=dark, primary=blue, secondary=cyan, accent=gold, warning=orange, error=red,
-                 success=green, foreground=text, background=background, surface=surface, panel=panel,
+def _theme(name: str, dark: bool, *, text: str, primary: str, secondary: str, accent: str, warning: str, error: str,
+           success: str, background: str, surface: str, panel: str, line: str, selection: str, idle: str) -> Theme:
+    """A high-colour theme after a known palette. The cursor is a quiet `selection` (`idle` without focus), not the
+    accent: a status keeps its colour under the cursor, so it has to show on it. Text colours are 4.5:1 on the
+    background and 3.5:1 on the cursor (tests/test_tui_draw.py): where a palette's own shade is paler than that, a
+    lighter (dark themes) or darker (light themes) shade of the same hue stands in for it."""
+    return Theme(name=name, dark=dark, primary=primary, secondary=secondary, accent=accent, warning=warning,
+                 error=error, success=success, foreground=text, background=background, surface=surface, panel=panel,
                  variables={"block-cursor-background": selection, "block-cursor-foreground": text,
                             "block-cursor-text-style": "bold", "block-cursor-blurred-background": idle,
                             "block-cursor-blurred-foreground": text, "block-cursor-blurred-text-style": "none",
-                            "border": gold, "border-blurred": line})
+                            "border": accent, "border-blurred": line})
 
 
 HIGH_COLOUR_THEMES = (
-    _ayu("kram-ayu-dark", True, text="#BFBDB6", blue="#59C2FF", cyan="#95E6CB", gold="#E6B450", orange="#FF8F40",
-         red="#F07178", green="#AAD94C", background="#0B0E14", surface="#0F131A", panel="#131721", line="#2D333F",
-         selection="#253340", idle="#1A2029"),
-    # ayu light's own accent colours are too pale for text on its white: darker shades, 4.5:1 on the background
-    _ayu("kram-ayu-light", False, text="#5C6166", blue="#2C7AB1", cyan="#2F7F66", gold="#876A00", orange="#B25415",
-         red="#CA4646", green="#547A00", background="#FCFCFC", surface="#F3F4F5", panel="#EBEEF0", line="#C8CCD0",
-         selection="#D6E6F5", idle="#E8ECF0"),
+    # github.com/ayu-theme/ayu-colors
+    _theme("kram-ayu-dark", True, text="#BFBDB6", primary="#59C2FF", secondary="#95E6CB", accent="#E6B450",
+           warning="#FF8F40", error="#F07178", success="#AAD94C", background="#0B0E14", surface="#0F131A",
+           panel="#131721", line="#2D333F", selection="#253340", idle="#1A2029"),
+    # ayu light's own accent colours are too pale for text on its white: darker shades
+    _theme("kram-ayu-light", False, text="#5C6166", primary="#2C7AB1", secondary="#2F7F66", accent="#876A00",
+           warning="#B25415", error="#CA4646", success="#547A00", background="#FCFCFC", surface="#F3F4F5",
+           panel="#EBEEF0", line="#C8CCD0", selection="#D6E6F5", idle="#E8ECF0"),
+    # catppuccin.com/palette: Mocha as it is; Latte's blue, peach and green in darker shades
+    _theme("kram-catppuccin-mocha", True, text="#CDD6F4", primary="#89B4FA", secondary="#94E2D5", accent="#CBA6F7",
+           warning="#FAB387", error="#F38BA8", success="#A6E3A1", background="#1E1E2E", surface="#181825",
+           panel="#11111B", line="#45475A", selection="#313244", idle="#282839"),
+    _theme("kram-catppuccin-latte", False, text="#4C4F69", primary="#0F5CF4", secondary="#179299", accent="#8839EF",
+           warning="#B74301", error="#D20F39", success="#307820", background="#EFF1F5", surface="#E6E9EF",
+           panel="#DCE0E8", line="#BCC0CC", selection="#CCD0DA", idle="#DCE0E8"),
+    # draculatheme.com/spec; its red lighter
+    _theme("kram-dracula", True, text="#F8F8F2", primary="#BD93F9", secondary="#8BE9FD", accent="#FF79C6",
+           warning="#FFB86C", error="#FF7979", success="#50FA7B", background="#282A36", surface="#21222C",
+           panel="#343746", line="#6272A4", selection="#44475A", idle="#343746"),
+    # github.com/morhetz/gruvbox: the dark one's bright colours (red lighter), the light one's dark colours (yellow
+    # and green darker)
+    _theme("kram-gruvbox-dark", True, text="#EBDBB2", primary="#83A598", secondary="#8EC07C", accent="#FABD2F",
+           warning="#FE8019", error="#FB5643", success="#B8BB26", background="#282828", surface="#32302F",
+           panel="#3C3836", line="#504945", selection="#3C3836", idle="#32302F"),
+    _theme("kram-gruvbox-light", False, text="#3C3836", primary="#076678", secondary="#427B58", accent="#956110",
+           warning="#AF3A03", error="#9D0006", success="#74700D", background="#FBF1C7", surface="#F2E5BC",
+           panel="#EBDBB2", line="#BDAE93", selection="#EBDBB2", idle="#F2E5BC"),
+    # Monokai as Sublime Text ships it; its pink (the error colour) lighter
+    _theme("kram-monokai", True, text="#F8F8F2", primary="#66D9EF", secondary="#AE81FF", accent="#E6DB74",
+           warning="#FD971F", error="#FB75A6", success="#A6E22E", background="#272822", surface="#2D2E27",
+           panel="#3E3D32", line="#75715E", selection="#49483E", idle="#3E3D32"),
+    # rosepinetheme.com/palette: no green in it, so foam (pine on Dawn) is the installed colour, as in its git
+    # colours; Dawn's iris, foam, gold and love darker
+    _theme("kram-rose-pine", True, text="#E0DEF4", primary="#C4A7E7", secondary="#31748F", accent="#EBBCBA",
+           warning="#F6C177", error="#EB6F92", success="#9CCFD8", background="#191724", surface="#1F1D2E",
+           panel="#26233A", line="#524F67", selection="#403D52", idle="#26233A"),
+    _theme("kram-rose-pine-dawn", False, text="#575279", primary="#7E649B", secondary="#467881", accent="#286983",
+           warning="#9E6210", error="#AB526C", success="#467881", background="#FAF4ED", surface="#FFFAF3",
+           panel="#F2E9E1", line="#CECACD", selection="#DFDAD9", idle="#F2E9E1"),
+    # the Tango palette (GNOME Terminal's Tango dark and light): light shades on aluminium, dark ones on white; on
+    # the dark one blue, red and plum lighter, on the light one orange and green darker
+    _theme("kram-tango-dark", True, text="#D3D7CF", primary="#81A9D4", secondary="#BF9BBB", accent="#FCE94F",
+           warning="#FCAF3E", error="#F68383", success="#8AE234", background="#2E3436", surface="#383E40",
+           panel="#41474A", line="#555753", selection="#454C4F", idle="#3A4143"),
+    _theme("kram-tango-light", False, text="#2E3436", primary="#204A87", secondary="#3465A4", accent="#5C3566",
+           warning="#BF5500", error="#A40000", success="#448605", background="#FFFFFF", surface="#F7F7F5",
+           panel="#EEEEEC", line="#BABDB6", selection="#E4E7E1", idle="#EEEEEC"),
 )
 THEMES = ANSI_THEMES + HIGH_COLOUR_THEMES
 # what a scheme's theme variables cannot say: the app carries the class "-<theme name>" (`scheme_class`), and these

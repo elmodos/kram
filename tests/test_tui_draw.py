@@ -22,7 +22,7 @@ from kram.tui.package_list import Columns, header_segments, row_segments, visibl
 from kram.tui.palette import over, role  # noqa: E402
 from kram.tui.widgets import hint  # noqa: E402
 
-ALL_SCHEMES = ("kram-terminal", "kram-turbo", "kram-console", "kram-ayu-dark", "kram-ayu-light")
+ALL_SCHEMES = tuple(theme.name for theme in palette.THEMES)
 
 
 def row(name: str, status: Status, installed: str = "1.0-1", latest: str = "1.0-1") -> PkgRow:

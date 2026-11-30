@@ -258,7 +258,7 @@ bold, dim, reverse, underline. Muted text is `dim`, the list's cursor is `revers
 | Terminal (default) | 16 colours | Ours (`kram-terminal`, what Textual 4.0 and 8.1 call `textual-ansi`): the terminal's own palette, background and text. Light and dark follow the terminal, with no restart. |
 | Turbo | 16 colours | Ours: Turbo Vision and the Turbo Pascal 7.0 IDE: yellow text on blue, white frames, the top line and the footer grey with black text and red keys, the cursor black on green. |
 | Console | 16 colours | Ours: black, green accents. |
-| Ayu dark, Ayu light | high colour | Ours, after the ayu palette; they look the same in every terminal. Textual's themes were offered until 2026-11-30: 8.2 renamed `textual-ansi`, and Kram could not start. |
+| Ayu dark and light, Catppuccin Mocha and Latte, Dracula, Gruvbox dark and light, Monokai, Rosé Pine and Rosé Pine Dawn, Tango dark and light | high colour | Ours, after those palettes (TUI_SPEC §9.4); they look the same in every terminal. Textual's themes were offered until 2026-11-30: 8.2 renamed `textual-ansi`, and Kram could not start. |
 
 A 16-colour scheme is a `textual.theme.Theme` whose colours are all ANSI names (`ansi_blue`,
 `ansi_bright_yellow`, …). Before 8.2 Textual turns ANSI output on only for its own `textual-ansi`; Kram sets

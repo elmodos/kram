@@ -401,7 +401,17 @@ plain theme colours (T19).
 | Terminal (default) | 16 colours | `kram-terminal`: the terminal's palette, background and text; light and dark follow the terminal, live. |
 | Turbo | 16 colours | as Turbo Vision and the Turbo Pascal 7.0 IDE: yellow on blue, white frames, top line and footer black and red on grey, the cursor black on green. |
 | Console | 16 colours | black background, green accents. |
-| Ayu dark, Ayu light | high colour | the [ayu](https://github.com/ayu-theme/ayu-colors) palette; the light one in darker shades, ayu's own being too pale for text. Text colours are at least 4.5:1 on the background and 3.5:1 on the cursor. |
+| Ayu dark, Ayu light | high colour | the [ayu](https://github.com/ayu-theme/ayu-colors) palette; the light one in darker shades, ayu's own being too pale for text. |
+| Catppuccin Mocha, Catppuccin Latte | high colour | the [Catppuccin](https://catppuccin.com/palette) palette. |
+| Dracula | high colour | the [Dracula](https://draculatheme.com/spec) palette. |
+| Gruvbox dark, Gruvbox light | high colour | the [gruvbox](https://github.com/morhetz/gruvbox) palette. |
+| Monokai | high colour | Monokai as Sublime Text ships it. |
+| Rosé Pine, Rosé Pine Dawn | high colour | the [Rosé Pine](https://rosepinetheme.com/palette) palette; it has no green, so foam (pine on Dawn) is the installed colour. |
+| Tango dark, Tango light | high colour | the Tango palette, as GNOME Terminal's Tango schemes: light shades on aluminium, dark ones on white. |
+
+In every high-colour scheme text colours are at least 4.5:1 on the background and 3.5:1 on the cursor; where a
+palette's own shade is paler than that, a lighter (dark schemes) or darker (light schemes) shade of the same hue
+stands in for it (`palette._theme`).
 
 Every scheme is a theme of Kram's own (`palette.THEMES`), none of Textual's built-in ones, which change between
 its versions (8.2 renamed `textual-ansi`). A 16-colour scheme is a `Theme` whose colours are all ANSI names; Kram
