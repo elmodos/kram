@@ -41,6 +41,8 @@ exec podman run --rm "${out[@]}" -v "$src:/src:ro,Z" -v "kram-dnf-cache-$release
     printf "[kram-local]\nname=kram local\nbaseurl=file:///repo\ngpgcheck=0\n" > /etc/yum.repos.d/kram-local.repo
     dnf5 -q -y install kram >/dev/null 2>&1  # kram-qt provides kram
     rpm -qa "kram*" | sort
+    # the terminal front end is not released: no package may carry it
+    if rpm -ql kram-common kram-qt | grep "/kram/tui"; then echo "the unreleased terminal front end is packaged"; exit 1; fi
     rpm -ql kram-common kram-qt | grep -v "site-packages/kram/.*\.py$\|__pycache__"
     head -1 /usr/libexec/kram-helper
     launcher() {  # $1 = qt or gtk: /usr/bin/kram is the alternatives link to its launcher
