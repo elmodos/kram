@@ -77,6 +77,16 @@
   <content_rating type="oars-1.1"/>
   <translation type="gettext">kram</translation>
   <releases>
+    <release version="0.15.0" date="2026-11-30">
+      <description>
+        <ul>
+          <li>New package kram-tui: Kram in a terminal (text consoles, ssh), installable next to kram or kram-gtk.</li>
+          <li>Terminal front end: 15 colour schemes, among them Catppuccin, Dracula, Gruvbox, Monokai, Rosé Pine and Tango.</li>
+          <li>While the package list loads and while dependencies are resolved, a dialog over the window says that Kram is working.</li>
+          <li>A band over the package list shows the search, the sidebar entry it searches in and the number of packages found, with a button to clear the search (Esc in the terminal front end).</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.14.3" date="2026-11-26">
       <description>
         <ul>

@@ -1,5 +1,5 @@
 %global appid io.github.elmodos.Kram
-%global base_version 0.14.3
+%global base_version 0.15.0
 # the first version that is split into kram-common + kram-qt + kram-gtk; the single kram package before it is
 # obsoleted by kram-qt
 %global split_version 0.12.0
@@ -295,6 +295,12 @@ rm -f "$state"
 %{python3_sitelib}/kram/tui/
 
 %changelog
+* Mon Nov 30 2026 Modo Ltunzher <offnormal@gmail.com> - 0.15.0-1
+- New package kram-tui: Kram in a terminal (text consoles, ssh), installable next to kram or kram-gtk.
+- Terminal front end: 15 colour schemes, among them Catppuccin, Dracula, Gruvbox, Monokai, Rosé Pine and Tango.
+- While the package list loads and while dependencies are resolved, a dialog over the window says that Kram is working.
+- A band over the package list shows the search, the sidebar entry it searches in and the number of packages found, with a button to clear the search (Esc in the terminal front end).
+
 * Thu Nov 26 2026 Modo Ltunzher <offnormal@gmail.com> - 0.14.3-1
 - The context menu of Upgradable, Security updates and Bug fix updates in the sidebar marks the upgrades they list
 - Mark Security Upgrades is now Mark All Security Upgrades, to tell it from the critical and important ones
