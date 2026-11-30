@@ -19,9 +19,10 @@ class WaitDialog(ModalScreen):
     BINDINGS = [Binding("escape,q", "quit_kram", show=False)]
     DEFAULT_CSS = """
     WaitDialog { align: center middle; }
-    WaitDialog .dialog { width: 60; max-width: 90%; height: auto; }
-    WaitDialog #wait-title { width: 100%; text-align: center; text-style: bold; }
-    WaitDialog LoadingIndicator { height: 1; margin-top: 1; }
+    WaitDialog .dialog { align-horizontal: center; }
+    WaitDialog #wait-title { width: auto; max-width: 100%; text-align: center; text-style: bold; }
+    WaitDialog LoadingIndicator { width: 100%; height: 1; margin-top: 1; }
+    WaitDialog .buttons { width: 100%; }
     """
 
     def __init__(self, wait: Wait):

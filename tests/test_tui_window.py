@@ -654,6 +654,27 @@ def test_the_wait_screen_cannot_be_closed_and_what_it_starts_answers_to_the_app(
     run(test)
 
 
+@pytest.mark.feature(Feature.WINDOW_BUSY_DIALOG, front="tui")
+def test_the_wait_screen_is_as_wide_as_its_line(monkeypatch):
+    use_catalog(monkeypatch)
+
+    async def test(app, pilot):
+        window = app.main
+        window.show_wait(Wait("Loading the package catalog…"))
+        await pilot.pause()
+        dialog = app.screen
+        box, title = dialog.query_one(".dialog"), dialog.query_one("#wait-title")
+        short = box.outer_size.width
+        assert short < app.size.width // 2 and title.size.width == len("Loading the package catalog…")
+        assert title.region.x - box.region.x == box.region.right - title.region.right  # in the middle
+        window.show_wait(Wait("Waiting… " * 30, can_quit=True))
+        await pilot.pause()
+        assert short < box.outer_size.width <= app.size.width * 0.9
+        assert dialog.query_one("#wait-quit").region.right <= box.region.right
+
+    run(test)
+
+
 @pytest.mark.feature(Feature.SEARCH_RESULTS_BANNER, front="tui")
 def test_the_packages_title_says_a_search_filters_the_list_and_esc_clears_it(monkeypatch):
     use_catalog(monkeypatch, snapshot(30))

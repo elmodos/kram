@@ -106,6 +106,8 @@ App:ansi .window { background: $background; }
 .dialog.about { max-width: 64; }
 .dialog.keys { max-width: 80; }
 .dialog.columns { max-width: 60; }
+/* the wait dialog as wide as its line (and the Quit button), no wider than the screen */
+.dialog.wait { width: auto; min-width: 30; max-width: 90%; padding: 0 2; }
 /* modal windows in the middle of the screen (the question and path dialogs of step 1.1 were left at the top left) */
 QuestionDialog, PathDialog, AboutDialog, KeysDialog { align: center middle; }
 .keys #keys-list { height: auto; max-height: 100%; background: $surface; }
