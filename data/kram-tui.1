@@ -1,0 +1,180 @@
+.TH KRAM-TUI 1 "2026-11-30" "Kram" "User Commands"
+.SH NAME
+kram-tui \- Synaptic-style package manager for Fedora, in a terminal
+.SH SYNOPSIS
+.B kram-tui
+.RB [ \-\-upgradable ]
+.RI [ FILE.rpm ]
+.br
+.B kram-tui
+.BR \-\-version " | " \-\-help
+.SH DESCRIPTION
+.B kram-tui
+is the terminal front end of Kram, a package manager in the style of Synaptic built on libdnf5.
+It lists every package of the enabled repositories with its status, origin and versions, searches them,
+marks changes, previews the whole transaction and applies it.
+It also manages repositories, COPR projects and mirrors, shows the transaction history and undoes a transaction.
+.PP
+It runs as a normal user.
+Changes are made by Kram's root helper, started with
+.BR pkexec (1);
+without a graphical polkit agent the password is asked in the terminal.
+Started as root (for example with
+.BR sudo ),
+nothing is asked.
+.PP
+Settings are shared with the graphical front ends
+.RB ( kram-qt ", " kram-gtk ),
+in
+.IR ~/.config/kram/kram.conf .
+.SH OPTIONS
+.TP
+.B \-\-upgradable
+Open on the packages that have an upgrade.
+.TP
+.I FILE.rpm
+Install a package file: only the installer opens, and Kram ends when it closes.
+A
+.B file:
+URL is taken too.
+.TP
+.B \-\-version
+Print the version and exit.
+.TP
+.BR \-h ", " \-\-help
+Print a short help and exit.
+.SH KEYS
+.BR ? " or " F1
+lists the keys of the current screen; the menu
+.RB ( m " or " F9 )
+shows each entry's key.
+.SS Window
+.TP
+.B g\fR, \fPd
+Show or hide the sidebar, the details.
+.TP
+.BR / ", " Ctrl+F
+Search.
+.TP
+.BR m ", " F9
+Menu.
+.TP
+.BR F5 ", " Ctrl+R
+Reload the package information.
+.TP
+.B R
+Reload from the cache.
+.TP
+.BR a ", " Ctrl+P
+Apply the marked changes.
+.TP
+.BR U ", " Ctrl+U
+Mark all upgrades.
+.TP
+.B Z
+Unmark all.
+.TP
+.B Ctrl+H
+Transaction history.
+.TP
+.BR Ctrl+S ", " Ctrl+O
+Save the markings, read them back.
+.TP
+.B Alt+Left
+Back to the previous filter.
+.TP
+.B r
+The new Fedora release dialog, while one is announced.
+.TP
+.B Esc
+Focus the package list.
+.TP
+.BR q ", " Ctrl+Q
+Quit; asks first when marked changes are not applied.
+.SS Package list
+.TP
+.BR Up ", " Down ", " k ", " j ", " PgUp ", " PgDn ", " Home ", " End
+Move.
+.TP
+.BR Left ", " Right ", " h ", " l
+Scroll sideways.
+.TP
+.BR Shift+Up ", " Shift+Down ", " Shift+PgUp ", " Shift+PgDn
+Extend the selection.
+.TP
+.B Space
+Mark the likely action for the package.
+.TP
+.BR + ", " Ins
+Mark for installation or upgrade.
+.TP
+.BR \- ", " Del
+Mark for removal.
+.TP
+.BR z ", " Ctrl+Z
+Unmark.
+.TP
+.B =
+Lock or unlock the installed version.
+.TP
+.BR s ", " S
+Sort by a column; reverse the sort.
+.TP
+.BR y ", " Y
+Copy the name; the name-version-release.arch.
+.TP
+.BR . ", " Menu ", " Shift+F10
+The context menu.
+.TP
+.B Enter
+Focus the details.
+.SS Sidebar
+.TP
+.BR [ ", " ] ", " v
+Previous view, next view, the list of views.
+.TP
+.BR Left ", " Right
+Fold or unfold an entry.
+.TP
+.B Enter
+Filter the list by the entry.
+.TP
+.BR + ", " \-
+Install or remove the group.
+.TP
+.B e
+Edit the custom filter.
+.TP
+.BR < ", " >
+Make the sidebar narrower or wider.
+.SS Details
+.TP
+.BR [ ", " ] ", " 1 \- 7 ", " t
+Previous tab, next tab, a tab by its number, the list of tabs.
+.TP
+.BR Tab ", " Enter
+Next link, follow it.
+.TP
+.BR f ", " / ", " y
+In the Files tab: tree or list, filter the files, copy the selected paths.
+.TP
+.BR < ", " >
+Make the details lower or higher.
+.SS Dialogs
+.TP
+.BR Tab ", " Shift+Tab
+Next, previous field or button.
+.TP
+.B Esc
+Close or cancel (not while a transaction runs).
+.SH EXIT STATUS
+0 on success.
+.SH FILES
+.TP
+.I ~/.config/kram/kram.conf
+Settings, shared with the graphical front ends.
+.SH SEE ALSO
+.BR dnf5 (8),
+.BR pkexec (1)
+.PP
+https://github.com/elmodos/kram

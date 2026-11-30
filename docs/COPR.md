@@ -68,7 +68,9 @@ translations. The first run downloads the build dependencies (a few minutes); th
 - Packages (one spec, one SRPM, `docs/GTK_FRONTEND.md` §10): `kram-common` (the logic, the root helper, the tray
   checker, translations), and one front end: `kram-qt` (`dnf install kram` installs it; it replaced the single
   `kram` package of 0.11 and older) or `kram-gtk`. They conflict; `/usr/bin/kram` is an `alternatives` link to the
-  installed one.
+  installed one. `kram-tui`, the terminal front end, has its own command `/usr/bin/kram-tui` (and a man page) and
+  goes with either of them, or alone.
 - Runtime dependencies: `kram-common` python3-libdnf5, python3-rpm, polkit, dnf5-plugins (for `dnf5 copr` and
   `dnf5 config-manager`), hicolor-icon-theme, python3-gobject-base (the tray icon); `kram-qt` python3-pyside6;
-  `kram-gtk` python3-gobject, gobject-introspection (the cairo typelib), gtk4, libadwaita ≥ 1.7.
+  `kram-gtk` python3-gobject, gobject-introspection (the cairo typelib), gtk4, libadwaita ≥ 1.7; `kram-tui`
+  python3-textual ≥ 4.0.

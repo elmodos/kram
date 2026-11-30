@@ -35,6 +35,8 @@ BuildRequires:  python3-gobject
 BuildRequires:  gtk4
 BuildRequires:  libadwaita >= 1.7
 BuildRequires:  gobject-introspection
+# the terminal front end's tests (tests/test_tui*.py)
+BuildRequires:  python3-textual >= 4.0
 
 %global _description %{expand:
 Kram is a package manager in the style of Synaptic, built on libdnf5. It lists every package in the enabled
@@ -61,7 +63,7 @@ Conflicts:      kram < %{split_version}
 %description    common %_description
 
 This package has the package management logic, the root helper, the tray update checker and the translations
-shared by the front ends, which require it: install kram (the Qt front end, kram-qt) or kram-gtk.
+shared by the front ends, which require it: install kram (the Qt front end, kram-qt), kram-gtk or kram-tui.
 
 %package        qt
 Summary:        Synaptic-style package manager for Fedora: Qt front end
@@ -101,6 +103,16 @@ Requires(postun): alternatives
 
 This package is the GTK 4 and libadwaita front end, for GNOME.
 
+%package        tui
+Summary:        Synaptic-style package manager for Fedora: terminal front end
+Requires:       kram-common = %{version}-%{release}
+Requires:       python3-textual >= 4.0
+# its own command, kram-tui: it does not conflict with kram-qt or kram-gtk and is not an alternative for /usr/bin/kram
+
+%description    tui %_description
+
+This package is the terminal front end (kram-tui), for text consoles and ssh sessions.
+
 %prep
 %autosetup -n %{name}-%{base_version}
 
@@ -117,9 +129,6 @@ done
 
 %install
 %pyproject_install
-# the terminal front end is not released yet (no kram-tui package, no Textual dependency): its code stays out of
-# kram-common until it has one
-rm -r %{buildroot}%{python3_sitelib}/kram/tui
 # /usr/bin/kram is the GUI front end that is installed: kram-qt and kram-gtk each have a launcher of their own in
 # /usr/libexec/kram and point /usr/bin/kram at it with alternatives (%%post). The Qt launcher is the one pyproject's
 # gui-scripts entry point generates.
@@ -134,6 +143,8 @@ LAUNCHER
 chmod 0755 %{buildroot}%{_libexecdir}/kram/kram-gtk
 # owned by both front ends as %%ghost: alternatives makes it a symbolic link, rpm only knows whose it is
 touch %{buildroot}%{_bindir}/kram
+# /usr/bin/kram-tui is pyproject's scripts entry point; its man page
+install -Dpm 0644 data/kram-tui.1 %{buildroot}%{_mandir}/man1/kram-tui.1
 # the helper's work directory: root only, see LOCAL_DIR in kram/helper/kram_helper.py
 install -d -m 0700 %{buildroot}%{_localstatedir}/cache/kram
 # the units' enabled state of logged-in users, kept across the replacement of the single kram package (%%pre)
@@ -163,7 +174,10 @@ cp -a build-locale/. %{buildroot}%{_datadir}/locale/
 desktop-file-validate %{buildroot}%{_datadir}/applications/%{appid}.desktop
 desktop-file-validate %{buildroot}%{_datadir}/applications/%{appid}.xfce-settings.desktop
 appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/%{appid}.metainfo.xml
-QT_QPA_PLATFORM=offscreen %pytest
+# the terminal front end's tests in a process of their own: with PySide6 imported in the same process, Textual's
+# workers fail on Python 3.15 ("'lazy_import' object is not callable"); kram-tui never imports PySide6
+QT_QPA_PLATFORM=offscreen %pytest --ignore-glob='*/test_tui*.py'
+%pytest tests/test_tui*.py
 
 # The menu entries, in each GUI front end (identical files, one buildroot): they run /usr/bin/kram, which a front
 # end provides.
@@ -244,6 +258,7 @@ rm -f "$state"
 %{python3_sitelib}/kram/
 %exclude %{python3_sitelib}/kram/qt/
 %exclude %{python3_sitelib}/kram/gtk/
+%exclude %{python3_sitelib}/kram/tui/
 %{python3_sitelib}/kram-*.dist-info/
 %dir %attr(0700,root,root) %{_localstatedir}/cache/kram
 %dir %attr(0700,root,root) %{_localstatedir}/lib/rpm-state/kram
@@ -273,6 +288,11 @@ rm -f "$state"
 %ghost %{_bindir}/kram
 %{_libexecdir}/kram/kram-gtk
 %{python3_sitelib}/kram/gtk/
+
+%files tui
+%{_bindir}/kram-tui
+%{_mandir}/man1/kram-tui.1*
+%{python3_sitelib}/kram/tui/
 
 %changelog
 * Thu Nov 26 2026 Modo Ltunzher <offnormal@gmail.com> - 0.14.3-1

@@ -98,6 +98,14 @@ sudo dnf swap kram-qt kram-gtk   # Qt → GTK
 sudo dnf swap kram-gtk kram-qt   # GTK → Qt
 ```
 
+In a terminal (a text console, over ssh), the terminal front end; it has its own command, `kram-tui`, and can be
+installed next to either of the above, or alone:
+
+```sh
+sudo dnf copr enable elmodos/Kram
+sudo dnf install kram-tui
+```
+
 Kram 0.11 and older was a single `kram` package; `dnf upgrade` replaces it with `kram-qt`. To go from it straight
 to GTK: `sudo dnf swap kram kram-gtk`.
 

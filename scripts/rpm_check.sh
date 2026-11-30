@@ -1,6 +1,7 @@
 #!/bin/bash
 # Build the RPMs the way COPR does (.copr/Makefile → SRPM → rpmbuild) in a throwaway Fedora container, install
-# them and check the installed layout: kram-common with kram-qt first, then kram-gtk in place of kram-qt.
+# them and check the installed layout: kram-common with kram-qt first, then kram-gtk in place of kram-qt, then
+# kram-tui next to it.
 # Uncommitted changes are included.
 # Usage: scripts/rpm_check.sh [release, default 44] [directory to copy the built SRPM and RPM to]
 set -euo pipefail
@@ -41,8 +42,8 @@ exec podman run --rm "${out[@]}" -v "$src:/src:ro,Z" -v "kram-dnf-cache-$release
     printf "[kram-local]\nname=kram local\nbaseurl=file:///repo\ngpgcheck=0\n" > /etc/yum.repos.d/kram-local.repo
     dnf5 -q -y install kram >/dev/null 2>&1  # kram-qt provides kram
     rpm -qa "kram*" | sort
-    # the terminal front end is not released: no package may carry it
-    if rpm -ql kram-common kram-qt | grep "/kram/tui"; then echo "the unreleased terminal front end is packaged"; exit 1; fi
+    # only kram-tui carries the terminal front end
+    if rpm -ql kram-common kram-qt | grep "/kram/tui"; then echo "kram-common or kram-qt carries the terminal front end"; exit 1; fi
     rpm -ql kram-common kram-qt | grep -v "site-packages/kram/.*\.py$\|__pycache__"
     head -1 /usr/libexec/kram-helper
     launcher() {  # $1 = qt or gtk: /usr/bin/kram is the alternatives link to its launcher
@@ -84,10 +85,22 @@ from kram.core import releases
 assert releases.load()[0].version == kram.__version__
 print(\"release notes without kram-qt:\", releases.load()[0].version)
 "
+    echo "### kram-tui next to kram-gtk"
+    dnf5 -q -y install kram-tui >/dev/null 2>&1
+    rpm -qa "kram*" | sort
+    rpm -ql kram-tui | grep -v "site-packages/kram/tui/.*\.py$\|__pycache__"
+    launcher gtk  # kram-tui is not an alternative for /usr/bin/kram
+    head -1 /usr/bin/kram-tui
+    [ "$(kram-tui --version)" = "kram-tui $(python3 -c "import kram; print(kram.__version__)")" ] || { kram-tui --version; exit 1; }
+    kram-tui --version
+    LANGUAGE=uk kram-tui --help | sed -n 1,2p
+    python3 -c "import kram.tui.app, kram.tui.installer"
+    rpm -ql kram-tui | grep -q "/man1/kram-tui\.1" || { echo "kram-tui has no man page"; exit 1; }
     echo "### what each front end pulls in"
     deps() { dnf5 -q repoquery --requires --resolve --recursive "$1" 2>/dev/null; }
     if deps kram-gtk | grep -iE "pyside|qt6-qtbase"; then echo "kram-gtk pulls in Qt"; exit 1; fi
     if deps kram-qt | grep -E "^(gtk4|libadwaita)-[0-9]"; then echo "kram-qt pulls in GTK 4"; exit 1; fi
-    echo "kram-gtk: no Qt; kram-qt: no GTK 4 / libadwaita"
+    if deps kram-tui | grep -iE "pyside|qt6-qtbase|^(gtk4|libadwaita)-[0-9]"; then echo "kram-tui pulls in a GUI toolkit"; exit 1; fi
+    echo "kram-gtk: no Qt; kram-qt: no GTK 4 / libadwaita; kram-tui: neither"
     echo "ALL CHECKS PASSED"
 '

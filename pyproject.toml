@@ -16,6 +16,9 @@ license-files = ["LICENSE"]
 [project.gui-scripts]
 kram = "kram.qt.__main__:main"
 
+[project.scripts]
+kram-tui = "kram.tui.__main__:main"
+
 [project.urls]
 Homepage = "https://github.com/elmodos/kram"
 Issues = "https://github.com/elmodos/kram/issues"
