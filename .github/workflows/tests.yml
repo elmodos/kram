@@ -20,6 +20,6 @@ jobs:
       matrix:
         fedora: ["43", "44", "45", "rawhide"]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: ruff, parity, pytest
         run: bash scripts/ci_tests.sh
