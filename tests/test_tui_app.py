@@ -212,15 +212,15 @@ def test_the_small_terminal_screen_quits_with_q():
 
 def test_set_scheme_turns_ansi_colours_on_for_16_colour_schemes_only():
     async def test(app, pilot):
-        assert app.theme == "textual-ansi" and app.ansi_color
-        for scheme, ansi in (("kram-turbo", True), ("textual-dark", False), ("kram-console", True),
-                             ("nord", False), ("textual-ansi", True)):
+        assert app.theme == "kram-terminal" and app.ansi_color
+        for scheme, ansi in (("kram-turbo", True), ("kram-ayu-dark", False), ("kram-console", True),
+                             ("kram-ayu-light", False), ("kram-terminal", True)):
             app.set_scheme(scheme)
             await pilot.pause()
             assert (app.theme, app.ansi_color) == (scheme, ansi)
             assert preferences.value(preferences.TUI_SCHEME) == scheme
-        app.set_scheme("textual-light", save=False)  # a preview
-        assert preferences.value(preferences.TUI_SCHEME) == "textual-ansi"
+        app.set_scheme("kram-ayu-light", save=False)  # a preview
+        assert preferences.value(preferences.TUI_SCHEME) == "kram-terminal"
     run(test)
 
 
@@ -235,12 +235,12 @@ def test_a_true_colour_scheme_picked_after_a_16_colour_one_drops_the_16_colour_s
         app.push_screen(ColoursDialog(app.theme))
         await pilot.pause()
         options = app.screen.query_one(OptionList)
-        options.highlighted = app.screen.values.index("textual-dark")  # previewed
+        options.highlighted = app.screen.values.index("kram-ayu-dark")  # previewed
         await pilot.pause()
-        assert app.theme == "textual-dark" and not role("cursor-blurred").underline
+        assert app.theme == "kram-ayu-dark" and not role("cursor-blurred").underline
         options.action_select()
         await pilot.pause()
-        assert app.theme == "textual-dark" and not app.ansi_color and not app.has_pseudo_class("ansi")
+        assert app.theme == "kram-ayu-dark" and not app.ansi_color and not app.has_pseudo_class("ansi")
         assert not role("cursor-blurred").underline and not role("cursor").reverse
         assert role("cursor-blurred").bgcolor is not None
         app.set_scheme("kram-console", save=False)
@@ -279,10 +279,10 @@ def test_a_theme_changed_elsewhere_is_followed_and_saved():
 
 
 def test_the_saved_scheme_is_used_at_start():
-    preferences.set_value(preferences.TUI_SCHEME, "gruvbox")
+    preferences.set_value(preferences.TUI_SCHEME, "kram-ayu-light")
 
     async def test(app, pilot):
-        assert app.theme == "gruvbox" and not app.ansi_color
+        assert app.theme == "kram-ayu-light" and not app.ansi_color
     run(test)
 
 
@@ -300,10 +300,10 @@ def test_roles_have_styles_once_mounted():
 
 def test_no_color_drops_the_colours_of_the_roles(monkeypatch):
     monkeypatch.setenv("NO_COLOR", "1")
-    preferences.set_value(preferences.TUI_SCHEME, "nord")
+    preferences.set_value(preferences.TUI_SCHEME, "kram-ayu-dark")
 
     async def test(app, pilot):
-        assert app.theme == "textual-ansi"  # the Terminal scheme, whatever was saved
+        assert app.theme == "kram-terminal"  # the Terminal scheme, whatever was saved
         assert role("key").bold and role("key").color is None
     run(test)
 
@@ -638,7 +638,7 @@ def test_a_modal_window_is_transparent_in_16_colours():
         app.push_screen(Probe())
         await pilot.pause()
         assert app.screen.styles.background.a == 0
-        app.set_scheme("textual-dark")
+        app.set_scheme("kram-ayu-dark")
         await pilot.pause()
         await pilot.pause()
         assert app.screen.styles.background.a > 0
@@ -649,7 +649,7 @@ def test_lines_drawn_in_python_are_in_the_schemes_colours():
     """Textual lays no colours under `render_line`'s segments: without `palette.filled` the panels showed the
     terminal's own background (black) and text colour in every scheme; only a modal screen put the scheme's back."""
     async def test(app, pilot):
-        for scheme in ("solarized-light", "kram-turbo"):
+        for scheme in ("kram-ayu-light", "kram-turbo"):
             app.set_scheme(scheme)
             await pilot.pause()
             await pilot.pause()
@@ -659,7 +659,7 @@ def test_lines_drawn_in_python_are_in_the_schemes_colours():
                 for y in range(widget.size.height):  # the cursor's line has a background of its own
                     assert all(s.style and s.style.bgcolor and s.style.color
                                for s in widget.render_line(y) if s.text), (scheme, name, y)
-        app.set_scheme("textual-ansi")  # the terminal's own background: left unset
+        app.set_scheme("kram-terminal")  # the terminal's own background: left unset
         await pilot.pause()
         await pilot.pause()
         assert all(s.style is None or s.style.bgcolor is None
@@ -690,7 +690,7 @@ def test_muted_text_contrasts_with_light_and_dark_schemes():
     from kram.tui.palette import _contrast
 
     async def test(app, pilot):
-        for scheme in ("textual-light", "solarized-light", "textual-dark", "nord"):
+        for scheme in ("kram-ayu-light", "kram-ayu-dark"):
             app.set_scheme(scheme, save=False)
             await pilot.pause()
             await pilot.pause()

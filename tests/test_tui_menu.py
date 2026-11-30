@@ -315,7 +315,7 @@ def test_colours_previews_the_scheme_and_esc_puts_it_back(monkeypatch):
     use_catalog(monkeypatch)
 
     async def test(app, pilot):
-        assert app.theme == "textual-ansi"
+        assert app.theme == "kram-terminal"
         popup = await open_menu(app, pilot, "Settings")
         popup.choose(popup.entry("Colours…"))
         await pilot.pause()
@@ -324,14 +324,14 @@ def test_colours_previews_the_scheme_and_esc_puts_it_back(monkeypatch):
         listing = dialog.query_one(OptionList)
         listing.highlighted = dialog.values.index("kram-turbo")
         await pilot.pause()
-        assert app.theme == "kram-turbo" and preferences.value(preferences.TUI_SCHEME) == "textual-ansi"
-        listing.highlighted = dialog.values.index("textual-dark")
+        assert app.theme == "kram-turbo" and preferences.value(preferences.TUI_SCHEME) == "kram-terminal"
+        listing.highlighted = dialog.values.index("kram-ayu-dark")
         await pilot.pause()
-        assert app.theme == "textual-dark" and not app.ansi_color
+        assert app.theme == "kram-ayu-dark" and not app.ansi_color
         dialog.action_close()
         await pilot.pause()
-        assert len(app.screen_stack) == 1 and app.theme == "textual-ansi" and app.ansi_color
-        assert preferences.value(preferences.TUI_SCHEME) == "textual-ansi"
+        assert len(app.screen_stack) == 1 and app.theme == "kram-terminal" and app.ansi_color
+        assert preferences.value(preferences.TUI_SCHEME) == "kram-terminal"
         app.open_colours()
         await pilot.pause()
         listing = app.screen.query_one(OptionList)
@@ -343,7 +343,7 @@ def test_colours_previews_the_scheme_and_esc_puts_it_back(monkeypatch):
     run(test)
 
 
-@pytest.mark.parametrize("start", ["textual-dark", "kram-console"])
+@pytest.mark.parametrize("start", ["kram-ayu-dark", "kram-console"])
 def test_colours_opens_and_walks_from_any_scheme(monkeypatch, start):
     """Opening Colours… in a true-colour scheme stopped the app: the window under the dialog was drawn with a
     16-colour scheme's styles under the true-colour filter. A late theme signal put the stale scheme back."""

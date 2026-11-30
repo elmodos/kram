@@ -394,13 +394,15 @@ plain theme colours (T19).
 
 | Scheme | Kind | Notes |
 |---|---|---|
-| Terminal (default) | 16 colours | `textual-ansi`: the terminal's palette, background and text; light and dark follow the terminal, live. |
+| Terminal (default) | 16 colours | `kram-terminal`: the terminal's palette, background and text; light and dark follow the terminal, live. |
 | Turbo | 16 colours | as Turbo Vision and the Turbo Pascal 7.0 IDE: yellow on blue, white frames, top line and footer black and red on grey, the cursor black on green. |
 | Console | 16 colours | black background, green accents. |
-| Textual dark / light, Nord, Gruvbox, Solarized light, Tokyo Night | high colour | Textual's themes. |
+| Ayu dark, Ayu light | high colour | the [ayu](https://github.com/ayu-theme/ayu-colors) palette; the light one in darker shades, ayu's own being too pale for text. Text colours are at least 4.5:1 on the background and 3.5:1 on the cursor. |
 
-A 16-colour scheme of our own is a `Theme` whose colours are all ANSI names; Kram sets `App.ansi_color` for it
-(Textual does only for `textual-ansi`). Textual's command palette theme change is followed too.
+Every scheme is a theme of Kram's own (`palette.THEMES`), none of Textual's built-in ones, which change between
+its versions (8.2 renamed `textual-ansi`). A 16-colour scheme is a `Theme` whose colours are all ANSI names; Kram
+sets `App.ansi_color` for it itself. Textual 8.2's `Theme(ansi=True)` is not used: a theme with it has to bring
+variables that Textual's own CSS needs (`$ansi-background`). A theme set elsewhere (`App.theme`) is followed too.
 
 9.5 Meaning never by colour alone: glyphs (§7.3.4), words ("Not applied yet: …"), `*` after changed rows.
 

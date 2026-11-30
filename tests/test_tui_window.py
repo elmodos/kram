@@ -510,14 +510,14 @@ def test_marked_rows_are_tinted_in_high_colour_and_coloured_in_16(monkeypatch):
         b.packages.marks.set(b.packages.row(2), Action.INSTALL)
         b.packages.marks.set(b.packages.row(3), Action.REMOVE)
         b.marker.changed.emit(None)
-        app.set_scheme("textual-dark")
+        app.set_scheme("kram-ayu-dark")
         await pilot.pause()
         await pilot.pause()
         row = table.render_line(3)  # position 2
         assert all(s.style.bgcolor == role("tint-marked").bgcolor for s in row if s.text.strip())
         assert role("tint-marked").bgcolor is not None and role("tint-marked") != role("tint-danger")
         assert all(s.style.bgcolor == role("tint-danger").bgcolor for s in table.render_line(4) if s.text.strip())
-        app.set_scheme("textual-ansi")
+        app.set_scheme("kram-terminal")
         await pilot.pause()
         await pilot.pause()
         name = [s for s in table.render_line(3) if s.text.startswith("pkg0002")][0]
@@ -601,7 +601,7 @@ def test_nothing_is_drawn_black_on_the_terminals_own_colours(monkeypatch):
     use_catalog(monkeypatch)
 
     async def test(app, pilot):
-        app.set_scheme("textual-ansi", save=False)
+        app.set_scheme("kram-terminal", save=False)
         await pilot.pause()
         app.main.browser.sidebar.select("status", "status:installed")
         await pilot.pause(0.2)

@@ -35,11 +35,11 @@ from . import loop
 from .glyphs import glyphs, is_utf8
 from .keymap import KEYS_KEYS, MENU_KEYS, WINDOW_RUN, bindings_key
 from .palette import (
-    ANSI_THEMES,
     DEFAULT_SCHEME,
     PALETTE_CSS,
     SCHEME_CLASSES,
     SCHEME_CSS,
+    THEMES,
     Palette,
     is_ansi,
     role,
@@ -332,7 +332,7 @@ class KramApp(App, inherit_bindings=False):
         self.pinned = {name: name in PINNED[preferences.value(preferences.TUI_PINNED)] for name in PANELS}
         self.ui = TuiUi(self, self.show_status)
         self.quitting = False  # the quit question is up: a second q does not ask again
-        for theme in ANSI_THEMES:
+        for theme in THEMES:
             self.register_theme(theme)
         self.main = self.make_main()
 
@@ -398,7 +398,7 @@ class KramApp(App, inherit_bindings=False):
         # No filter until every screen has the new styles: without it nothing fails, whatever the colours
         self.ansi_color = True
         self.refresh_css(animate=False)
-        # Textual turns ANSI colours on only for its own "textual-ansi"; ours are 16-colour schemes as well
+        # Textual before 8.2 turns ANSI colours on only for its own ANSI theme, none of ours
         self.ansi_color = is_ansi(name)
         if not self.ansi_color:
             # that pass matched the `App:ansi` rules (the 16-colour cursors, reverse and underlined); Textual's own
@@ -408,8 +408,8 @@ class KramApp(App, inherit_bindings=False):
             preferences.set_value(preferences.TUI_SCHEME, name)
 
     def watch_theme(self, theme_name: str) -> None:
-        """Right after Textual's own watcher, which turns ANSI colours off for every theme but "textual-ansi": ours
-        need them on before the next frame. A frame drawn in between, with ANSI colours in the theme and Textual's
+        """Right after Textual's own watcher, which before Textual 8.2 turns ANSI colours off for every theme but its
+        own ANSI one: ours need them on before the next frame. A frame drawn in between, with ANSI colours in the theme and Textual's
         filters for true colour, stopped the app (a scheme picked in Textual's command palette)."""
         self.ansi_color = is_ansi(theme_name)
         # the scheme's own rules (palette.SCHEME_CSS)

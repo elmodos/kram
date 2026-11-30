@@ -251,18 +251,19 @@ scheme draws again everything that took a role (`refresh_colours`).
 bold, dim, reverse, underline. Muted text is `dim`, the list's cursor is `reverse`, the unfocused cursor
 `underline`; nothing is blended with transparency, which a 16-colour terminal cannot show.
 
-**Schemes** (Settings → Colours…, applied at once; Textual's command palette changes them too):
+**Schemes** (Settings → Colours…, applied at once), every one a theme of Kram's own:
 
 | Scheme | Kind | |
 |---|---|---|
-| Terminal (default) | 16 colours | Textual's `textual-ansi`: the terminal's own palette, background and text. Light and dark follow the terminal, with no restart. |
+| Terminal (default) | 16 colours | Ours (`kram-terminal`, what Textual 4.0 and 8.1 call `textual-ansi`): the terminal's own palette, background and text. Light and dark follow the terminal, with no restart. |
 | Turbo | 16 colours | Ours: Turbo Vision and the Turbo Pascal 7.0 IDE: yellow text on blue, white frames, the top line and the footer grey with black text and red keys, the cursor black on green. |
 | Console | 16 colours | Ours: black, green accents. |
-| Textual dark, Textual light, Nord, Gruvbox, Solarized light, Tokyo Night | high colour | Textual's themes; they look the same in every terminal. |
+| Ayu dark, Ayu light | high colour | Ours, after the ayu palette; they look the same in every terminal. Textual's themes were offered until 2026-11-30: 8.2 renamed `textual-ansi`, and Kram could not start. |
 
-A 16-colour scheme of our own is a `textual.theme.Theme` whose colours are all ANSI names (`ansi_blue`,
-`ansi_bright_yellow`, …). Textual turns ANSI output on only for its own `textual-ansi`; Kram sets `ansi_color` for
-its own 16-colour schemes too. What theme variables cannot say (Turbo's grey bars, its green cursor) is CSS of
+A 16-colour scheme is a `textual.theme.Theme` whose colours are all ANSI names (`ansi_blue`,
+`ansi_bright_yellow`, …). Before 8.2 Textual turns ANSI output on only for its own `textual-ansi`; Kram sets
+`ansi_color` for its 16-colour schemes itself, on every version, without 8.2's `ansi` flag (TUI_SPEC §9.4).
+What theme variables cannot say (Turbo's grey bars, its green cursor) is CSS of
 `palette.SCHEME_CSS`, under the class `-<theme name>` the app carries while that scheme is on; text on the top line
 and the footer asks `role(name, bar=True)`, which such a scheme styles apart (`role--bar-<name>`).
 

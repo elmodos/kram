@@ -20,7 +20,7 @@ from kram.tui.app import KramApp  # noqa: E402
 from kram.tui.dialogs.apply import ApplyDialog  # noqa: E402
 from kram.tui.search import open_search  # noqa: E402
 
-SCHEMES = ("textual-ansi", "kram-turbo")
+SCHEMES = ("kram-terminal", "kram-turbo")
 
 
 def shot(monkeypatch, name: str, size: tuple[int, int], scheme: str, setup=None) -> None:

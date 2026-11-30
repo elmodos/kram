@@ -607,7 +607,7 @@ def test_the_list_cursor_is_blurred_in_high_colour_when_another_panel_has_the_fo
 
     async def test(app, pilot):
         table = app.main.list
-        for scheme in ("textual-dark", "textual-ansi"):
+        for scheme in ("kram-ayu-dark", "kram-terminal"):
             app.set_scheme(scheme)
             await pilot.pause()
             await pilot.pause()
@@ -618,7 +618,7 @@ def test_the_list_cursor_is_blurred_in_high_colour_when_another_panel_has_the_fo
             blurred = list(table.render_line(1))[4].style
             assert blurred.bgcolor != focused.bgcolor or blurred.reverse != focused.reverse, scheme
             assert blurred.bgcolor == role("cursor-blurred").bgcolor, scheme
-            if scheme == "textual-dark":
+            if scheme == "kram-ayu-dark":
                 assert blurred.bgcolor != role("cursor").bgcolor
             else:
                 assert blurred.underline and not blurred.reverse

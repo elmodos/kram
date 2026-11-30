@@ -1,8 +1,9 @@
 """Every colour of the terminal front end, by role (docs/TUI_SPEC.md §9), and the colour schemes.
 
-No colour is written anywhere else. Widgets' CSS uses theme variables; text drawn in Python asks `role(name)`, which
+No colour is written anywhere else, and every scheme is a theme of Kram's own (THEMES), none of Textual's built-in
+ones. Widgets' CSS uses theme variables; text drawn in Python asks `role(name)`, which
 reads the style of that role from the hidden `Palette` widget, so a scheme change reaches it as soon as Textual has
-applied the new CSS. Two rule sets: high-colour themes take Textual's theme variables as they are; 16-colour schemes
+applied the new CSS. Two rule sets: high-colour themes take the theme variables as they are; 16-colour schemes
 (Textual's `App:ansi`) use only what such a terminal has, its 16 colours, its own foreground and background, bold,
 dim, reverse and underline: nothing blended with transparency, which shows there as a solid fill or not at all.
 
@@ -234,8 +235,17 @@ def _blended(palette: Palette, name: str, style: Style) -> Style:
     return blended
 
 
-# 16-colour schemes of our own: only the terminal's 16 colours, by their ANSI names
+# the 16-colour schemes: only the terminal's 16 colours, by their ANSI names. Without Textual 8.2's `ansi` flag, with
+# which a theme has to bring variables Textual's own CSS needs ($ansi-background): the app turns ANSI colours on
+# itself (KramApp.set_scheme), on every version alike
 ANSI_THEMES = (
+    # the terminal's own palette, background and text, so light or dark follows the terminal
+    Theme(name="kram-terminal", primary="ansi_blue", secondary="ansi_cyan", accent="ansi_bright_blue",
+          warning="ansi_yellow", error="ansi_red", success="ansi_green", foreground="ansi_default",
+          background="ansi_default", surface="ansi_default", panel="ansi_default", boost="ansi_default", dark=False,
+          variables={"block-cursor-text-style": "b", "block-cursor-blurred-text-style": "i",
+                     "input-selection-background": "ansi_blue", "input-cursor-text-style": "reverse",
+                     "scrollbar": "ansi_blue", "border-blurred": "ansi_blue", "border": "ansi_bright_blue"}),
     # Turbo Vision and the Turbo Pascal 7.0 IDE: yellow text on blue, white frames (the focused one bright), a grey
     # status line with red keys (SCHEME_CSS)
     Theme(name="kram-turbo", primary="ansi_bright_white", secondary="ansi_bright_cyan", accent="ansi_bright_white",
@@ -250,6 +260,30 @@ ANSI_THEMES = (
           variables={"border": "ansi_bright_green", "border-blurred": "ansi_bright_black", "scrollbar": "ansi_green",
                      "input-cursor-text-style": "reverse"}),
 )
+
+
+def _ayu(name: str, dark: bool, *, text: str, blue: str, cyan: str, gold: str, orange: str, red: str, green: str,
+         background: str, surface: str, panel: str, line: str, selection: str, idle: str) -> Theme:
+    """A high-colour theme of the ayu palette (github.com/ayu-theme/ayu-colors). The cursor is a quiet `selection`
+    (`idle` without focus), not the accent: a status keeps its colour under the cursor, so it has to show on it."""
+    return Theme(name=name, dark=dark, primary=blue, secondary=cyan, accent=gold, warning=orange, error=red,
+                 success=green, foreground=text, background=background, surface=surface, panel=panel,
+                 variables={"block-cursor-background": selection, "block-cursor-foreground": text,
+                            "block-cursor-text-style": "bold", "block-cursor-blurred-background": idle,
+                            "block-cursor-blurred-foreground": text, "block-cursor-blurred-text-style": "none",
+                            "border": gold, "border-blurred": line})
+
+
+HIGH_COLOUR_THEMES = (
+    _ayu("kram-ayu-dark", True, text="#BFBDB6", blue="#59C2FF", cyan="#95E6CB", gold="#E6B450", orange="#FF8F40",
+         red="#F07178", green="#AAD94C", background="#0B0E14", surface="#0F131A", panel="#131721", line="#2D333F",
+         selection="#253340", idle="#1A2029"),
+    # ayu light's own accent colours are too pale for text on its white: darker shades, 4.5:1 on the background
+    _ayu("kram-ayu-light", False, text="#5C6166", blue="#2C7AB1", cyan="#2F7F66", gold="#876A00", orange="#B25415",
+         red="#CA4646", green="#547A00", background="#FCFCFC", surface="#F3F4F5", panel="#EBEEF0", line="#C8CCD0",
+         selection="#D6E6F5", idle="#E8ECF0"),
+)
+THEMES = ANSI_THEMES + HIGH_COLOUR_THEMES
 # what a scheme's theme variables cannot say: the app carries the class "-<theme name>" (`scheme_class`), and these
 # rules follow the app's own CSS. Turbo Vision: the menu bar (our top line) and the status line grey, black text,
 # red keys; the cursor black on green

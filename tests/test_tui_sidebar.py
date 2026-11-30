@@ -164,7 +164,7 @@ def test_the_keys_of_the_sidebar():
 
 # ---------------------------------------------------------------- the entries as drawn (level 2)
 
-@pytest.mark.parametrize("scheme", ("textual-ansi", "kram-turbo"))
+@pytest.mark.parametrize("scheme", ("kram-terminal", "kram-turbo"))
 def test_the_entries_as_drawn(monkeypatch, scheme):
     """The Status view with the focus (the cursor on All), then Environments with Work unfolded and an optional group
     in it, without the focus (the cursor back on the view's first entry): every cell's text and role."""

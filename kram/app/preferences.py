@@ -33,9 +33,10 @@ TUI_SIDEBAR_WIDTH = "tui/sidebar_width"
 TUI_DETAILS_HEIGHT = "tui/details_height"
 TUI_PINNED = "tui/pinned"
 TUI_COLUMNS = "tui/columns"
-# the terminal's colour schemes: Textual's theme names, ours ("kram-…") made of the terminal's 16 colours only
-TUI_SCHEME_DEFAULT = "textual-ansi"
-TUI_ANSI_SCHEMES = frozenset({"textual-ansi", "kram-turbo", "kram-console"})
+# the terminal's colour schemes, all of them Kram's own themes (kram.tui.palette.THEMES): Textual renames and
+# changes its built-in ones between versions. Those in TUI_ANSI_SCHEMES use the terminal's 16 colours only
+TUI_SCHEME_DEFAULT = "kram-terminal"
+TUI_ANSI_SCHEMES = frozenset({"kram-terminal", "kram-turbo", "kram-console"})
 
 
 @dataclass(frozen=True)
@@ -85,16 +86,12 @@ def _tui_prefs() -> tuple[Pref, ...]:
     """The terminal front end's settings. Its menu lists them after the shared ones; the GUIs never see them."""
     return (
         Pref(TUI_SCHEME, "choice", TUI_SCHEME_DEFAULT, _("Colour scheme"), toolkits=TUI, choices=(
-            ("textual-ansi", _("Terminal: 16 colours, follows the terminal")),
+            ("kram-terminal", _("Terminal: 16 colours, follows the terminal")),
             ("kram-turbo", _("Turbo: 16 colours, blue")),
             ("kram-console", _("Console: 16 colours, black")),
-            # Textual's own themes, by their names
-            ("textual-dark", "Textual dark"),
-            ("textual-light", "Textual light"),
-            ("nord", "Nord"),
-            ("gruvbox", "Gruvbox"),
-            ("solarized-light", "Solarized light"),
-            ("tokyo-night", "Tokyo Night"),
+            # high colour, by the palette's own name
+            ("kram-ayu-dark", "Ayu dark"),
+            ("kram-ayu-light", "Ayu light"),
         )),
         Pref(TUI_CENTRE_SCROLLING, "bool", True, _("Centre the cursor when scrolling"), toolkits=TUI),
         Pref(TUI_STATUS_GLYPHS, "choice", "auto", _("Status glyphs"), toolkits=TUI, choices=(

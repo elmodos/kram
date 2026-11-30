@@ -5,6 +5,7 @@ import pytest
 
 pytest.importorskip("textual")
 
+from rich.color import Color as RichColor  # noqa: E402
 from rich.style import Style  # noqa: E402
 from rich.text import Text  # noqa: E402
 from tui_kit import assert_snapshot, cells, grid, plain, scheme_fixture, styles_at  # noqa: E402, F401 - a fixture
@@ -14,13 +15,14 @@ from kram.app.columns import COL_NAME  # noqa: E402
 from kram.app.package_list import PackageList  # noqa: E402
 from kram.core.marks import Action, MarkSet  # noqa: E402
 from kram.core.model import Origin, PkgRow, Status  # noqa: E402
+from kram.tui import palette  # noqa: E402
 from kram.tui.app import root_badge, top_line_text  # noqa: E402
 from kram.tui.glyphs import ASCII, LETTERS, SYMBOLS, UNICODE  # noqa: E402
 from kram.tui.package_list import Columns, header_segments, row_segments, visible_line  # noqa: E402
 from kram.tui.palette import over, role  # noqa: E402
 from kram.tui.widgets import hint  # noqa: E402
 
-ALL_SCHEMES = ("textual-ansi", "kram-turbo", "kram-console", "textual-dark", "textual-light")
+ALL_SCHEMES = ("kram-terminal", "kram-turbo", "kram-console", "kram-ayu-dark", "kram-ayu-light")
 
 
 def row(name: str, status: Status, installed: str = "1.0-1", latest: str = "1.0-1") -> PkgRow:
@@ -91,7 +93,7 @@ def test_a_16_colour_reverse_cursor_keeps_a_glyph_s_colour(scheme):
     assert glyph.reverse and glyph.bgcolor == role("installed").color
 
 
-@pytest.mark.parametrize("scheme", ["textual-dark"], indirect=True)
+@pytest.mark.parametrize("scheme", ["kram-ayu-dark"], indirect=True)
 def test_marked_rows_are_tinted_in_high_colour(scheme):
     lines = list_lines(packages({"zsh": Action.INSTALL, "htop": Action.REMOVE}), cursor=None, ansi=False)
     assert role("tint-marked").bgcolor in {s.bgcolor for s in styles_at(lines[3], "zsh")}
@@ -165,3 +167,19 @@ def test_a_hint_is_each_key_in_the_key_role_then_its_word(scheme):
     assert plain(h) == "s sort  y copy"
     assert styles_at(h, "s") == {role("key")} and styles_at(h, "sort") == {Style()}
     assert styles_at(hint(("q", "quit"), bar=True), "q") == {role("key", bar=True)}
+
+
+def test_every_scheme_is_a_theme_of_krams_own():
+    """Textual's built-in themes change between its versions: Textual 8.2 has no "textual-ansi" any more."""
+    assert sorted(value for value, _label in palette.schemes()) == sorted(theme.name for theme in palette.THEMES)
+    assert {theme.name for theme in palette.ANSI_THEMES} == palette.ANSI_SCHEMES
+
+
+@pytest.mark.parametrize("theme", palette.HIGH_COLOUR_THEMES, ids=lambda theme: theme.name)
+def test_a_high_colour_theme_is_readable_also_under_the_cursor(theme):
+    """WCAG's contrast: 4.5:1 for text on the background, 3.5:1 on the cursor, under which a status keeps its colour."""
+    cursor = theme.variables["block-cursor-background"]
+    for colour in (theme.foreground, theme.primary, theme.accent, theme.warning, theme.error, theme.success):
+        for background, least in ((theme.background, 4.5), (cursor, 3.5)):
+            ratio = palette._contrast(RichColor.parse(colour), RichColor.parse(background))
+            assert ratio >= least, f"{colour} on {background}: {ratio:.2f}"
