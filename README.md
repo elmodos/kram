@@ -12,8 +12,8 @@
 A Synaptic-style package manager for Fedora: the full package list, checkboxes, statuses and origins,
 search that works, and nothing happens until you press **Apply**.
 
-Built on libdnf5 (the same library as `dnf5`), with two front ends to choose from: Qt 6 for KDE Plasma and other
-Qt desktops, GTK 4 and libadwaita for GNOME.
+Built on libdnf5 (the same library as `dnf5`), with three front ends to choose from: Qt 6 for KDE Plasma and other
+Qt desktops, GTK 4 and libadwaita for GNOME, and one for text terminals.
 
 **Qt front end** (KDE, Xfce and other desktops):
 
@@ -23,6 +23,11 @@ left, the selected package's details below](docs/screenshots/main.png)
 **GTK 4 front end** (GNOME):
 
 ![Kram's main window in GTK 4 and libadwaita, the same package list with filters and details](docs/screenshots/main-gtk.png)
+
+**Terminal front end** (a text console, over ssh):
+
+![Kram in a terminal (kram-tui): the same package list with filters on the left and the selected package's details
+below, keys in the footer](docs/screenshots/main-tui.png)
 
 | Review before applying | Check a downloaded .rpm | Ready for the next Fedora? |
 |---|---|---|
