@@ -88,8 +88,8 @@ The file is the state of the last release, not of the working tree: do not edit 
 
 ## Released and in development
 
-`FRONTS_RELEASED` names the released front ends: nothing may be `PLANNED` in them. `qt` and `gtk` are released (`gtk`
-since 0.12.0, as the `kram-gtk` package); `tui` is not yet. To release a front end, empty its `PLANNED` and add its name
+`FRONTS_RELEASED` names the released front ends: nothing may be `PLANNED` in them. `qt`, `gtk` and `tui` are released (`gtk`
+since 0.12.0, as the `kram-gtk` package; `tui` since 0.15.0, as `kram-tui`). To release a front end, empty its `PLANNED` and add its name
 to `FRONTS_RELEASED` in the same commit.
 
 ## Adding a feature

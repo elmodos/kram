@@ -297,7 +297,7 @@ DESCRIPTIONS: dict[Feature, str] = {
 FRONT_NAMES: tuple[str, ...] = ("qt", "gtk", "tui")
 
 # the front ends that are released: nothing may be PLANNED in them
-FRONTS_RELEASED: frozenset[str] = frozenset({"qt", "gtk"})
+FRONTS_RELEASED: frozenset[str] = frozenset({"qt", "gtk", "tui"})
 
 
 # Every action of the main window (kram.app.actions.action_defs) and every setting of the registry
