@@ -38,6 +38,7 @@ FIT_MARGIN = 24  # px: cell padding on top of the text
 COLUMN_PAD = 14  # px added to a column that fits its contents: the measure leaves out an icon's margin
 
 
+# feature: DIALOG_REPOSITORIES
 class ReposDialog(QDialog):
     def __init__(self, repos: list[RepoInfo], counts: Counter, parent=None, *, owners: dict[str, str] | None = None,
                  listed: Counter | None = None, installed: Counter | None = None,
@@ -53,11 +54,13 @@ class ReposDialog(QDialog):
 
         lay = QVBoxLayout(self)
         top = QHBoxLayout()
+        # feature: DIALOG_REPOSITORIES_FILTER
         self.filter = QLineEdit()
         self.filter.setPlaceholderText(_("Filter…"))
         self.filter.setClearButtonEnabled(True)
         self.filter.textChanged.connect(self._apply_filter)
         top.addWidget(self.filter, 1)
+        # feature: DIALOG_REPOSITORIES_SHOW_AUX
         self.show_aux = QCheckBox(_("Show debuginfo and source repositories"))
         self.show_aux.toggled.connect(self._apply_filter)
         top.addWidget(self.show_aux)
@@ -100,8 +103,10 @@ class ReposDialog(QDialog):
         # bound methods, not lambdas: a lambda holding self keeps a parentless dialog alive until PySide6's cleanup at
         # exit, which then deletes its widgets in the wrong order and crashes (seen with PySide6 6.12 on rawhide)
         self.packages_btn.clicked.connect(self._show_selected_packages)
+        # feature: DIALOG_REPOSITORIES_REMOVE
         self.remove_btn = QPushButton(QIcon.fromTheme("edit-delete"), _("Remove…"))
         self.remove_btn.clicked.connect(self._remove_selected)
+        # feature: DIALOG_REPOSITORIES_MIRRORS
         self.mirrors_btn = QPushButton(QIcon.fromTheme("network-server"), _("Mirrors…"))
         self.mirrors_btn.clicked.connect(self._show_selected_mirrors)
         row.addWidget(self.packages_btn)
@@ -145,6 +150,7 @@ class ReposDialog(QDialog):
             prio.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
             t.setItem(i, COL_PRIORITY, prio)
             t.setItem(i, COL_ORIGIN, QTableWidgetItem(icon(line.origin_icon), line.origin))
+            # feature: DIALOG_REPOSITORIES_MIRROR_COLUMN
             mirror = self._item(line.mirror)
             if line.mirror_tip:
                 mirror.setToolTip(line.mirror_tip)
@@ -152,6 +158,7 @@ class ReposDialog(QDialog):
             t.setItem(i, COL_FILE, self._item(r.file_path))
         t.blockSignals(False)
 
+    # feature: DIALOG_REPOSITORIES_UPDATES_IN_PLACE
     def set_data(self, data: ReposData) -> None:
         """Show the repositories as they are now: after a removal or a mirror change made from the dialog."""
         selected = self._selected_id()

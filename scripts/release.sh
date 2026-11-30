@@ -1,7 +1,9 @@
 #!/bin/bash
 # Prepare a Kram release locally: bump the version everywhere, write the %changelog entry and the metainfo
-# <release> from the `Changelog:` trailers of the commits since the last tag, commit "Release X.Y.Z", tag it and
-# run scripts/rpm_check.sh. Nothing is pushed: pushing the tag publishes the release (Copr build + GitHub release).
+# <release> from the `Changelog:` trailers of the commits since the last tag and the feature parity report
+# docs/FEATURES.md, commit "Release X.Y.Z", tag it and run scripts/rpm_check.sh. A release stops before any change
+# when the feature parity does not hold (docs/PARITY.md). Nothing is pushed: pushing the tag publishes the release
+# (Copr build + GitHub release).
 #
 # Usage: scripts/release.sh X.Y.Z [--no-edit] [--no-check]   (without X.Y.Z: show the last release)
 #   --no-edit   take the changelog items from the trailers as they are (no editor)
@@ -11,7 +13,7 @@
 # pushed yet with: git tag -d vX.Y.Z && git reset --hard HEAD~1
 set -euo pipefail
 
-usage() { sed -n '6,9p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+usage() { sed -n '8,11p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 
 version="" edit=1 check=1
 for arg in "$@"; do
@@ -45,6 +47,8 @@ git rev-parse -q --verify "refs/tags/$tag" >/dev/null && die "tag $tag already e
 current=$(sed -n 's/^%global base_version[[:space:]]*//p' packaging/kram.spec)
 [ "$(printf '%s\n%s\n' "$current" "$version" | sort -V | tail -1)" = "$version" ] && [ "$current" != "$version" ] \
     || die "$version is not newer than the current $current"
+
+python3 -I scripts/parity_report.py >/dev/null || die "the feature parity does not hold (see above)"
 
 range=${previous:+$previous..}HEAD
 items=$(mktemp --suffix=.kram-changelog)
@@ -107,7 +111,9 @@ release = (f'    <release version="{version}" date="{today.isoformat()}">\n'
 sub("data/io.github.elmodos.Kram.metainfo.xml", r"^  <releases>\n", lambda m: m.group(0) + release)
 EOF
 
-git add pyproject.toml kram/__init__.py packaging/kram.spec data/io.github.elmodos.Kram.metainfo.xml
+python3 -I scripts/parity_report.py --release "$version" >docs/FEATURES.md
+
+git add pyproject.toml kram/__init__.py packaging/kram.spec data/io.github.elmodos.Kram.metainfo.xml docs/FEATURES.md
 git commit -q -m "Release $version"
 git tag -a "$tag" -m "Kram $version"
 echo "### committed \"Release $version\" and tagged $tag"

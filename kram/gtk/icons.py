@@ -303,6 +303,7 @@ def paint(cr: cairo.Context, draw: Draw, x: float, y: float, side: float) -> Non
     cr.restore()
 
 
+# feature: ICON_NON_PIXELATED
 class PaintedIcon(GObject.Object, Gdk.Paintable):
     """A painted icon: 16×16 by nature, shown from a texture drawn at the screen's scale and placed without
     smoothing, so a 1 px border stays one crisp pixel at 125 % and 150 %."""

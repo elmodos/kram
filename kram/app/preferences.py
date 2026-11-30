@@ -16,18 +16,33 @@ from ..i18n import _, ngettext
 from ..notifier import STALE_DAYS_DEFAULT, STALE_DAYS_KEY
 
 BOTH = frozenset({"qt", "gtk"})
+TUI = frozenset({"tui"})
+ALL = BOTH | TUI  # the settings the terminal front end has too (docs/TUI_SPEC.md §13.1)
 
 STATUS_CLICK = "table/status_click"
 WATCH_RELEASES = "distro/watch"
 TOOLBAR_STYLE = "toolbar/style"
 MENU_BAR = "gtk/menubar"
 STALE_DAYS = STALE_DAYS_KEY  # also read by the tray checker, kram.notifier.stale_days
+# the terminal front end's own (docs/TUI_SPEC.md §13)
+TUI_SCHEME = "tui/scheme"
+TUI_CENTRE_SCROLLING = "tui/centre_scrolling"
+TUI_STATUS_GLYPHS = "tui/status_glyphs"
+TUI_CONFIRM_QUIT = "tui/confirm_quit"
+TUI_SIDEBAR_WIDTH = "tui/sidebar_width"
+TUI_DETAILS_HEIGHT = "tui/details_height"
+TUI_PINNED = "tui/pinned"
+TUI_COLUMNS = "tui/columns"
+# the terminal's colour schemes, all of them Kram's own themes (kram.tui.palette.THEMES): Textual renames and
+# changes its built-in ones between versions. Those in TUI_ANSI_SCHEMES use the terminal's 16 colours only
+TUI_SCHEME_DEFAULT = "kram-terminal"
+TUI_ANSI_SCHEMES = frozenset({"kram-terminal", "kram-turbo", "kram-console"})
 
 
 @dataclass(frozen=True)
 class Pref:
     key: str                                    # the settings key
-    kind: Literal["bool", "choice", "int"]
+    kind: Literal["bool", "choice", "int", "text"]  # "text": kept as the front end writes it (JSON, …)
     default: Any
     label: str                                  # translated, as the menu or dialog shows it
     tip: str = ""
@@ -35,7 +50,9 @@ class Pref:
     range: tuple[int, int] = (0, 0)             # the smallest and largest value of an "int"
     toolkits: frozenset[str] = BOTH             # a front end not listed ignores the setting entirely
     visible: Callable[[], bool] = lambda: True
-    section: str = "settings"                   # "settings": the Settings menu; "notifications": that dialog
+    # "settings": the Settings menu; "notifications": that dialog; "layout": kept by the window as it is used
+    # (panel sizes and pins), in no menu
+    section: str = "settings"
 
 
 def _on_fedora() -> bool:
@@ -48,9 +65,10 @@ def _prefs() -> tuple[Pref, ...]:
         Pref(STATUS_CLICK, "bool", False, _("Clicking the status icon marks the likely action"),
              _("A click on the status icon unmarks a marked package, marks one that is not installed for "
                "installation and one with an upgrade for upgrade. Otherwise it opens the action menu, as "
-               "right-clicking does.")),
+               "right-clicking does."), toolkits=ALL),
         Pref(WATCH_RELEASES, "bool", True, _("Watch Fedora Releases"),
-             _("On Reload, ask Fedora's Bodhi service whether a new release is out"), visible=_on_fedora),
+             _("On Reload, ask Fedora's Bodhi service whether a new release is out"), visible=_on_fedora,
+             toolkits=ALL),
         Pref(TOOLBAR_STYLE, "choice", "system", _("Toolbar"), toolkits=frozenset({"qt"}), choices=(
             ("system", _("Follow System Settings")),
             ("under", _("Text Under Icons")),
@@ -59,7 +77,39 @@ def _prefs() -> tuple[Pref, ...]:
         )),
         Pref(MENU_BAR, "bool", False, _("Show Menu Bar"), toolkits=frozenset({"gtk"})),
         Pref(STALE_DAYS, "int", STALE_DAYS_DEFAULT, _("Warn when the package information is older than:"), range=(1, 365),
-             section="notifications"),
+             section="notifications", toolkits=ALL),
+        *_tui_prefs(),
+    )
+
+
+def _tui_prefs() -> tuple[Pref, ...]:
+    """The terminal front end's settings. Its menu lists them after the shared ones; the GUIs never see them."""
+    return (
+        Pref(TUI_SCHEME, "choice", TUI_SCHEME_DEFAULT, _("Colour scheme"), toolkits=TUI, choices=(
+            ("kram-terminal", _("Terminal: 16 colours, follows the terminal")),
+            ("kram-turbo", _("Turbo: 16 colours, blue")),
+            ("kram-console", _("Console: 16 colours, black")),
+            # high colour, by the palette's own name
+            ("kram-ayu-dark", "Ayu dark"),
+            ("kram-ayu-light", "Ayu light"),
+        )),
+        Pref(TUI_CENTRE_SCROLLING, "bool", True, _("Centre the cursor when scrolling"), toolkits=TUI),
+        Pref(TUI_STATUS_GLYPHS, "choice", "auto", _("Status glyphs"), toolkits=TUI, choices=(
+            ("auto", _("Symbols, or letters when the terminal is not UTF-8")),
+            ("letters", _("Letters")),
+        )),
+        Pref(TUI_CONFIRM_QUIT, "bool", True, _("Ask before quitting with changes not applied"), toolkits=TUI),
+        Pref(TUI_SIDEBAR_WIDTH, "int", 28, _("Sidebar width"), toolkits=TUI, range=(16, 60), section="layout"),
+        Pref(TUI_DETAILS_HEIGHT, "int", 12, _("Details height"), toolkits=TUI, range=(5, 40), section="layout"),
+        # the panels shown beside and under the list in a wide terminal
+        Pref(TUI_PINNED, "choice", "both", _("Pinned panels"), toolkits=TUI, section="layout", choices=(
+            ("both", _("Sidebar and details")),
+            ("sidebar", _("Sidebar")),
+            ("details", _("Details")),
+            ("none", _("Neither")),
+        )),
+        # the package list's columns (docs/TUI_SPEC.md §10.18): {"order", "hidden", "widths"} as JSON
+        Pref(TUI_COLUMNS, "text", "{}", _("Columns"), toolkits=TUI, section="layout"),
     )
 
 

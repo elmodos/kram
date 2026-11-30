@@ -29,6 +29,7 @@ def _doc_page() -> tuple[Gtk.ScrolledWindow, DocView]:
     return Gtk.ScrolledWindow(child=view, hscrollbar_policy=Gtk.PolicyType.NEVER), view
 
 
+# feature: DIALOG_INSTALL_FILE
 class InstallPage(Gtk.Box):
     """`close()` closes whatever shows the page; `in_window`: the page is a window's content (title buttons)."""
 
@@ -41,6 +42,7 @@ class InstallPage(Gtk.Box):
         self._close = close
         self._started = False
         self.ui = GtkUi(None)
+        # feature: DIALOG_INSTALL_FILE_CHECK
         self.install_logic = Install(path, catalog, dnf, post, self, busy=lambda: helper.busy, basearch=basearch,
                                      marks=marks, load_catalog=load_catalog)
         header = Adw.HeaderBar(show_start_title_buttons=in_window, show_end_title_buttons=in_window,
@@ -101,6 +103,7 @@ class InstallPage(Gtk.Box):
         tabs.append(Adw.ViewSwitcher(stack=self.stack, policy=Adw.ViewSwitcherPolicy.WIDE))
         tabs.append(self.stack)
 
+        # feature: DIALOG_INSTALL_FILE_RECOMMENDATIONS
         self.recs = RecommendationsList(self.install_logic.recs)
         self.recs.on_toggled = self.install_logic.recs_changed
         self.recs.set_visible(False)
@@ -113,6 +116,7 @@ class InstallPage(Gtk.Box):
         self.warning = wrapped("error")
         self.warning.set_visible(False)
         body.append(self.warning)
+        # feature: DIALOG_INSTALL_FILE_COMMAND
         self.cmd_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, visible=False)
         cmd_title = Gtk.Label(label=_("Equivalent command"), xalign=0)
         cmd_title.add_css_class("heading")

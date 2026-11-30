@@ -13,6 +13,7 @@ from ..ui_port import GtkUi
 from .common import Node, frame, label, standard_button
 
 
+# feature: DIALOG_REPOSITORIES
 class ReposDialog(Adw.Dialog):
     def __init__(self, repos: list[RepoInfo], counts: Counter, done: Callable[["ReposDialog", bool], None], *,
                  owners: dict[str, str] | None = None, listed: Counter | None = None,
@@ -41,9 +42,11 @@ class ReposDialog(Adw.Dialog):
         header.pack_end(self.apply_btn)
 
         top = Gtk.Box(spacing=12)
+        # feature: DIALOG_REPOSITORIES_FILTER
         self.filter = Gtk.SearchEntry(placeholder_text=_("Filter…"), hexpand=True)
         self.filter.connect("search-changed", lambda _e: self._apply_filter())
         top.append(self.filter)
+        # feature: DIALOG_REPOSITORIES_SHOW_AUX
         self.show_aux = Gtk.CheckButton(label=_("Show debuginfo and source repositories"))
         self.show_aux.connect("toggled", lambda _b: self._apply_filter())
         top.append(self.show_aux)
@@ -64,8 +67,10 @@ class ReposDialog(Adw.Dialog):
         self.packages_btn = Gtk.Button(child=Adw.ButtonContent(label=_("Show packages"),
                                                                icon_name="view-list-symbolic"))
         self.packages_btn.connect("clicked", lambda _b: self.repos.show_packages(self._selected_id()))
+        # feature: DIALOG_REPOSITORIES_REMOVE
         self.remove_btn = Gtk.Button(child=Adw.ButtonContent(label=_("Remove…"), icon_name="user-trash-symbolic"))
         self.remove_btn.connect("clicked", lambda _b: self.repos.remove(self._selected_id()))
+        # feature: DIALOG_REPOSITORIES_MIRRORS
         self.mirrors_btn = Gtk.Button(child=Adw.ButtonContent(label=_("Mirrors…"), icon_name="network-server-symbolic"))
         self.mirrors_btn.connect("clicked", lambda _b: self.repos.show_mirrors(self._selected_id()))
         row.append(self.packages_btn)
@@ -142,6 +147,7 @@ class ReposDialog(Adw.Dialog):
             box.get_last_child().set_text(line.origin)
 
         def bind_mirror(widget: Gtk.Label, line: RepoLine) -> None:
+            # feature: DIALOG_REPOSITORIES_MIRROR_COLUMN
             widget.set_text(line.mirror)
             widget.set_tooltip_text(line.mirror_tip or None)
 
@@ -222,6 +228,7 @@ class ReposDialog(Adw.Dialog):
         self._popover.set_pointing_to(rect)
         self._popover.popup()
 
+    # feature: DIALOG_REPOSITORIES_UPDATES_IN_PLACE
     def set_data(self, data: ReposData) -> None:
         """Show the repositories as they are now: after a removal or a mirror change made from the dialog."""
         selected = self._selected_id()

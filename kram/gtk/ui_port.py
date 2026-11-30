@@ -90,6 +90,7 @@ class GtkUi:
         if self._status is not None:
             self._status(text, timeout_ms)
 
+    # feature: DIALOG_APPLY_CANNOT_APPLY
     def ask(self, question: Question, done: Callable[[str | None], None]) -> None:
         self._alert(question, done)
 
@@ -140,12 +141,14 @@ class GtkUi:
 
     # ---------------------------------------------------------------- the desktop
 
+    # feature: SYSTEM_WEB_LINKS
     def open_web_link(self, url: str) -> bool:
         if not is_web_link(url):
             return False
         Gtk.UriLauncher(uri=url).launch(self._window, None, None)
         return True
 
+    # feature: SYSTEM_FILE_MANAGER
     def show_in_file_manager(self, path: str) -> None:
         # GTK asks the FileManager1 interface itself (through the portal when sandboxed)
         Gtk.FileLauncher(file=Gio.File.new_for_path(path)).open_containing_folder(self._window, None, None)

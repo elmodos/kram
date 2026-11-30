@@ -155,6 +155,7 @@ class RecommendationsList(Gtk.Box):
         self.view.set_model(Gtk.NoSelection(model=tree_model(nodes, lambda _n: keep_open)))
 
 
+# feature: DIALOG_APPLY
 class ApplyDialog(Adw.Dialog):
     """`done(request)` once it closes: the request to run, or None when cancelled."""
 
@@ -181,12 +182,14 @@ class ApplyDialog(Adw.Dialog):
         body.append(intro)
 
         # marked changes the resolver left out (see TransactionPreview.skipped): above the list, so it is not missed
+        # feature: DIALOG_APPLY_SKIPPED
         self.skipped_label = wrapped("error")
         body.append(self.skipped_label)
         self.skipped_box, self.skipped_text = text_view(110)
         body.append(self.skipped_box)
 
         self.tree = ChangesTree()
+        # feature: DIALOG_APPLY_RECOMMENDATIONS
         self.recs_box = RecommendationsList(self.review.recs)
         self.recs_box.on_toggled = self.review.recs_changed
         self.recs = self.recs_box.view
@@ -205,9 +208,11 @@ class ApplyDialog(Adw.Dialog):
         self.warning = wrapped("error")
         body.append(self.warning)
         # not enough free space: Apply stays off
+        # feature: DIALOG_APPLY_FREE_SPACE
         self.space = wrapped("error")
         body.append(self.space)
 
+        # feature: DIALOG_APPLY_COMMAND
         command_title = Gtk.Label(label=_("Equivalent command"), xalign=0)
         command_title.add_css_class("heading")
         body.append(command_title)
@@ -215,6 +220,7 @@ class ApplyDialog(Adw.Dialog):
         self.cmd.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
         body.append(command_box)
 
+        # feature: DIALOG_APPLY_DOWNLOAD_ONLY
         self.download_only = Gtk.CheckButton(label=_("Download packages only"))
         self.download_only.connect("toggled", lambda b: self.review.set_download_only(b.get_active()))
         body.append(self.download_only)

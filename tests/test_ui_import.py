@@ -131,6 +131,48 @@ def test_apply_dialog_shows_the_skipped_changes(app):
     assert dlg.ok.isEnabled() and dlg.skipped_label.isHidden() and dlg.skipped_text.isHidden()
 
 
+@pytest.mark.feature(Feature.DIALOG_APPLY_COMMAND, front="qt")
+@pytest.mark.feature(Feature.DIALOG_APPLY_DOWNLOAD_ONLY, front="qt")
+def test_apply_dialog_shows_the_command_which_download_only_changes(app):
+    from kram.core.model import PreviewItem, TransactionPreview
+    from kram.qt.apply_dialog import ApplyDialog
+
+    item = PreviewItem("install", "virt-manager", "noarch", "5.1-1", "", "fedora", 700, 2000, "user")
+    dlg = ApplyDialog(TransactionPreview([item], [], 700, 2000),
+                      {"op": "transaction", "install": ["virt-manager.noarch"]})
+    assert dlg.cmd.isReadOnly() and "virt-manager" in dlg.cmd.toPlainText()
+    assert "--downloadonly" not in dlg.cmd.toPlainText() and "download_only" not in dlg.review.result()
+    assert dlg.download_only.text() == "Download packages only"
+    dlg.download_only.click()
+    assert "--downloadonly" in dlg.cmd.toPlainText() and dlg.review.result()["download_only"] is True
+
+
+@pytest.mark.feature(Feature.DIALOG_APPLY_RECOMMENDATIONS, front="qt")
+def test_apply_dialog_resolves_again_without_an_unticked_recommendation(app):
+    from PySide6.QtCore import Qt
+
+    from kram.core.model import PreviewItem, Recommendation, TransactionPreview
+    from kram.qt.apply_dialog import ApplyDialog
+
+    def preview(with_kvm: bool) -> TransactionPreview:
+        items = [PreviewItem("install", "virt-manager", "noarch", "5.1-1", "", "fedora", 700, 2000, "user")]
+        if with_kvm:
+            items.append(PreviewItem("install", "kvm", "x86_64", "1-1", "", "fedora", 50, 9000, "weak"))
+        recs = [Recommendation("kvm", ["virt-manager"], True, ["kvm"] if with_kvm else [], ["kvm"], size=9000,
+                               count=1, exact=True)]
+        return TransactionPreview(items, [], 100, 11000, recs)
+
+    waiting = []
+    dlg = ApplyDialog(preview(True), {"op": "transaction", "install": ["virt-manager"]},
+                      resolve=lambda request, done, failed: waiting.append((request, done)))
+    rec = dlg.recs.topLevelItem(0)
+    assert rec.checkState(0) == Qt.CheckState.Checked and dlg.ok.isEnabled()
+    rec.setCheckState(0, Qt.CheckState.Unchecked)
+    assert waiting[-1][0]["exclude_weak"] == ["kvm"] and not dlg.ok.isEnabled()
+    waiting[-1][1](preview(False))
+    assert dlg.ok.isEnabled() and dlg.review.result()["exclude_weak"] == ["kvm"]
+
+
 def test_apply_dialog_explains_a_group_whose_packages_are_in_place(app):
     """Installing a group whose packages are all installed only records it: the review says so instead of showing
     just the group and "0 B"."""

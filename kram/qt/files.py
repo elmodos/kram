@@ -20,6 +20,7 @@ def _show_items_over_dbus(uri: str) -> bool:
     return reply.type() == QDBusMessage.MessageType.ReplyMessage
 
 
+# feature: SYSTEM_FILE_MANAGER
 def show_in_file_manager(path: str, show_items: Callable[[str], bool] = _show_items_over_dbus,
                          open_url: Callable[[QUrl], object] = QDesktopServices.openUrl) -> None:
     """Select `path` in the file manager. A file manager that does not know the interface still gets the folder."""

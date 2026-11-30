@@ -23,12 +23,14 @@ def _button(text: str, icon: str) -> Gtk.Button:
     return Gtk.Button(child=Adw.ButtonContent(label=text, icon_name=icon))
 
 
+# feature: DIALOG_COPR
 class CoprDialog(Adw.Dialog):
     def __init__(self, run_helper: Callable[[dict, str], object], show_packages: Callable[[str], None]):
         """`run_helper(request, title)` runs a helper request with a progress dialog (and reloads after it);
         `show_packages(repo id)` shows a repository's packages in the main window, after this dialog closed."""
         super().__init__(title=_("COPR repositories"), content_width=940, content_height=680)
         self._show_packages = show_packages
+        # feature: DIALOG_COPR_NO_BUILD_QUESTION
         self.copr = CoprProjects(self, GtkUi(self), post, run_helper, self._packages_chosen)
         header, body = frame(self)
         close = standard_button("_Close")
@@ -56,7 +58,9 @@ class CoprDialog(Adw.Dialog):
         row = Gtk.Box(spacing=6)
         self.enable_btn = _button(_("Enable"), "object-select-symbolic")
         self.disable_btn = _button(_("Disable"), "process-stop-symbolic")
+        # feature: DIALOG_COPR_REMOVE_QUESTION
         self.remove_btn = _button(_("Remove…"), "user-trash-symbolic")
+        # feature: DIALOG_COPR_PACKAGES
         self.packages_btn = _button(_("Show packages"), "view-list-symbolic")
         self.enable_btn.connect("clicked", lambda _b: self._with_project(lambda p: self.copr.change(p, "enable")))
         self.disable_btn.connect("clicked", lambda _b: self._with_project(lambda p: self.copr.change(p, "disable")))
@@ -129,6 +133,7 @@ class CoprDialog(Adw.Dialog):
         node = self.results_selection.get_selected_item()
         return node.data.project if node is not None else None
 
+    # feature: DIALOG_COPR_ENABLE_FROM_SEARCH
     def _enable(self) -> None:
         self.copr.enable(self._selected_result(), self.query.get_text())
 

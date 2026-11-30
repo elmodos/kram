@@ -149,6 +149,7 @@ class RecommendationsList(QWidget):
         self.toggled.emit()
 
 
+# feature: DIALOG_APPLY
 class ApplyDialog(QDialog):
     def __init__(self, preview: TransactionPreview, request: dict, basearch: str = "x86_64", parent=None,
                  resolve: Resolver | None = None):
@@ -161,6 +162,7 @@ class ApplyDialog(QDialog):
         lay.addWidget(QLabel("<b>{}</b> {}".format(_("The following changes will be made."), _("Review the list before applying."))))
 
         # marked changes the resolver left out (see TransactionPreview.skipped): above the list, so it is not missed
+        # feature: DIALOG_APPLY_SKIPPED
         self.skipped_label = QLabel()
         self.skipped_label.setWordWrap(True)
         self.skipped_label.setStyleSheet(ERROR_STYLE)
@@ -173,6 +175,7 @@ class ApplyDialog(QDialog):
         lay.addWidget(self.skipped_text)
 
         self.tree = ChangesTree(basearch)
+        # feature: DIALOG_APPLY_RECOMMENDATIONS
         self.recs_box = RecommendationsList(self.review.recs)
         self.recs_box.toggled.connect(self.review.recs_changed)
         self.recs = self.recs_box.tree
@@ -196,12 +199,14 @@ class ApplyDialog(QDialog):
         self.warning.setStyleSheet(ERROR_STYLE)
         lay.addWidget(self.warning)
         # not enough free space: Apply stays off
+        # feature: DIALOG_APPLY_FREE_SPACE
         self.space = QLabel()
         self.space.setWordWrap(True)
         self.space.setStyleSheet(ERROR_STYLE)
         self.space.setVisible(False)
         lay.addWidget(self.space)
 
+        # feature: DIALOG_APPLY_COMMAND
         self.cmd = QPlainTextEdit()
         self.cmd.setReadOnly(True)
         self.cmd.setFont(QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont))
@@ -210,6 +215,7 @@ class ApplyDialog(QDialog):
         QVBoxLayout(box).addWidget(self.cmd)
         lay.addWidget(box)
 
+        # feature: DIALOG_APPLY_DOWNLOAD_ONLY
         self.download_only = QCheckBox(_("Download packages only"))
         self.download_only.toggled.connect(self.review.set_download_only)
         lay.addWidget(self.download_only)

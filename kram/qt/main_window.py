@@ -20,7 +20,9 @@ from ..app import preferences
 from ..app.actions import ActionState, DynamicItem, table_menu
 from ..app.browser import Browser, ReposChoice, rpm_path
 from ..app.custom_filters import CustomFilters
+from ..app.details import DETAILS_TAB_KEY
 from ..app.doc import Doc
+from ..app.files import FILES_VIEW_KEY
 from ..app.mirrors import MirrorChoice
 from ..app.package_list import Sort
 from ..core.model import CatalogSnapshot, PkgRow, TransactionPreview
@@ -50,9 +52,6 @@ from .status_bar import MainStatusBar
 from .toolbar import MainToolBar
 from .upgrade_dialog import UpgradeDialog
 
-DETAILS_TAB_KEY = "details/tab-name"  # "details/tab" held its position before the advisories tab came
-FILES_VIEW_KEY = "details/files-view"  # "tree" or "list"
-
 
 def _order(descending: bool) -> Qt.SortOrder:
     return Qt.SortOrder.DescendingOrder if descending else Qt.SortOrder.AscendingOrder
@@ -74,6 +73,7 @@ class MainWindow(QMainWindow):
         self.setStatusBar(self.status)
         self.ui = QtUi(self, self.status.showMessage)
         self.details = DetailsTabs()
+        # feature: DIALOG_APPLY_CONFLICTS
         self.browser = b = Browser(self, self.ui, QtScheduler(self), self.details, post,
                                        front_package="kram-qt")
         self.dnf, self.catalog, self.helper, self.marker = b.dnf, b.catalog, b.helper, b.marker
@@ -82,6 +82,7 @@ class MainWindow(QMainWindow):
         self.status.reposClicked.connect(b.open_repos)
         self.releases = ReleaseWatcher(self)
         self.releases.act_upgrade.triggered.connect(self.open_upgrade)
+        # feature: RELEASE_WATCH
         b.refreshed.connect(self.releases.check)
         self._upgrade_dialog: UpgradeDialog | None = None
         self._history_dialog: HistoryDialog | None = None
@@ -105,7 +106,9 @@ class MainWindow(QMainWindow):
         b = self.browser
         for action, slot in [
             (acts.reload, b.refresh_metadata), (acts.reload_cache, self.reload),
+            # feature: MARK_UPGRADE_ALL, MARK_UNNEEDED
             (acts.mark_upgrades, self.marker.mark_all_upgrades), (acts.mark_unneeded, self.marker.mark_unneeded),
+            # feature: MARK_APPLY_BUTTON, MARK_UNMARK_ALL
             (acts.apply, b.apply), (acts.unmark_all, self.marker.unmark_all),
             (acts.properties, lambda: self.details.select_name("general")),
             (acts.repos, b.open_repos), (acts.copr, self.open_copr), (acts.cache, self.open_cache),
@@ -114,14 +117,19 @@ class MainWindow(QMainWindow):
             (acts.why_blocked, lambda: self.details.select_name("dependencies")),
             (acts.filters, lambda: self.custom_filters.edit()), (acts.new_filter, self.new_filter_from_view),
             (acts.find, self.search.focus), (acts.back, b.go_back),
+            # feature: MARKINGS_FILE, MARKINGS_CSV_EXPORT
             (acts.save_marks, b.save_marks), (acts.read_marks, b.read_marks), (acts.export_csv, b.export_csv),
             (acts.open_file, lambda: self.open_package_file()), (acts.quit, self.close), (acts.about, self.about),
+            # feature: MARK_UNMARK_ONE
             (acts.copy_name, b.copy_names), (acts.copy_nevra, b.copy_nevras), (acts.unmark, b.unmark_selected),
+            # feature: LIST_VERSION_LOCK
             (acts.lock, lambda: b.set_version_lock(True)), (acts.unlock, lambda: b.set_version_lock(False)),
         ]:
             action.triggered.connect(slot)
+        # feature: MARK_UPGRADE_BY_ADVISORY
         for kind, action in acts.mark_upgrades_of_kind.items():
             action.triggered.connect(lambda _on=False, k=kind: self.marker.mark_upgrades(k))
+        # feature: MARK_INSTALL_REMOVE
         for mark, action in acts.mark.items():
             action.triggered.connect(lambda _on=False, m=mark: b.mark_selected(m))
         acts.downgrade_menu.aboutToShow.connect(self._fill_downgrade_menu)
@@ -132,10 +140,12 @@ class MainWindow(QMainWindow):
         menu.addActions(self.toolbar.styles.actions())
         return menu
 
+    # feature: WINDOW_HEADER_BUTTONS
     def _build_toolbar(self):
         tb = self.toolbar = MainToolBar(self.acts.toolbar_styles)
         tb.addActions([self.acts.reload, self.acts.mark_upgrades, self.acts.apply])
         # a click marks every upgrade, as before; the arrow next to it offers the other ways
+        # feature: MARK_UPGRADE_SPLIT_BUTTON
         mark_button = tb.widgetForAction(self.acts.mark_upgrades)
         mark_button.setMenu(self.acts.mark_upgrades_menu)
         mark_button.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
@@ -154,6 +164,7 @@ class MainWindow(QMainWindow):
         self.sidebar.contextMenuRequested.connect(self._sidebar_menu)
         self.custom_filters = b.custom_filters = CustomFilters(b.sidebar, self.catalog, self.dnf, lambda: b.snapshot,
                                                                b.ui, edit_dialog(self))
+        # feature: SIDEBAR_CUSTOM_FILTER_EDIT
         self.sidebar.entryActivated.connect(self.custom_filters.activated)
         self.model = PackageTableModel(self, b.packages)
         self.table = PackageView()
@@ -204,6 +215,7 @@ class MainWindow(QMainWindow):
         self.browser.restore_settings()
         self.custom_filters.restore()
 
+    # feature: WINDOW_PANES_SAVED
     def _save_settings(self):
         if self.model.sort_column is None:  # ranked search results: save the user's column sort instead
             column, descending = self.browser.user_sort
@@ -223,6 +235,7 @@ class MainWindow(QMainWindow):
     def show_view(self, view: str) -> None:
         self.browser.show_view(view)
 
+    # feature: INSTANCE_TRAY
     def activate_from_outside(self, view: str) -> None:
         """Another `kram` or the tray icon asked for this window. It comes to the front; while a dialog is open over
         it the user is in the middle of something there (marking, applying, a setting): the dialog stays open and
@@ -238,6 +251,7 @@ class MainWindow(QMainWindow):
         front.raise_()
         front.activateWindow()
 
+    # feature: WINDOW_CLOSE_PENDING
     def closeEvent(self, event):
         answer = []
         self.browser.can_close(answer.append)  # Qt's questions are modal: answered by now
@@ -285,6 +299,7 @@ class MainWindow(QMainWindow):
             header.setSortIndicator(sort[0], _order(sort[1]))
         header.blockSignals(False)
 
+    # feature: LIST_EMPTY_EXPLANATION
     def set_empty(self, doc: Doc) -> None:
         self.table.set_empty_doc(doc)
 
@@ -331,6 +346,7 @@ class MainWindow(QMainWindow):
         dlg.deleteLater()  # every dialog is deleted after use: as a child of the window it would live until exit
         done(result if accepted else None)
 
+    # feature: SYSTEM_POLKIT
     def run_helper(self, request: dict, title: str, done: Callable[[dict | None], None]) -> None:
         # a child of the dialog that started it (COPR, Package Cache): as a sibling, that one could be raised over it
         dlg = ProgressDialog(self.helper, request, title, QApplication.activeModalWidget() or self)
@@ -339,6 +355,7 @@ class MainWindow(QMainWindow):
         dlg.deleteLater()  # with its whole log
         done(result)
 
+    # feature: DIALOG_REPOSITORIES_REMOVE_IN_PLACE, DIALOG_REPOSITORIES_UPDATES_IN_PLACE
     def show_repos(self, data, done: Callable[[ReposChoice | None], None]) -> None:
         b = self.browser
         dlg = ReposDialog(data.repos, data.counts, self, owners=data.owners, listed=data.listed,
@@ -356,6 +373,7 @@ class MainWindow(QMainWindow):
         dlg.deleteLater()
         done(choice)
 
+    # feature: DIALOG_MIRRORS_APPLY_IN_PLACE, DIALOG_MIRRORS_OVER_REPOSITORIES
     def show_mirrors(self, repo, source, fastestmirror: bool, apply: Callable[[MirrorChoice], None]) -> None:
         # over the Repositories dialog that asked for it, which stays open behind it; a choice is applied while this one
         # stays open too, and the reload shows it the new state
@@ -388,6 +406,7 @@ class MainWindow(QMainWindow):
             else:
                 fill_dynamic(menu, [item])
 
+    # feature: LIST_CONTEXT_MENU, MENU_PACKAGE
     def _context_menu(self, pos):
         if not self.table.indexAt(pos).isValid():
             return
@@ -395,16 +414,19 @@ class MainWindow(QMainWindow):
         self.acts.fill(m, table_menu().items)
         m.exec(self.table.viewport().mapToGlobal(pos))
 
+    # feature: MENU_SIDEBAR, SIDEBAR_CUSTOM_FILTER_MENU, SIDEBAR_MARK_UPGRADES, SIDEBAR_GROUP_CHANGE
     def _sidebar_menu(self, pos, entry) -> None:
         m = QMenu(self)
         m.setToolTipsVisible(True)
         self._fill_menu(m, self.browser.sidebar_menu(entry))
         m.exec(pos)
 
+    # feature: MENU_DOWNGRADE_SUBMENU
     def _fill_downgrade_menu(self):
         self.acts.downgrade_menu.clear()
         fill_dynamic(self.acts.downgrade_menu, self.browser.downgrade_items())
 
+    # feature: LIST_STATUS_CLICK, SETTINGS_STATUS_CLICK
     def _on_table_click(self, index):
         # Synaptic: clicking the status box opens the action menu, or marks the likely action if the user chose that
         if index.column() == COL_STATUS:
@@ -414,13 +436,16 @@ class MainWindow(QMainWindow):
             self.acts.fill_package_menu(m)
             m.exec(self.table.viewport().mapToGlobal(self.table.visualRect(index).bottomLeft()))
 
+    # feature: LIST_DOUBLE_CLICK_MARK
     def _on_double_click(self, index):
         if index.column() != COL_STATUS:
             self.marker.toggle_likely(self.model.row_at(index))
 
+    # feature: DIALOG_CUSTOM_FILTERS_NEW_FROM_VIEW
     def new_filter_from_view(self) -> None:
         self.custom_filters.new_from_view(self.browser.filter, self.search.text(), self.search.mode())
 
+    # feature: DIALOG_ABOUT_TOOLKIT
     def about(self):
         dlg = AboutDialog(f"<h3>Kram · Qt {__version__}</h3><p>{toolkit_versions()}</p>"
                           f"<p>{_('A Synaptic-style package manager for Fedora.')}</p>"
@@ -520,12 +545,14 @@ class MainWindow(QMainWindow):
         if self._dropped_rpm(event.mimeData()) and self.browser.can_open_file():
             event.acceptProposedAction()
 
+    # feature: INSTALL_FILE_DROP
     def dropEvent(self, event):
         if (path := self._dropped_rpm(event.mimeData())) and self.browser.can_open_file():
             event.acceptProposedAction()
             # after the drop returns: a modal dialog inside a drop handler blocks the drag source
             QtScheduler(self).later(lambda: self.open_package_file(path))
 
+    # feature: INSTALL_FILE_OPEN_MENU
     def open_package_file(self, path: str | None = None) -> None:
         b = self.browser
         if not b.can_open_file():

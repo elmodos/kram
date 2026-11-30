@@ -61,11 +61,12 @@ interface, or something remote) does not start from zero:
 - `kram/core/` and `kram/app/` import no GUI toolkit (`tests/test_toolkit_free.py` checks it). The logic lives
   there: the package list and its sorting, marks, search, details, the dialogs' flows, the helper's requests.
 - A front end only draws and forwards. Qt is in `kram/qt/`, GTK 4 and libadwaita in `kram/gtk/`.
-- What each front end supports is listed in `kram/app/parity.py`, and explained in
-  [docs/PARITY.md](docs/PARITY.md). A front end that is not released yet may have `PLANNED` features; a released one
-  may not.
-- **A feature starts in the parity list.** Before any code, add it to `kram/app/parity.py` (as `PLANNED` for the front
-  ends that do not have it yet), then build it, then mark the tests and set the entries to `SUPPORTED`. Split a feature
+- The features are listed in `kram/app/parity.py`. What each front end supports is read from its own sources: a
+  `# feature: NAME` comment next to the code, and `kram/<front>/feature_parity.py` for what is not built, not meant to
+  be, or not tested ([docs/PARITY.md](docs/PARITY.md); `python3 scripts/parity_report.py` prints the table). A front
+  end that is not released yet may have `PLANNED` features; a released one may not.
+- **A feature starts in the parity list.** Before any code, add it to `kram/app/parity.py` (and to `PLANNED` for a
+  front end in development that does not get it yet), then build it, mark the code and mark the tests. Split a feature
   into its parts, one entry each: a mirrors dialog is the dialog, the speed test, pinning a mirror, showing which one is
   in use, the column in the repositories table. Each part can then be followed, and be missing, on its own front end.
 

@@ -26,6 +26,7 @@ COL_MIRROR, COL_COUNTRY, COL_PROTOCOL, COL_RESPONSE, COL_SPEED, COL_NOTE = range
 RIGHT = Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
 
 
+# feature: DIALOG_MIRRORS
 class MirrorsDialog(QDialog):
     def __init__(self, repo: RepoInfo, source: MirrorSource, fastestmirror: bool, parent=None, *, on_choice=None,
                  **network):
@@ -58,12 +59,15 @@ class MirrorsDialog(QDialog):
 
         row = QHBoxLayout()
         # bound methods, not lambdas: see kram.qt.repos_dialog
+        # feature: DIALOG_MIRRORS_SPEED_TEST
         self.test_btn = QPushButton(QIcon.fromTheme("speedometer", QIcon.fromTheme("media-playback-start")),
                                     _("Test Speed"))
         self.test_btn.clicked.connect(self.mirrors.toggle_test)
+        # feature: DIALOG_MIRRORS_PIN
         self.use_btn = QPushButton(QIcon.fromTheme("dialog-ok-apply", QIcon.fromTheme("dialog-ok")),
                                    _("Use Selected Mirror"))
         self.use_btn.clicked.connect(self._use_selected)
+        # feature: DIALOG_MIRRORS_AUTOMATIC
         self.automatic_btn = QPushButton(QIcon.fromTheme("view-refresh"), _("Automatic"))
         self.automatic_btn.clicked.connect(self.mirrors.use_automatic)
         for b in (self.test_btn, self.use_btn, self.automatic_btn):
@@ -74,6 +78,7 @@ class MirrorsDialog(QDialog):
         fastest = QHBoxLayout()
         self.fastest_label = QLabel()
         self.fastest_label.setWordWrap(True)
+        # feature: DIALOG_MIRRORS_FASTEST
         self.fastest_btn = QPushButton()
         self.fastest_btn.clicked.connect(self.mirrors.toggle_fastest)
         fastest.addWidget(self.fastest_label, 1)
@@ -88,6 +93,7 @@ class MirrorsDialog(QDialog):
 
     choice = property(lambda self: self.mirrors.choice)  # the choice being applied, until set_state
 
+    # feature: DIALOG_MIRRORS_APPLY_IN_PLACE
     def set_state(self, source: MirrorSource, fastestmirror: bool) -> None:
         """What is configured now: after a choice was applied, the dialog shows it."""
         self.mirrors.update(source, fastestmirror)
@@ -110,6 +116,7 @@ class MirrorsDialog(QDialog):
                 if col == COL_MIRROR:
                     item.setData(Qt.ItemDataRole.UserRole, ln.mirror.url)
                     item.setToolTip(ln.mirror.url)
+                # feature: DIALOG_MIRRORS_IN_USE
                 if ln.current:
                     font = QFont(item.font())
                     font.setBold(True)

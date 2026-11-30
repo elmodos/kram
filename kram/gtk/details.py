@@ -34,6 +34,7 @@ def _scrolled(child: Gtk.Widget) -> Gtk.ScrolledWindow:
     return Gtk.ScrolledWindow(child=child, vexpand=True)
 
 
+# feature: DETAILS_TABS
 class DetailsView(Gtk.Box):
     """`on_link(kind, target)`: a package or dependency link was clicked ("pkg" / "dep"); web links go to
     `on_web(url)`."""
@@ -70,6 +71,7 @@ class DetailsView(Gtk.Box):
         self._switching = False
         self.stack.connect("notify::visible-child-name", self._on_current_changed)
 
+    # feature: DETAILS_LINKS
     def _link(self, kind: str, target: str) -> None:
         if kind in ("pkg", "dep"):
             self.on_link(kind, target)
@@ -78,6 +80,7 @@ class DetailsView(Gtk.Box):
 
     # ---------------------------------------------------------------- the tab
 
+    # feature: DETAILS_REMEMBER_TAB
     def _on_current_changed(self, *_args) -> None:
         if not self._switching and (name := self.stack.get_visible_child_name()):
             self._choice.user_selected(name)
@@ -92,6 +95,7 @@ class DetailsView(Gtk.Box):
 
     # ---------------------------------------------------------------- DetailsSink
 
+    # feature: DETAILS_ADVISORIES_TAB
     def show_advisories(self, row: PkgRow | None) -> None:
         page = self.pages["advisories"]
         self._switching = True
@@ -112,6 +116,7 @@ class DetailsView(Gtk.Box):
         finally:
             self._switching = False
 
+    # feature: DETAILS_BLOCKED_REASON
     def show_blocked(self, reason: str | None) -> None:
         blocked = reason is not None
         page = self.pages["dependencies"]
@@ -129,6 +134,7 @@ class DetailsView(Gtk.Box):
         self._set_versions([])
         self.show_advisories(None)
 
+    # feature: DETAILS_CHANGELOG, DETAILS_DESCRIPTION
     def show_package(self, row: PkgRow, d: PkgDetails) -> None:
         self.docs["description"].set_doc(description_doc(d))
         self.docs["general"].set_doc(general_doc(row, d))
@@ -143,6 +149,7 @@ class DetailsView(Gtk.Box):
     def _set_files(self, files, complete: bool) -> None:
         self.files.set_files(list(files), complete)
 
+    # feature: DETAILS_VERSIONS
     @staticmethod
     def _versions_view() -> Gtk.ColumnView:
         view = Gtk.ColumnView(model=Gtk.NoSelection(model=node_list([])))

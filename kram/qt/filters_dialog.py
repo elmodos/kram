@@ -115,6 +115,7 @@ class ConditionRow(QWidget):
         return Condition(f, self.op.currentData(), value)
 
 
+# feature: DIALOG_CUSTOM_FILTERS
 class FiltersDialog(QDialog):
     """Edits a copy of the filters; `filters()` returns the result after accept()."""
 
@@ -154,6 +155,7 @@ class FiltersDialog(QDialog):
         self.name = QLineEdit()
         self.name.textEdited.connect(self._on_name)
         form.addRow(_("Name:"), self.name)
+        # feature: DIALOG_CUSTOM_FILTERS_MATCH
         self.match = QComboBox()
         self.match.addItem(_("all conditions"), True)
         self.match.addItem(_("any condition"), False)
@@ -281,5 +283,6 @@ class FiltersDialog(QDialog):
     def editor_contents(self) -> tuple[str, bool, list[Condition]]:
         return self.name.text(), bool(self.match.currentData()), [r.condition() for r in self._rows]
 
+    # feature: DIALOG_CUSTOM_FILTERS_COUNT
     def show_count(self, text: str) -> None:
         self.count.setText(text)

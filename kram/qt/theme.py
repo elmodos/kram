@@ -66,6 +66,7 @@ def prepare() -> bool:
     return True
 
 
+# feature: SYSTEM_THEME_FOLLOWS_DESKTOP
 def install(app: QApplication) -> None:
     """Fusion with the palette that matches the session now, and again whenever the setting changes."""
     # read when the application was created; programs Kram starts (a browser, a file manager) get their own

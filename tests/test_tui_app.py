@@ -1,0 +1,701 @@
+"""The terminal front end's foundation (docs/TUI_SPEC.md §4–§6, §8, §9, §10.21, §12, §13): its layout and who gets a
+key, the colours, its own controls, the question dialog, the Ui port, the main loop's port and its settings.
+
+Run with Textual's headless driver (`App.run_test`, `Pilot`): no terminal needed. Skipped without Textual.
+"""
+import asyncio
+import threading
+from types import SimpleNamespace
+
+import pytest
+
+pytest.importorskip("textual")
+
+from rich.style import Style  # noqa: E402
+from textual.app import App, ComposeResult  # noqa: E402
+from textual.containers import Vertical  # noqa: E402
+from textual.screen import ModalScreen  # noqa: E402
+from textual.widgets import Input, OptionList  # noqa: E402
+
+from kram import __version__  # noqa: E402
+from kram.app import preferences  # noqa: E402
+from kram.app.ports import CANCEL, OK, Question  # noqa: E402
+from kram.app.ports import Button as QuestionButton
+from kram.core.marks import Action  # noqa: E402
+from kram.core.model import Status  # noqa: E402
+from kram.tui import glyphs, loop  # noqa: E402
+from kram.tui.__main__ import parse_args  # noqa: E402
+from kram.tui.app import KramApp, TooSmall  # noqa: E402
+from kram.tui.dialogs.path import PathDialog, complete  # noqa: E402
+from kram.tui.dialogs.question import QuestionDialog, default_button, escape_answer  # noqa: E402
+from kram.tui.palette import ROLES, role  # noqa: E402
+from kram.tui.widgets import Button, CheckBox, ChoiceList, hint  # noqa: E402
+
+WIDE, NARROW = (120, 40), (80, 24)
+
+
+def run(test, size=WIDE, app=None):
+    """Run `test(app, pilot)` in a headless app of the given terminal size."""
+    app = app or KramApp()
+
+    async def go():
+        async with app.run_test(size=size) as pilot:
+            await pilot.pause()
+            await test(app, pilot)
+    asyncio.run(go())
+    return app
+
+
+def focused_panel(app) -> str | None:
+    return next((name for name in ("sidebar", "details") if app.has_focus_in(name)), None) or (
+        "list" if app.window.focused is app.list_widget else None)
+
+
+# ---------------------------------------------------------------- start and keys
+
+def test_starts_wide_with_both_panels_and_the_list_focused():
+    async def test(app, pilot):
+        assert app.shown_panels() == ["sidebar", "details"]
+        assert focused_panel(app) == "list"
+        assert app.window.query_one("#body").has_class("tall")
+        assert app.window.query_one("#packages").border_title == "Packages"
+    run(test)
+
+
+def test_window_keys_are_off_under_a_modal_screen_and_in_a_text_field():
+    async def test(app, pilot):
+        assert app.check_action("toggle_panel", ("sidebar",))
+        app.push_screen(ChoiceList("Views", [("a", "A"), ("b", "B")], "a"))
+        await pilot.pause()
+        assert app.check_action("toggle_panel", ("sidebar",)) is False
+        assert app.check_action("quit", ()) is False
+        await pilot.press("g")  # nothing moves under the modal screen
+        assert app.shown_panels() == ["sidebar", "details"] and len(app.screen_stack) == 2
+        await pilot.press("escape")
+        await pilot.pause()
+        assert len(app.screen_stack) == 1 and app.check_action("toggle_panel", ("sidebar",))
+        # a text field in the window takes "g" as a letter
+        field = Input(id="probe")
+        await app.window.query_one("#main").mount(field)
+        field.focus()
+        await pilot.pause()
+        assert app.check_action("toggle_panel", ("sidebar",)) is False
+        await pilot.press("g")
+        assert field.value == "g" and app.shown_panels() == ["sidebar", "details"]
+        app.list_widget.focus()
+        await pilot.pause()
+        assert app.check_action("toggle_panel", ("sidebar",))
+    run(test)
+
+
+# ---------------------------------------------------------------- panels (§5.2, §6.4)
+
+async def toggle(app, pilot, name: str) -> None:
+    """`g` (the sidebar) or `d` (the details)."""
+    app.action_toggle_panel(name)
+    await pilot.pause()
+
+
+async def back_to_list(app, pilot) -> None:
+    """`Esc` in the window."""
+    app.action_back_to_list()
+    await pilot.pause()
+
+
+def test_the_window_s_keys():
+    """The keys of the window (§4.4): bound to the actions the tests call."""
+    keys = {key: b.action for b in KramApp.BINDINGS for key in b.key.split(",")}
+    assert keys["g"] == "toggle_panel('sidebar')" and keys["d"] == "toggle_panel('details')"
+    assert keys["escape"] == "back_to_list"
+    question = {b.key: b.action for b in QuestionDialog.BINDINGS}
+    assert question == {"escape": "cancel", "left": "app.focus_previous", "right": "app.focus_next"}
+
+
+def test_wide_a_panel_toggled_is_focused_and_unpinned_when_toggled_again():
+    async def test(app, pilot):
+        await toggle(app, pilot, "sidebar")
+        assert focused_panel(app) == "sidebar" and app.shown_panels() == ["sidebar", "details"]
+        await toggle(app, pilot, "sidebar")
+        assert focused_panel(app) == "list" and app.shown_panels() == ["details"]
+        assert preferences.value(preferences.TUI_PINNED) == "details"
+        await toggle(app, pilot, "sidebar")  # shown and pinned again
+        assert focused_panel(app) == "sidebar" and preferences.value(preferences.TUI_PINNED) == "both"
+        await back_to_list(app, pilot)  # a pinned panel stays
+        assert focused_panel(app) == "list" and app.shown_panels() == ["sidebar", "details"]
+        await toggle(app, pilot, "details")
+        await toggle(app, pilot, "details")
+        assert focused_panel(app) == "list" and app.shown_panels() == ["sidebar"]
+        await pilot.press("tab")
+        assert focused_panel(app) in ("sidebar", "list")
+    run(test)
+
+
+def test_narrow_panels_slide_over_one_at_a_time():
+    async def test(app, pilot):
+        assert app.narrow and app.shown_panels() == []
+        await toggle(app, pilot, "sidebar")
+        assert app.shown_panels() == ["sidebar"] and focused_panel(app) == "sidebar"
+        await toggle(app, pilot, "details")  # the sidebar makes room for the details
+        assert app.shown_panels() == ["details"] and focused_panel(app) == "details"
+        assert app.panel("details").styles.height.value == 11
+        await back_to_list(app, pilot)  # a slide-over closes
+        assert app.shown_panels() == [] and focused_panel(app) == "list"
+        await toggle(app, pilot, "details")
+        await toggle(app, pilot, "details")
+        assert app.shown_panels() == [] and focused_panel(app) == "list"
+        assert preferences.value(preferences.TUI_PINNED) == "both"  # a slide-over is not a pin
+    run(test, NARROW)
+
+
+def test_narrow_to_wide_keeps_the_open_slide_over_as_a_pinned_panel():
+    async def test(app, pilot):
+        await toggle(app, pilot, "details")
+        await toggle(app, pilot, "details")  # wide: the details unpinned
+        assert app.shown_panels() == ["sidebar"]
+        await pilot.resize_terminal(*NARROW)
+        await pilot.pause()
+        await toggle(app, pilot, "details")
+        assert app.shown_panels() == ["details"]
+        await pilot.resize_terminal(*WIDE)
+        await pilot.pause()
+        assert app.shown_panels() == ["sidebar", "details"] and focused_panel(app) == "details"
+        assert preferences.value(preferences.TUI_PINNED) == "both"
+    run(test)
+
+
+def test_wide_to_narrow_hides_every_panel_but_the_focused_one():
+    async def test(app, pilot):
+        await toggle(app, pilot, "sidebar")
+        await pilot.resize_terminal(*NARROW)
+        await pilot.pause()
+        assert app.shown_panels() == ["sidebar"] and focused_panel(app) == "sidebar"
+        await pilot.resize_terminal(*WIDE)
+        await pilot.pause()
+        app.list_widget.focus()
+        await pilot.resize_terminal(*NARROW)
+        await pilot.pause()
+        assert app.shown_panels() == [] and focused_panel(app) == "list"
+    run(test)
+
+
+def test_the_details_slide_over_leaves_rows_of_the_list_in_a_tiny_terminal():
+    async def test(app, pilot):
+        await toggle(app, pilot, "details")
+        assert app.panel("details").styles.height.value == 6  # 3/5 of the 10 lines of the body
+    run(test, (40, 12))
+
+
+def test_a_small_terminal_shows_only_how_large_it_must_be():
+    async def test(app, pilot):
+        await toggle(app, pilot, "sidebar")
+        await pilot.resize_terminal(39, 11)
+        await pilot.pause()
+        assert isinstance(app.screen, TooSmall)
+        await pilot.press("d")  # nothing else reacts
+        assert isinstance(app.screen, TooSmall) and app.check_action("command_palette", ()) is False
+        await pilot.resize_terminal(*NARROW)
+        await pilot.pause()
+        assert not isinstance(app.screen, TooSmall) and len(app.screen_stack) == 1
+        assert focused_panel(app) == "sidebar"  # as it was
+    run(test)
+
+
+def test_the_small_terminal_screen_quits_with_q():
+    async def test(app, pilot):
+        await pilot.press("q")
+        await pilot.pause()
+    app = run(test, (30, 10))
+    assert app.return_code == 0
+
+
+# ---------------------------------------------------------------- colours (§9)
+
+def test_set_scheme_turns_ansi_colours_on_for_16_colour_schemes_only():
+    async def test(app, pilot):
+        assert app.theme == "kram-terminal" and app.ansi_color
+        for scheme, ansi in (("kram-turbo", True), ("kram-ayu-dark", False), ("kram-console", True),
+                             ("kram-ayu-light", False), ("kram-terminal", True)):
+            app.set_scheme(scheme)
+            await pilot.pause()
+            assert (app.theme, app.ansi_color) == (scheme, ansi)
+            assert preferences.value(preferences.TUI_SCHEME) == scheme
+        app.set_scheme("kram-ayu-light", save=False)  # a preview
+        assert preferences.value(preferences.TUI_SCHEME) == "kram-terminal"
+    run(test)
+
+
+def test_a_true_colour_scheme_picked_after_a_16_colour_one_drops_the_16_colour_styles():
+    """The 16-colour cursor is reverse video and the blurred one underlined. A true-colour scheme picked with Enter
+    in Colours… after a 16-colour one kept them until a restart: Enter sets the previewed scheme again."""
+    from kram.tui.dialogs.colours import ColoursDialog
+
+    async def test(app, pilot):
+        assert app.ansi_color
+        assert role("cursor-blurred").underline and role("cursor").reverse
+        app.push_screen(ColoursDialog(app.theme))
+        await pilot.pause()
+        options = app.screen.query_one(OptionList)
+        options.highlighted = app.screen.values.index("kram-ayu-dark")  # previewed
+        await pilot.pause()
+        assert app.theme == "kram-ayu-dark" and not role("cursor-blurred").underline
+        options.action_select()
+        await pilot.pause()
+        assert app.theme == "kram-ayu-dark" and not app.ansi_color and not app.has_pseudo_class("ansi")
+        assert not role("cursor-blurred").underline and not role("cursor").reverse
+        assert role("cursor-blurred").bgcolor is not None
+        app.set_scheme("kram-console", save=False)
+        await pilot.pause()
+        assert role("cursor-blurred").underline and role("cursor").reverse
+    run(test)
+
+
+def test_turbo_s_bars_are_grey_only_while_it_is_on():
+    """The drawing of Turbo's bars and cursor: tests/test_tui_draw.py. Here: the app's class and CSS follow the
+    scheme, whichever way it changes."""
+    from textual.color import Color
+
+    from kram.tui.widgets import KeyFooter
+
+    async def test(app, pilot):
+        footer, top = app.query_one(KeyFooter), app.query_one("#top")
+        grey = Color.parse("ansi_white")
+        app.set_scheme("kram-turbo", save=False)
+        await pilot.pause()
+        assert app.has_class("-kram-turbo") and footer.styles.background == grey and top.styles.background == grey
+        app.theme = "kram-console"  # as Textual's command palette does
+        await pilot.pause()
+        assert not app.has_class("-kram-turbo") and footer.styles.background != grey
+        assert top.styles.background != grey
+    run(test)
+
+
+def test_a_theme_changed_elsewhere_is_followed_and_saved():
+    async def test(app, pilot):
+        app.theme = "kram-turbo"  # as Textual's command palette does
+        await pilot.pause()
+        await pilot.pause()
+        assert app.ansi_color and preferences.value(preferences.TUI_SCHEME) == "kram-turbo"
+    run(test)
+
+
+def test_the_saved_scheme_is_used_at_start():
+    preferences.set_value(preferences.TUI_SCHEME, "kram-ayu-light")
+
+    async def test(app, pilot):
+        assert app.theme == "kram-ayu-light" and not app.ansi_color
+    run(test)
+
+
+def test_roles_have_styles_once_mounted():
+    async def test(app, pilot):
+        assert all(isinstance(role(name), Style) for name in ROLES)
+        assert role("key").bold and role("key").color is not None
+        assert role("muted") != Style() and role("current").reverse
+        with pytest.raises(KeyError):
+            role("purple")
+        text = hint(("g", "hide"), ("esc", "list"))
+        assert text.plain == "g hide  esc list" and text.spans[0].style == role("key")
+    run(test)
+
+
+def test_no_color_drops_the_colours_of_the_roles(monkeypatch):
+    monkeypatch.setenv("NO_COLOR", "1")
+    preferences.set_value(preferences.TUI_SCHEME, "kram-ayu-dark")
+
+    async def test(app, pilot):
+        assert app.theme == "kram-terminal"  # the Terminal scheme, whatever was saved
+        assert role("key").bold and role("key").color is None
+    run(test)
+
+
+# ---------------------------------------------------------------- glyphs (§4.4, §7.3.4, §9.6)
+
+def test_utf8_is_read_from_the_locale_variables():
+    assert glyphs.is_utf8({"LANG": "uk_UA.UTF-8"})
+    assert glyphs.is_utf8({"LC_ALL": "en_US.utf8", "LANG": "C"})
+    assert not glyphs.is_utf8({"LANG": "C"})
+    assert not glyphs.is_utf8({})
+    assert not glyphs.is_utf8({"LANG": "de_DE.ISO-8859-1"})
+    assert not glyphs.is_utf8({"LANG": "C", "LC_CTYPE": "C.UTF-8"})  # Python's own coercion of the C locale
+    assert glyphs.is_utf8({"LC_ALL": "C.UTF-8"})
+
+
+def test_glyph_sets_for_utf8_and_not():
+    assert glyphs.glyphs(True).panel_border == "solid" and glyphs.glyphs(True).modal_border == "double"
+    assert (glyphs.glyphs(True).left, glyphs.glyphs(True).ellipsis) == ("←", "…")
+    assert glyphs.glyphs(False).panel_border == "ascii" and glyphs.glyphs(False).modal_border == "ascii"
+    assert (glyphs.glyphs(False).left, glyphs.glyphs(False).right, glyphs.glyphs(False).ellipsis) == ("<-", "->",
+                                                                                                    "...")
+    symbols = glyphs.status_glyphs(utf8=True, setting="auto")
+    assert symbols.status[Status.UPGRADABLE] == "▲" and symbols.marks[Action.UPGRADE] == "↑"
+    assert glyphs.status_glyphs(utf8=True, setting="letters").status[Status.UPGRADABLE] == "u"
+    letters = glyphs.status_glyphs(utf8=False, setting="auto")
+    assert letters.status[Status.INSTALLED] == "i" and letters.marks[Action.DOWNGRADE] == "v"
+    for glyph_set in (symbols, letters):
+        assert set(glyph_set.status) == set(Status) and set(glyph_set.marks) == set(Action)
+    assert all(c.isascii() for c in [*letters.status.values(), *letters.marks.values()])
+
+
+def test_ascii_borders_on_a_terminal_that_is_not_utf8(monkeypatch):
+    monkeypatch.setenv("LANG", "C")
+    monkeypatch.delenv("LC_ALL", raising=False)
+    monkeypatch.delenv("LC_CTYPE", raising=False)
+
+    async def test(app, pilot):
+        assert app.panel("sidebar").styles.border_top[0] == "ascii"
+    run(test)
+
+
+def test_box_borders_on_a_utf8_terminal(monkeypatch):
+    monkeypatch.setenv("LC_ALL", "en_US.UTF-8")
+
+    async def test(app, pilot):
+        assert app.panel("sidebar").styles.border_top[0] == "solid"
+        app.push_screen(ChoiceList("Views", [("a", "A")]))
+        await pilot.pause()
+        assert app.screen.query_one(".window").styles.border_top[0] == "double"
+    run(test)
+
+
+# ---------------------------------------------------------------- controls (§8)
+
+class Controls(App):
+    def __init__(self):
+        super().__init__()
+        self.events: list[tuple] = []
+
+    def compose(self) -> ComposeResult:
+        yield Button("Apply", id="apply", variant="primary")
+        yield Button("Off", id="off", disabled=True)
+        yield CheckBox("Download only", id="box")
+        yield Button("Cancel", id="cancel")
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        self.events.append(("pressed", event.button.id))
+
+    def on_check_box_changed(self, event: CheckBox.Changed) -> None:
+        self.events.append(("changed", event.value))
+
+
+def test_button_and_checkbox_keys_and_a_disabled_button_skipped_by_tab():
+    async def test(app, pilot):
+        apply = app.query_one("#apply", Button)
+        apply.focus()
+        await pilot.press("enter", "space")
+        await pilot.press("tab")
+        assert app.focused.id == "box"  # past the disabled one
+        await pilot.press("space", "enter")
+        box = app.query_one("#box", CheckBox)
+        assert box.render().plain == "[ ] Download only" and not box.value
+        await pilot.press("space")
+        assert box.render().plain == "[x] Download only"
+        await pilot.press("tab")
+        assert app.focused.id == "cancel"
+        off = app.query_one("#off", Button)
+        off.action_press()
+        await pilot.pause()
+        assert app.events == [("pressed", "apply"), ("pressed", "apply"), ("changed", True), ("changed", False),
+                              ("changed", True)]
+        assert off.render().plain == "< Off >" and off.has_class("-off") and not off.can_focus
+        app.query_one("#cancel", Button).set_enabled(False)  # a focused button that goes off gives up the focus
+        await pilot.pause()
+        assert app.focused is not None and app.focused.id != "cancel"
+        off.set_enabled(True)
+        assert off.can_focus and not off.has_class("-off")
+    run(test, app=Controls())
+
+
+def test_choice_list_returns_the_chosen_value():
+    chosen = []
+
+    async def test(app, pilot):
+        app.push_screen(ChoiceList("Colours", [("a", "A"), ("b", "B"), ("c", "C")], "b"), chosen.append)
+        await pilot.pause()
+        options = app.screen.query_one(OptionList)
+        assert options.highlighted == 1  # at the current value
+        options.highlighted = 2
+        options.action_select()  # Enter
+        await pilot.pause()
+        app.push_screen(ChoiceList("Colours", [("a", "A")]), chosen.append)
+        await pilot.pause()
+        app.screen.action_close()  # Esc
+        await pilot.pause()
+    run(test)
+    assert chosen == ["c", None]
+
+
+# ---------------------------------------------------------------- the question dialog (§10.21) and the Ui port
+
+def test_the_default_button_and_the_escape_answer():
+    """The focused button: the question's default, else its first accepting one, else its first. Esc: its first
+    rejecting button, else None (§10.21)."""
+    plain_question = Question("Remove", "Remove vim?")
+    assert (default_button(plain_question), escape_answer(plain_question)) == ("yes", "no")
+    assert default_button(Question("Remove", "Remove vim?", default="no")) == "no"
+    custom = Question("Keys", "Import the key?", buttons=(QuestionButton("import", "Import", "destructive"), CANCEL))
+    assert (default_button(custom), escape_answer(custom)) == ("import", "cancel")
+    show = Question("Show", "Show them?", buttons=(OK, QuestionButton("show", "Show")))
+    assert (default_button(show), escape_answer(show)) == ("ok", None)
+
+
+def test_the_question_dialog_focuses_its_default_button_and_returns_the_one_pressed():
+    answers = []
+
+    async def test(app, pilot):
+        app.ui.ask(Question("Remove", "Remove vim?", default="no"), answers.append)
+        await pilot.pause()
+        assert isinstance(app.screen, QuestionDialog) and app.ui.is_modal_open()
+        assert app.check_action("toggle_panel", ("sidebar",)) is False
+        assert app.screen.focused.render().plain == "< No >"
+        app.screen.query(Button).first().action_press()  # Yes
+        await pilot.pause()
+        assert not app.ui.is_modal_open()
+        app.ui.ask(Question("Show", "Show them?", buttons=(OK, QuestionButton("show", "Show"))), answers.append)
+        await pilot.pause()
+        app.screen.action_cancel()  # Esc
+        await pilot.pause()
+        assert not app.ui.is_modal_open()
+    run(test)
+    assert answers == ["yes", None]
+
+
+
+def test_messages_and_status():
+    async def test(app, pilot):
+        app.ui.error("Failed", "It did not work.", informative="Try again.", details="a long log")
+        await pilot.pause()
+        dialog = app.screen
+        assert isinstance(dialog, QuestionDialog) and [b.render().plain for b in dialog.query(Button)] == ["< OK >"]
+        dialog.action_cancel()
+        await pilot.pause()
+        app.ui.status("Loading", 0)
+        assert app.window.query_one("#top").render().plain.startswith(f"Kram TUI v{__version__}  Loading")
+        app.ui.copy_text("vim-enhanced")
+        assert app.clipboard == "vim-enhanced"
+        assert app.window.query_one("#top").render().plain.startswith(f"Kram TUI v{__version__}  Copied")
+    run(test)
+
+
+def test_links_without_a_desktop_are_copied(monkeypatch):
+    monkeypatch.delenv("DISPLAY", raising=False)
+    monkeypatch.delenv("WAYLAND_DISPLAY", raising=False)
+
+    async def test(app, pilot):
+        assert app.ui.open_web_link("file:///etc/passwd") is False and app.clipboard == ""
+        assert app.ui.open_web_link("https://example.org/") is True and app.clipboard == "https://example.org/"
+        app.ui.show_in_file_manager("/usr/bin/vim")
+        assert app.clipboard == "/usr/bin/vim"
+        assert "copied" in app.window.query_one("#top").render().plain
+    run(test)
+
+
+def test_path_completion(tmp_path):
+    (tmp_path / "marks.txt").write_text("")
+    (tmp_path / "markings").mkdir()
+    (tmp_path / "other.rpm").write_text("")
+    (tmp_path / ".hidden").write_text("")
+    base = f"{tmp_path}/"
+    assert complete(base + "mark") == (base + "mark", ["markings/", "marks.txt"])
+    assert complete(base + "markin") == (base + "markings/", [])
+    assert complete(base + "o") == (base + "other.rpm", [])
+    assert complete(base, ["*.rpm"]) == (base, ["markings/", "other.rpm"])
+    assert complete(base + ".") == (base + ".hidden", [])
+    assert complete(base + "nothing") == (base + "nothing", [])
+    assert complete("~") == ("~/", [])
+
+
+def test_choosing_files(tmp_path):
+    existing = tmp_path / "kram-markings.txt"
+    existing.write_text("")
+    chosen = []
+
+    async def test(app, pilot):
+        app.ui.choose_open_file("Read Markings", str(tmp_path), "Text files (*.txt)", chosen.append)
+        await pilot.pause()
+        field = app.screen.query_one(Input)
+        assert isinstance(app.screen, PathDialog) and field.value == f"{tmp_path}/"
+        app.screen.action_complete()  # Tab: the only matching file
+        assert field.value == str(existing)
+        app.screen.accept()  # Enter
+        await pilot.pause()
+        app.ui.choose_save_file("Save Markings", str(existing), "", chosen.append)
+        await pilot.pause()
+        app.screen.accept()  # it exists: asked first, Cancel focused
+        await pilot.pause()
+        assert isinstance(app.screen, QuestionDialog) and app.screen.focused.render().plain == "< Cancel >"
+        app.screen.dismiss("replace")
+        await pilot.pause()
+        app.ui.choose_save_file("Save Markings", str(tmp_path / "missing" / "x.txt"), "", chosen.append)
+        await pilot.pause()
+        app.screen.accept()  # no such folder: it stays open
+        await pilot.pause()
+        assert isinstance(app.screen, PathDialog)
+        assert "No such folder" in str(app.screen.query_one("#path-status").render())
+        app.screen.dismiss(None)  # Esc
+        await pilot.pause()
+    run(test)
+    assert chosen == [str(existing), str(existing), None]
+
+
+# ---------------------------------------------------------------- the main loop's port
+
+def test_post_from_another_thread_runs_on_the_apps_thread():
+    seen = []
+
+    async def test(app, pilot):
+        me = threading.get_ident()
+        worker = threading.Thread(target=lambda: loop.post(lambda: seen.append(threading.get_ident())))
+        worker.start()
+        worker.join()
+        loop.post(lambda: seen.append("same thread"))
+        for _ in range(20):
+            if len(seen) == 2:
+                break
+            await pilot.pause(0.01)
+        assert seen == [me, "same thread"]
+    run(test)
+
+
+def test_a_posted_call_that_comes_due_while_the_app_closes_is_dropped():
+    """A worker's result (the catalog loaded) delivered after the screens were taken down raised ScreenStackError."""
+    seen = []
+    app = SimpleNamespace(screen_stack=[], is_running=True)
+    loop._while_open(app, lambda: seen.append("closed"))()
+    app.screen_stack.append("screen")
+    loop._while_open(app, lambda: seen.append("open"))()
+    app.is_running = False  # shutting down: the screens are still there, their widgets going
+    loop._while_open(app, lambda: seen.append("shutting down"))()
+    assert seen == ["open"]
+
+
+def test_scheduler_timers():
+    fired = []
+
+    async def test(app, pilot):
+        scheduler = loop.TuiScheduler()
+        timer = scheduler.timer(20, lambda: fired.append("timer"))
+        assert not timer.active
+        timer.start()
+        assert timer.active
+        await pilot.pause(0.1)
+        assert fired == ["timer"] and not timer.active
+        timer.start()
+        timer.stop()
+        assert not timer.active
+        await pilot.pause(0.1)
+        assert fired == ["timer"]
+        scheduler.later(lambda: fired.append("later"))
+        await pilot.pause()
+        assert fired == ["timer", "later"]
+    run(test)
+
+
+# ---------------------------------------------------------------- settings (§13)
+
+def test_tui_settings_are_the_terminals_own_and_saved():
+    tui = {p.key for p in preferences.prefs_for("tui")} | {p.key for p in preferences.prefs_for("tui", "layout")}
+    own = {preferences.TUI_SCHEME, preferences.TUI_CENTRE_SCROLLING, preferences.TUI_STATUS_GLYPHS,
+           preferences.TUI_CONFIRM_QUIT, preferences.TUI_SIDEBAR_WIDTH, preferences.TUI_DETAILS_HEIGHT,
+           preferences.TUI_PINNED, preferences.TUI_COLUMNS}
+    # and the shared ones that mean something in a terminal (§13.1)
+    assert tui == own | {preferences.STATUS_CLICK, preferences.WATCH_RELEASES}
+    for gui in ("qt", "gtk"):
+        assert not {p.key for p in preferences.PREFS if gui in p.toolkits} & own
+    assert preferences.value(preferences.TUI_CENTRE_SCROLLING) is True
+    preferences.set_value(preferences.TUI_CENTRE_SCROLLING, False)
+    preferences.set_value(preferences.TUI_SIDEBAR_WIDTH, 500)
+    preferences.store.sync()
+    assert preferences.value(preferences.TUI_CENTRE_SCROLLING) is False
+    assert preferences.value(preferences.TUI_SIDEBAR_WIDTH) == 60  # its largest
+    assert "[tui]\ncentre_scrolling=false" in preferences.store.path.read_text()
+
+
+def test_saved_panel_sizes_are_used():
+    preferences.set_value(preferences.TUI_SIDEBAR_WIDTH, 34)
+    preferences.set_value(preferences.TUI_PINNED, "sidebar")
+
+    async def test(app, pilot):
+        assert app.panel("sidebar").styles.width.value == 34 and app.shown_panels() == ["sidebar"]
+    run(test)
+
+
+# ---------------------------------------------------------------- the command line (§15.2)
+
+def test_command_line(capsys):
+    assert parse_args(["--upgradable"]).upgradable and parse_args(["x.rpm"]).file == "x.rpm"
+    with pytest.raises(SystemExit) as stop:
+        parse_args(["--version"])
+    assert stop.value.code == 0 and "kram-tui" in capsys.readouterr().out
+    app = KramApp(upgradable=True, file=None)
+    assert app.upgradable and app.file is None
+
+
+def test_a_modal_window_is_transparent_in_16_colours():
+    async def test(app, pilot):
+        class Probe(ModalScreen):
+            def compose(self) -> ComposeResult:
+                yield Vertical()
+        app.push_screen(Probe())
+        await pilot.pause()
+        assert app.screen.styles.background.a == 0
+        app.set_scheme("kram-ayu-dark")
+        await pilot.pause()
+        await pilot.pause()
+        assert app.screen.styles.background.a > 0
+    run(test)
+
+
+def test_lines_drawn_in_python_are_in_the_schemes_colours():
+    """Textual lays no colours under `render_line`'s segments: without `palette.filled` the panels showed the
+    terminal's own background (black) and text colour in every scheme; only a modal screen put the scheme's back."""
+    async def test(app, pilot):
+        for scheme in ("kram-ayu-light", "kram-turbo"):
+            app.set_scheme(scheme)
+            await pilot.pause()
+            await pilot.pause()
+            for name in ("EntryList", "PackageTable", "DetailsBody"):
+                widget = app.window.query_one(name)
+                assert widget.rich_style.bgcolor is not None
+                for y in range(widget.size.height):  # the cursor's line has a background of its own
+                    assert all(s.style and s.style.bgcolor and s.style.color
+                               for s in widget.render_line(y) if s.text), (scheme, name, y)
+        app.set_scheme("kram-terminal")  # the terminal's own background: left unset
+        await pilot.pause()
+        await pilot.pause()
+        assert all(s.style is None or s.style.bgcolor is None
+                   for s in app.window.query_one("EntryList").render_line(5))
+    run(test)
+
+
+def test_a_coloured_glyph_under_the_16_colour_cursor_keeps_its_colour():
+    """The 16-colour cursor is reverse video: a glyph's colour goes to the background, which reverse shows as the
+    text's colour, on the cursor's background (the green "installed" box came out as a green block)."""
+    from rich.color import Color
+
+    from kram.tui.palette import over
+    cursor = Style(color="bright_white", bgcolor="blue", reverse=True, bold=True)
+    green = Style(color="green")
+    assert over(cursor, green) == Style(color="bright_white", bgcolor="green", reverse=True, bold=True)
+    assert over(Style(reverse=True), green) == Style(color=Color.default(), bgcolor="green", reverse=True)
+    assert over(cursor, Style(dim=True)) == cursor + Style(dim=True)  # no colour of its own: nothing to move
+    assert over(Style(bgcolor="blue"), green) == Style(bgcolor="blue") + green  # high colour: no reverse
+    # high colour: a glyph keeps its colour under the cursor, however little it shows there
+    cursor = Style(color="#ffffff", bgcolor="#88c0d0")
+    assert over(cursor, Style(color="#a3be8c")).color == Style.parse("#a3be8c").color
+
+
+def test_muted_text_contrasts_with_light_and_dark_schemes():
+    """$text-muted is "auto 60%": against the hidden palette's transparent background it came out white, unreadable
+    on light schemes."""
+    from kram.tui.palette import _contrast
+
+    async def test(app, pilot):
+        for scheme in ("kram-ayu-light", "kram-ayu-dark"):
+            app.set_scheme(scheme, save=False)
+            await pilot.pause()
+            await pilot.pause()
+            back = app.screen.styles.background.rich_color
+            assert _contrast(role("muted").color, back) >= 3, scheme
+            cursor = role("cursor")
+            assert _contrast(cursor.color, cursor.bgcolor) >= 3, scheme
+    run(test)

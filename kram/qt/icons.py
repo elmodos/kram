@@ -58,6 +58,7 @@ def _text(p: QPainter, rect: QRectF, pixels: float, ch: str) -> None:
     p.restore()
 
 
+# feature: ICON_NON_PIXELATED
 class _PaintedIconEngine(QIconEngine):
     """Draws the vectors once per pixel size and screen scale, then reuses that pixmap (~1 µs instead of ~30 µs)."""
 

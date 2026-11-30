@@ -30,6 +30,7 @@ class MainToolBar(QToolBar):
         styles.triggered.connect(lambda a: self.set_style(a.data()))
         self.set_style(preferences.value(preferences.TOOLBAR_STYLE))
 
+    # feature: SETTINGS_TOOLBAR_STYLE
     def set_style(self, style_id: str) -> None:
         style_id = style_id if style_id in TOOLBAR_STYLES else DEFAULT_STYLE
         button, size = TOOLBAR_STYLES[style_id]

@@ -19,6 +19,7 @@ def _dim(text: str = "", xalign: float = 0) -> Gtk.Label:
     return label
 
 
+# feature: DIALOG_CLEANUP_CACHES
 class _CacheRow(Adw.ActionRow):
     def __init__(self, target: str, icons: tuple[str, ...], title: str, description: str, button: str,
                  cleanup: Cleanup):
@@ -45,6 +46,7 @@ class _CacheRow(Adw.ActionRow):
             Gtk.FileLauncher(file=Gio.File.new_for_path(self.folder)).launch(self.get_root(), None, None)
 
 
+# feature: DIALOG_CLEANUP
 class CacheDialog(Adw.PreferencesDialog):
     describe = staticmethod(describe)
 
@@ -76,10 +78,12 @@ class CacheDialog(Adw.PreferencesDialog):
             description=_("Copies rpm keeps when you had changed a package's configuration file: your earlier "
                           "version (.rpmsave) or the package's new default it did not apply (.rpmnew)."))
         buttons = Gtk.Box(spacing=6, halign=Gtk.Align.END, margin_top=6)
+        # feature: DIALOG_CLEANUP_SEARCH_ALL
         self.search_root_btn = Gtk.Button(child=Adw.ButtonContent(label=_("Search All Folders…"),
                                                                   icon_name="edit-find-symbolic"),
                                           tooltip_text=_("Also search the folders only root can read"))
         self.search_root_btn.connect("clicked", lambda _b: self.cleanup.search_as_root())
+        # feature: DIALOG_CLEANUP_DELETE_UNUSED
         self.delete_unused_btn = Gtk.Button(child=Adw.ButtonContent(label=_("Delete Unused…"),
                                                                     icon_name="user-trash-symbolic"),
                                             tooltip_text=_("Delete the copies of files that no longer exist"))
@@ -101,6 +105,7 @@ class CacheDialog(Adw.PreferencesDialog):
     def leftovers(self):
         return self.cleanup.leftovers
 
+    # feature: DIALOG_CLEANUP_LEFTOVERS
     def _leftover_row(self, line: LeftoverLine) -> Adw.ActionRow:
         leftover = line.leftover
         row = Adw.ActionRow(title=leftover.path, subtitle=line.description, use_markup=False, subtitle_lines=0)
@@ -170,6 +175,7 @@ class CacheDialog(Adw.PreferencesDialog):
         DiffDialog(leftover, text).present(self)
 
 
+# feature: DIALOG_CLEANUP_COMPARE
 class DiffDialog(Adw.Dialog):
     def __init__(self, leftover: Leftover, text: str):
         super().__init__(title=_("Compare"), content_width=900, content_height=640)

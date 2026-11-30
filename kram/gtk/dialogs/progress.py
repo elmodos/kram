@@ -14,6 +14,7 @@ AUTO_CLOSE_KEY = "progress/auto_close"  # shared with Qt
 PULSE_MS = 120
 
 
+# feature: DIALOG_PROGRESS
 class ProgressDialog(Adw.Dialog):
     """`done(ok, result)` once it closes. `start()` sends the request: False when the helper is busy with another."""
 
@@ -22,6 +23,7 @@ class ProgressDialog(Adw.Dialog):
         self.client, self.request = client, request
         self._done = done
         self._pulsing: dict[Gtk.ProgressBar, int] = {}
+        # feature: DIALOG_PROGRESS_KEY_QUESTION
         self.progress = Progress(client, request, self, GtkUi(self))
         header, body = frame(self)
         self.close_button = standard_button("_Close")
@@ -54,6 +56,7 @@ class ProgressDialog(Adw.Dialog):
         self._scroller = log_box
         body.append(log_box)
 
+        # feature: DIALOG_PROGRESS_AUTO_CLOSE
         self.auto_close = Gtk.CheckButton(label=_("Close when finished successfully"),
                                           active=bool(settings.get(AUTO_CLOSE_KEY, False)))
         body.append(self.auto_close)
@@ -77,6 +80,7 @@ class ProgressDialog(Adw.Dialog):
         if done is not None:
             done(self.progress.ok, self.progress.result)
 
+    # feature: DIALOG_PROGRESS_CLOSE_LOCK
     def _set_busy(self, bar: Gtk.ProgressBar, busy: bool) -> None:
         if busy and bar not in self._pulsing:
             def pulse() -> bool:
@@ -115,6 +119,7 @@ class ProgressDialog(Adw.Dialog):
     def show_rpm(self, bar: Bar, label: str | None) -> None:
         self._set_bar(self.rpm_bar, self.rpm_label, bar, label)
 
+    # feature: DIALOG_PROGRESS_LOG
     def append_log(self, line: str) -> None:
         buffer = self.log.get_buffer()
         adj = self._scroller.get_vadjustment()

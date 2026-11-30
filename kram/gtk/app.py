@@ -26,6 +26,7 @@ class KramApplication(Adw.Application):
 
     # ---------------------------------------------------------------- the tray's Activate
 
+    # feature: INSTANCE_TRAY
     def do_dbus_register(self, connection: Gio.DBusConnection, object_path: str) -> bool:
         if not Adw.Application.do_dbus_register(self, connection, object_path):
             return False
@@ -119,6 +120,7 @@ class InstallApplication(Adw.Application):
         Adw.Application.do_shutdown(self)
 
 
+# feature: INSTALL_FILE_ARGUMENT
 def file_argument(args: list[str]) -> str | None:
     """The package file of `kram file.rpm`: the first argument that is no option; a file: URL as its path."""
     files = [a for a in args if not a.startswith("-")]

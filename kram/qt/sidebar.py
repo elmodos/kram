@@ -22,6 +22,7 @@ from .qt_loop import QtScheduler
 INDEX_ROLE = Qt.ItemDataRole.UserRole + 1  # the item's position in the model's entries
 
 
+# feature: SIDEBAR_VIEWS
 class Sidebar(QWidget):
     """`filterChanged(entry)` is the model's; the context menu and double clicks are the widget's own."""
     contextMenuRequested = Signal(QPoint, object)  # global position, FilterEntry under the cursor or None
@@ -57,6 +58,7 @@ class Sidebar(QWidget):
 
         self._buttons = QButtonGroup(self)
         for view_id, label, _builder in VIEWS:
+            # feature: SIDEBAR_SECTION_ICONS
             btn = QPushButton(QIcon.fromTheme(VIEW_ICONS[view_id]), label)
             btn.setCheckable(True)
             btn.setChecked(view_id == self.model.current_view)
@@ -87,6 +89,7 @@ class Sidebar(QWidget):
 
     # ---------------------------------------------------------------- drawing
 
+    # feature: SIDEBAR_ENVIRONMENTS_TREE
     def _draw(self, listing: Listing) -> None:
         for btn, (vid, _label, _b) in zip(self._buttons.buttons(), VIEWS, strict=True):
             btn.setChecked(vid == listing.view)
@@ -131,6 +134,7 @@ class Sidebar(QWidget):
         tree.setCurrentItem(current)
         tree.blockSignals(False)
 
+    # feature: SIDEBAR_COUNTS
     def _redraw_entry(self, index: int, entry: FilterEntry) -> None:
         if 0 <= index < len(self._items):
             self._items[index].setText(0, entry_text(entry))

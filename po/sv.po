@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kram\n"
 "Report-Msgid-Bugs-To: https://github.com/elmodos/kram/issues\n"
-"POT-Creation-Date: 2026-11-26 20:05+0200\n"
+"POT-Creation-Date: 2026-11-26 20:44+0200\n"
 "PO-Revision-Date: 2026-11-05 18:05+0200\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -87,7 +87,8 @@ msgstr ""
 "autoremove"
 
 #: kram/app/actions.py:70 kram/gtk/dialogs/apply.py:172
-#: kram/qt/apply_dialog.py:218
+#: kram/qt/apply_dialog.py:218 kram/tui/dialogs/apply.py:303
+#: kram/tui/dialogs/repos.py:127 kram/tui/dialogs/repos.py:267
 msgid "Apply"
 msgstr "Verkställ"
 
@@ -113,6 +114,7 @@ msgstr "Aktivera eller inaktivera programvaruförråd"
 
 #: kram/app/actions.py:75 kram/app/empty_list.py:53
 #: kram/gtk/dialogs/repos.py:28 kram/qt/repos_dialog.py:49
+#: kram/tui/dialogs/repos.py:112 kram/tui/dialogs/repos.py:266
 msgid "Repositories"
 msgstr "Förråd"
 
@@ -160,7 +162,7 @@ msgstr "En ikon i systemfältet när uppdateringar finns"
 msgid "Find"
 msgstr "Sök"
 
-#: kram/app/actions.py:88
+#: kram/app/actions.py:88 kram/tui/menu.py:231
 msgid "Back"
 msgstr "Tillbaka"
 
@@ -210,11 +212,12 @@ msgstr "Öppna paketfil…"
 msgid "Install a downloaded .rpm file (you can also drop it on the window)"
 msgstr "Installera en nedladdad .rpm-fil (du kan också släppa den på fönstret)"
 
-#: kram/app/actions.py:100
+#: kram/app/actions.py:100 kram/tui/app.py:293 kram/tui/app.py:648
 msgid "Quit"
 msgstr "Avsluta"
 
 #: kram/app/actions.py:101 kram/qt/about_dialog.py:14
+#: kram/tui/dialogs/about.py:66
 msgid "About Kram"
 msgstr "Om Kram"
 
@@ -238,7 +241,7 @@ msgstr "Markera för uppgradering"
 msgid "Mark for Reinstallation"
 msgstr "Markera för ominstallation"
 
-#: kram/app/actions.py:109 kram/app/browser.py:741
+#: kram/app/actions.py:109 kram/app/browser.py:745
 msgid "Mark for Removal"
 msgstr "Markera för borttagning"
 
@@ -305,112 +308,112 @@ msgstr "Markera uppgraderingar"
 msgid "Downgrade to Version"
 msgstr "Nedgradera till version"
 
-#: kram/app/actions.py:183 kram/app/actions.py:197
+#: kram/app/actions.py:183 kram/app/actions.py:199
 msgid "&Package"
 msgstr "&Paket"
 
-#: kram/app/actions.py:193
+#: kram/app/actions.py:195
 msgid "&File"
 msgstr "&Arkiv"
 
-#: kram/app/actions.py:195
+#: kram/app/actions.py:197
 msgid "&Edit"
 msgstr "&Redigera"
 
-#: kram/app/actions.py:198
+#: kram/app/actions.py:200
 msgid "&Settings"
 msgstr "&Inställningar"
 
-#: kram/app/actions.py:200
+#: kram/app/actions.py:202
 msgid "&Help"
 msgstr "&Hjälp"
 
-#: kram/app/actions.py:228
+#: kram/app/actions.py:230
 msgid "(loading…)"
 msgstr "(läser in…)"
 
-#: kram/app/actions.py:230 kram/app/actions.py:235
+#: kram/app/actions.py:232 kram/app/actions.py:237
 msgid "No older versions in the repositories"
 msgstr "Inga äldre versioner i förråden"
 
-#: kram/app/apply_review.py:28
+#: kram/app/apply_review.py:29
 msgid "To be installed"
 msgstr "Kommer att installeras"
 
-#: kram/app/apply_review.py:29
+#: kram/app/apply_review.py:30
 msgid "To be installed with groups"
 msgstr "Kommer att installeras med grupper"
 
-#: kram/app/apply_review.py:30
+#: kram/app/apply_review.py:31
 msgid "To be installed as dependencies"
 msgstr "Kommer att installeras som beroenden"
 
-#: kram/app/apply_review.py:31
+#: kram/app/apply_review.py:32
 msgid "To be upgraded"
 msgstr "Kommer att uppgraderas"
 
-#: kram/app/apply_review.py:32
+#: kram/app/apply_review.py:33
 msgid "To be downgraded"
 msgstr "Kommer att nedgraderas"
 
-#: kram/app/apply_review.py:33
+#: kram/app/apply_review.py:34
 msgid "To be reinstalled"
 msgstr "Kommer att installeras om"
 
-#: kram/app/apply_review.py:34
+#: kram/app/apply_review.py:35
 msgid "To be removed"
 msgstr "Kommer att tas bort"
 
-#: kram/app/apply_review.py:35
+#: kram/app/apply_review.py:36
 msgid "To be removed with groups"
 msgstr "Kommer att tas bort med grupper"
 
-#: kram/app/apply_review.py:36
+#: kram/app/apply_review.py:37
 msgid "To be removed as dependent or no longer needed"
 msgstr "Kommer att tas bort som beroende eller inte längre behövt"
 
-#: kram/app/apply_review.py:38
+#: kram/app/apply_review.py:39
 msgid "Oldest kernels removed to stay within the limit of kept versions"
 msgstr "Äldsta kärnorna tas bort för att hålla gränsen för sparade versioner"
 
-#: kram/app/apply_review.py:39
+#: kram/app/apply_review.py:40
 msgid "Install reason changes"
 msgstr "Ändrade installationsorsaker"
 
-#: kram/app/apply_review.py:41 kram/app/columns.py:71
+#: kram/app/apply_review.py:42 kram/app/columns.py:71
 msgid "dependency"
 msgstr "beroende"
 
-#: kram/app/apply_review.py:41 kram/app/columns.py:69 kram/app/history.py:256
+#: kram/app/apply_review.py:42 kram/app/columns.py:69 kram/app/history.py:256
 #: kram/app/install.py:51
 msgid "group"
 msgstr "grupp"
 
-#: kram/app/apply_review.py:41 kram/app/columns.py:68
+#: kram/app/apply_review.py:42 kram/app/columns.py:68
 msgid "user"
 msgstr "användare"
 
-#: kram/app/apply_review.py:41 kram/app/columns.py:72
+#: kram/app/apply_review.py:42 kram/app/columns.py:72
 msgid "weak dependency"
 msgstr "svagt beroende"
 
-#: kram/app/apply_review.py:42
+#: kram/app/apply_review.py:43
 msgid "unneeded"
 msgstr "onödigt"
 
-#: kram/app/apply_review.py:45
+#: kram/app/apply_review.py:46
 msgid "Groups to be installed"
 msgstr "Grupper som installeras"
 
-#: kram/app/apply_review.py:46
+#: kram/app/apply_review.py:47
 msgid "Groups to be upgraded"
 msgstr "Grupper som uppgraderas"
 
-#: kram/app/apply_review.py:47
+#: kram/app/apply_review.py:48
 msgid "Groups to be removed"
 msgstr "Grupper som tas bort"
 
-#: kram/app/apply_review.py:104
+#: kram/app/apply_review.py:105
 #, python-brace-format
 msgid ""
 "Installed before “{group}”: it was there with the system or for something "
@@ -419,7 +422,7 @@ msgstr ""
 "Installerat före ”{group}”: det kom med systemet eller för något annat, och "
 "att ta bort gruppen tar det också."
 
-#: kram/app/apply_review.py:128
+#: kram/app/apply_review.py:146
 msgid ""
 "All packages of the group are already installed: dnf only records the group "
 "as installed."
@@ -433,7 +436,7 @@ msgstr[1] ""
 "Alla paket i grupperna är redan installerade: dnf registrerar bara grupperna "
 "som installerade."
 
-#: kram/app/apply_review.py:132
+#: kram/app/apply_review.py:150
 msgid ""
 "No package goes with the group (you installed them yourself, or something "
 "else needs them): dnf only records the group as removed."
@@ -447,11 +450,11 @@ msgstr[1] ""
 "Inget paket försvinner med grupperna (du installerade dem själv, eller något "
 "annat behöver dem): dnf registrerar bara grupperna som borttagna."
 
-#: kram/app/apply_review.py:136
+#: kram/app/apply_review.py:154
 msgid "No package changes: dnf only updates its record of the groups."
 msgstr "Inga paket ändras: dnf uppdaterar bara sin registrering av grupperna."
 
-#: kram/app/apply_review.py:150
+#: kram/app/apply_review.py:168
 #, python-brace-format
 msgid ""
 "This removes the desktop you are using now ({desktop}: {names}): the session "
@@ -460,12 +463,12 @@ msgstr ""
 "Detta tar bort skrivbordsmiljön du använder nu ({desktop}: {names}): "
 "sessionen kan sluta fungera och du kanske inte kan logga in i den igen."
 
-#: kram/app/apply_review.py:154
+#: kram/app/apply_review.py:172
 #, python-brace-format
 msgid "Essential system packages will be removed: {names}."
 msgstr "Nödvändiga systempaket kommer att tas bort: {names}."
 
-#: kram/app/apply_review.py:159
+#: kram/app/apply_review.py:177
 #, python-brace-format
 msgid ""
 "{n} package was installed before the group that takes it, with the system or "
@@ -480,32 +483,32 @@ msgstr[1] ""
 "{n} paket installerades före gruppen som tar dem (med systemet eller för "
 "något annat): {names}."
 
-#: kram/app/apply_review.py:163
+#: kram/app/apply_review.py:181
 #, python-brace-format
 msgid "{n} package will be removed."
 msgid_plural "{n} packages will be removed."
 msgstr[0] "{n} paket kommer att tas bort."
 msgstr[1] "{n} paket kommer att tas bort."
 
-#: kram/app/apply_review.py:164
+#: kram/app/apply_review.py:182
 msgid "Make sure this is what you want."
 msgstr "Se till att det är detta du vill."
 
-#: kram/app/apply_review.py:168 kram/app/install.py:508
+#: kram/app/apply_review.py:186 kram/app/install.py:508
 #, python-brace-format
 msgid "To download: {size}."
 msgstr "Att hämta: {size}."
 
-#: kram/app/apply_review.py:169 kram/app/install.py:509
+#: kram/app/apply_review.py:187 kram/app/install.py:509
 #, python-brace-format
 msgid "Disk space change: {size}."
 msgstr "Ändring av diskutrymme: {size}."
 
-#: kram/app/apply_review.py:176
+#: kram/app/apply_review.py:194
 msgid "⚠ None of the marked changes can be carried out:"
 msgstr "⚠ Ingen av de markerade ändringarna kan genomföras:"
 
-#: kram/app/apply_review.py:177
+#: kram/app/apply_review.py:195
 msgid ""
 "⚠ Some marked changes cannot be carried out and are left out; the rest can "
 "be applied:"
@@ -513,22 +516,22 @@ msgstr ""
 "⚠ Vissa markerade ändringar kan inte genomföras och utelämnas; resten kan "
 "tillämpas:"
 
-#: kram/app/apply_review.py:178
+#: kram/app/apply_review.py:196
 msgid "Nothing to do: the marked changes are already in place."
 msgstr "Inget att göra: de markerade ändringarna är redan genomförda."
 
-#: kram/app/apply_review.py:187
+#: kram/app/apply_review.py:205
 #, python-brace-format
 msgid "Not enough disk space on {mount}: {size} more is needed."
 msgstr "Inte tillräckligt med diskutrymme på {mount}: {size} till behövs."
 
-#: kram/app/apply_review.py:190
+#: kram/app/apply_review.py:208
 msgid ""
 "The download alone fits: “Download packages only” can fetch the packages now."
 msgstr ""
 "Bara nedladdningen får plats: ”Hämta endast paketen” kan hämta paketen nu."
 
-#: kram/app/apply_review.py:228
+#: kram/app/apply_review.py:246
 msgid ""
 "Pulled in because it complements packages being installed (language support, "
 "plugins)."
@@ -536,32 +539,32 @@ msgstr ""
 "Dras in eftersom det kompletterar paket som installeras (språkstöd, "
 "insticksmoduler)."
 
-#: kram/app/apply_review.py:236
+#: kram/app/apply_review.py:254
 #, python-brace-format
 msgid "Recommended by dependencies ({n})"
 msgstr "Rekommenderade av beroenden ({n})"
 
-#: kram/app/apply_review.py:240
+#: kram/app/apply_review.py:258
 msgid "still installed: something else requires it"
 msgstr "installeras ändå: ett annat paket kräver det"
 
-#: kram/app/apply_review.py:247
+#: kram/app/apply_review.py:265
 #, python-brace-format
 msgid "+{size}, {n} package"
 msgid_plural "+{size}, {n} packages"
 msgstr[0] "+{size}, {n} paket"
 msgstr[1] "+{size}, {n} paket"
 
-#: kram/app/apply_review.py:321 kram/app/browser.py:657 kram/app/install.py:303
+#: kram/app/apply_review.py:339 kram/app/browser.py:661 kram/app/install.py:303
 #: kram/app/install.py:337 kram/app/install.py:397
 msgid "Resolving dependencies…"
 msgstr "Löser beroenden…"
 
-#: kram/app/apply_review.py:330 kram/app/install.py:411
+#: kram/app/apply_review.py:348 kram/app/install.py:411
 msgid "These choices cannot be carried out:"
 msgstr "Dessa val går inte att genomföra:"
 
-#: kram/app/apply_review.py:334 kram/app/browser.py:666 kram/app/install.py:384
+#: kram/app/apply_review.py:352 kram/app/browser.py:670 kram/app/install.py:384
 #: kram/app/install.py:418
 #, python-brace-format
 msgid ""
@@ -581,22 +584,22 @@ msgstr ""
 "För att behålla ett installerat paket på sin version, markera det och välj "
 "Paket → Lås version: uppgraderingar hoppar då över det tills det låses upp."
 
-#: kram/app/browser.py:236
+#: kram/app/browser.py:240
 #, python-brace-format
 msgid "{n} marked change has not been applied. Quit anyway?"
 msgid_plural "{n} marked changes have not been applied. Quit anyway?"
 msgstr[0] "{n} markerad ändring har inte verkställts. Avsluta ändå?"
 msgstr[1] "{n} markerade ändringar har inte verkställts. Avsluta ändå?"
 
-#: kram/app/browser.py:249 kram/app/install.py:300
+#: kram/app/browser.py:253 kram/app/install.py:300
 msgid "Loading metadata…"
 msgstr "Läser in metadata…"
 
-#: kram/app/browser.py:259
+#: kram/app/browser.py:263
 msgid "Waiting for another package manager to finish…"
 msgstr "Väntar på att en annan pakethanterare ska bli klar…"
 
-#: kram/app/browser.py:295 kram/app/install.py:345
+#: kram/app/browser.py:299 kram/app/install.py:345
 #, python-brace-format
 msgid ""
 "Could not load the package catalog:\n"
@@ -607,7 +610,7 @@ msgstr ""
 "\n"
 "{error}"
 
-#: kram/app/browser.py:363
+#: kram/app/browser.py:367
 #, python-brace-format
 msgid ""
 "Searching “{text}” ({mode}); the first search also indexes what packages "
@@ -616,65 +619,65 @@ msgstr ""
 "Söker ”{text}” ({mode}); den första sökningen indexerar också vad paketen "
 "tillhandahåller…"
 
-#: kram/app/browser.py:366
+#: kram/app/browser.py:370
 #, python-brace-format
 msgid "Searching “{text}” ({mode})…"
 msgstr "Söker efter ”{text}” ({mode})…"
 
-#: kram/app/browser.py:383 kram/app/copr.py:168
+#: kram/app/browser.py:387 kram/app/copr.py:168
 #, python-brace-format
 msgid "Search failed: {error}"
 msgstr "Sökningen misslyckades: {error}"
 
-#: kram/app/browser.py:475
+#: kram/app/browser.py:479
 #, python-brace-format
 msgid "Nothing provides “{what}”"
 msgstr "Inget tillhandahåller ”{what}”"
 
-#: kram/app/browser.py:477
+#: kram/app/browser.py:481
 #, python-brace-format
 msgid "Could not look up “{what}”: {error}"
 msgstr "Kunde inte söka efter «{what}»: {error}"
 
-#: kram/app/browser.py:491
+#: kram/app/browser.py:495
 #, python-brace-format
 msgid "Package {name} not found in the catalog"
 msgstr "Paketet {name} finns inte i katalogen"
 
-#: kram/app/browser.py:522
+#: kram/app/browser.py:526
 msgid "Mark Bug Fix Upgrades"
 msgstr "Markera felrättningsuppgraderingar"
 
-#: kram/app/browser.py:524
+#: kram/app/browser.py:528
 msgid "Mark the upgrades this entry lists, the ones with a bug fix advisory"
 msgstr ""
 "Markera uppgraderingarna som posten listar: de som har ett "
 "felrättningsmeddelande"
 
-#: kram/app/browser.py:526
+#: kram/app/browser.py:530
 msgid "Refresh Metadata"
 msgstr "Uppdatera metadata"
 
-#: kram/app/browser.py:533
+#: kram/app/browser.py:537
 msgid "Remove from History"
 msgstr "Ta bort från historiken"
 
-#: kram/app/browser.py:535
+#: kram/app/browser.py:539
 msgid "Clear Search History"
 msgstr "Rensa sökhistoriken"
 
-#: kram/app/browser.py:582
+#: kram/app/browser.py:586
 #, python-brace-format
 msgid "{n} marking saved to {path}"
 msgid_plural "{n} markings saved to {path}"
 msgstr[0] "{n} markering sparad i {path}"
 msgstr[1] "{n} markeringar sparade i {path}"
 
-#: kram/app/browser.py:590
+#: kram/app/browser.py:594
 msgid "Export List as CSV"
 msgstr "Exportera listan som CSV"
 
-#: kram/app/browser.py:601 kram/app/markings.py:35
+#: kram/app/browser.py:605 kram/app/markings.py:35
 #, python-brace-format
 msgid ""
 "Could not save {path}:\n"
@@ -685,18 +688,18 @@ msgstr ""
 "\n"
 "{error}"
 
-#: kram/app/browser.py:604
+#: kram/app/browser.py:608
 #, python-brace-format
 msgid "{n} package exported to {path}"
 msgid_plural "{n} packages exported to {path}"
 msgstr[0] "{n} paket exporterat till {path}"
 msgstr[1] "{n} paket exporterade till {path}"
 
-#: kram/app/browser.py:607
+#: kram/app/browser.py:611
 msgid "CSV files (*.csv);;All files (*)"
 msgstr "CSV-filer (*.csv);;Alla filer (*)"
 
-#: kram/app/browser.py:626
+#: kram/app/browser.py:630
 #, python-brace-format
 msgid ""
 "{n} upgrade or downgrade unmarked: the version lock keeps the installed "
@@ -711,25 +714,25 @@ msgstr[1] ""
 "{n} uppgraderingar eller nedgraderingar avmarkerade: låset behåller de "
 "installerade versionerna"
 
-#: kram/app/browser.py:629
+#: kram/app/browser.py:633
 #, python-brace-format
 msgid "Locking the version of {n} package"
 msgid_plural "Locking the versions of {n} packages"
 msgstr[0] "Låser versionen av {n} paket"
 msgstr[1] "Låser versionerna av {n} paket"
 
-#: kram/app/browser.py:631
+#: kram/app/browser.py:635
 #, python-brace-format
 msgid "Unlocking the version of {n} package"
 msgid_plural "Unlocking the versions of {n} packages"
 msgstr[0] "Låser upp versionen av {n} paket"
 msgstr[1] "Låser upp versionerna av {n} paket"
 
-#: kram/app/browser.py:711
+#: kram/app/browser.py:715
 msgid "Applying changes"
 msgstr "Verkställer ändringar"
 
-#: kram/app/browser.py:734
+#: kram/app/browser.py:738
 #, python-brace-format
 msgid ""
 "This removes the front end of Kram you are using ({package}). Kram closes "
@@ -738,11 +741,11 @@ msgstr ""
 "Detta tar bort det gränssnitt för Kram som du använder ({package}). Kram "
 "stängs när ändringarna har verkställts; starta det igen."
 
-#: kram/app/browser.py:737
+#: kram/app/browser.py:741
 msgid "Conflicting packages"
 msgstr "Paket i konflikt"
 
-#: kram/app/browser.py:738
+#: kram/app/browser.py:742
 #, python-brace-format
 msgid ""
 "{n} installed package conflicts with the marked changes and has to be "
@@ -757,7 +760,7 @@ msgstr[1] ""
 "{n} installerade paket är i konflikt med de markerade ändringarna och måste "
 "tas bort för dem:"
 
-#: kram/app/browser.py:766
+#: kram/app/browser.py:770
 #, python-brace-format
 msgid ""
 "The changes are applied. They removed the front end of Kram you are using "
@@ -766,7 +769,7 @@ msgstr ""
 "Ändringarna är verkställda. De tog bort det gränssnitt för Kram som du "
 "använder ({package}), så Kram stängs nu. Starta det igen."
 
-#: kram/app/browser.py:775
+#: kram/app/browser.py:779
 msgid ""
 "Undoing the whole transaction needs versions the repositories no longer "
 "have. What is still possible can be undone without them."
@@ -774,11 +777,11 @@ msgstr ""
 "Att ångra hela transaktionen kräver versioner som förråden inte längre har. "
 "Det som fortfarande går kan ångras utan dem."
 
-#: kram/app/browser.py:777
+#: kram/app/browser.py:781
 msgid "Undo What Is Possible…"
 msgstr "Ångra det som går…"
 
-#: kram/app/browser.py:779
+#: kram/app/browser.py:783
 msgid ""
 "They need a version the version lock excludes. Unlock the package (Package → "
 "Unlock Version) or unmark the change."
@@ -786,36 +789,36 @@ msgstr ""
 "De behöver en version som versionslåset utesluter. Lås upp paketet (Paket → "
 "Lås upp version) eller avmarkera ändringen."
 
-#: kram/app/browser.py:781
+#: kram/app/browser.py:785
 msgid "Show Locked Packages"
 msgstr "Visa låsta paket"
 
-#: kram/app/browser.py:782
+#: kram/app/browser.py:786
 msgid "Cannot apply changes"
 msgstr "Kan inte verkställa ändringarna"
 
-#: kram/app/browser.py:783
+#: kram/app/browser.py:787
 msgid "The marked changes cannot be carried out. Unmark or change them."
 msgstr ""
 "De markerade ändringarna kan inte genomföras. Avmarkera eller ändra dem."
 
-#: kram/app/browser.py:784
+#: kram/app/browser.py:788
 msgid "This change cannot be carried out."
 msgstr "Den här ändringen kan inte genomföras."
 
-#: kram/app/browser.py:825 kram/app/browser.py:830
+#: kram/app/browser.py:829 kram/app/browser.py:834
 msgid "Refreshing metadata"
 msgstr "Uppdaterar metadata"
 
-#: kram/app/browser.py:836
+#: kram/app/browser.py:840
 msgid "Downloading metadata again"
 msgstr "Hämtar metadata igen"
 
-#: kram/app/browser.py:838
+#: kram/app/browser.py:842
 msgid "Cleaning the package cache"
 msgstr "Rensar paketcachen"
 
-#: kram/app/browser.py:856
+#: kram/app/browser.py:860
 #, python-brace-format
 msgid ""
 "Could not read the repositories:\n"
@@ -826,39 +829,39 @@ msgstr ""
 "\n"
 "{error}"
 
-#: kram/app/browser.py:865
+#: kram/app/browser.py:869
 msgid "Changing repositories"
 msgstr "Ändrar förråd"
 
-#: kram/app/browser.py:871
+#: kram/app/browser.py:875
 #, python-brace-format
 msgid "Removing {n} repository"
 msgid_plural "Removing {n} repositories"
 msgstr[0] "Tar bort {n} förråd"
 msgstr[1] "Tar bort {n} förråd"
 
-#: kram/app/browser.py:900
+#: kram/app/browser.py:904
 msgid "Changing the mirror"
 msgstr "Ändrar spegeln"
 
-#: kram/app/browser.py:900
+#: kram/app/browser.py:904
 msgid "Changing the mirror settings"
 msgstr "Ändrar inställningarna för speglar"
 
-#: kram/app/browser.py:917 kram/app/browser.py:947
+#: kram/app/browser.py:921 kram/app/browser.py:951
 #, python-brace-format
 msgid "Undo Transaction {id}"
 msgstr "Ångra transaktion {id}"
 
-#: kram/app/browser.py:918
+#: kram/app/browser.py:922
 msgid "The groups this transaction changed could not be read."
 msgstr "De grupper som ändrades av transaktionen kunde inte läsas."
 
-#: kram/app/browser.py:932
+#: kram/app/browser.py:936
 msgid "cannot be marked"
 msgstr "kan inte markeras"
 
-#: kram/app/browser.py:943
+#: kram/app/browser.py:947
 #, python-brace-format
 msgid ""
 "Could not read what the transaction changed:\n"
@@ -869,39 +872,39 @@ msgstr ""
 "\n"
 "{error}"
 
-#: kram/app/browser.py:943
+#: kram/app/browser.py:947
 msgid "Undo Transaction"
 msgstr "Ångra transaktion"
 
-#: kram/app/browser.py:948
+#: kram/app/browser.py:952
 #, python-brace-format
 msgid "{n} change marked to undo transaction {id}."
 msgid_plural "{n} changes marked to undo transaction {id}."
 msgstr[0] "{n} ändring markerad för att ångra transaktion {id}."
 msgstr[1] "{n} ändringar markerade för att ångra transaktion {id}."
 
-#: kram/app/browser.py:950
+#: kram/app/browser.py:954
 #, python-brace-format
 msgid "{package}: installs {version}, {old} is no longer in the repositories"
 msgstr "{package}: installerar {version}, {old} finns inte längre i förråden"
 
-#: kram/app/browser.py:955
+#: kram/app/browser.py:959
 msgid "Review them, then apply."
 msgstr "Granska dem och verkställ sedan."
 
-#: kram/app/browser.py:958
+#: kram/app/browser.py:962
 #, python-brace-format
 msgid "Nothing of transaction {id} can be undone."
 msgstr "Inget av transaktion {id} kan ångras."
 
-#: kram/app/browser.py:962
+#: kram/app/browser.py:966
 #, python-brace-format
 msgid "{n} package cannot be undone:"
 msgid_plural "{n} packages cannot be undone:"
 msgstr[0] "{n} paket kan inte ångras:"
 msgstr[1] "{n} paket kan inte ångras:"
 
-#: kram/app/browser.py:966
+#: kram/app/browser.py:970
 #, python-brace-format
 msgid "{n} package comes back in another version:"
 msgid_plural "{n} packages come back in another version:"
@@ -913,6 +916,7 @@ msgid "DNF: downloaded packages"
 msgstr "DNF: hämtade paket"
 
 #: kram/app/cache.py:24 kram/app/cache.py:28 kram/app/cache.py:30
+#: kram/tui/dialogs/cache.py:60 kram/tui/dialogs/cache.py:165
 msgid "Clean"
 msgstr "Rensa"
 
@@ -986,7 +990,7 @@ msgstr "Jämför, ta över dina ändringar och ta sedan bort den."
 msgid "Could not count the caches: {error}"
 msgstr "Kunde inte räkna cacharna: {error}"
 
-#: kram/app/cache.py:138 kram/gtk/files.py:175 kram/qt/file_list.py:302
+#: kram/app/cache.py:138 kram/app/files.py:28
 #, python-brace-format
 msgid "{n} file"
 msgid_plural "{n} files"
@@ -1010,7 +1014,7 @@ msgstr ""
 "försvinner tillgängliga paket från Kram tills ”Läs in igen” lyckas."
 
 #: kram/app/cache.py:162 kram/gtk/dialogs/cache.py:54
-#: kram/qt/cache_dialog.py:89
+#: kram/qt/cache_dialog.py:89 kram/tui/dialogs/cache.py:159
 msgid "Cleanup"
 msgstr "Städning"
 
@@ -1057,7 +1061,8 @@ msgstr "Bara root kan läsa den. I en terminal: {command}"
 
 #: kram/app/cache.py:204 kram/gtk/dialogs/cache.py:114
 #: kram/gtk/dialogs/cache.py:175 kram/qt/cache_dialog.py:265
-#: kram/qt/cache_dialog.py:351
+#: kram/qt/cache_dialog.py:351 kram/tui/dialogs/cache.py:95
+#: kram/tui/dialogs/cache.py:177
 msgid "Compare"
 msgstr "Jämför"
 
@@ -1107,7 +1112,7 @@ msgid "Delete leftover files"
 msgstr "Ta bort kvarlämnade filer"
 
 #: kram/app/cache.py:238 kram/gtk/dialogs/filters.py:149
-#: kram/qt/filters_dialog.py:143
+#: kram/qt/filters_dialog.py:143 kram/tui/dialogs/filters.py:222
 msgid "Delete"
 msgstr "Ta bort"
 
@@ -1123,21 +1128,23 @@ msgstr "Installerad version"
 msgid "Latest version"
 msgstr "Senaste version"
 
-#: kram/app/columns.py:25 kram/app/details.py:92 kram/app/install.py:148
+#: kram/app/columns.py:25 kram/app/details.py:95 kram/app/install.py:148
 #: kram/gtk/dialogs/apply.py:68 kram/gtk/dialogs/history.py:85
 #: kram/qt/apply_dialog.py:52 kram/qt/history_dialog.py:63
+#: kram/tui/dialogs/history.py:49
 msgid "Package"
 msgstr "Paket"
 
 #: kram/app/columns.py:25 kram/gtk/dialogs/history.py:88
-#: kram/qt/history_dialog.py:63
+#: kram/qt/history_dialog.py:63 kram/tui/dialogs/history.py:52
 msgid "Reason"
 msgstr "Orsak"
 
 #: kram/app/columns.py:25 kram/core/custom_filters.py:54
 #: kram/gtk/details.py:160 kram/gtk/dialogs/apply.py:72
 #: kram/gtk/dialogs/history.py:87 kram/qt/apply_dialog.py:52
-#: kram/qt/details.py:56 kram/qt/history_dialog.py:63
+#: kram/qt/details.py:56 kram/qt/history_dialog.py:63 kram/tui/details.py:75
+#: kram/tui/dialogs/history.py:51 kram/tui/dialogs/repos.py:57
 msgid "Repository"
 msgstr "Förråd"
 
@@ -1146,11 +1153,11 @@ msgstr "Förråd"
 msgid "S"
 msgstr "S"
 
-#: kram/app/columns.py:26 kram/app/details.py:105
+#: kram/app/columns.py:26 kram/app/details.py:108
 msgid "Download size"
 msgstr "Hämtningsstorlek"
 
-#: kram/app/columns.py:26 kram/app/details.py:104 kram/app/install.py:151
+#: kram/app/columns.py:26 kram/app/details.py:107 kram/app/install.py:151
 msgid "Installed size"
 msgstr "Installerad storlek"
 
@@ -1162,9 +1169,9 @@ msgstr "Sammanfattning"
 msgid "Update type"
 msgstr "Uppdateringstyp"
 
-#: kram/app/columns.py:28 kram/app/details.py:93 kram/app/sidebar.py:31
+#: kram/app/columns.py:28 kram/app/details.py:96 kram/app/sidebar.py:31
 #: kram/core/custom_filters.py:53 kram/gtk/dialogs/repos.py:154
-#: kram/qt/repos_dialog.py:67
+#: kram/qt/repos_dialog.py:67 kram/tui/dialogs/repos.py:61
 msgid "Origin"
 msgstr "Ursprung"
 
@@ -1390,13 +1397,14 @@ msgstr ""
 "{project} har inga byggen för Fedora {release} ({arch}). Aktivera ändå?"
 
 #: kram/app/custom_filters.py:120 kram/gtk/dialogs/filters.py:148
-#: kram/qt/filters_dialog.py:142
+#: kram/qt/filters_dialog.py:142 kram/tui/dialogs/filters.py:361
 msgid "New filter"
 msgstr "Nytt filter"
 
 #: kram/app/custom_filters.py:129 kram/gtk/dialogs/filters.py:125
 #: kram/gtk/dialogs/filters.py:283 kram/qt/filters_dialog.py:126
-#: kram/qt/filters_dialog.py:275
+#: kram/qt/filters_dialog.py:275 kram/tui/dialogs/filters.py:201
+#: kram/tui/dialogs/filters.py:373
 msgid "Custom Filters"
 msgstr "Egna filter"
 
@@ -1405,7 +1413,7 @@ msgstr "Egna filter"
 msgid "Delete the filter “{name}”?"
 msgstr "Ta bort filtret ”{name}”?"
 
-#: kram/app/custom_filters.py:136
+#: kram/app/custom_filters.py:136 kram/tui/sidebar.py:336
 msgid "Edit Filter…"
 msgstr "Redigera filter…"
 
@@ -1413,51 +1421,53 @@ msgstr "Redigera filter…"
 msgid "Delete Filter"
 msgstr "Ta bort filter"
 
-#: kram/app/details.py:27
+#: kram/app/details.py:30
 msgid "Advisories"
 msgstr "Meddelanden"
 
-#: kram/app/details.py:27 kram/gtk/dialogs/copr.py:88
+#: kram/app/details.py:30 kram/gtk/dialogs/copr.py:88
 #: kram/gtk/dialogs/install.py:91 kram/qt/copr_dialog.py:92
-#: kram/qt/install_dialog.py:112
+#: kram/qt/install_dialog.py:112 kram/tui/dialogs/copr.py:58
+#: kram/tui/dialogs/install.py:155
 msgid "Description"
 msgstr "Beskrivning"
 
-#: kram/app/details.py:27
+#: kram/app/details.py:30
 msgid "General"
 msgstr "Allmänt"
 
-#: kram/app/details.py:28 kram/gtk/dialogs/install.py:93
-#: kram/qt/install_dialog.py:113
+#: kram/app/details.py:31 kram/gtk/dialogs/install.py:93
+#: kram/qt/install_dialog.py:113 kram/tui/dialogs/install.py:157
 msgid "Dependencies"
 msgstr "Beroenden"
 
-#: kram/app/details.py:28 kram/gtk/dialogs/install.py:94
-#: kram/qt/install_dialog.py:113
+#: kram/app/details.py:31 kram/gtk/dialogs/install.py:94
+#: kram/qt/install_dialog.py:113 kram/tui/dialogs/cache.py:45
+#: kram/tui/dialogs/install.py:159
 msgid "Files"
 msgstr "Filer"
 
-#: kram/app/details.py:28
+#: kram/app/details.py:31
 msgid "Versions"
 msgstr "Versioner"
 
-#: kram/app/details.py:29 kram/gtk/dialogs/install.py:95
-#: kram/qt/install_dialog.py:114
+#: kram/app/details.py:32 kram/gtk/dialogs/install.py:95
+#: kram/qt/install_dialog.py:114 kram/tui/dialogs/install.py:161
 msgid "Changelog"
 msgstr "Ändringslogg"
 
-#: kram/app/details.py:47
+#: kram/app/details.py:50
 msgid ""
 "These fixes stay out until the lock is removed (Package → Unlock Version)."
 msgstr ""
 "Dessa rättningar hålls utanför tills låset tas bort (Paket → Lås upp "
 "version)."
 
-#: kram/app/details.py:61
+#: kram/app/details.py:64
 msgid "References:"
 msgstr "Referenser:"
 
-#: kram/app/details.py:72
+#: kram/app/details.py:75
 msgid ""
 "The repository has to fix it. Until then Mark All Upgrades leaves this "
 "package out."
@@ -1465,96 +1475,96 @@ msgstr ""
 "Förrådet måste rätta det. Till dess hoppar ”Markera alla uppgraderingar” "
 "över det här paketet."
 
-#: kram/app/details.py:88
+#: kram/app/details.py:91
 msgid "as a dependency"
 msgstr "som beroende"
 
-#: kram/app/details.py:88
+#: kram/app/details.py:91
 msgid "by the user"
 msgstr "av användaren"
 
-#: kram/app/details.py:94
+#: kram/app/details.py:97
 msgid "Candidate repository"
 msgstr "Kandidatförråd"
 
-#: kram/app/details.py:95 kram/app/install.py:149
+#: kram/app/details.py:98 kram/app/install.py:149
 msgid "License"
 msgstr "Licens"
 
-#: kram/app/details.py:96 kram/app/install.py:149
+#: kram/app/details.py:99 kram/app/install.py:149
 msgid "Website"
 msgstr "Webbplats"
 
-#: kram/app/details.py:97 kram/app/install.py:149
+#: kram/app/details.py:100 kram/app/install.py:149
 msgid "Vendor"
 msgstr "Leverantör"
 
-#: kram/app/details.py:98 kram/app/install.py:150
+#: kram/app/details.py:101 kram/app/install.py:150
 msgid "Packager"
 msgstr "Paketerare"
 
-#: kram/app/details.py:99
+#: kram/app/details.py:102
 msgid "Source package"
 msgstr "Källpaket"
 
-#: kram/app/details.py:100 kram/app/install.py:150
+#: kram/app/details.py:103 kram/app/install.py:150
 msgid "Built"
 msgstr "Byggt"
 
-#: kram/app/details.py:101
+#: kram/app/details.py:104
 msgctxt "install date"
 msgid "Installed"
 msgstr "Installerat"
 
-#: kram/app/details.py:102 kram/core/custom_filters.py:56
+#: kram/app/details.py:105 kram/core/custom_filters.py:56
 msgid "Install reason"
 msgstr "Installationsorsak"
 
-#: kram/app/details.py:103
+#: kram/app/details.py:106
 msgid "Version lock"
 msgstr "Versionslås"
 
-#: kram/app/details.py:120
+#: kram/app/details.py:123
 #, python-brace-format
 msgid "…and {n} more"
 msgid_plural "…and {n} more"
 msgstr[0] "…och {n} till"
 msgstr[1] "…och {n} till"
 
-#: kram/app/details.py:124 kram/app/install.py:204
+#: kram/app/details.py:127 kram/app/install.py:204
 msgid "Requires"
 msgstr "Kräver"
 
-#: kram/app/details.py:125 kram/app/install.py:204
+#: kram/app/details.py:128 kram/app/install.py:204
 msgid "Recommends"
 msgstr "Rekommenderar"
 
-#: kram/app/details.py:126 kram/app/install.py:205
+#: kram/app/details.py:129 kram/app/install.py:205
 msgid "Suggests"
 msgstr "Föreslår"
 
-#: kram/app/details.py:127
+#: kram/app/details.py:130
 msgid "Required by installed packages"
 msgstr "Krävs av installerade paket"
 
-#: kram/app/details.py:128 kram/app/install.py:206
+#: kram/app/details.py:131 kram/app/install.py:206
 msgid "Conflicts"
 msgstr "Står i konflikt med"
 
-#: kram/app/details.py:129 kram/app/install.py:206
+#: kram/app/details.py:132 kram/app/install.py:206
 msgid "Obsoletes"
 msgstr "Ersätter"
 
-#: kram/app/details.py:130 kram/app/install.py:207
+#: kram/app/details.py:133 kram/app/install.py:207
 #: kram/core/custom_filters.py:51 kram/core/search.py:35
 msgid "Provides"
 msgstr "Tillhandahåller"
 
-#: kram/app/details.py:132 kram/app/install.py:208
+#: kram/app/details.py:135 kram/app/install.py:208
 msgid "No dependencies"
 msgstr "Inga beroenden"
 
-#: kram/app/details.py:137
+#: kram/app/details.py:140
 msgid ""
 "The changelog is available for installed packages only (dnf5 does not "
 "download it for repositories by default)."
@@ -1562,16 +1572,16 @@ msgstr ""
 "Ändringsloggen finns bara för installerade paket (dnf5 hämtar den inte från "
 "förråd som standard)."
 
-#: kram/app/details.py:153
+#: kram/app/details.py:156
 msgid "candidate"
 msgstr "kandidat"
 
-#: kram/app/details.py:153
+#: kram/app/details.py:156
 msgctxt "version state"
 msgid "installed"
 msgstr "installerad"
 
-#: kram/app/details.py:154
+#: kram/app/details.py:157
 msgid "excluded by the version lock"
 msgstr "utesluten av versionslåset"
 
@@ -1626,7 +1636,7 @@ msgid_plural ""
 msgstr[0] "{n} förråd saknar metadata, så dess paket saknas i listan."
 msgstr[1] "{n} förråd saknar metadata, så deras paket saknas i listan."
 
-#: kram/app/empty_list.py:58
+#: kram/app/empty_list.py:58 kram/tui/window.py:543
 msgid "Loading the package catalog…"
 msgstr "Läser in paketkatalogen…"
 
@@ -1634,9 +1644,24 @@ msgstr "Läser in paketkatalogen…"
 msgid "Could not load the package catalog."
 msgstr "Det gick inte att läsa in paketkatalogen."
 
-#: kram/app/empty_list.py:62
+#: kram/app/empty_list.py:62 kram/tui/root.py:306
 msgid "Try again"
 msgstr "Försök igen"
+
+#: kram/app/files.py:13
+msgid "Filter files: text, or a pattern like *.so"
+msgstr "Filtrera filer: text eller ett mönster som *.so"
+
+#: kram/app/files.py:18
+msgid "Not installed: repository metadata lists only some of the files."
+msgstr "Inte installerat: förrådets metadata listar bara en del av filerna."
+
+#: kram/app/files.py:29
+#, python-brace-format
+msgid "{shown} of {n} file"
+msgid_plural "{shown} of {n} files"
+msgstr[0] "{shown} av {n} fil"
+msgstr[1] "{shown} av {n} filer"
 
 #: kram/app/filters_edit.py:36
 msgid "megabytes"
@@ -1860,7 +1885,8 @@ msgid "Unknown origin"
 msgstr "Okänt ursprung"
 
 #: kram/app/install.py:44 kram/gtk/dialogs/install.py:52
-#: kram/qt/install_dialog.py:148
+#: kram/qt/install_dialog.py:148 kram/tui/dialogs/install.py:122
+#: kram/tui/dialogs/install.py:170
 msgid "Install"
 msgstr "Installera"
 
@@ -2014,7 +2040,7 @@ msgstr[0] "{n} fil kunde inte kontrolleras: behörighet att läsa den saknas."
 msgstr[1] "{n} filer kunde inte kontrolleras: behörighet att läsa dem saknas."
 
 #: kram/app/install.py:148 kram/core/search.py:36 kram/gtk/dialogs/repos.py:156
-#: kram/qt/repos_dialog.py:68
+#: kram/qt/repos_dialog.py:68 kram/tui/dialogs/cache.py:52
 msgid "File"
 msgstr "Fil"
 
@@ -2151,7 +2177,7 @@ msgid_plural "Also changes {n} more packages, see the Dependencies tab."
 msgstr[0] "Ändrar även {n} paket till, se fliken Beroenden."
 msgstr[1] "Ändrar även {n} paket till, se fliken Beroenden."
 
-#: kram/app/marking.py:24
+#: kram/app/marking.py:24 kram/tui/sidebar.py:334
 msgid "Install Group…"
 msgstr "Installera grupp…"
 
@@ -2163,7 +2189,7 @@ msgstr "Installera grupp med valfria paket…"
 msgid "Upgrade Group…"
 msgstr "Uppgradera grupp…"
 
-#: kram/app/marking.py:27
+#: kram/app/marking.py:27 kram/tui/sidebar.py:335
 msgid "Remove Group…"
 msgstr "Ta bort grupp…"
 
@@ -2483,11 +2509,11 @@ msgstr ""
 msgid "Update Notifications"
 msgstr "Uppdateringsaviseringar"
 
-#: kram/app/preferences.py:48
+#: kram/app/preferences.py:64
 msgid "Clicking the status icon marks the likely action"
 msgstr "Klick på statusikonen markerar den troliga åtgärden"
 
-#: kram/app/preferences.py:49
+#: kram/app/preferences.py:65
 msgid ""
 "A click on the status icon unmarks a marked package, marks one that is not "
 "installed for installation and one with an upgrade for upgrade. Otherwise it "
@@ -2497,43 +2523,115 @@ msgstr ""
 "inte är installerat för installation och ett med en uppgradering för "
 "uppgradering. Annars öppnas åtgärdsmenyn, som med högerklick."
 
-#: kram/app/preferences.py:52
+#: kram/app/preferences.py:68
 msgid "Watch Fedora Releases"
 msgstr "Bevaka Fedora-utgåvor"
 
-#: kram/app/preferences.py:53
+#: kram/app/preferences.py:69
 msgid "On Reload, ask Fedora's Bodhi service whether a new release is out"
 msgstr "Fråga Fedoras tjänst Bodhi vid omläsning om en ny utgåva har kommit"
 
-#: kram/app/preferences.py:54
+#: kram/app/preferences.py:71
 msgid "Toolbar"
 msgstr "Verktygsfält"
 
-#: kram/app/preferences.py:55
+#: kram/app/preferences.py:72
 msgid "Follow System Settings"
 msgstr "Följ systeminställningarna"
 
-#: kram/app/preferences.py:56
+#: kram/app/preferences.py:73
 msgid "Text Under Icons"
 msgstr "Text under ikoner"
 
-#: kram/app/preferences.py:57
+#: kram/app/preferences.py:74
 msgid "Compact: Text Beside Icons"
 msgstr "Kompakt: text bredvid ikoner"
 
-#: kram/app/preferences.py:58
+#: kram/app/preferences.py:75
 msgid "Icons Only"
 msgstr "Endast ikoner"
 
-#: kram/app/preferences.py:60
+#: kram/app/preferences.py:77
 msgid "Show Menu Bar"
 msgstr "Visa menyraden"
 
-#: kram/app/preferences.py:61
+#: kram/app/preferences.py:78
 msgid "Warn when the package information is older than:"
 msgstr "Varna när paketinformationen är äldre än:"
 
+#: kram/app/preferences.py:87
+msgid "Colour scheme"
+msgstr "Färgschema"
+
+#: kram/app/preferences.py:88
+msgid "Terminal: 16 colours, follows the terminal"
+msgstr "Terminal: 16 färger, följer terminalen"
+
+#: kram/app/preferences.py:89
+msgid "Turbo: 16 colours, blue"
+msgstr "Turbo: 16 färger, blått"
+
+#: kram/app/preferences.py:90
+msgid "Console: 16 colours, black"
+msgstr "Konsol: 16 färger, svart"
+
 #: kram/app/preferences.py:99
+msgid "Centre the cursor when scrolling"
+msgstr "Håll markören i mitten vid rullning"
+
+#: kram/app/preferences.py:100
+msgid "Status glyphs"
+msgstr "Statussymboler"
+
+#: kram/app/preferences.py:101
+msgid "Symbols, or letters when the terminal is not UTF-8"
+msgstr "Symboler, eller bokstäver när terminalen inte är UTF-8"
+
+#: kram/app/preferences.py:102
+msgid "Letters"
+msgstr "Bokstäver"
+
+#: kram/app/preferences.py:104
+msgid "Ask before quitting with changes not applied"
+msgstr "Fråga innan avslut när ändringar inte har verkställts"
+
+#: kram/app/preferences.py:105
+msgid "Sidebar width"
+msgstr "Sidopanelens bredd"
+
+#: kram/app/preferences.py:106
+msgid "Details height"
+msgstr "Detaljernas höjd"
+
+#: kram/app/preferences.py:108
+msgid "Pinned panels"
+msgstr "Fästa paneler"
+
+#: kram/app/preferences.py:109
+msgid "Sidebar and details"
+msgstr "Sidopanel och detaljer"
+
+#: kram/app/preferences.py:110 kram/tui/app.py:281
+msgid "Sidebar"
+msgstr "Sidopanel"
+
+#: kram/app/preferences.py:111 kram/gtk/dialogs/install.py:92
+#: kram/gtk/dialogs/progress.py:50 kram/gtk/ui_port.py:32
+#: kram/qt/install_dialog.py:112 kram/qt/progress_dialog.py:57
+#: kram/tui/app.py:282 kram/tui/app.py:352 kram/tui/dialogs/install.py:165
+#: kram/tui/dialogs/progress.py:230 kram/tui/package_list.py:352
+msgid "Details"
+msgstr "Detaljer"
+
+#: kram/app/preferences.py:112
+msgid "Neither"
+msgstr "Ingen"
+
+#: kram/app/preferences.py:115 kram/tui/dialogs/columns.py:60
+msgid "Columns"
+msgstr "Kolumner"
+
+#: kram/app/preferences.py:152
 msgid "day"
 msgid_plural "days"
 msgstr[0] "dag"
@@ -2767,7 +2865,7 @@ msgstr "Fel:"
 msgid "ERROR: {message}"
 msgstr "FEL: {message}"
 
-#: kram/app/release_watch.py:48
+#: kram/app/release_watch.py:48 kram/tui/app.py:295
 msgid "A new Fedora release"
 msgstr "En ny Fedora-utgåva"
 
@@ -2781,7 +2879,7 @@ msgid "No metadata yet: use Reload"
 msgstr "Ingen metadata ännu: använd Läs in igen"
 
 #: kram/app/repos.py:113 kram/gtk/dialogs/mirrors.py:57
-#: kram/qt/mirrors_dialog.py:67
+#: kram/qt/mirrors_dialog.py:67 kram/tui/dialogs/mirrors.py:92
 msgid "Automatic"
 msgstr "Automatiskt"
 
@@ -2876,16 +2974,16 @@ msgstr "Sökresultat"
 msgid "Custom filters"
 msgstr "Egna filter"
 
-#: kram/app/sidebar.py:161
+#: kram/app/sidebar.py:176 kram/tui/search.py:198
 #, python-brace-format
 msgid "“{text}” — {mode}"
 msgstr "”{text}” — {mode}"
 
-#: kram/app/sidebar.py:223
+#: kram/app/sidebar.py:242
 msgid "Search history is empty"
 msgstr "Sökhistoriken är tom"
 
-#: kram/app/sidebar.py:224
+#: kram/app/sidebar.py:243
 msgid ""
 "No custom filters yet.\n"
 "Right-click to create one."
@@ -2926,7 +3024,7 @@ msgid_plural "{shown} listed, {installed} installed, {upgrades}."
 msgstr[0] "{shown} visas, {installed} installerade, {upgrades}."
 msgstr[1] "{shown} visas, {installed} installerade, {upgrades}."
 
-#: kram/app/status.py:21
+#: kram/app/status.py:21 kram/tui/dialogs/apply.py:63
 #, python-brace-format
 msgid "{install} to install/upgrade, {remove} to remove."
 msgid_plural "{install} to install/upgrade, {remove} to remove."
@@ -3140,6 +3238,7 @@ msgstr "PackageKit arbetar just nu. Försök igen när det är klart."
 
 #: kram/core/custom_filters.py:48 kram/core/search.py:32
 #: kram/gtk/dialogs/repos.py:151 kram/qt/repos_dialog.py:67
+#: kram/tui/dialogs/filters.py:204 kram/tui/dialogs/repos.py:58
 msgid "Name"
 msgstr "Namn"
 
@@ -3253,7 +3352,7 @@ msgid "Unknown (not recorded)"
 msgstr "Okänt (inte registrerat)"
 
 #: kram/core/filters.py:83 kram/gtk/dialogs/copr.py:51
-#: kram/qt/copr_dialog.py:51
+#: kram/qt/copr_dialog.py:51 kram/tui/dialogs/copr.py:50
 msgid "Installed"
 msgstr "Installerade"
 
@@ -3384,23 +3483,27 @@ msgstr "Beskrivning"
 
 #: kram/gtk/details.py:159 kram/gtk/dialogs/apply.py:70
 #: kram/gtk/dialogs/history.py:86 kram/qt/apply_dialog.py:52
-#: kram/qt/details.py:56 kram/qt/history_dialog.py:63
+#: kram/qt/details.py:56 kram/qt/history_dialog.py:63 kram/tui/details.py:75
+#: kram/tui/dialogs/history.py:50
 msgid "Version"
 msgstr "Version"
 
-#: kram/gtk/details.py:161 kram/qt/details.py:56
+#: kram/gtk/details.py:161 kram/qt/details.py:56 kram/tui/details.py:75
 msgid "State"
 msgstr "Tillstånd"
 
 #: kram/gtk/dialogs/apply.py:73 kram/qt/apply_dialog.py:52
+#: kram/tui/dialogs/cache.py:44 kram/tui/dialogs/cache.py:54
 msgid "Size"
 msgstr "Storlek"
 
 #: kram/gtk/dialogs/apply.py:91 kram/qt/apply_dialog.py:101
+#: kram/tui/dialogs/apply.py:210
 msgid "Recommended packages."
 msgstr "Rekommenderade paket."
 
 #: kram/gtk/dialogs/apply.py:92 kram/qt/apply_dialog.py:102
+#: kram/tui/dialogs/apply.py:211
 msgid ""
 "Not required, but suggested by the packages being installed. Uncheck what "
 "you do not want."
@@ -3409,19 +3512,23 @@ msgstr ""
 "det du inte vill ha."
 
 #: kram/gtk/dialogs/apply.py:128 kram/qt/apply_dialog.py:106
+#: kram/tui/dialogs/apply.py:226 kram/tui/dialogs/apply.py:248
 msgid "Recommended package"
 msgstr "Rekommenderat paket"
 
 #: kram/gtk/dialogs/apply.py:129 kram/qt/apply_dialog.py:106
+#: kram/tui/dialogs/apply.py:227 kram/tui/dialogs/apply.py:249
 msgid "Recommended by"
 msgstr "Rekommenderas av"
 
 #: kram/gtk/dialogs/apply.py:130 kram/qt/apply_dialog.py:106
+#: kram/tui/dialogs/apply.py:249
 msgid "Adds"
 msgstr "Lägger till"
 
 #: kram/gtk/dialogs/apply.py:163 kram/gtk/dialogs/repos.py:38
 #: kram/qt/apply_dialog.py:156 kram/qt/repos_dialog.py:116
+#: kram/tui/dialogs/apply.py:286
 msgid "Apply changes"
 msgstr "Verkställ ändringar"
 
@@ -3435,18 +3542,22 @@ msgstr "Granska listan innan du verkställer."
 
 #: kram/gtk/dialogs/apply.py:211 kram/gtk/dialogs/install.py:117
 #: kram/qt/apply_dialog.py:209 kram/qt/install_dialog.py:139
+#: kram/tui/dialogs/apply.py:300 kram/tui/dialogs/install.py:153
 msgid "Equivalent command"
 msgstr "Motsvarande kommando"
 
 #: kram/gtk/dialogs/apply.py:218 kram/qt/apply_dialog.py:213
+#: kram/tui/dialogs/apply.py:299
 msgid "Download packages only"
 msgstr "Hämta endast paketen"
 
 #: kram/gtk/dialogs/cache.py:75 kram/qt/cache_dialog.py:217
+#: kram/tui/dialogs/cache.py:167
 msgid "Leftover configuration files"
 msgstr "Kvarlämnade konfigurationsfiler"
 
 #: kram/gtk/dialogs/cache.py:76 kram/qt/cache_dialog.py:219
+#: kram/tui/dialogs/cache.py:169
 msgid ""
 "Copies rpm keeps when you had changed a package's configuration file: your "
 "earlier version (.rpmsave) or the package's new default it did not apply "
@@ -3473,13 +3584,15 @@ msgid "Delete the copies of files that no longer exist"
 msgstr "Ta bort kopior av filer som inte längre finns"
 
 #: kram/gtk/dialogs/cache.py:111 kram/gtk/dialogs/notifier.py:57
-#: kram/gtk/dialogs/repos.py:214 kram/gtk/files.py:124
-#: kram/qt/cache_dialog.py:255 kram/qt/file_list.py:324
+#: kram/gtk/dialogs/repos.py:214 kram/gtk/files.py:130
+#: kram/qt/cache_dialog.py:255 kram/qt/file_list.py:328
 #: kram/qt/notifier_dialog.py:104 kram/qt/repos_dialog.py:206
+#: kram/tui/details.py:361
 msgid "Show in File Manager"
 msgstr "Visa i filhanteraren"
 
 #: kram/gtk/dialogs/cache.py:117 kram/qt/cache_dialog.py:269
+#: kram/tui/dialogs/cache.py:178
 msgid "Delete…"
 msgstr "Ta bort…"
 
@@ -3488,6 +3601,7 @@ msgid "Open in the file manager"
 msgstr "Öppna i filhanteraren"
 
 #: kram/gtk/dialogs/cache.py:182 kram/qt/cache_dialog.py:354
+#: kram/tui/dialogs/cache.py:100
 #, python-brace-format
 msgid ""
 "Lines with “-” are in the current file {current}; lines with “+” only in "
@@ -3497,10 +3611,12 @@ msgstr ""
 "{path}."
 
 #: kram/gtk/dialogs/copr.py:30 kram/qt/copr_dialog.py:44
+#: kram/tui/dialogs/copr.py:102
 msgid "COPR repositories"
 msgstr "COPR-förråd"
 
 #: kram/gtk/dialogs/copr.py:37 kram/qt/copr_dialog.py:111
+#: kram/tui/dialogs/copr.py:121 kram/tui/dialogs/copr.py:213
 msgid "Enable selected"
 msgstr "Aktivera markerade"
 
@@ -3515,6 +3631,7 @@ msgstr "Aktiverat"
 
 #: kram/gtk/dialogs/copr.py:48 kram/gtk/dialogs/copr.py:87
 #: kram/qt/copr_dialog.py:51 kram/qt/copr_dialog.py:92
+#: kram/tui/dialogs/copr.py:48 kram/tui/dialogs/copr.py:56
 msgid "Project"
 msgstr "Projekt"
 
@@ -3523,20 +3640,25 @@ msgid "Hub"
 msgstr "Hubb"
 
 #: kram/gtk/dialogs/copr.py:50 kram/gtk/dialogs/repos.py:152
-#: kram/qt/copr_dialog.py:51 kram/qt/repos_dialog.py:67
+#: kram/qt/copr_dialog.py:51 kram/qt/repos_dialog.py:67 kram/tui/app.py:351
+#: kram/tui/dialogs/copr.py:49 kram/tui/dialogs/copr.py:117
+#: kram/tui/dialogs/repos.py:59 kram/tui/dialogs/repos.py:123
 msgid "Packages"
 msgstr "Paket"
 
 #: kram/gtk/dialogs/copr.py:57 kram/qt/copr_dialog.py:64
+#: kram/tui/dialogs/copr.py:205
 msgid "Enable"
 msgstr "Aktivera"
 
 #: kram/gtk/dialogs/copr.py:58 kram/qt/copr_dialog.py:65
+#: kram/tui/dialogs/copr.py:118 kram/tui/dialogs/copr.py:205
 msgid "Disable"
 msgstr "Inaktivera"
 
 #: kram/gtk/dialogs/copr.py:59 kram/gtk/dialogs/repos.py:67
 #: kram/qt/copr_dialog.py:66 kram/qt/repos_dialog.py:103
+#: kram/tui/dialogs/copr.py:119
 msgid "Remove…"
 msgstr "Ta bort…"
 
@@ -3545,6 +3667,7 @@ msgid "Add a project"
 msgstr "Lägg till ett projekt"
 
 #: kram/gtk/dialogs/copr.py:73 kram/qt/copr_dialog.py:81
+#: kram/tui/dialogs/copr.py:109
 msgid "owner/project, or words to search for"
 msgstr "ägare/projekt, eller ord att söka efter"
 
@@ -3553,10 +3676,12 @@ msgid "Search Copr"
 msgstr "Sök i Copr"
 
 #: kram/gtk/dialogs/copr.py:90 kram/qt/copr_dialog.py:92
+#: kram/tui/dialogs/copr.py:57
 msgid "Builds for this system"
 msgstr "Byggen för detta system"
 
 #: kram/gtk/dialogs/copr.py:95 kram/qt/copr_dialog.py:106
+#: kram/tui/dialogs/copr.py:113
 msgid ""
 "COPR projects are built by community members and are not reviewed by Fedora."
 msgstr ""
@@ -3567,55 +3692,68 @@ msgid "Remove this condition"
 msgstr "Ta bort detta villkor"
 
 #: kram/gtk/dialogs/filters.py:147 kram/qt/filters_dialog.py:141
+#: kram/tui/dialogs/filters.py:221
 msgid "New"
 msgstr "Nytt"
 
 #: kram/gtk/dialogs/filters.py:157 kram/qt/filters_dialog.py:156
+#: kram/tui/dialogs/filters.py:209
 msgid "Name:"
 msgstr "Namn:"
 
 #: kram/gtk/dialogs/filters.py:161 kram/qt/filters_dialog.py:161
+#: kram/tui/dialogs/filters.py:212
 msgid "Show packages that match:"
 msgstr "Visa paket som matchar:"
 
 #: kram/gtk/dialogs/filters.py:162 kram/qt/filters_dialog.py:158
+#: kram/tui/dialogs/filters.py:213
 msgid "all conditions"
 msgstr "alla villkor"
 
 #: kram/gtk/dialogs/filters.py:162 kram/qt/filters_dialog.py:159
+#: kram/tui/dialogs/filters.py:213
 msgid "any condition"
 msgstr "något villkor"
 
 #: kram/gtk/dialogs/filters.py:171 kram/qt/filters_dialog.py:172
+#: kram/tui/dialogs/filters.py:217
 msgid "Add condition"
 msgstr "Lägg till villkor"
 
 #: kram/gtk/dialogs/history.py:33 kram/qt/history_dialog.py:45
+#: kram/tui/dialogs/history.py:91
 msgid "Transaction History"
 msgstr "Transaktionshistorik"
 
 #: kram/gtk/dialogs/history.py:57 kram/qt/history_dialog.py:53
+#: kram/tui/dialogs/history.py:94
 msgid "Filter by package name"
 msgstr "Filtrera efter paketnamn"
 
 #: kram/gtk/dialogs/history.py:72 kram/gtk/dialogs/repos.py:150
 #: kram/qt/history_dialog.py:61 kram/qt/repos_dialog.py:67
+#: kram/tui/dialogs/history.py:38
 msgid "ID"
 msgstr "ID"
 
 #: kram/gtk/dialogs/history.py:73 kram/qt/history_dialog.py:61
+#: kram/tui/dialogs/cache.py:53 kram/tui/dialogs/history.py:39
 msgid "Date"
 msgstr "Datum"
 
 #: kram/gtk/dialogs/history.py:74 kram/qt/history_dialog.py:61
+#: kram/tui/dialogs/history.py:40
 msgid "Changes"
 msgstr "Ändringar"
 
 #: kram/gtk/dialogs/history.py:75 kram/qt/history_dialog.py:61
+#: kram/tui/dialogs/history.py:41
 msgid "User"
 msgstr "Användare"
 
 #: kram/gtk/dialogs/history.py:76 kram/qt/history_dialog.py:61
+#: kram/tui/dialogs/history.py:42
 msgid "Command"
 msgstr "Kommando"
 
@@ -3626,6 +3764,7 @@ msgstr ""
 "Dubbelklicka på ett paket för att stänga historiken och visa paketet i listan"
 
 #: kram/gtk/dialogs/history.py:84 kram/qt/history_dialog.py:63
+#: kram/tui/dialogs/history.py:48
 msgid "Action"
 msgstr "Åtgärd"
 
@@ -3635,41 +3774,43 @@ msgid "Install Package File"
 msgstr "Installera paketfil"
 
 #: kram/gtk/dialogs/install.py:81 kram/qt/install_dialog.py:103
+#: kram/tui/dialogs/install.py:145
 msgid "What installing it changes"
 msgstr "Vad installationen ändrar"
 
-#: kram/gtk/dialogs/install.py:92 kram/gtk/dialogs/progress.py:50
-#: kram/gtk/ui_port.py:32 kram/qt/install_dialog.py:112
-#: kram/qt/progress_dialog.py:57
-msgid "Details"
-msgstr "Detaljer"
-
 #: kram/gtk/dialogs/install.py:96 kram/qt/install_dialog.py:114
+#: kram/tui/dialogs/install.py:163
 msgid "Scripts"
 msgstr "Skript"
 
 #: kram/gtk/dialogs/mirrors.py:44 kram/gtk/dialogs/repos.py:155
 #: kram/qt/mirrors_dialog.py:45 kram/qt/repos_dialog.py:68
+#: kram/tui/dialogs/mirrors.py:40 kram/tui/dialogs/repos.py:62
 msgid "Mirror"
 msgstr "Spegel"
 
 #: kram/gtk/dialogs/mirrors.py:45 kram/qt/mirrors_dialog.py:45
+#: kram/tui/dialogs/mirrors.py:41
 msgid "Country"
 msgstr "Land"
 
 #: kram/gtk/dialogs/mirrors.py:46 kram/qt/mirrors_dialog.py:45
+#: kram/tui/dialogs/mirrors.py:42
 msgid "Protocol"
 msgstr "Protokoll"
 
 #: kram/gtk/dialogs/mirrors.py:47 kram/qt/mirrors_dialog.py:45
+#: kram/tui/dialogs/mirrors.py:43
 msgid "Response"
 msgstr "Svarstid"
 
 #: kram/gtk/dialogs/mirrors.py:48 kram/qt/mirrors_dialog.py:45
+#: kram/tui/dialogs/mirrors.py:44
 msgid "Speed"
 msgstr "Hastighet"
 
 #: kram/gtk/dialogs/mirrors.py:49 kram/qt/mirrors_dialog.py:45
+#: kram/tui/dialogs/mirrors.py:45
 msgid "Note"
 msgstr "Anmärkning"
 
@@ -3725,27 +3866,33 @@ msgid "Other update notifiers"
 msgstr "Andra uppdateringsaviserare"
 
 #: kram/gtk/dialogs/progress.py:38 kram/qt/progress_dialog.py:42
+#: kram/tui/dialogs/progress.py:99
 msgid "Download"
 msgstr "Hämtning"
 
 #: kram/gtk/dialogs/progress.py:40 kram/qt/progress_dialog.py:44
+#: kram/tui/dialogs/progress.py:100
 msgid "Installation"
 msgstr "Installation"
 
 #: kram/gtk/dialogs/progress.py:57 kram/qt/progress_dialog.py:61
+#: kram/tui/dialogs/progress.py:163
 msgid "Close when finished successfully"
 msgstr "Stäng när det har slutförts"
 
 #: kram/gtk/dialogs/repos.py:44 kram/qt/repos_dialog.py:57
+#: kram/tui/dialogs/repos.py:116
 msgid "Filter…"
 msgstr "Filtrera…"
 
 #: kram/gtk/dialogs/repos.py:47 kram/qt/repos_dialog.py:61
+#: kram/tui/dialogs/repos.py:120
 msgid "Show debuginfo and source repositories"
 msgstr "Visa förråd för debuginfo och källkod"
 
 #: kram/gtk/dialogs/repos.py:69 kram/gtk/dialogs/repos.py:208
 #: kram/qt/repos_dialog.py:105 kram/qt/repos_dialog.py:217
+#: kram/tui/dialogs/repos.py:124
 msgid "Mirrors…"
 msgstr "Speglar…"
 
@@ -3761,67 +3908,58 @@ msgstr "Visa paket"
 msgid "Remove Repository…"
 msgstr "Ta bort förråd…"
 
-#: kram/gtk/dialogs/repos.py:213 kram/gtk/files.py:123 kram/qt/file_list.py:237
+#: kram/gtk/dialogs/repos.py:213 kram/gtk/files.py:129 kram/qt/file_list.py:245
 #: kram/qt/repos_dialog.py:205
 msgid "Copy Path"
 msgstr "Kopiera sökväg"
 
 #: kram/gtk/dialogs/upgrade.py:28 kram/qt/upgrade_dialog.py:71
+#: kram/tui/dialogs/upgrade.py:50
 msgid "COPR projects: checking…"
 msgstr "COPR-projekt: kontrollerar…"
 
 #: kram/gtk/dialogs/upgrade.py:36 kram/qt/upgrade_dialog.py:45
+#: kram/tui/dialogs/upgrade.py:129
 #, python-brace-format
 msgid "Fedora {version} is available"
 msgstr "Fedora {version} finns"
 
 #: kram/gtk/dialogs/upgrade.py:44 kram/qt/upgrade_dialog.py:51
+#: kram/tui/dialogs/upgrade.py:132
 msgid "Check"
 msgstr "Kontrollera"
 
 #: kram/gtk/dialogs/upgrade.py:71 kram/qt/upgrade_dialog.py:91
+#: kram/tui/dialogs/upgrade.py:139
 msgid "Release notes"
 msgstr "Versionsfakta"
 
 #: kram/gtk/dialogs/upgrade.py:73 kram/qt/upgrade_dialog.py:94
+#: kram/tui/dialogs/upgrade.py:141
 msgid "Upgrade guide"
 msgstr "Uppgraderingsguide"
 
 #: kram/gtk/dialogs/upgrade.py:80 kram/qt/upgrade_dialog.py:100
+#: kram/tui/dialogs/upgrade.py:148
 #, python-brace-format
 msgid "Open {program}"
 msgstr "Öppna {program}"
 
-#: kram/gtk/files.py:76 kram/qt/file_list.py:199
-msgid "Filter files: text, or a pattern like *.so"
-msgstr "Filtrera filer: text eller ett mönster som *.so"
-
-#: kram/gtk/files.py:85 kram/qt/file_list.py:208
+#: kram/gtk/files.py:91 kram/qt/file_list.py:216
 msgid "Show the files in their folders"
 msgstr "Visa filerna i sina mappar"
 
-#: kram/gtk/files.py:86 kram/qt/file_list.py:205
+#: kram/gtk/files.py:92 kram/qt/file_list.py:213
 msgid "Tree"
 msgstr "Träd"
 
-#: kram/gtk/files.py:88 kram/qt/file_list.py:212
+#: kram/gtk/files.py:94 kram/qt/file_list.py:220
 msgid "Show the full path of every file, one per line"
 msgstr "Visa den fullständiga sökvägen för varje fil, en per rad"
 
-#: kram/gtk/files.py:89 kram/qt/file_list.py:209
+#: kram/gtk/files.py:95 kram/qt/file_list.py:217
 msgid "List"
 msgstr "Lista"
-
-#: kram/gtk/files.py:96 kram/qt/file_list.py:219
-msgid "Not installed: repository metadata lists only some of the files."
-msgstr "Inte installerat: förrådets metadata listar bara en del av filerna."
-
-#: kram/gtk/files.py:177 kram/qt/file_list.py:304
-#, python-brace-format
-msgid "{shown} of {n} file"
-msgid_plural "{shown} of {n} files"
-msgstr[0] "{shown} av {n} fil"
-msgstr[1] "{shown} av {n} filer"
 
 #: kram/gtk/search.py:9 kram/qt/search_bar.py:27
 msgid ""
@@ -3849,31 +3987,32 @@ msgstr "Sök (Ctrl+F)"
 msgid "The list is filtered by the search text"
 msgstr "Listan filtreras med söktexten"
 
-#: kram/gtk/window.py:118 kram/qt/main_window.py:70
+#: kram/gtk/window.py:118 kram/qt/main_window.py:69
 msgid "Package Manager"
 msgstr "Pakethanterare"
 
-#: kram/gtk/window.py:484 kram/qt/main_window.py:536
+#: kram/gtk/window.py:484 kram/qt/main_window.py:535
 msgid "Open Package File"
 msgstr "Öppna paketfil"
 
-#: kram/gtk/window.py:485 kram/qt/main_window.py:537
+#: kram/gtk/window.py:485 kram/qt/main_window.py:536 kram/tui/window.py:439
 msgid "RPM packages (*.rpm)"
 msgstr "RPM-paket (*.rpm)"
 
-#: kram/gtk/window.py:558 kram/qt/main_window.py:426
+#: kram/gtk/window.py:558 kram/qt/main_window.py:425
+#: kram/tui/dialogs/about.py:71
 msgid "A Synaptic-style package manager for Fedora."
 msgstr "En pakethanterare för Fedora i Synaptics anda."
 
-#: kram/ipc/client.py:67
+#: kram/ipc/client.py:72 kram/tui/root.py:50
 msgid "Could not start pkexec. Is polkit installed?"
 msgstr "Kunde inte starta pkexec. Är polkit installerat?"
 
-#: kram/ipc/client.py:136
+#: kram/ipc/client.py:141 kram/tui/root.py:52
 msgid "Authentication was cancelled or not authorized."
 msgstr "Autentiseringen avbröts eller nekades."
 
-#: kram/ipc/client.py:138
+#: kram/ipc/client.py:143 kram/tui/root.py:53
 #, python-brace-format
 msgid "The privileged helper exited unexpectedly (code {code})."
 msgstr "Den privilegierade hjälpprocessen avslutades oväntat (kod {code})."
@@ -3896,18 +4035,19 @@ msgid_plural "{n} of them are security updates"
 msgstr[0] "varav {n} säkerhetsuppdatering"
 msgstr[1] "varav {n} säkerhetsuppdateringar"
 
-#: kram/notifier/tray.py:237
+#: kram/notifier/tray.py:237 kram/tui/window.py:276
 #, python-brace-format
 msgid "The package information is {days} day old"
 msgid_plural "The package information is {days} days old"
 msgstr[0] "Paketinformationen är {days} dag gammal"
 msgstr[1] "Paketinformationen är {days} dagar gammal"
 
-#: kram/qt/about_dialog.py:29
+#: kram/qt/about_dialog.py:29 kram/tui/dialogs/about.py:76
+#: kram/tui/dialogs/about.py:115
 msgid "What's New"
 msgstr "Nyheter"
 
-#: kram/qt/main_window.py:428
+#: kram/qt/main_window.py:427 kram/tui/dialogs/about.py:74
 msgid "Released under the MIT License."
 msgstr "Utgiven under MIT-licensen."
 
@@ -3915,10 +4055,786 @@ msgstr "Utgiven under MIT-licensen."
 msgid "Main toolbar"
 msgstr "Huvudverktygsfält"
 
-#: kram/qt/upgrade_dialog.py:55
+#: kram/qt/upgrade_dialog.py:55 kram/tui/dialogs/apply.py:304
+#: kram/tui/dialogs/filters.py:225 kram/tui/dialogs/path.py:85
+#: kram/tui/dialogs/question.py:22 kram/tui/dialogs/upgrade.py:133
 msgid "Cancel"
 msgstr "Avbryt"
 
 #: kram/qt/whats_new.py:13
 msgid "What's New in Kram"
 msgstr "Nyheter i Kram"
+
+#: kram/tui/__main__.py:11
+msgid "Kram, the package manager, in a terminal."
+msgstr "Kram, pakethanteraren, i en terminal."
+
+#: kram/tui/__main__.py:13
+msgid "open on the packages with an upgrade"
+msgstr "öppna med paketen som har en uppgradering"
+
+#: kram/tui/__main__.py:14
+msgid "install a package file"
+msgstr "installera en paketfil"
+
+#. TRANSLATORS: the badge on the top line of the terminal front end when it runs as root
+#: kram/tui/app.py:185
+msgid "ROOT"
+msgstr "ROOT"
+
+#: kram/tui/app.py:186
+msgid "changes need no password"
+msgstr "ändringar utan lösenord"
+
+#: kram/tui/app.py:264
+#, python-brace-format
+msgid "Make the terminal larger: Kram needs {size}"
+msgstr "Gör terminalen större: Kram behöver {size}"
+
+#: kram/tui/app.py:265 kram/tui/window.py:251
+msgid "quit"
+msgstr "avsluta"
+
+#: kram/tui/app.py:283 kram/tui/search.py:156
+msgid "Search"
+msgstr "Sök"
+
+#: kram/tui/app.py:284 kram/tui/menu.py:197 kram/tui/sidebar.py:333
+msgid "Menu"
+msgstr "Meny"
+
+#: kram/tui/app.py:285 kram/tui/dialogs/keys.py:85
+msgid "Keys"
+msgstr "Tangenter"
+
+#: kram/tui/app.py:286
+msgid "Focus the list"
+msgstr "Gå till listan"
+
+#: kram/tui/app.py:423 kram/tui/dialogs/apply.py:287
+#: kram/tui/dialogs/install.py:185 kram/tui/dialogs/upgrade.py:208
+msgid "copy"
+msgstr "kopiera"
+
+#: kram/tui/app.py:423
+msgid "sort"
+msgstr "sortera"
+
+#: kram/tui/details.py:63
+msgctxt "details key hint"
+msgid "next"
+msgstr "nästa"
+
+#: kram/tui/details.py:63
+msgctxt "details key hint"
+msgid "prev"
+msgstr "föreg."
+
+#: kram/tui/details.py:64
+msgctxt "details key hint"
+msgid "links"
+msgstr "länkar"
+
+#: kram/tui/details.py:64
+msgctxt "details key hint"
+msgid "tabs"
+msgstr "flikar"
+
+#: kram/tui/details.py:65
+msgctxt "details key hint"
+msgid "open"
+msgstr "öppna"
+
+#: kram/tui/details.py:65
+msgctxt "details key hint"
+msgid "tree"
+msgstr "träd"
+
+#: kram/tui/details.py:66
+msgctxt "details key hint"
+msgid "filter"
+msgstr "filtrera"
+
+#: kram/tui/details.py:66
+msgctxt "details key hint"
+msgid "list"
+msgstr "lista"
+
+#: kram/tui/details.py:67
+msgctxt "details key hint"
+msgid "copy"
+msgstr "kopiera"
+
+#: kram/tui/details.py:67
+msgctxt "details key hint"
+msgid "show"
+msgstr "visa"
+
+#: kram/tui/details.py:145 kram/tui/details.py:146
+msgid "Next or previous link"
+msgstr "Nästa eller föregående länk"
+
+#: kram/tui/details.py:147
+msgid "Follow the link"
+msgstr "Följ länken"
+
+#: kram/tui/details.py:354 kram/tui/details.py:355
+msgid "Previous or next tab"
+msgstr "Föregående eller nästa flik"
+
+#: kram/tui/details.py:356
+msgid "A tab by its number"
+msgstr "En flik efter nummer"
+
+#: kram/tui/details.py:357 kram/tui/details.py:501
+msgid "Tabs"
+msgstr "Flikar"
+
+#: kram/tui/details.py:358
+msgid "Tree or list"
+msgstr "Träd eller lista"
+
+#: kram/tui/details.py:359
+msgid "Filter the files"
+msgstr "Filtrera filerna"
+
+#: kram/tui/details.py:360
+msgid "Copy the selected paths"
+msgstr "Kopiera de markerade sökvägarna"
+
+#: kram/tui/details.py:363 kram/tui/details.py:365 kram/tui/sidebar.py:338
+#: kram/tui/sidebar.py:340
+msgid "Make the panel smaller or larger"
+msgstr "Gör panelen mindre eller större"
+
+#: kram/tui/details.py:449
+msgctxt "details tab strip"
+msgid "advisories"
+msgstr "meddelanden"
+
+#: kram/tui/details.py:551
+msgid "No desktop to show it in"
+msgstr "Inget skrivbord att visa den i"
+
+#: kram/tui/details.py:553
+msgid "The file is not on this system: its package is not installed"
+msgstr "Filen finns inte på det här systemet: dess paket är inte installerat"
+
+#: kram/tui/dialogs/about.py:26
+#, python-brace-format
+msgid "Terminal front end, Textual {version}"
+msgstr "Terminalgränssnitt, Textual {version}"
+
+#: kram/tui/dialogs/about.py:67 kram/tui/dialogs/path.py:79
+#: kram/tui/dialogs/question.py:59
+msgid "choose"
+msgstr "välj"
+
+#: kram/tui/dialogs/about.py:67 kram/tui/dialogs/about.py:117
+#: kram/tui/dialogs/cache.py:97 kram/tui/dialogs/cache.py:199
+#: kram/tui/dialogs/columns.py:62 kram/tui/dialogs/copr.py:104
+#: kram/tui/dialogs/history.py:92 kram/tui/dialogs/install.py:188
+#: kram/tui/dialogs/keys.py:87 kram/tui/dialogs/mirrors.py:79
+#: kram/tui/dialogs/progress.py:68 kram/tui/dialogs/progress.py:204
+#: kram/tui/dialogs/question.py:60 kram/tui/dialogs/repos.py:114
+#: kram/tui/dialogs/upgrade.py:209 kram/tui/menu.py:198 kram/tui/search.py:186
+#: kram/tui/widgets.py:246 kram/tui/widgets.py:452
+msgid "close"
+msgstr "stäng"
+
+#: kram/tui/dialogs/about.py:67 kram/tui/dialogs/cache.py:194
+#: kram/tui/dialogs/filters.py:202 kram/tui/dialogs/history.py:92
+#: kram/tui/dialogs/question.py:58 kram/tui/dialogs/upgrade.py:208
+msgid "next"
+msgstr "nästa"
+
+#: kram/tui/dialogs/about.py:77 kram/tui/dialogs/about.py:122
+#: kram/tui/dialogs/cache.py:106 kram/tui/dialogs/cache.py:184
+#: kram/tui/dialogs/columns.py:69 kram/tui/dialogs/install.py:171
+#: kram/tui/dialogs/progress.py:165 kram/tui/dialogs/question.py:22
+#: kram/tui/dialogs/upgrade.py:150
+msgid "Close"
+msgstr "Stäng"
+
+#: kram/tui/dialogs/about.py:117 kram/tui/dialogs/cache.py:97
+#: kram/tui/dialogs/keys.py:87 kram/tui/dialogs/progress.py:68
+msgid "scroll"
+msgstr "rulla"
+
+#: kram/tui/dialogs/apply.py:69
+#, python-brace-format
+msgid "{size} free on {mount}."
+msgstr "{size} ledigt på {mount}."
+
+#: kram/tui/dialogs/apply.py:287 kram/tui/dialogs/repos.py:113
+msgid "apply"
+msgstr "verkställ"
+
+#: kram/tui/dialogs/apply.py:287 kram/tui/dialogs/install.py:183
+msgid "tick"
+msgstr "kryssa"
+
+#: kram/tui/dialogs/apply.py:288 kram/tui/dialogs/filters.py:202
+#: kram/tui/dialogs/path.py:79 kram/tui/dialogs/question.py:60
+msgid "cancel"
+msgstr "avbryt"
+
+#: kram/tui/dialogs/cache.py:43
+msgid "Cache"
+msgstr "Cache"
+
+#: kram/tui/dialogs/cache.py:46
+msgid "Location"
+msgstr "Plats"
+
+#: kram/tui/dialogs/cache.py:60
+msgid "Download again…"
+msgstr "Hämta igen…"
+
+#: kram/tui/dialogs/cache.py:180
+msgid "Delete unused…"
+msgstr "Ta bort oanvända…"
+
+#: kram/tui/dialogs/cache.py:182
+msgid "Search all folders…"
+msgstr "Sök i alla mappar…"
+
+#: kram/tui/dialogs/cache.py:198
+msgid "compare"
+msgstr "jämför"
+
+#: kram/tui/dialogs/columns.py:31
+msgid "Columns…"
+msgstr "Kolumner…"
+
+#: kram/tui/dialogs/columns.py:61 kram/tui/menu.py:198
+msgid "move"
+msgstr "flytta"
+
+#: kram/tui/dialogs/columns.py:61
+msgid "show"
+msgstr "visa"
+
+#: kram/tui/dialogs/columns.py:62
+msgid "width"
+msgstr "bredd"
+
+#: kram/tui/dialogs/columns.py:64 kram/tui/dialogs/copr.py:47
+#: kram/tui/dialogs/repos.py:56
+msgctxt "short column header"
+msgid "On"
+msgstr "På"
+
+#: kram/tui/dialogs/columns.py:65
+msgctxt "column of the list"
+msgid "Column"
+msgstr "Kolumn"
+
+#: kram/tui/dialogs/columns.py:66
+msgctxt "column width"
+msgid "Width"
+msgstr "Bredd"
+
+#: kram/tui/dialogs/columns.py:94
+msgctxt "column width"
+msgid "auto"
+msgstr "auto"
+
+#: kram/tui/dialogs/copr.py:103
+msgid "enable"
+msgstr "aktivera"
+
+#: kram/tui/dialogs/copr.py:103 kram/tui/search.py:186
+msgctxt "search key hint"
+msgid "search"
+msgstr "sök"
+
+#: kram/tui/dialogs/copr.py:106
+msgid "On this system"
+msgstr "På det här systemet"
+
+#: kram/tui/dialogs/copr.py:177
+msgid "try again"
+msgstr "försök igen"
+
+#: kram/tui/dialogs/copr.py:223 kram/tui/dialogs/copr.py:226
+#, python-brace-format
+msgid "{project} is already enabled"
+msgstr "{project} är redan aktiverat"
+
+#: kram/tui/dialogs/copr.py:237
+msgid "No COPR projects yet. Search for one below."
+msgstr "Inga COPR-projekt än. Sök efter ett nedan."
+
+#: kram/tui/dialogs/filters.py:202
+msgid "save"
+msgstr "spara"
+
+#: kram/tui/dialogs/filters.py:214
+msgid "Conditions"
+msgstr "Villkor"
+
+#: kram/tui/dialogs/filters.py:224 kram/tui/dialogs/question.py:22
+msgid "OK"
+msgstr "OK"
+
+#: kram/tui/dialogs/filters.py:265
+msgid "No filters yet. New makes one."
+msgstr "Inga filter än. ”Nytt” skapar ett."
+
+#: kram/tui/dialogs/history.py:92
+msgid "show package"
+msgstr "visa paket"
+
+#: kram/tui/dialogs/install.py:138
+msgid "Install package file"
+msgstr "Installera paketfil"
+
+#. TRANSLATORS: the terminal's Install package file dialog: the files `rpm -V` found missing or
+#. changed in the installed copy, which a reinstall puts back
+#: kram/tui/dialogs/install.py:151
+msgid "What reinstalling repairs"
+msgstr "Vad ominstallationen reparerar"
+
+#: kram/tui/dialogs/keys.py:56
+msgid "Window"
+msgstr "Fönster"
+
+#: kram/tui/dialogs/mirrors.py:79
+msgid "use"
+msgstr "använd"
+
+#: kram/tui/dialogs/mirrors.py:84
+msgid "Fastest mirror for every repository"
+msgstr "Snabbaste spegeln för varje förråd"
+
+#: kram/tui/dialogs/mirrors.py:89 kram/tui/dialogs/mirrors.py:130
+msgid "Test speed"
+msgstr "Testa hastighet"
+
+#: kram/tui/dialogs/mirrors.py:91
+msgid "Use selected mirror"
+msgstr "Använd vald spegel"
+
+#: kram/tui/dialogs/mirrors.py:130
+msgid "Stop"
+msgstr "Stoppa"
+
+#: kram/tui/dialogs/path.py:79
+msgid "complete"
+msgstr "komplettera"
+
+#: kram/tui/dialogs/path.py:84
+msgid "Open"
+msgstr "Öppna"
+
+#: kram/tui/dialogs/path.py:84
+msgid "Save"
+msgstr "Spara"
+
+#: kram/tui/dialogs/path.py:124
+#, python-brace-format
+msgid "“{name}” is a folder"
+msgstr "”{name}” är en mapp"
+
+#: kram/tui/dialogs/path.py:128
+#, python-brace-format
+msgid "No such file: {path}"
+msgstr "Filen finns inte: {path}"
+
+#: kram/tui/dialogs/path.py:133
+#, python-brace-format
+msgid "No such folder: {path}"
+msgstr "Mappen finns inte: {path}"
+
+#: kram/tui/dialogs/path.py:138
+#, python-brace-format
+msgid "“{name}” already exists. Replace it?"
+msgstr "”{name}” finns redan. Ersätta den?"
+
+#: kram/tui/dialogs/path.py:139
+msgid "Replace"
+msgstr "Ersätt"
+
+#: kram/tui/dialogs/progress.py:189
+msgid "Your desktop asks for the password in its own window."
+msgstr "Skrivbordet frågar efter lösenordet i ett eget fönster."
+
+#: kram/tui/dialogs/progress.py:204 kram/tui/dialogs/progress.py:206
+#: kram/tui/dialogs/progress.py:208
+msgid "log"
+msgstr "logg"
+
+#: kram/tui/dialogs/progress.py:206
+msgid "stop"
+msgstr "stoppa"
+
+#: kram/tui/dialogs/progress.py:208 kram/tui/dialogs/upgrade.py:209
+msgid "not while it runs"
+msgstr "inte medan det körs"
+
+#: kram/tui/dialogs/question.py:22
+msgid "No"
+msgstr "Nej"
+
+#: kram/tui/dialogs/question.py:22
+msgid "Yes"
+msgstr "Ja"
+
+#. TRANSLATORS: the age of a repository's metadata in the terminal's Repositories table
+#: kram/tui/dialogs/repos.py:46
+#, python-brace-format
+msgid "{minutes} min"
+msgstr "{minutes} min"
+
+#. TRANSLATORS: the age of a repository's metadata in the terminal's Repositories table; h: hours
+#: kram/tui/dialogs/repos.py:49
+#, python-brace-format
+msgid "{hours} h"
+msgstr "{hours} h"
+
+#. TRANSLATORS: the age of a repository's metadata in the terminal's Repositories table; d: days
+#: kram/tui/dialogs/repos.py:51
+#, python-brace-format
+msgid "{days} d"
+msgstr "{days} d"
+
+#: kram/tui/dialogs/repos.py:60
+msgctxt "short column header"
+msgid "Prio"
+msgstr "Prio"
+
+#: kram/tui/dialogs/repos.py:63
+msgctxt "short column header"
+msgid "Metadata"
+msgstr "Metadata"
+
+#. TRANSLATORS: why a button of a terminal dialog is off: "Mirrors: This repository has a single address…"
+#: kram/tui/dialogs/repos.py:76
+#, python-brace-format
+msgid "{action}: {reason}"
+msgstr "{action}: {reason}"
+
+#: kram/tui/dialogs/repos.py:113
+msgid "debug/source"
+msgstr "debuginfo/källkod"
+
+#: kram/tui/dialogs/repos.py:113
+msgid "on/off"
+msgstr "på/av"
+
+#: kram/tui/dialogs/repos.py:125
+msgid "Remove file…"
+msgstr "Ta bort fil…"
+
+#: kram/tui/dialogs/repos.py:179
+#, python-brace-format
+msgid "turn on {repos}"
+msgstr "slå på {repos}"
+
+#: kram/tui/dialogs/repos.py:180
+#, python-brace-format
+msgid "turn off {repos}"
+msgstr "slå av {repos}"
+
+#: kram/tui/dialogs/repos.py:181
+#, python-brace-format
+msgid "Not applied yet: {changes}"
+msgstr "Inte verkställt än: {changes}"
+
+#: kram/tui/dialogs/repos.py:266
+msgid "The changes to the repositories are not applied yet."
+msgstr "Ändringarna av förråden är inte verkställda än."
+
+#: kram/tui/dialogs/repos.py:268
+msgid "Close without applying"
+msgstr "Stäng utan att verkställa"
+
+#: kram/tui/dialogs/upgrade.py:143
+msgid "To upgrade, run in a terminal:"
+msgstr "Uppgradera genom att köra i en terminal:"
+
+#: kram/tui/menu.py:59
+msgid "Colours…"
+msgstr "Färger…"
+
+#: kram/tui/menu.py:120
+msgid "Which columns the package list shows, their order and their widths"
+msgstr "Vilka kolumner paketlistan visar, deras ordning och bredd"
+
+#: kram/tui/menu.py:198
+msgid "run"
+msgstr "kör"
+
+#: kram/tui/package_list.py:67
+msgid "Move the cursor"
+msgstr "Flytta markören"
+
+#: kram/tui/package_list.py:68
+msgid "Extend the selection"
+msgstr "Utöka urvalet"
+
+#: kram/tui/package_list.py:69
+msgid "Scroll sideways"
+msgstr "Rulla i sidled"
+
+#: kram/tui/package_list.py:83
+msgctxt "short column header"
+msgid "Installed"
+msgstr "Installerad"
+
+#: kram/tui/package_list.py:84
+msgctxt "short column header"
+msgid "Latest"
+msgstr "Senaste"
+
+#: kram/tui/package_list.py:85
+msgctxt "short column header"
+msgid "Size"
+msgstr "Storlek"
+
+#: kram/tui/package_list.py:86
+msgctxt "short column header"
+msgid "Download"
+msgstr "Hämtning"
+
+#: kram/tui/package_list.py:338
+msgid "Sort"
+msgstr "Sortera"
+
+#: kram/tui/package_list.py:339
+msgid "Reverse the sort"
+msgstr "Vänd sorteringen"
+
+#: kram/tui/package_list.py:341
+msgid "Mark the likely action"
+msgstr "Markera den troliga åtgärden"
+
+#: kram/tui/package_list.py:344
+msgid "Mark for installation or upgrade"
+msgstr "Markera för installation eller uppgradering"
+
+#: kram/tui/package_list.py:348
+msgid "Lock or unlock the version"
+msgstr "Lås eller lås upp versionen"
+
+#: kram/tui/package_list.py:351
+msgid "Context menu"
+msgstr "Snabbmeny"
+
+#: kram/tui/package_list.py:353
+msgid "Clear the selection"
+msgstr "Rensa urvalet"
+
+#: kram/tui/root.py:51
+msgid "Authorization was cancelled."
+msgstr "Auktoriseringen avbröts."
+
+#: kram/tui/root.py:54
+msgid ""
+"Kram needs administrator rights. Kram comes back when you have answered."
+msgstr ""
+"Kram behöver administratörsrättigheter. Kram kommer tillbaka när du har "
+"svarat."
+
+#: kram/tui/root.py:262 kram/tui/root.py:264
+msgid "Administrator rights"
+msgstr "Administratörsrättigheter"
+
+#: kram/tui/root.py:265
+#, python-brace-format
+msgid "“{what}” needs administrator rights."
+msgstr "”{what}” kräver administratörsrättigheter."
+
+#: kram/tui/root.py:266
+msgid ""
+"There is no password window here (no desktop, or no polkit agent in it), so "
+"Kram steps aside for a moment: polkit asks for your password in this "
+"terminal, and Kram comes back when you have answered. It asks once for the "
+"whole session."
+msgstr ""
+"Det finns inget lösenordsfönster här (inget skrivbord, eller ingen polkit-"
+"agent i det), så Kram kliver åt sidan en stund: polkit frågar efter ditt "
+"lösenord i den här terminalen, och Kram kommer tillbaka när du har svarat. "
+"Det frågas en gång för hela sessionen."
+
+#: kram/tui/root.py:269
+msgid "Continue"
+msgstr "Fortsätt"
+
+#: kram/tui/root.py:270
+msgid "Started as root (sudo kram-tui), Kram asks no password at all."
+msgstr ""
+"Startat som root (sudo kram-tui) frågar Kram inte efter något lösenord."
+
+#: kram/tui/root.py:304
+msgid "Not authorized"
+msgstr "Inte auktoriserad"
+
+#: kram/tui/root.py:305
+msgid "The password was not accepted, or this user may not change the system."
+msgstr ""
+"Lösenordet godtogs inte, eller så får den här användaren inte ändra systemet."
+
+#: kram/tui/search.py:41
+msgid "A part of the package name"
+msgstr "En del av paketnamnet"
+
+#: kram/tui/search.py:42
+msgid "Words of the name or the summary"
+msgstr "Ord ur namnet eller sammanfattningen"
+
+#: kram/tui/search.py:43
+msgid "Words of the name, the summary or the description"
+msgstr "Ord ur namnet, sammanfattningen eller beskrivningen"
+
+#: kram/tui/search.py:44
+msgid "A capability: libvulkan.so.1, python3dist(requests)"
+msgstr "En förmåga: libvulkan.so.1, python3dist(requests)"
+
+#: kram/tui/search.py:45
+msgid "A file: /usr/bin/7z or just 7z"
+msgstr "En fil: /usr/bin/7z eller bara 7z"
+
+#: kram/tui/search.py:183
+msgctxt "search key hint"
+msgid "what"
+msgstr "vad"
+
+#: kram/tui/search.py:185
+msgctxt "search key hint"
+msgid "earlier"
+msgstr "tidigare"
+
+#: kram/tui/search.py:213
+#, python-brace-format
+msgid "Filtering as you type: {n} package"
+msgid_plural "Filtering as you type: {n} packages"
+msgstr[0] "Filtrerar medan du skriver: {n} paket"
+msgstr[1] "Filtrerar medan du skriver: {n} paket"
+
+#: kram/tui/search.py:216
+msgid "dnf looks this up when you press Enter"
+msgstr "dnf slår upp det när du trycker på Enter"
+
+#: kram/tui/sidebar.py:38
+msgid "No searches yet. Press / to search."
+msgstr "Inga sökningar än. Tryck / för att söka."
+
+#: kram/tui/sidebar.py:39
+msgid "No custom filters. New Filter from Current View is in the menu."
+msgstr "Inga egna filter. ”Nytt filter från aktuell vy…” finns i menyn."
+
+#: kram/tui/sidebar.py:95 kram/tui/sidebar.py:96
+msgid "Fold or unfold"
+msgstr "Fäll ihop eller ut"
+
+#: kram/tui/sidebar.py:97
+msgid "Filter the list by the entry"
+msgstr "Filtrera listan efter posten"
+
+#: kram/tui/sidebar.py:330 kram/tui/sidebar.py:331
+msgid "Previous or next view"
+msgstr "Föregående eller nästa vy"
+
+#: kram/tui/sidebar.py:332 kram/tui/sidebar.py:410
+msgid "Views"
+msgstr "Vyer"
+
+#: kram/tui/sidebar.py:383
+msgctxt "sidebar key hint"
+msgid "next"
+msgstr "nästa"
+
+#: kram/tui/sidebar.py:383
+msgctxt "sidebar key hint"
+msgid "prev"
+msgstr "föreg."
+
+#: kram/tui/sidebar.py:384
+msgctxt "sidebar key hint"
+msgid "all"
+msgstr "alla"
+
+#: kram/tui/ui_port.py:78
+msgid "No desktop to open it in: the address is copied"
+msgstr "Inget skrivbord att öppna den i: adressen har kopierats"
+
+#: kram/tui/ui_port.py:85
+msgid "No desktop to show it in: the path is copied"
+msgstr "Inget skrivbord att visa den i: sökvägen har kopierats"
+
+#: kram/tui/ui_port.py:89
+msgid "Copied"
+msgstr "Kopierat"
+
+#: kram/tui/widgets.py:246 kram/tui/widgets.py:452
+msgid "pick"
+msgstr "välj"
+
+#: kram/tui/window.py:250
+msgid "Another package manager is running: waiting"
+msgstr "En annan pakethanterare körs: väntar"
+
+#. TRANSLATORS: on the top line of the terminal front end; the key that opens its dialog follows
+#: kram/tui/window.py:283
+#, python-brace-format
+msgid "Fedora {version} is out"
+msgstr "Fedora {version} har släppts"
+
+#: kram/tui/window.py:298
+#, python-brace-format
+msgid "“{text}” in {filter}"
+msgstr "”{text}” i {filter}"
+
+#: kram/tui/window.py:303
+#, python-brace-format
+msgid "{n} change marked"
+msgid_plural "{n} changes marked"
+msgstr[0] "{n} ändring markerad"
+msgstr[1] "{n} ändringar markerade"
+
+#: kram/tui/window.py:438
+msgid "Open package file"
+msgstr "Öppna paketfil"
+
+#: kram/tui/window.py:547
+msgid "Nothing is marked"
+msgstr "Inget är markerat"
+
+#: kram/tui/window.py:549
+msgid "No package has an upgrade"
+msgstr "Inget paket har en uppgradering"
+
+#: kram/tui/window.py:551
+msgid "No upgrade of this kind"
+msgstr "Inga uppgraderingar av det här slaget"
+
+#: kram/tui/window.py:553
+msgid "No unneeded dependencies"
+msgstr "Inga onödiga beroenden"
+
+#: kram/tui/window.py:555
+msgid "Only for one package at a time"
+msgstr "Bara för ett paket i taget"
+
+#: kram/tui/window.py:556 kram/tui/window.py:559
+msgid "Not for this package"
+msgstr "Inte för det här paketet"
+
+#: kram/tui/window.py:558
+msgid "Not marked"
+msgstr "Inte markerad"
+
+#: kram/tui/window.py:634
+msgid "Sort by"
+msgstr "Sortera efter"
+
+#~ msgid "Mark Security Upgrades"
+#~ msgstr "Markera säkerhetsuppgraderingar"
+
+#~ msgid "Not in this version yet"
+#~ msgstr "Inte i den här versionen än"
+
+#~ msgid "hide"
+#~ msgstr "dölj"

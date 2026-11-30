@@ -62,6 +62,7 @@ class QtUi:
         if self._status is not None:
             self._status(text, timeout_ms)
 
+    # feature: DIALOG_APPLY_CANNOT_APPLY
     def ask(self, question: Question, done: Callable[[str | None], None]) -> None:
         box = QMessageBox(_ICONS[question.icon], question.title, question.text, parent=self._parent)
         if question.informative:

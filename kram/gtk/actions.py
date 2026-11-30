@@ -62,9 +62,11 @@ class WindowActions:
             window.add_action(act)
             self.by_id[d.id] = act
             if d.shortcuts and d.scope == "window":
+                # feature: MENU_ACCELERATORS
                 app.set_accels_for_action(f"win.{act.get_name()}", [accel(s) for s in d.shortcuts])
         self.visible: dict[str, bool] = {d.id: d.visible for d in self.defs.values()}
         self.prefs: dict[str, Gio.SimpleAction] = {}
+        # feature: SETTINGS_REGISTRY
         for pref in preferences.prefs_for(TOOLKIT):
             if pref.kind == "bool":
                 act = Gio.SimpleAction.new_stateful(pref_action_name(pref), None,
@@ -117,6 +119,7 @@ class WindowActions:
     def set_downgrade_source(self, source: Callable[[], list[DynamicItem]]) -> None:
         self._downgrade_source = source
 
+    # feature: MENU_DOWNGRADE_SUBMENU
     def refresh_downgrade(self) -> None:
         """Fill the Downgrade submenu for the selection: GTK menus are models, built before they open."""
         self._fill_dynamic(self.downgrade_menu, self._downgrade_source(), "downgrade")
@@ -210,12 +213,14 @@ class WindowActions:
     def mark_upgrades_menu(self) -> Gio.Menu:
         return self.menu(mark_upgrades_menu())
 
+    # feature: MENU_BAR
     def menu_bar(self) -> Gio.Menu:
         bar = Gio.Menu()
         for m in menu_bar():
             bar.append_submenu(mnemonic(m.title), self.menu(m))
         return bar
 
+    # feature: MENU_HAMBURGER
     def main_menu(self) -> Gio.Menu:
         """The header bar's menu: File, Edit, Package and Settings as submenus, Help's items as the last section."""
         main, top = Gio.Menu(), Gio.Menu()

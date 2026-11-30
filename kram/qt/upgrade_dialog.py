@@ -30,6 +30,7 @@ from .qt_loop import post
 LOG_HEIGHT = 150
 
 
+# feature: RELEASE_DIALOG
 class UpgradeDialog(QDialog):
     """Kept by the main window for the session, so a finished check is not repeated when it is opened again."""
 

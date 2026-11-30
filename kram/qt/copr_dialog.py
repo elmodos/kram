@@ -35,6 +35,7 @@ def _item(text: str, align=None) -> QTableWidgetItem:
     return it
 
 
+# feature: DIALOG_COPR
 class CoprDialog(QDialog):
     showPackages = Signal(str)  # repo id: show its packages in the main window
 
@@ -43,6 +44,7 @@ class CoprDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle(_("COPR repositories"))
         self.resize(940, 680)
+        # feature: DIALOG_COPR_NO_BUILD_QUESTION
         self.copr = CoprProjects(self, QtUi(self), post, run_helper, self.showPackages.emit)
 
         lay = QVBoxLayout(self)
@@ -63,7 +65,9 @@ class CoprDialog(QDialog):
         row = QHBoxLayout()
         self.enable_btn = QPushButton(QIcon.fromTheme("checkbox"), _("Enable"))
         self.disable_btn = QPushButton(QIcon.fromTheme("dialog-cancel"), _("Disable"))
+        # feature: DIALOG_COPR_REMOVE_QUESTION
         self.remove_btn = QPushButton(QIcon.fromTheme("edit-delete"), _("Remove…"))
+        # feature: DIALOG_COPR_PACKAGES
         self.packages_btn = QPushButton(QIcon.fromTheme("view-list-details"), _("Show packages"))
         self.enable_btn.clicked.connect(lambda: self._with_project(lambda p: self.copr.change(p, "enable")))
         self.disable_btn.clicked.connect(lambda: self._with_project(lambda p: self.copr.change(p, "disable")))
@@ -136,6 +140,7 @@ class CoprDialog(QDialog):
         results = self.copr.results
         return results[rows[0].row()] if rows and rows[0].row() < len(results) else None
 
+    # feature: DIALOG_COPR_ENABLE_FROM_SEARCH
     def _enable(self) -> None:
         self.copr.enable(self._selected_result(), self.query.text())
 

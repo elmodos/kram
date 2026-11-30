@@ -7,6 +7,7 @@ from ..i18n import _
 from .doc_html import to_html
 
 
+# feature: DIALOG_WHATS_NEW
 class WhatsNewDialog(QDialog):
     def __init__(self, releases: list[Release], parent=None):
         super().__init__(parent)

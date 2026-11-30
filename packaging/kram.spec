@@ -117,6 +117,9 @@ done
 
 %install
 %pyproject_install
+# the terminal front end is not released yet (no kram-tui package, no Textual dependency): its code stays out of
+# kram-common until it has one
+rm -r %{buildroot}%{python3_sitelib}/kram/tui
 # /usr/bin/kram is the GUI front end that is installed: kram-qt and kram-gtk each have a launcher of their own in
 # /usr/libexec/kram and point /usr/bin/kram at it with alternatives (%%post). The Qt launcher is the one pyproject's
 # gui-scripts entry point generates.

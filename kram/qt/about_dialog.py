@@ -31,6 +31,7 @@ class AboutDialog(QDialog):
         buttons.rejected.connect(self.reject)
         lay.addWidget(buttons)
 
+    # feature: DIALOG_WHATS_NEW_OVER_ABOUT
     def show_whats_new(self) -> None:
         """Over About, which stays open: closing What's New goes back to it."""
         dlg = WhatsNewDialog(releases.load(), self)
