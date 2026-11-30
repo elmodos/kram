@@ -76,3 +76,13 @@ def test_fake_scheduler_runs_idle_calls_and_due_timers_in_order():
     scheduler.advance(30)
     scheduler.run_idle()
     assert order == ["early", "late", "idle"] and not late.active
+
+
+def test_the_banner_names_the_search_the_sidebar_entry_and_the_count():
+    from kram.app.search import search_banner
+    assert search_banner("", Mode.NAME, "All", 3) is None  # no search, no band
+    assert search_banner("kram", Mode.NAME, "Installed", 2).text == "Search results: “kram” in Installed — 2 packages"
+    assert search_banner("kram", Mode.NAME, "All", 1).text.endswith("— 1 package")
+    # another mode says so; an entry of Search results (scope None) searches all packages
+    assert search_banner("7z", Mode.FILE, None, 4).text == "Search results: “7z” (file) — 4 packages"
+    assert search_banner("7z", Mode.FILE, "All", None).text == "Search results: “7z” (file) in All"  # still searching

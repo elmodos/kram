@@ -89,6 +89,8 @@ App:ansi #top { background: $background; color: $foreground; }
 .panel { border: $panel-border $foreground 30%; border-title-color: $text-muted; border-subtitle-color: $text-muted;
          background: $background; }
 .panel:focus-within { border: $panel-border $accent; border-title-color: $accent; border-subtitle-color: $accent; }
+/* a search filters the list: the Packages title says so, in the colour of a warning */
+.panel.searching, .panel.searching:focus-within { border-title-color: $warning; border-title-style: bold; }
 App:ansi .panel { border: $panel-border $border-blurred; border-title-color: $foreground;
                   border-subtitle-color: $foreground; border-title-style: dim; border-subtitle-style: dim; }
 App:ansi .panel:focus-within { border: $panel-border $accent; border-title-color: $accent;
@@ -434,7 +436,7 @@ class KramApp(App, inherit_bindings=False):
     def refresh_colours(self) -> None:
         """Draw again what took its colours from `role` in Python: the hints, every widget's text."""
         if self.main is not None:
-            self.window.query_one("#packages").border_subtitle = hint(("s", _("sort")), ("y", _("copy")))
+            self.main.show_packages_hint()
         for screen in self.screen_stack:
             for widget in screen.query("*"):
                 refresh = getattr(widget, "refresh_colours", None)
@@ -593,7 +595,8 @@ class KramApp(App, inherit_bindings=False):
         from .dialogs.keys import KeysDialog, key_sections
         focused = self.window.focused
         panel = next((n for n in (focused.ancestors_with_self if focused else ()) if n.has_class("panel")), None)
-        scope = str(panel.border_title or "") if panel is not None else ""
+        # the Packages panel's title says what is searched meanwhile
+        scope = (_("Packages") if panel.id == "packages" else str(panel.border_title or "")) if panel is not None else ""
         self.push_screen(KeysDialog(key_sections(self.window, scope, self.glyphs)))
 
     def open_colours(self) -> None:

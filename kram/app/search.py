@@ -3,8 +3,11 @@
 The front end shows the text and the mode and reports what the user does (`edited`, `mode_chosen`, `submit`);
 `shown(text, mode)` tells it to show a query without searching (it blocks its own change signals meanwhile).
 """
+from dataclasses import dataclass
+
 from ..core.mainloop import Signal
-from ..core.search import Mode
+from ..core.search import MODE_LABELS, Mode
+from ..i18n import _, ngettext
 from .scheduler import Scheduler
 
 DEBOUNCE_MS = 150  # typing goes on: search once it pauses
@@ -82,3 +85,29 @@ class SearchController:
 
     def stop_history(self) -> None:
         self._history.stop()
+
+
+@dataclass(frozen=True)
+class SearchBanner:
+    """The band over the package list while the search text filters it: what was searched, in which sidebar entry,
+    and how many packages were found (None: a Provides or File search still runs)."""
+    title: str
+    count: int | None
+
+    @property
+    def text(self) -> str:
+        if self.count is None:
+            return self.title
+        return f"{self.title} — " + ngettext("{n} package", "{n} packages", self.count).format(n=self.count)
+
+
+def search_banner(text: str, mode: Mode, scope: str | None, count: int | None) -> SearchBanner | None:
+    """The band for the search `text` in `mode` within the sidebar entry labelled `scope` (None: an entry of Search
+    results, which searches all packages and is labelled with its search already); None without a search."""
+    if not text:
+        return None
+    query = (_("“{text}”").format(text=text) if mode is Mode.NAME else
+             _("“{text}” ({mode})").format(text=text, mode=MODE_LABELS[mode].lower()))
+    title = (_("Search results: {query}").format(query=query) if scope is None else
+             _("Search results: {query} in {filter}").format(query=query, filter=scope))
+    return SearchBanner(title, count)

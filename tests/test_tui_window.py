@@ -652,3 +652,24 @@ def test_the_wait_screen_cannot_be_closed_and_what_it_starts_answers_to_the_app(
         await until(pilot, lambda: results == ["answer"])  # not lost with the closed wait screen
         assert len(app.screen_stack) == 1
     run(test)
+
+
+@pytest.mark.feature(Feature.SEARCH_RESULTS_BANNER, front="tui")
+def test_the_packages_title_says_a_search_filters_the_list_and_esc_clears_it(monkeypatch):
+    use_catalog(monkeypatch, snapshot(30))
+
+    async def test(app, pilot):
+        b, panel = app.main.browser, app.window.query_one("#packages")
+        assert panel.border_title == "Packages" and not panel.has_class("searching")
+        b.search.set_query("pkg001", int(Mode.NAME))
+        b.apply_filter()
+        await pilot.pause()
+        assert panel.border_title == "Search results: “pkg001” in All — 10 packages"
+        assert panel.has_class("searching") and "clear search" in panel.border_subtitle
+        app.window.query_one("#list").focus()
+        await pilot.press("escape")
+        await pilot.pause()
+        assert b.search.text() == "" and len(b.packages) == 30
+        assert panel.border_title == "Packages" and not panel.has_class("searching")
+
+    run(test)

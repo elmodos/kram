@@ -922,3 +922,27 @@ def test_the_wait_dialog_goes_over_the_top_dialog_and_cannot_be_closed(window, a
     assert not dlg.isVisible() and window._wait_dialog is None
     below.close()
     window.hide()
+
+
+@pytest.mark.feature(Feature.SEARCH_RESULTS_BANNER, front="qt")
+def test_a_band_over_the_list_says_a_search_filters_it_and_clears_it(window):
+    from kram.core.filters import FilterEntry
+    from kram.core.model import CatalogSnapshot, Origin, PkgRow, Status
+
+    rows = [PkgRow(n, "x86_64", "", "", "1-1", "fedora", 1, Origin.FEDORA, Status.NOT_INSTALLED)
+            for n in ("kram", "kram-qt", "vim")]
+    b = window.browser
+    b.snapshot = CatalogSnapshot(rows, 0, 0, 0.0)
+    from kram.core.search import NarrowingSearch, SearchIndex
+    b.index = SearchIndex(rows, [""] * len(rows))
+    b.narrowing = NarrowingSearch(b.index)
+    b.packages.set_rows(rows, "x86_64")
+    b.filter = FilterEntry("status:all", "All", lambda r: True)
+    b.apply_filter()
+    assert window.banner.isHidden()
+    b.search.set_query("kram", 0)
+    b.apply_filter()
+    assert not window.banner.isHidden()
+    assert window.banner.label.text() == "Search results: “kram” in All — 2 packages"
+    window.banner.clear_button.click()
+    assert window.banner.isHidden() and b.search.text() == "" and window.model.rowCount() == 3

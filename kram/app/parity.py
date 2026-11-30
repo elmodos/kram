@@ -121,6 +121,7 @@ class Feature(Enum):
     SEARCH_BAR = "search_bar"
     SEARCH_FILTER_WHILE_TYPING = "search_filter_while_typing"
     SEARCH_MODES = "search_modes"
+    SEARCH_RESULTS_BANNER = "search_results_banner"
     SETTINGS_MENU_BAR = "settings_menu_bar"
     SETTINGS_REGISTRY = "settings_registry"
     SETTINGS_STATUS_CLICK = "settings_status_click"
@@ -261,6 +262,8 @@ DESCRIPTIONS: dict[Feature, str] = {
     Feature.SEARCH_BAR: 'The search field with its mode, in the header bar',
     Feature.SEARCH_FILTER_WHILE_TYPING: 'The list filters while the search text is typed; the field says so',
     Feature.SEARCH_MODES: 'Search modes: Name, Name + summary, Description, Provides, File',
+    Feature.SEARCH_RESULTS_BANNER: 'A band over the list while a search filters it: the search, the sidebar entry, '
+                                   'the count, Clear',
     Feature.SETTINGS_MENU_BAR: "The 'Show Menu Bar' setting: the menu bar instead of the header menu",
     Feature.SETTINGS_REGISTRY: 'Settings come from one registry: a new setting shows up in both front ends',
     Feature.SETTINGS_STATUS_CLICK: 'The setting: clicking the status icon marks the likely action',

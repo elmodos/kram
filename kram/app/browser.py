@@ -43,7 +43,7 @@ from .package_list import PackageList, Sort
 from .ports import CANCEL, NO, OK, YES, Button, Question, Ui
 from .repos import ReposData
 from .scheduler import Scheduler
-from .search import SearchController
+from .search import SearchBanner, SearchController, search_banner
 from .sidebar import SidebarModel
 
 BLOCKED_ENTRY = "status:blocked"  # Status → Cannot be upgraded now
@@ -119,6 +119,10 @@ class BrowserView(Protocol):
                     ms: float | None) -> None: ...
 
     def show_error(self, error: BaseException) -> None: ...
+
+    def show_search_banner(self, banner: SearchBanner | None) -> None:
+        """The band over the list while a search filters it (None: hide it); its Clear calls `Browser.clear_search`."""
+        ...
 
     def apply_actions(self, state: ActionState, catalog: bool, busy: bool) -> None: ...
 
@@ -402,6 +406,7 @@ class Browser:
                                        "provide…").format(text=text, mode=MODE_LABELS[mode]))
             else:
                 self.view.set_status(_("Searching “{text}” ({mode})…").format(text=text, mode=MODE_LABELS[mode]))
+            self._show_banner(None)  # the new search, not yet counted
             # not the empty list's last explanation, which was about another search
             self.view.set_empty(empty_list.message(self.view.status_text()))
 
@@ -495,6 +500,21 @@ class Browser:
         if s is None:
             return
         self.view.show_counts(s, len(self.packages) if shown is None else shown, *self.packages.marks.counts(), ms)
+        self._show_banner(len(self.packages) if shown is None else shown)
+
+    def _show_banner(self, count: int | None) -> None:
+        entry, text, mode = self.filter, self.search.text(), self.search.mode()
+        history = entry is not None and entry.query == (text, int(mode))
+        scope = None if history or entry is None else entry.label
+        self.view.show_search_banner(search_banner(text, mode, scope, count))
+
+    def clear_search(self) -> None:
+        """The band's Clear: the whole sidebar entry again, at once. An entry of Search results is only its search,
+        so clearing it goes to All."""
+        self.search.clear(quietly=True)
+        if self.filter is not None and self.filter.query is not None:
+            self.sidebar.select("status", "status:all")
+        self.apply_filter()
 
     # ---------------------------------------------------------------- selection, details and links
 

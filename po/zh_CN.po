@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kram\n"
 "Report-Msgid-Bugs-To: https://github.com/elmodos/kram/issues\n"
-"POT-Creation-Date: 2026-11-26 20:44+0200\n"
+"POT-Creation-Date: 2026-11-30 18:24+0200\n"
 "PO-Revision-Date: 2026-11-04 14:07+0200\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -78,9 +78,9 @@ msgid ""
 "does"
 msgstr "像 dnf autoremove 一样，将不再被任何软件包需要的依赖标记为删除"
 
-#: kram/app/actions.py:70 kram/gtk/dialogs/apply.py:172
-#: kram/qt/apply_dialog.py:218 kram/tui/dialogs/apply.py:303
-#: kram/tui/dialogs/repos.py:127 kram/tui/dialogs/repos.py:267
+#: kram/app/actions.py:70 kram/gtk/dialogs/apply.py:173
+#: kram/qt/apply_dialog.py:224 kram/tui/dialogs/apply.py:309
+#: kram/tui/dialogs/repos.py:132 kram/tui/dialogs/repos.py:273
 msgid "Apply"
 msgstr "应用"
 
@@ -105,8 +105,8 @@ msgid "Enable or disable software repositories"
 msgstr "启用或禁用软件源"
 
 #: kram/app/actions.py:75 kram/app/empty_list.py:53
-#: kram/gtk/dialogs/repos.py:28 kram/qt/repos_dialog.py:49
-#: kram/tui/dialogs/repos.py:112 kram/tui/dialogs/repos.py:266
+#: kram/gtk/dialogs/repos.py:29 kram/qt/repos_dialog.py:50
+#: kram/tui/dialogs/repos.py:113 kram/tui/dialogs/repos.py:272
 msgid "Repositories"
 msgstr "软件源"
 
@@ -154,7 +154,7 @@ msgstr "有更新时在系统托盘中显示图标"
 msgid "Find"
 msgstr "查找"
 
-#: kram/app/actions.py:88 kram/tui/menu.py:231
+#: kram/app/actions.py:88 kram/tui/menu.py:234
 msgid "Back"
 msgstr "后退"
 
@@ -202,12 +202,14 @@ msgstr "打开软件包文件…"
 msgid "Install a downloaded .rpm file (you can also drop it on the window)"
 msgstr "安装已下载的 .rpm 文件（也可以把它拖放到窗口上）"
 
-#: kram/app/actions.py:100 kram/tui/app.py:293 kram/tui/app.py:648
+#: kram/app/actions.py:100 kram/gtk/dialogs/wait.py:22
+#: kram/qt/wait_dialog.py:33 kram/tui/app.py:311 kram/tui/app.py:669
+#: kram/tui/dialogs/wait.py:43
 msgid "Quit"
 msgstr "退出"
 
 #: kram/app/actions.py:101 kram/qt/about_dialog.py:14
-#: kram/tui/dialogs/about.py:66
+#: kram/tui/dialogs/about.py:67
 msgid "About Kram"
 msgstr "关于 Kram"
 
@@ -231,7 +233,7 @@ msgstr "标记为升级"
 msgid "Mark for Reinstallation"
 msgstr "标记为重新安装"
 
-#: kram/app/actions.py:109 kram/app/browser.py:745
+#: kram/app/actions.py:109 kram/app/browser.py:806
 msgid "Mark for Removal"
 msgstr "标记为删除"
 
@@ -522,8 +524,8 @@ msgid "+{size}, {n} package"
 msgid_plural "+{size}, {n} packages"
 msgstr[0] "+{size}，{n} 个软件包"
 
-#: kram/app/apply_review.py:339 kram/app/browser.py:661 kram/app/install.py:303
-#: kram/app/install.py:337 kram/app/install.py:397
+#: kram/app/apply_review.py:339 kram/app/browser.py:715 kram/app/browser.py:722
+#: kram/app/install.py:303 kram/app/install.py:337 kram/app/install.py:397
 msgid "Resolving dependencies…"
 msgstr "正在解析依赖关系…"
 
@@ -531,7 +533,7 @@ msgstr "正在解析依赖关系…"
 msgid "These choices cannot be carried out:"
 msgstr "无法执行这些选择："
 
-#: kram/app/apply_review.py:352 kram/app/browser.py:670 kram/app/install.py:384
+#: kram/app/apply_review.py:352 kram/app/browser.py:729 kram/app/install.py:384
 #: kram/app/install.py:418
 #, python-brace-format
 msgid ""
@@ -551,21 +553,25 @@ msgstr ""
 "要让已安装的软件包保持当前版本，请选中它并选择 软件包 → 锁定版本：在解锁之"
 "前，升级会跳过它。"
 
-#: kram/app/browser.py:240
+#: kram/app/browser.py:264
 #, python-brace-format
 msgid "{n} marked change has not been applied. Quit anyway?"
 msgid_plural "{n} marked changes have not been applied. Quit anyway?"
 msgstr[0] "有 {n} 项已标记的更改尚未应用。仍要退出吗？"
 
-#: kram/app/browser.py:253 kram/app/install.py:300
+#: kram/app/browser.py:277 kram/app/install.py:300
 msgid "Loading metadata…"
 msgstr "正在加载元数据…"
 
-#: kram/app/browser.py:263
+#: kram/app/browser.py:283 kram/app/empty_list.py:58 kram/tui/window.py:588
+msgid "Loading the package catalog…"
+msgstr "正在加载软件包目录…"
+
+#: kram/app/browser.py:290
 msgid "Waiting for another package manager to finish…"
 msgstr "正在等待另一个软件包管理器完成…"
 
-#: kram/app/browser.py:299 kram/app/install.py:345
+#: kram/app/browser.py:337 kram/app/install.py:345
 #, python-brace-format
 msgid ""
 "Could not load the package catalog:\n"
@@ -576,69 +582,69 @@ msgstr ""
 "\n"
 "{error}"
 
-#: kram/app/browser.py:367
+#: kram/app/browser.py:405
 #, python-brace-format
 msgid ""
 "Searching “{text}” ({mode}); the first search also indexes what packages "
 "provide…"
 msgstr "正在搜索“{text}”（{mode}）；首次搜索还会为软件包提供的内容建立索引…"
 
-#: kram/app/browser.py:370
+#: kram/app/browser.py:408
 #, python-brace-format
 msgid "Searching “{text}” ({mode})…"
 msgstr "正在搜索“{text}”（{mode}）…"
 
-#: kram/app/browser.py:387 kram/app/copr.py:168
+#: kram/app/browser.py:426 kram/app/copr.py:168
 #, python-brace-format
 msgid "Search failed: {error}"
 msgstr "搜索失败：{error}"
 
-#: kram/app/browser.py:479
+#: kram/app/browser.py:533
 #, python-brace-format
 msgid "Nothing provides “{what}”"
 msgstr "没有软件包提供“{what}”"
 
-#: kram/app/browser.py:481
+#: kram/app/browser.py:535
 #, python-brace-format
 msgid "Could not look up “{what}”: {error}"
 msgstr "无法查找“{what}”：{error}"
 
-#: kram/app/browser.py:495
+#: kram/app/browser.py:549
 #, python-brace-format
 msgid "Package {name} not found in the catalog"
 msgstr "在目录中未找到软件包 {name}"
 
-#: kram/app/browser.py:526
+#: kram/app/browser.py:580
 msgid "Mark Bug Fix Upgrades"
 msgstr "标记错误修复升级"
 
-#: kram/app/browser.py:528
+#: kram/app/browser.py:582
 msgid "Mark the upgrades this entry lists, the ones with a bug fix advisory"
 msgstr "标记此条目列出的升级，即带有错误修复公告的升级"
 
-#: kram/app/browser.py:530
+#: kram/app/browser.py:584
 msgid "Refresh Metadata"
 msgstr "刷新元数据"
 
-#: kram/app/browser.py:537
+#: kram/app/browser.py:591
 msgid "Remove from History"
 msgstr "从历史记录中删除"
 
-#: kram/app/browser.py:539
+#: kram/app/browser.py:593
 msgid "Clear Search History"
 msgstr "清除搜索历史"
 
-#: kram/app/browser.py:586
+#: kram/app/browser.py:640
 #, python-brace-format
 msgid "{n} marking saved to {path}"
 msgid_plural "{n} markings saved to {path}"
 msgstr[0] "已将 {n} 项标记保存到 {path}"
 
-#: kram/app/browser.py:594
+#: kram/app/browser.py:648
 msgid "Export List as CSV"
 msgstr "将列表导出为 CSV"
 
-#: kram/app/browser.py:605 kram/app/markings.py:35
+#: kram/app/browser.py:659 kram/app/markings.py:35
 #, python-brace-format
 msgid ""
 "Could not save {path}:\n"
@@ -649,17 +655,17 @@ msgstr ""
 "\n"
 "{error}"
 
-#: kram/app/browser.py:608
+#: kram/app/browser.py:662
 #, python-brace-format
 msgid "{n} package exported to {path}"
 msgid_plural "{n} packages exported to {path}"
 msgstr[0] "已将 {n} 个软件包导出到 {path}"
 
-#: kram/app/browser.py:611
+#: kram/app/browser.py:665
 msgid "CSV files (*.csv);;All files (*)"
 msgstr "CSV 文件 (*.csv);;所有文件 (*)"
 
-#: kram/app/browser.py:630
+#: kram/app/browser.py:684
 #, python-brace-format
 msgid ""
 "{n} upgrade or downgrade unmarked: the version lock keeps the installed "
@@ -669,23 +675,23 @@ msgid_plural ""
 "versions"
 msgstr[0] "已取消 {n} 个升级或降级标记：版本锁定保留已安装的版本"
 
-#: kram/app/browser.py:633
+#: kram/app/browser.py:687
 #, python-brace-format
 msgid "Locking the version of {n} package"
 msgid_plural "Locking the versions of {n} packages"
 msgstr[0] "正在锁定 {n} 个软件包的版本"
 
-#: kram/app/browser.py:635
+#: kram/app/browser.py:689
 #, python-brace-format
 msgid "Unlocking the version of {n} package"
 msgid_plural "Unlocking the versions of {n} packages"
 msgstr[0] "正在解锁 {n} 个软件包的版本"
 
-#: kram/app/browser.py:715
+#: kram/app/browser.py:775
 msgid "Applying changes"
 msgstr "正在应用更改"
 
-#: kram/app/browser.py:738
+#: kram/app/browser.py:799
 #, python-brace-format
 msgid ""
 "This removes the front end of Kram you are using ({package}). Kram closes "
@@ -694,11 +700,11 @@ msgstr ""
 "这将删除您正在使用的 Kram 前端（{package}）。应用更改后 Kram 将关闭，请重新启"
 "动它。"
 
-#: kram/app/browser.py:741
+#: kram/app/browser.py:802
 msgid "Conflicting packages"
 msgstr "冲突的软件包"
 
-#: kram/app/browser.py:742
+#: kram/app/browser.py:803
 #, python-brace-format
 msgid ""
 "{n} installed package conflicts with the marked changes and has to be "
@@ -708,7 +714,7 @@ msgid_plural ""
 "removed for them:"
 msgstr[0] "{n} 个已安装的软件包与标记的更改冲突，必须删除才能应用这些更改："
 
-#: kram/app/browser.py:770
+#: kram/app/browser.py:832
 #, python-brace-format
 msgid ""
 "The changes are applied. They removed the front end of Kram you are using "
@@ -717,7 +723,7 @@ msgstr ""
 "更改已应用。它们删除了您正在使用的 Kram 前端（{package}），因此 Kram 现在将关"
 "闭。请重新启动它。"
 
-#: kram/app/browser.py:779
+#: kram/app/browser.py:841
 msgid ""
 "Undoing the whole transaction needs versions the repositories no longer "
 "have. What is still possible can be undone without them."
@@ -725,11 +731,11 @@ msgstr ""
 "撤销整个事务需要仓库中已不存在的版本。仍可撤销的部分可以在没有这些版本的情况"
 "下撤销。"
 
-#: kram/app/browser.py:781
+#: kram/app/browser.py:843
 msgid "Undo What Is Possible…"
 msgstr "撤销可撤销的部分…"
 
-#: kram/app/browser.py:783
+#: kram/app/browser.py:845
 msgid ""
 "They need a version the version lock excludes. Unlock the package (Package → "
 "Unlock Version) or unmark the change."
@@ -737,35 +743,35 @@ msgstr ""
 "它们需要一个被版本锁定排除的版本。请解锁该软件包（软件包 → 解锁版本）或取消该"
 "更改的标记。"
 
-#: kram/app/browser.py:785
+#: kram/app/browser.py:847
 msgid "Show Locked Packages"
 msgstr "显示已锁定的软件包"
 
-#: kram/app/browser.py:786
+#: kram/app/browser.py:848
 msgid "Cannot apply changes"
 msgstr "无法应用更改"
 
-#: kram/app/browser.py:787
+#: kram/app/browser.py:849
 msgid "The marked changes cannot be carried out. Unmark or change them."
 msgstr "无法执行已标记的更改。请取消标记或修改它们。"
 
-#: kram/app/browser.py:788
+#: kram/app/browser.py:850
 msgid "This change cannot be carried out."
 msgstr "无法执行此更改。"
 
-#: kram/app/browser.py:829 kram/app/browser.py:834
+#: kram/app/browser.py:891 kram/app/browser.py:896
 msgid "Refreshing metadata"
 msgstr "正在刷新元数据"
 
-#: kram/app/browser.py:840
+#: kram/app/browser.py:902
 msgid "Downloading metadata again"
 msgstr "正在重新下载元数据"
 
-#: kram/app/browser.py:842
+#: kram/app/browser.py:904
 msgid "Cleaning the package cache"
 msgstr "正在清理软件包缓存"
 
-#: kram/app/browser.py:860
+#: kram/app/browser.py:922
 #, python-brace-format
 msgid ""
 "Could not read the repositories:\n"
@@ -776,38 +782,38 @@ msgstr ""
 "\n"
 "{error}"
 
-#: kram/app/browser.py:869
+#: kram/app/browser.py:931
 msgid "Changing repositories"
 msgstr "正在更改软件源"
 
-#: kram/app/browser.py:875
+#: kram/app/browser.py:937
 #, python-brace-format
 msgid "Removing {n} repository"
 msgid_plural "Removing {n} repositories"
 msgstr[0] "正在删除 {n} 个软件源"
 
-#: kram/app/browser.py:904
+#: kram/app/browser.py:966
 msgid "Changing the mirror"
 msgstr "正在更改镜像"
 
-#: kram/app/browser.py:904
+#: kram/app/browser.py:966
 msgid "Changing the mirror settings"
 msgstr "正在更改镜像设置"
 
-#: kram/app/browser.py:921 kram/app/browser.py:951
+#: kram/app/browser.py:983 kram/app/browser.py:1013
 #, python-brace-format
 msgid "Undo Transaction {id}"
 msgstr "撤销事务 {id}"
 
-#: kram/app/browser.py:922
+#: kram/app/browser.py:984
 msgid "The groups this transaction changed could not be read."
 msgstr "无法读取此事务更改的组。"
 
-#: kram/app/browser.py:936
+#: kram/app/browser.py:998
 msgid "cannot be marked"
 msgstr "无法标记"
 
-#: kram/app/browser.py:947
+#: kram/app/browser.py:1009
 #, python-brace-format
 msgid ""
 "Could not read what the transaction changed:\n"
@@ -818,37 +824,37 @@ msgstr ""
 "\n"
 "{error}"
 
-#: kram/app/browser.py:947
+#: kram/app/browser.py:1009
 msgid "Undo Transaction"
 msgstr "撤销事务"
 
-#: kram/app/browser.py:952
+#: kram/app/browser.py:1014
 #, python-brace-format
 msgid "{n} change marked to undo transaction {id}."
 msgid_plural "{n} changes marked to undo transaction {id}."
 msgstr[0] "已标记 {n} 项变更以撤销事务 {id}。"
 
-#: kram/app/browser.py:954
+#: kram/app/browser.py:1016
 #, python-brace-format
 msgid "{package}: installs {version}, {old} is no longer in the repositories"
 msgstr "{package}：将安装 {version}，{old} 已不在软件源中"
 
-#: kram/app/browser.py:959
+#: kram/app/browser.py:1021
 msgid "Review them, then apply."
 msgstr "请检查后再应用。"
 
-#: kram/app/browser.py:962
+#: kram/app/browser.py:1024
 #, python-brace-format
 msgid "Nothing of transaction {id} can be undone."
 msgstr "事务 {id} 中没有可撤销的内容。"
 
-#: kram/app/browser.py:966
+#: kram/app/browser.py:1028
 #, python-brace-format
 msgid "{n} package cannot be undone:"
 msgid_plural "{n} packages cannot be undone:"
 msgstr[0] "{n} 个软件包无法撤销："
 
-#: kram/app/browser.py:970
+#: kram/app/browser.py:1032
 #, python-brace-format
 msgid "{n} package comes back in another version:"
 msgid_plural "{n} packages come back in another version:"
@@ -859,7 +865,7 @@ msgid "DNF: downloaded packages"
 msgstr "DNF：已下载的软件包"
 
 #: kram/app/cache.py:24 kram/app/cache.py:28 kram/app/cache.py:30
-#: kram/tui/dialogs/cache.py:60 kram/tui/dialogs/cache.py:165
+#: kram/tui/dialogs/cache.py:60 kram/tui/dialogs/cache.py:167
 msgid "Clean"
 msgstr "清理"
 
@@ -953,8 +959,8 @@ msgstr ""
 "这需要联网，可能需要几分钟。如果下载失败，可用软件包将从 Kram 中消失，直到“重"
 "新加载”成功。"
 
-#: kram/app/cache.py:162 kram/gtk/dialogs/cache.py:54
-#: kram/qt/cache_dialog.py:89 kram/tui/dialogs/cache.py:159
+#: kram/app/cache.py:162 kram/gtk/dialogs/cache.py:56
+#: kram/qt/cache_dialog.py:90 kram/tui/dialogs/cache.py:161
 msgid "Cleanup"
 msgstr "清理"
 
@@ -997,10 +1003,10 @@ msgstr "没有可与之比较的当前文件。"
 msgid "Only root can read it. In a terminal: {command}"
 msgstr "只有 root 能读取它。在终端中：{command}"
 
-#: kram/app/cache.py:204 kram/gtk/dialogs/cache.py:114
-#: kram/gtk/dialogs/cache.py:175 kram/qt/cache_dialog.py:265
-#: kram/qt/cache_dialog.py:351 kram/tui/dialogs/cache.py:95
-#: kram/tui/dialogs/cache.py:177
+#: kram/app/cache.py:204 kram/gtk/dialogs/cache.py:119
+#: kram/gtk/dialogs/cache.py:181 kram/qt/cache_dialog.py:270
+#: kram/qt/cache_dialog.py:357 kram/tui/dialogs/cache.py:96
+#: kram/tui/dialogs/cache.py:179
 msgid "Compare"
 msgstr "比较"
 
@@ -1044,8 +1050,8 @@ msgstr[0] "正在删除 {n} 个文件"
 msgid "Delete leftover files"
 msgstr "删除遗留文件"
 
-#: kram/app/cache.py:238 kram/gtk/dialogs/filters.py:149
-#: kram/qt/filters_dialog.py:143 kram/tui/dialogs/filters.py:222
+#: kram/app/cache.py:238 kram/gtk/dialogs/filters.py:150
+#: kram/qt/filters_dialog.py:144 kram/tui/dialogs/filters.py:224
 msgid "Delete"
 msgstr "删除"
 
@@ -1062,21 +1068,21 @@ msgid "Latest version"
 msgstr "最新版本"
 
 #: kram/app/columns.py:25 kram/app/details.py:95 kram/app/install.py:148
-#: kram/gtk/dialogs/apply.py:68 kram/gtk/dialogs/history.py:85
-#: kram/qt/apply_dialog.py:52 kram/qt/history_dialog.py:63
+#: kram/gtk/dialogs/apply.py:68 kram/gtk/dialogs/history.py:88
+#: kram/qt/apply_dialog.py:52 kram/qt/history_dialog.py:65
 #: kram/tui/dialogs/history.py:49
 msgid "Package"
 msgstr "软件包"
 
-#: kram/app/columns.py:25 kram/gtk/dialogs/history.py:88
-#: kram/qt/history_dialog.py:63 kram/tui/dialogs/history.py:52
+#: kram/app/columns.py:25 kram/gtk/dialogs/history.py:91
+#: kram/qt/history_dialog.py:65 kram/tui/dialogs/history.py:52
 msgid "Reason"
 msgstr "原因"
 
 #: kram/app/columns.py:25 kram/core/custom_filters.py:54
-#: kram/gtk/details.py:160 kram/gtk/dialogs/apply.py:72
-#: kram/gtk/dialogs/history.py:87 kram/qt/apply_dialog.py:52
-#: kram/qt/details.py:56 kram/qt/history_dialog.py:63 kram/tui/details.py:75
+#: kram/gtk/details.py:167 kram/gtk/dialogs/apply.py:72
+#: kram/gtk/dialogs/history.py:90 kram/qt/apply_dialog.py:52
+#: kram/qt/details.py:58 kram/qt/history_dialog.py:65 kram/tui/details.py:76
 #: kram/tui/dialogs/history.py:51 kram/tui/dialogs/repos.py:57
 msgid "Repository"
 msgstr "软件源"
@@ -1103,8 +1109,8 @@ msgid "Update type"
 msgstr "更新类型"
 
 #: kram/app/columns.py:28 kram/app/details.py:96 kram/app/sidebar.py:31
-#: kram/core/custom_filters.py:53 kram/gtk/dialogs/repos.py:154
-#: kram/qt/repos_dialog.py:67 kram/tui/dialogs/repos.py:61
+#: kram/core/custom_filters.py:53 kram/gtk/dialogs/repos.py:160
+#: kram/qt/repos_dialog.py:70 kram/tui/dialogs/repos.py:61
 msgid "Origin"
 msgstr "来源"
 
@@ -1255,9 +1261,9 @@ msgstr[0] ""
 msgid "Remove"
 msgstr "删除"
 
-#: kram/app/copr.py:128 kram/app/repos.py:207 kram/gtk/dialogs/copr.py:60
-#: kram/gtk/dialogs/repos.py:64 kram/qt/copr_dialog.py:67
-#: kram/qt/repos_dialog.py:99
+#: kram/app/copr.py:128 kram/app/repos.py:207 kram/gtk/dialogs/copr.py:64
+#: kram/gtk/dialogs/repos.py:67 kram/qt/copr_dialog.py:71
+#: kram/qt/repos_dialog.py:102
 msgid "Show packages"
 msgstr "显示软件包"
 
@@ -1318,15 +1324,15 @@ msgid ""
 "{project} has no builds for Fedora {release} ({arch}). Enable it anyway?"
 msgstr "{project} 没有适用于 Fedora {release}（{arch}）的构建。仍要启用吗？"
 
-#: kram/app/custom_filters.py:120 kram/gtk/dialogs/filters.py:148
-#: kram/qt/filters_dialog.py:142 kram/tui/dialogs/filters.py:361
+#: kram/app/custom_filters.py:120 kram/gtk/dialogs/filters.py:149
+#: kram/qt/filters_dialog.py:143 kram/tui/dialogs/filters.py:363
 msgid "New filter"
 msgstr "新过滤器"
 
-#: kram/app/custom_filters.py:129 kram/gtk/dialogs/filters.py:125
-#: kram/gtk/dialogs/filters.py:283 kram/qt/filters_dialog.py:126
-#: kram/qt/filters_dialog.py:275 kram/tui/dialogs/filters.py:201
-#: kram/tui/dialogs/filters.py:373
+#: kram/app/custom_filters.py:129 kram/gtk/dialogs/filters.py:126
+#: kram/gtk/dialogs/filters.py:285 kram/qt/filters_dialog.py:127
+#: kram/qt/filters_dialog.py:277 kram/tui/dialogs/filters.py:202
+#: kram/tui/dialogs/filters.py:375
 msgid "Custom Filters"
 msgstr "自定义过滤器"
 
@@ -1335,7 +1341,7 @@ msgstr "自定义过滤器"
 msgid "Delete the filter “{name}”?"
 msgstr "要删除过滤器“{name}”吗？"
 
-#: kram/app/custom_filters.py:136 kram/tui/sidebar.py:336
+#: kram/app/custom_filters.py:136 kram/tui/sidebar.py:339
 msgid "Edit Filter…"
 msgstr "编辑过滤器…"
 
@@ -1347,10 +1353,10 @@ msgstr "删除过滤器"
 msgid "Advisories"
 msgstr "公告"
 
-#: kram/app/details.py:30 kram/gtk/dialogs/copr.py:88
-#: kram/gtk/dialogs/install.py:91 kram/qt/copr_dialog.py:92
-#: kram/qt/install_dialog.py:112 kram/tui/dialogs/copr.py:58
-#: kram/tui/dialogs/install.py:155
+#: kram/app/details.py:30 kram/gtk/dialogs/copr.py:92
+#: kram/gtk/dialogs/install.py:93 kram/qt/copr_dialog.py:96
+#: kram/qt/install_dialog.py:114 kram/tui/dialogs/copr.py:58
+#: kram/tui/dialogs/install.py:157
 msgid "Description"
 msgstr "描述"
 
@@ -1358,14 +1364,14 @@ msgstr "描述"
 msgid "General"
 msgstr "常规"
 
-#: kram/app/details.py:31 kram/gtk/dialogs/install.py:93
-#: kram/qt/install_dialog.py:113 kram/tui/dialogs/install.py:157
+#: kram/app/details.py:31 kram/gtk/dialogs/install.py:95
+#: kram/qt/install_dialog.py:115 kram/tui/dialogs/install.py:159
 msgid "Dependencies"
 msgstr "依赖关系"
 
-#: kram/app/details.py:31 kram/gtk/dialogs/install.py:94
-#: kram/qt/install_dialog.py:113 kram/tui/dialogs/cache.py:45
-#: kram/tui/dialogs/install.py:159
+#: kram/app/details.py:31 kram/gtk/dialogs/install.py:96
+#: kram/qt/install_dialog.py:115 kram/tui/dialogs/cache.py:45
+#: kram/tui/dialogs/install.py:161
 msgid "Files"
 msgstr "文件"
 
@@ -1373,8 +1379,8 @@ msgstr "文件"
 msgid "Versions"
 msgstr "版本"
 
-#: kram/app/details.py:32 kram/gtk/dialogs/install.py:95
-#: kram/qt/install_dialog.py:114 kram/tui/dialogs/install.py:161
+#: kram/app/details.py:32 kram/gtk/dialogs/install.py:97
+#: kram/qt/install_dialog.py:116 kram/tui/dialogs/install.py:163
 msgid "Changelog"
 msgstr "变更日志"
 
@@ -1547,15 +1553,11 @@ msgid_plural ""
 "list."
 msgstr[0] "{n} 个软件源没有元数据，因此其软件包不在列表中。"
 
-#: kram/app/empty_list.py:58 kram/tui/window.py:543
-msgid "Loading the package catalog…"
-msgstr "正在加载软件包目录…"
-
 #: kram/app/empty_list.py:62
 msgid "Could not load the package catalog."
 msgstr "无法加载软件包目录。"
 
-#: kram/app/empty_list.py:62 kram/tui/root.py:306
+#: kram/app/empty_list.py:62 kram/tui/root.py:307
 msgid "Try again"
 msgstr "重试"
 
@@ -1764,8 +1766,8 @@ msgstr ""
 "该事务更改了组或环境：将像 “dnf5 history undo” 那样撤销，软件包和组一起撤销。"
 "运行前 Kram 会显示将要执行的操作。"
 
-#: kram/app/history.py:309 kram/gtk/dialogs/history.py:46
-#: kram/qt/history_dialog.py:72
+#: kram/app/history.py:309 kram/gtk/dialogs/history.py:48
+#: kram/qt/history_dialog.py:75
 msgid "Mark Changes to Undo"
 msgstr "标记要撤销的变更"
 
@@ -1781,9 +1783,9 @@ msgstr "本地来源"
 msgid "Unknown origin"
 msgstr "未知来源"
 
-#: kram/app/install.py:44 kram/gtk/dialogs/install.py:52
-#: kram/qt/install_dialog.py:148 kram/tui/dialogs/install.py:122
-#: kram/tui/dialogs/install.py:170
+#: kram/app/install.py:44 kram/gtk/dialogs/install.py:54
+#: kram/qt/install_dialog.py:152 kram/tui/dialogs/install.py:124
+#: kram/tui/dialogs/install.py:172
 msgid "Install"
 msgstr "安装"
 
@@ -1921,8 +1923,8 @@ msgid "{n} file could not be checked: no permission to read it."
 msgid_plural "{n} files could not be checked: no permission to read them."
 msgstr[0] "{n} 个文件无法检查：没有读取权限。"
 
-#: kram/app/install.py:148 kram/core/search.py:36 kram/gtk/dialogs/repos.py:156
-#: kram/qt/repos_dialog.py:68 kram/tui/dialogs/cache.py:52
+#: kram/app/install.py:148 kram/core/search.py:36 kram/gtk/dialogs/repos.py:162
+#: kram/qt/repos_dialog.py:71 kram/tui/dialogs/cache.py:52
 msgid "File"
 msgstr "文件"
 
@@ -2051,7 +2053,7 @@ msgid "Also changes {n} more package, see the Dependencies tab."
 msgid_plural "Also changes {n} more packages, see the Dependencies tab."
 msgstr[0] "还会更改另外 {n} 个软件包，见“依赖关系”标签页。"
 
-#: kram/app/marking.py:24 kram/tui/sidebar.py:334
+#: kram/app/marking.py:24 kram/tui/sidebar.py:337
 msgid "Install Group…"
 msgstr "安装组…"
 
@@ -2063,7 +2065,7 @@ msgstr "安装组（含可选软件包）…"
 msgid "Upgrade Group…"
 msgstr "升级组…"
 
-#: kram/app/marking.py:27 kram/tui/sidebar.py:335
+#: kram/app/marking.py:27 kram/tui/sidebar.py:338
 msgid "Remove Group…"
 msgstr "删除组…"
 
@@ -2355,16 +2357,16 @@ msgstr ""
 "已关闭：dnf-makecache.timer 已禁用，因此 Kram 只有在重新加载后才能看到新的更"
 "新。"
 
-#: kram/app/notifier.py:100 kram/gtk/dialogs/notifier.py:70
-#: kram/qt/notifier_dialog.py:122
+#: kram/app/notifier.py:100 kram/gtk/dialogs/notifier.py:71
+#: kram/qt/notifier_dialog.py:123
 msgid "Update Notifications"
 msgstr "更新通知"
 
-#: kram/app/preferences.py:64
+#: kram/app/preferences.py:65
 msgid "Clicking the status icon marks the likely action"
 msgstr "单击状态图标标记最可能的操作"
 
-#: kram/app/preferences.py:65
+#: kram/app/preferences.py:66
 msgid ""
 "A click on the status icon unmarks a marked package, marks one that is not "
 "installed for installation and one with an upgrade for upgrade. Otherwise it "
@@ -2373,115 +2375,115 @@ msgstr ""
 "单击状态图标会取消已标记软件包的标记，将未安装的软件包标记为安装，将有更新的"
 "软件包标记为升级。否则会打开操作菜单，与右键单击相同。"
 
-#: kram/app/preferences.py:68
+#: kram/app/preferences.py:69
 msgid "Watch Fedora Releases"
 msgstr "关注 Fedora 发行版"
 
-#: kram/app/preferences.py:69
+#: kram/app/preferences.py:70
 msgid "On Reload, ask Fedora's Bodhi service whether a new release is out"
 msgstr "重新加载时向 Fedora 的 Bodhi 服务查询是否有新版本发布"
 
-#: kram/app/preferences.py:71
+#: kram/app/preferences.py:72
 msgid "Toolbar"
 msgstr "工具栏"
 
-#: kram/app/preferences.py:72
+#: kram/app/preferences.py:73
 msgid "Follow System Settings"
 msgstr "跟随系统设置"
 
-#: kram/app/preferences.py:73
+#: kram/app/preferences.py:74
 msgid "Text Under Icons"
 msgstr "文字在图标下方"
 
-#: kram/app/preferences.py:74
+#: kram/app/preferences.py:75
 msgid "Compact: Text Beside Icons"
 msgstr "紧凑：文字在图标旁边"
 
-#: kram/app/preferences.py:75
+#: kram/app/preferences.py:76
 msgid "Icons Only"
 msgstr "仅图标"
 
-#: kram/app/preferences.py:77
+#: kram/app/preferences.py:78
 msgid "Show Menu Bar"
 msgstr "显示菜单栏"
 
-#: kram/app/preferences.py:78
+#: kram/app/preferences.py:79
 msgid "Warn when the package information is older than:"
 msgstr "软件包信息超过以下时间时发出警告："
 
-#: kram/app/preferences.py:87
+#: kram/app/preferences.py:88
 msgid "Colour scheme"
 msgstr "配色方案"
 
-#: kram/app/preferences.py:88
+#: kram/app/preferences.py:89
 msgid "Terminal: 16 colours, follows the terminal"
 msgstr "终端：16 色，跟随终端"
 
-#: kram/app/preferences.py:89
+#: kram/app/preferences.py:90
 msgid "Turbo: 16 colours, blue"
 msgstr "Turbo：16 色，蓝色"
 
-#: kram/app/preferences.py:90
+#: kram/app/preferences.py:91
 msgid "Console: 16 colours, black"
 msgstr "控制台：16 色，黑色"
 
-#: kram/app/preferences.py:99
+#: kram/app/preferences.py:106
 msgid "Centre the cursor when scrolling"
 msgstr "滚动时让光标保持居中"
 
-#: kram/app/preferences.py:100
+#: kram/app/preferences.py:107
 msgid "Status glyphs"
 msgstr "状态符号"
 
-#: kram/app/preferences.py:101
+#: kram/app/preferences.py:108
 msgid "Symbols, or letters when the terminal is not UTF-8"
 msgstr "符号；终端不是 UTF-8 时用字母"
 
-#: kram/app/preferences.py:102
+#: kram/app/preferences.py:109
 msgid "Letters"
 msgstr "字母"
 
-#: kram/app/preferences.py:104
+#: kram/app/preferences.py:111
 msgid "Ask before quitting with changes not applied"
 msgstr "有未应用的更改时，退出前询问"
 
-#: kram/app/preferences.py:105
+#: kram/app/preferences.py:112
 msgid "Sidebar width"
 msgstr "侧栏宽度"
 
-#: kram/app/preferences.py:106
+#: kram/app/preferences.py:113
 msgid "Details height"
 msgstr "详细信息高度"
 
-#: kram/app/preferences.py:108
+#: kram/app/preferences.py:115
 msgid "Pinned panels"
 msgstr "固定的面板"
 
-#: kram/app/preferences.py:109
+#: kram/app/preferences.py:116
 msgid "Sidebar and details"
 msgstr "侧栏和详细信息"
 
-#: kram/app/preferences.py:110 kram/tui/app.py:281
+#: kram/app/preferences.py:117 kram/tui/app.py:299
 msgid "Sidebar"
 msgstr "侧栏"
 
-#: kram/app/preferences.py:111 kram/gtk/dialogs/install.py:92
-#: kram/gtk/dialogs/progress.py:50 kram/gtk/ui_port.py:32
-#: kram/qt/install_dialog.py:112 kram/qt/progress_dialog.py:57
-#: kram/tui/app.py:282 kram/tui/app.py:352 kram/tui/dialogs/install.py:165
-#: kram/tui/dialogs/progress.py:230 kram/tui/package_list.py:352
+#: kram/app/preferences.py:118 kram/gtk/dialogs/install.py:94
+#: kram/gtk/dialogs/progress.py:52 kram/gtk/ui_port.py:32
+#: kram/qt/install_dialog.py:114 kram/qt/progress_dialog.py:60
+#: kram/tui/app.py:300 kram/tui/app.py:370 kram/tui/dialogs/install.py:167
+#: kram/tui/dialogs/progress.py:253 kram/tui/package_list.py:355
 msgid "Details"
 msgstr "详细信息"
 
-#: kram/app/preferences.py:112
+#: kram/app/preferences.py:119
 msgid "Neither"
 msgstr "都不固定"
 
-#: kram/app/preferences.py:115 kram/tui/dialogs/columns.py:60
+#: kram/app/preferences.py:122 kram/tui/dialogs/columns.py:61
 msgid "Columns"
 msgstr "列"
 
-#: kram/app/preferences.py:152
+#: kram/app/preferences.py:159
 msgid "day"
 msgid_plural "days"
 msgstr[0] "天"
@@ -2713,7 +2715,7 @@ msgstr "错误："
 msgid "ERROR: {message}"
 msgstr "错误：{message}"
 
-#: kram/app/release_watch.py:48 kram/tui/app.py:295
+#: kram/app/release_watch.py:48 kram/tui/app.py:313
 msgid "A new Fedora release"
 msgstr "新的 Fedora 版本"
 
@@ -2726,8 +2728,8 @@ msgstr "Fedora {new} 已发布，您使用的是 {old}"
 msgid "No metadata yet: use Reload"
 msgstr "尚无元数据：请使用“重新加载”"
 
-#: kram/app/repos.py:113 kram/gtk/dialogs/mirrors.py:57
-#: kram/qt/mirrors_dialog.py:67 kram/tui/dialogs/mirrors.py:92
+#: kram/app/repos.py:113 kram/gtk/dialogs/mirrors.py:62
+#: kram/qt/mirrors_dialog.py:71 kram/tui/dialogs/mirrors.py:97
 msgid "Automatic"
 msgstr "自动"
 
@@ -2800,6 +2802,32 @@ msgstr[0] ""
 msgid "Remove repository"
 msgstr "删除软件源"
 
+#: kram/app/search.py:101
+#, python-brace-format
+msgid "{n} package"
+msgid_plural "{n} packages"
+msgstr[0] "{n} 个软件包"
+
+#: kram/app/search.py:109
+#, python-brace-format
+msgid "“{text}”"
+msgstr "“{text}”"
+
+#: kram/app/search.py:110
+#, python-brace-format
+msgid "“{text}” ({mode})"
+msgstr "“{text}”（{mode}）"
+
+#: kram/app/search.py:111
+#, python-brace-format
+msgid "Search results: {query}"
+msgstr "搜索结果：{query}"
+
+#: kram/app/search.py:112
+#, python-brace-format
+msgid "Search results: {query} in {filter}"
+msgstr "搜索结果：“{filter}”中的 {query}"
+
 #: kram/app/sidebar.py:32
 msgid "Groups"
 msgstr "组"
@@ -2816,7 +2844,7 @@ msgstr "搜索结果"
 msgid "Custom filters"
 msgstr "自定义过滤器"
 
-#: kram/app/sidebar.py:176 kram/tui/search.py:198
+#: kram/app/sidebar.py:176 kram/tui/search.py:200
 #, python-brace-format
 msgid "“{text}” — {mode}"
 msgstr "“{text}”— {mode}"
@@ -2864,7 +2892,7 @@ msgid "{shown} listed, {installed} installed, {upgrades}."
 msgid_plural "{shown} listed, {installed} installed, {upgrades}."
 msgstr[0] "显示 {shown} 个，已安装 {installed} 个，{upgrades}。"
 
-#: kram/app/status.py:21 kram/tui/dialogs/apply.py:63
+#: kram/app/status.py:21 kram/tui/dialogs/apply.py:64
 #, python-brace-format
 msgid "{install} to install/upgrade, {remove} to remove."
 msgid_plural "{install} to install/upgrade, {remove} to remove."
@@ -3074,8 +3102,8 @@ msgid "PackageKit is working right now. Try again when it has finished."
 msgstr "PackageKit 正在工作。请在其完成后重试。"
 
 #: kram/core/custom_filters.py:48 kram/core/search.py:32
-#: kram/gtk/dialogs/repos.py:151 kram/qt/repos_dialog.py:67
-#: kram/tui/dialogs/filters.py:204 kram/tui/dialogs/repos.py:58
+#: kram/gtk/dialogs/repos.py:157 kram/qt/repos_dialog.py:70
+#: kram/tui/dialogs/filters.py:205 kram/tui/dialogs/repos.py:58
 msgid "Name"
 msgstr "名称"
 
@@ -3188,8 +3216,8 @@ msgstr "第三方"
 msgid "Unknown (not recorded)"
 msgstr "未知（未记录）"
 
-#: kram/core/filters.py:83 kram/gtk/dialogs/copr.py:51
-#: kram/qt/copr_dialog.py:51 kram/tui/dialogs/copr.py:50
+#: kram/core/filters.py:83 kram/gtk/dialogs/copr.py:53
+#: kram/qt/copr_dialog.py:53 kram/tui/dialogs/copr.py:50
 msgid "Installed"
 msgstr "已安装"
 
@@ -3316,14 +3344,14 @@ msgctxt "search mode"
 msgid "Description"
 msgstr "描述"
 
-#: kram/gtk/details.py:159 kram/gtk/dialogs/apply.py:70
-#: kram/gtk/dialogs/history.py:86 kram/qt/apply_dialog.py:52
-#: kram/qt/details.py:56 kram/qt/history_dialog.py:63 kram/tui/details.py:75
+#: kram/gtk/details.py:166 kram/gtk/dialogs/apply.py:70
+#: kram/gtk/dialogs/history.py:89 kram/qt/apply_dialog.py:52
+#: kram/qt/details.py:58 kram/qt/history_dialog.py:65 kram/tui/details.py:76
 #: kram/tui/dialogs/history.py:50
 msgid "Version"
 msgstr "版本"
 
-#: kram/gtk/details.py:161 kram/qt/details.py:56 kram/tui/details.py:75
+#: kram/gtk/details.py:168 kram/qt/details.py:58 kram/tui/details.py:76
 msgid "State"
 msgstr "状态"
 
@@ -3333,64 +3361,64 @@ msgid "Size"
 msgstr "大小"
 
 #: kram/gtk/dialogs/apply.py:91 kram/qt/apply_dialog.py:101
-#: kram/tui/dialogs/apply.py:210
+#: kram/tui/dialogs/apply.py:211
 msgid "Recommended packages."
 msgstr "推荐的软件包。"
 
 #: kram/gtk/dialogs/apply.py:92 kram/qt/apply_dialog.py:102
-#: kram/tui/dialogs/apply.py:211
+#: kram/tui/dialogs/apply.py:212
 msgid ""
 "Not required, but suggested by the packages being installed. Uncheck what "
 "you do not want."
 msgstr "不是必需的，但正在安装的软件包推荐安装它们。取消勾选您不需要的项。"
 
 #: kram/gtk/dialogs/apply.py:128 kram/qt/apply_dialog.py:106
-#: kram/tui/dialogs/apply.py:226 kram/tui/dialogs/apply.py:248
+#: kram/tui/dialogs/apply.py:227 kram/tui/dialogs/apply.py:249
 msgid "Recommended package"
 msgstr "推荐的软件包"
 
 #: kram/gtk/dialogs/apply.py:129 kram/qt/apply_dialog.py:106
-#: kram/tui/dialogs/apply.py:227 kram/tui/dialogs/apply.py:249
+#: kram/tui/dialogs/apply.py:228 kram/tui/dialogs/apply.py:250
 msgid "Recommended by"
 msgstr "推荐者"
 
 #: kram/gtk/dialogs/apply.py:130 kram/qt/apply_dialog.py:106
-#: kram/tui/dialogs/apply.py:249
+#: kram/tui/dialogs/apply.py:250
 msgid "Adds"
 msgstr "增加"
 
-#: kram/gtk/dialogs/apply.py:163 kram/gtk/dialogs/repos.py:38
-#: kram/qt/apply_dialog.py:156 kram/qt/repos_dialog.py:116
-#: kram/tui/dialogs/apply.py:286
+#: kram/gtk/dialogs/apply.py:164 kram/gtk/dialogs/repos.py:39
+#: kram/qt/apply_dialog.py:157 kram/qt/repos_dialog.py:121
+#: kram/tui/dialogs/apply.py:287
 msgid "Apply changes"
 msgstr "应用更改"
 
-#: kram/gtk/dialogs/apply.py:179 kram/qt/apply_dialog.py:161
+#: kram/gtk/dialogs/apply.py:180 kram/qt/apply_dialog.py:162
 msgid "The following changes will be made."
 msgstr "将进行以下更改。"
 
-#: kram/gtk/dialogs/apply.py:180 kram/qt/apply_dialog.py:161
+#: kram/gtk/dialogs/apply.py:181 kram/qt/apply_dialog.py:162
 msgid "Review the list before applying."
 msgstr "应用前请检查列表。"
 
-#: kram/gtk/dialogs/apply.py:211 kram/gtk/dialogs/install.py:117
-#: kram/qt/apply_dialog.py:209 kram/qt/install_dialog.py:139
-#: kram/tui/dialogs/apply.py:300 kram/tui/dialogs/install.py:153
+#: kram/gtk/dialogs/apply.py:216 kram/gtk/dialogs/install.py:121
+#: kram/qt/apply_dialog.py:214 kram/qt/install_dialog.py:143
+#: kram/tui/dialogs/apply.py:304 kram/tui/dialogs/install.py:155
 msgid "Equivalent command"
 msgstr "等效命令"
 
-#: kram/gtk/dialogs/apply.py:218 kram/qt/apply_dialog.py:213
-#: kram/tui/dialogs/apply.py:299
+#: kram/gtk/dialogs/apply.py:224 kram/qt/apply_dialog.py:219
+#: kram/tui/dialogs/apply.py:307
 msgid "Download packages only"
 msgstr "仅下载软件包"
 
-#: kram/gtk/dialogs/cache.py:75 kram/qt/cache_dialog.py:217
-#: kram/tui/dialogs/cache.py:167
+#: kram/gtk/dialogs/cache.py:77 kram/qt/cache_dialog.py:219
+#: kram/tui/dialogs/cache.py:169
 msgid "Leftover configuration files"
 msgstr "遗留的配置文件"
 
-#: kram/gtk/dialogs/cache.py:76 kram/qt/cache_dialog.py:219
-#: kram/tui/dialogs/cache.py:169
+#: kram/gtk/dialogs/cache.py:78 kram/qt/cache_dialog.py:221
+#: kram/tui/dialogs/cache.py:171
 msgid ""
 "Copies rpm keeps when you had changed a package's configuration file: your "
 "earlier version (.rpmsave) or the package's new default it did not apply "
@@ -3399,119 +3427,120 @@ msgstr ""
 "您修改过软件包的配置文件时 rpm 保留的副本：您之前的版本（.rpmsave），或软件包"
 "未应用的新默认版本（.rpmnew）。"
 
-#: kram/gtk/dialogs/cache.py:79 kram/qt/cache_dialog.py:229
+#: kram/gtk/dialogs/cache.py:82 kram/qt/cache_dialog.py:232
 msgid "Search All Folders…"
 msgstr "搜索所有文件夹…"
 
-#: kram/gtk/dialogs/cache.py:81 kram/qt/cache_dialog.py:230
+#: kram/gtk/dialogs/cache.py:84 kram/qt/cache_dialog.py:233
 msgid "Also search the folders only root can read"
 msgstr "同时搜索只有 root 能读取的文件夹"
 
-#: kram/gtk/dialogs/cache.py:83 kram/qt/cache_dialog.py:232
+#: kram/gtk/dialogs/cache.py:87 kram/qt/cache_dialog.py:236
 msgid "Delete Unused…"
 msgstr "删除未使用的…"
 
-#: kram/gtk/dialogs/cache.py:85 kram/qt/cache_dialog.py:233
+#: kram/gtk/dialogs/cache.py:89 kram/qt/cache_dialog.py:237
 msgid "Delete the copies of files that no longer exist"
 msgstr "删除已不存在的文件的副本"
 
-#: kram/gtk/dialogs/cache.py:111 kram/gtk/dialogs/notifier.py:57
-#: kram/gtk/dialogs/repos.py:214 kram/gtk/files.py:130
-#: kram/qt/cache_dialog.py:255 kram/qt/file_list.py:328
-#: kram/qt/notifier_dialog.py:104 kram/qt/repos_dialog.py:206
-#: kram/tui/details.py:361
+#: kram/gtk/dialogs/cache.py:116 kram/gtk/dialogs/notifier.py:57
+#: kram/gtk/dialogs/repos.py:220 kram/gtk/files.py:133
+#: kram/qt/cache_dialog.py:260 kram/qt/file_list.py:333
+#: kram/qt/notifier_dialog.py:104 kram/qt/repos_dialog.py:213
+#: kram/tui/details.py:363
 msgid "Show in File Manager"
 msgstr "在文件管理器中显示"
 
-#: kram/gtk/dialogs/cache.py:117 kram/qt/cache_dialog.py:269
-#: kram/tui/dialogs/cache.py:178
+#: kram/gtk/dialogs/cache.py:122 kram/qt/cache_dialog.py:274
+#: kram/tui/dialogs/cache.py:180
 msgid "Delete…"
 msgstr "删除…"
 
-#: kram/gtk/dialogs/cache.py:139 kram/qt/cache_dialog.py:162
+#: kram/gtk/dialogs/cache.py:144 kram/qt/cache_dialog.py:164
 msgid "Open in the file manager"
 msgstr "在文件管理器中打开"
 
-#: kram/gtk/dialogs/cache.py:182 kram/qt/cache_dialog.py:354
-#: kram/tui/dialogs/cache.py:100
+#: kram/gtk/dialogs/cache.py:188 kram/qt/cache_dialog.py:360
+#: kram/tui/dialogs/cache.py:101
 #, python-brace-format
 msgid ""
 "Lines with “-” are in the current file {current}; lines with “+” only in "
 "{path}."
 msgstr "带“-”的行在当前文件 {current} 中；带“+”的行只在 {path} 中。"
 
-#: kram/gtk/dialogs/copr.py:30 kram/qt/copr_dialog.py:44
-#: kram/tui/dialogs/copr.py:102
+#: kram/gtk/dialogs/copr.py:31 kram/qt/copr_dialog.py:45
+#: kram/tui/dialogs/copr.py:104
 msgid "COPR repositories"
 msgstr "COPR 软件源"
 
-#: kram/gtk/dialogs/copr.py:37 kram/qt/copr_dialog.py:111
-#: kram/tui/dialogs/copr.py:121 kram/tui/dialogs/copr.py:213
+#: kram/gtk/dialogs/copr.py:39 kram/qt/copr_dialog.py:115
+#: kram/tui/dialogs/copr.py:125 kram/tui/dialogs/copr.py:217
 msgid "Enable selected"
 msgstr "启用所选项"
 
-#: kram/gtk/dialogs/copr.py:42 kram/qt/copr_dialog.py:49
+#: kram/gtk/dialogs/copr.py:44 kram/qt/copr_dialog.py:51
 msgid "Enabled projects"
 msgstr "已启用的项目"
 
-#: kram/gtk/dialogs/copr.py:47 kram/gtk/dialogs/repos.py:149
-#: kram/qt/copr_dialog.py:51 kram/qt/repos_dialog.py:67
+#: kram/gtk/dialogs/copr.py:49 kram/gtk/dialogs/repos.py:155
+#: kram/qt/copr_dialog.py:53 kram/qt/repos_dialog.py:70
 msgid "Enabled"
 msgstr "已启用"
 
-#: kram/gtk/dialogs/copr.py:48 kram/gtk/dialogs/copr.py:87
-#: kram/qt/copr_dialog.py:51 kram/qt/copr_dialog.py:92
+#: kram/gtk/dialogs/copr.py:50 kram/gtk/dialogs/copr.py:91
+#: kram/qt/copr_dialog.py:53 kram/qt/copr_dialog.py:96
 #: kram/tui/dialogs/copr.py:48 kram/tui/dialogs/copr.py:56
 msgid "Project"
 msgstr "项目"
 
-#: kram/gtk/dialogs/copr.py:49 kram/qt/copr_dialog.py:51
+#: kram/gtk/dialogs/copr.py:51 kram/qt/copr_dialog.py:53
 msgid "Hub"
 msgstr "中心"
 
-#: kram/gtk/dialogs/copr.py:50 kram/gtk/dialogs/repos.py:152
-#: kram/qt/copr_dialog.py:51 kram/qt/repos_dialog.py:67 kram/tui/app.py:351
-#: kram/tui/dialogs/copr.py:49 kram/tui/dialogs/copr.py:117
-#: kram/tui/dialogs/repos.py:59 kram/tui/dialogs/repos.py:123
+#: kram/gtk/dialogs/copr.py:52 kram/gtk/dialogs/repos.py:158
+#: kram/qt/copr_dialog.py:53 kram/qt/repos_dialog.py:70 kram/tui/app.py:369
+#: kram/tui/app.py:601 kram/tui/dialogs/copr.py:49 kram/tui/dialogs/copr.py:120
+#: kram/tui/dialogs/repos.py:59 kram/tui/dialogs/repos.py:126
+#: kram/tui/window.py:322
 msgid "Packages"
 msgstr "软件包"
 
-#: kram/gtk/dialogs/copr.py:57 kram/qt/copr_dialog.py:64
-#: kram/tui/dialogs/copr.py:205
+#: kram/gtk/dialogs/copr.py:59 kram/qt/copr_dialog.py:66
+#: kram/tui/dialogs/copr.py:209
 msgid "Enable"
 msgstr "启用"
 
-#: kram/gtk/dialogs/copr.py:58 kram/qt/copr_dialog.py:65
-#: kram/tui/dialogs/copr.py:118 kram/tui/dialogs/copr.py:205
+#: kram/gtk/dialogs/copr.py:60 kram/qt/copr_dialog.py:67
+#: kram/tui/dialogs/copr.py:121 kram/tui/dialogs/copr.py:209
 msgid "Disable"
 msgstr "禁用"
 
-#: kram/gtk/dialogs/copr.py:59 kram/gtk/dialogs/repos.py:67
-#: kram/qt/copr_dialog.py:66 kram/qt/repos_dialog.py:103
-#: kram/tui/dialogs/copr.py:119
+#: kram/gtk/dialogs/copr.py:62 kram/gtk/dialogs/repos.py:71
+#: kram/qt/copr_dialog.py:69 kram/qt/repos_dialog.py:107
+#: kram/tui/dialogs/copr.py:123
 msgid "Remove…"
 msgstr "删除…"
 
-#: kram/gtk/dialogs/copr.py:69 kram/qt/copr_dialog.py:78
+#: kram/gtk/dialogs/copr.py:73 kram/qt/copr_dialog.py:82
 msgid "Add a project"
 msgstr "添加项目"
 
-#: kram/gtk/dialogs/copr.py:73 kram/qt/copr_dialog.py:81
-#: kram/tui/dialogs/copr.py:109
+#: kram/gtk/dialogs/copr.py:77 kram/qt/copr_dialog.py:85
+#: kram/tui/dialogs/copr.py:111
 msgid "owner/project, or words to search for"
 msgstr "所有者/项目，或要搜索的词语"
 
-#: kram/gtk/dialogs/copr.py:77 kram/qt/copr_dialog.py:86
+#: kram/gtk/dialogs/copr.py:81 kram/qt/copr_dialog.py:90
 msgid "Search Copr"
 msgstr "搜索 Copr"
 
-#: kram/gtk/dialogs/copr.py:90 kram/qt/copr_dialog.py:92
+#: kram/gtk/dialogs/copr.py:94 kram/qt/copr_dialog.py:96
 #: kram/tui/dialogs/copr.py:57
 msgid "Builds for this system"
 msgstr "适用于本系统的构建"
 
-#: kram/gtk/dialogs/copr.py:95 kram/qt/copr_dialog.py:106
-#: kram/tui/dialogs/copr.py:113
+#: kram/gtk/dialogs/copr.py:99 kram/qt/copr_dialog.py:110
+#: kram/tui/dialogs/copr.py:115
 msgid ""
 "COPR projects are built by community members and are not reviewed by Fedora."
 msgstr "COPR 项目由社区成员构建，未经 Fedora 审核。"
@@ -3520,142 +3549,142 @@ msgstr "COPR 项目由社区成员构建，未经 Fedora 审核。"
 msgid "Remove this condition"
 msgstr "删除此条件"
 
-#: kram/gtk/dialogs/filters.py:147 kram/qt/filters_dialog.py:141
-#: kram/tui/dialogs/filters.py:221
+#: kram/gtk/dialogs/filters.py:148 kram/qt/filters_dialog.py:142
+#: kram/tui/dialogs/filters.py:223
 msgid "New"
 msgstr "新建"
 
-#: kram/gtk/dialogs/filters.py:157 kram/qt/filters_dialog.py:156
-#: kram/tui/dialogs/filters.py:209
+#: kram/gtk/dialogs/filters.py:158 kram/qt/filters_dialog.py:157
+#: kram/tui/dialogs/filters.py:210
 msgid "Name:"
 msgstr "名称："
 
-#: kram/gtk/dialogs/filters.py:161 kram/qt/filters_dialog.py:161
-#: kram/tui/dialogs/filters.py:212
+#: kram/gtk/dialogs/filters.py:162 kram/qt/filters_dialog.py:163
+#: kram/tui/dialogs/filters.py:213
 msgid "Show packages that match:"
 msgstr "显示符合以下条件的软件包："
 
-#: kram/gtk/dialogs/filters.py:162 kram/qt/filters_dialog.py:158
-#: kram/tui/dialogs/filters.py:213
+#: kram/gtk/dialogs/filters.py:164 kram/qt/filters_dialog.py:160
+#: kram/tui/dialogs/filters.py:215
 msgid "all conditions"
 msgstr "所有条件"
 
-#: kram/gtk/dialogs/filters.py:162 kram/qt/filters_dialog.py:159
-#: kram/tui/dialogs/filters.py:213
+#: kram/gtk/dialogs/filters.py:164 kram/qt/filters_dialog.py:161
+#: kram/tui/dialogs/filters.py:215
 msgid "any condition"
 msgstr "任一条件"
 
-#: kram/gtk/dialogs/filters.py:171 kram/qt/filters_dialog.py:172
-#: kram/tui/dialogs/filters.py:217
+#: kram/gtk/dialogs/filters.py:173 kram/qt/filters_dialog.py:174
+#: kram/tui/dialogs/filters.py:219
 msgid "Add condition"
 msgstr "添加条件"
 
-#: kram/gtk/dialogs/history.py:33 kram/qt/history_dialog.py:45
-#: kram/tui/dialogs/history.py:91
+#: kram/gtk/dialogs/history.py:34 kram/qt/history_dialog.py:46
+#: kram/tui/dialogs/history.py:92
 msgid "Transaction History"
 msgstr "事务历史"
 
-#: kram/gtk/dialogs/history.py:57 kram/qt/history_dialog.py:53
-#: kram/tui/dialogs/history.py:94
+#: kram/gtk/dialogs/history.py:60 kram/qt/history_dialog.py:55
+#: kram/tui/dialogs/history.py:96
 msgid "Filter by package name"
 msgstr "按软件包名称筛选"
 
-#: kram/gtk/dialogs/history.py:72 kram/gtk/dialogs/repos.py:150
-#: kram/qt/history_dialog.py:61 kram/qt/repos_dialog.py:67
+#: kram/gtk/dialogs/history.py:75 kram/gtk/dialogs/repos.py:156
+#: kram/qt/history_dialog.py:63 kram/qt/repos_dialog.py:70
 #: kram/tui/dialogs/history.py:38
 msgid "ID"
 msgstr "ID"
 
-#: kram/gtk/dialogs/history.py:73 kram/qt/history_dialog.py:61
+#: kram/gtk/dialogs/history.py:76 kram/qt/history_dialog.py:63
 #: kram/tui/dialogs/cache.py:53 kram/tui/dialogs/history.py:39
 msgid "Date"
 msgstr "日期"
 
-#: kram/gtk/dialogs/history.py:74 kram/qt/history_dialog.py:61
+#: kram/gtk/dialogs/history.py:77 kram/qt/history_dialog.py:63
 #: kram/tui/dialogs/history.py:40
 msgid "Changes"
 msgstr "变更"
 
-#: kram/gtk/dialogs/history.py:75 kram/qt/history_dialog.py:61
+#: kram/gtk/dialogs/history.py:78 kram/qt/history_dialog.py:63
 #: kram/tui/dialogs/history.py:41
 msgid "User"
 msgstr "用户"
 
-#: kram/gtk/dialogs/history.py:76 kram/qt/history_dialog.py:61
+#: kram/gtk/dialogs/history.py:79 kram/qt/history_dialog.py:63
 #: kram/tui/dialogs/history.py:42
 msgid "Command"
 msgstr "命令"
 
-#: kram/gtk/dialogs/history.py:81 kram/qt/history_dialog.py:65
+#: kram/gtk/dialogs/history.py:84 kram/qt/history_dialog.py:67
 msgid ""
 "Double-click a package to close the history and show the package in the list"
 msgstr "双击软件包可关闭历史并在列表中显示该软件包"
 
-#: kram/gtk/dialogs/history.py:84 kram/qt/history_dialog.py:63
+#: kram/gtk/dialogs/history.py:87 kram/qt/history_dialog.py:65
 #: kram/tui/dialogs/history.py:48
 msgid "Action"
 msgstr "操作"
 
-#: kram/gtk/dialogs/install.py:47 kram/gtk/dialogs/install.py:241
-#: kram/gtk/dialogs/install.py:262 kram/qt/install_dialog.py:62
+#: kram/gtk/dialogs/install.py:49 kram/gtk/dialogs/install.py:245
+#: kram/gtk/dialogs/install.py:266 kram/qt/install_dialog.py:63
 msgid "Install Package File"
 msgstr "安装软件包文件"
 
-#: kram/gtk/dialogs/install.py:81 kram/qt/install_dialog.py:103
-#: kram/tui/dialogs/install.py:145
+#: kram/gtk/dialogs/install.py:83 kram/qt/install_dialog.py:105
+#: kram/tui/dialogs/install.py:147
 msgid "What installing it changes"
 msgstr "安装会带来的变化"
 
-#: kram/gtk/dialogs/install.py:96 kram/qt/install_dialog.py:114
-#: kram/tui/dialogs/install.py:163
+#: kram/gtk/dialogs/install.py:98 kram/qt/install_dialog.py:116
+#: kram/tui/dialogs/install.py:165
 msgid "Scripts"
 msgstr "脚本"
 
-#: kram/gtk/dialogs/mirrors.py:44 kram/gtk/dialogs/repos.py:155
-#: kram/qt/mirrors_dialog.py:45 kram/qt/repos_dialog.py:68
+#: kram/gtk/dialogs/mirrors.py:46 kram/gtk/dialogs/repos.py:161
+#: kram/qt/mirrors_dialog.py:46 kram/qt/repos_dialog.py:71
 #: kram/tui/dialogs/mirrors.py:40 kram/tui/dialogs/repos.py:62
 msgid "Mirror"
 msgstr "镜像"
 
-#: kram/gtk/dialogs/mirrors.py:45 kram/qt/mirrors_dialog.py:45
+#: kram/gtk/dialogs/mirrors.py:47 kram/qt/mirrors_dialog.py:46
 #: kram/tui/dialogs/mirrors.py:41
 msgid "Country"
 msgstr "国家/地区"
 
-#: kram/gtk/dialogs/mirrors.py:46 kram/qt/mirrors_dialog.py:45
+#: kram/gtk/dialogs/mirrors.py:48 kram/qt/mirrors_dialog.py:46
 #: kram/tui/dialogs/mirrors.py:42
 msgid "Protocol"
 msgstr "协议"
 
-#: kram/gtk/dialogs/mirrors.py:47 kram/qt/mirrors_dialog.py:45
+#: kram/gtk/dialogs/mirrors.py:49 kram/qt/mirrors_dialog.py:46
 #: kram/tui/dialogs/mirrors.py:43
 msgid "Response"
 msgstr "响应时间"
 
-#: kram/gtk/dialogs/mirrors.py:48 kram/qt/mirrors_dialog.py:45
+#: kram/gtk/dialogs/mirrors.py:50 kram/qt/mirrors_dialog.py:46
 #: kram/tui/dialogs/mirrors.py:44
 msgid "Speed"
 msgstr "速度"
 
-#: kram/gtk/dialogs/mirrors.py:49 kram/qt/mirrors_dialog.py:45
+#: kram/gtk/dialogs/mirrors.py:51 kram/qt/mirrors_dialog.py:46
 #: kram/tui/dialogs/mirrors.py:45
 msgid "Note"
 msgstr "备注"
 
-#: kram/gtk/dialogs/mirrors.py:53 kram/gtk/dialogs/mirrors.py:100
-#: kram/qt/mirrors_dialog.py:62 kram/qt/mirrors_dialog.py:128
+#: kram/gtk/dialogs/mirrors.py:56 kram/gtk/dialogs/mirrors.py:107
+#: kram/qt/mirrors_dialog.py:64 kram/qt/mirrors_dialog.py:135
 msgid "Test Speed"
 msgstr "测试速度"
 
-#: kram/gtk/dialogs/mirrors.py:55 kram/qt/mirrors_dialog.py:65
+#: kram/gtk/dialogs/mirrors.py:59 kram/qt/mirrors_dialog.py:68
 msgid "Use Selected Mirror"
 msgstr "使用所选镜像"
 
-#: kram/gtk/dialogs/mirrors.py:100 kram/qt/mirrors_dialog.py:128
+#: kram/gtk/dialogs/mirrors.py:107 kram/qt/mirrors_dialog.py:135
 msgid "Stop Test"
 msgstr "停止测试"
 
-#: kram/gtk/dialogs/notifier.py:77 kram/qt/notifier_dialog.py:130
+#: kram/gtk/dialogs/notifier.py:78 kram/qt/notifier_dialog.py:131
 msgid ""
 "The icon is there only while updates are available. Kram downloads nothing "
 "in the background: Fedora's own service refreshes the package information, "
@@ -3664,11 +3693,11 @@ msgstr ""
 "只有在有更新时才会显示图标。Kram 不在后台下载任何内容：软件包信息由 Fedora 自"
 "己的服务刷新，Kram 只在登录时、每小时以及每次安装后读取它。"
 
-#: kram/gtk/dialogs/notifier.py:81 kram/qt/notifier_dialog.py:127
+#: kram/gtk/dialogs/notifier.py:82 kram/qt/notifier_dialog.py:128
 msgid "Show an icon in the system tray when updates are available"
 msgstr "有更新时在系统托盘中显示图标"
 
-#: kram/gtk/dialogs/notifier.py:88 kram/qt/notifier_dialog.py:135
+#: kram/gtk/dialogs/notifier.py:89 kram/qt/notifier_dialog.py:136
 msgid ""
 "This session has no system tray for such icons (GNOME without the "
 "AppIndicator extension, LXDE), so the icon cannot appear."
@@ -3676,119 +3705,119 @@ msgstr ""
 "此会话没有可显示此类图标的系统托盘（未安装 AppIndicator 扩展的 GNOME、"
 "LXDE），因此图标无法显示。"
 
-#: kram/gtk/dialogs/notifier.py:101 kram/qt/notifier_dialog.py:157
+#: kram/gtk/dialogs/notifier.py:102 kram/qt/notifier_dialog.py:159
 msgid "Fedora's update check"
 msgstr "Fedora 的更新检查"
 
-#: kram/gtk/dialogs/notifier.py:107 kram/qt/notifier_dialog.py:166
+#: kram/gtk/dialogs/notifier.py:109 kram/qt/notifier_dialog.py:169
 msgid "Turn On Fedora's Update Check…"
 msgstr "开启 Fedora 的更新检查…"
 
-#: kram/gtk/dialogs/notifier.py:108 kram/qt/notifier_dialog.py:167
+#: kram/gtk/dialogs/notifier.py:110 kram/qt/notifier_dialog.py:170
 msgid "Asks for your password"
 msgstr "需要输入密码"
 
-#: kram/gtk/dialogs/notifier.py:115 kram/qt/notifier_dialog.py:176
+#: kram/gtk/dialogs/notifier.py:117 kram/qt/notifier_dialog.py:179
 msgid "Other update notifiers"
 msgstr "其他更新通知程序"
 
-#: kram/gtk/dialogs/progress.py:38 kram/qt/progress_dialog.py:42
-#: kram/tui/dialogs/progress.py:99
+#: kram/gtk/dialogs/progress.py:40 kram/qt/progress_dialog.py:44
+#: kram/tui/dialogs/progress.py:87
 msgid "Download"
 msgstr "下载"
 
-#: kram/gtk/dialogs/progress.py:40 kram/qt/progress_dialog.py:44
-#: kram/tui/dialogs/progress.py:100
+#: kram/gtk/dialogs/progress.py:42 kram/qt/progress_dialog.py:46
+#: kram/tui/dialogs/progress.py:88
 msgid "Installation"
 msgstr "安装"
 
-#: kram/gtk/dialogs/progress.py:57 kram/qt/progress_dialog.py:61
-#: kram/tui/dialogs/progress.py:163
+#: kram/gtk/dialogs/progress.py:60 kram/qt/progress_dialog.py:65
+#: kram/tui/dialogs/progress.py:153
 msgid "Close when finished successfully"
 msgstr "成功完成后关闭"
 
-#: kram/gtk/dialogs/repos.py:44 kram/qt/repos_dialog.py:57
-#: kram/tui/dialogs/repos.py:116
+#: kram/gtk/dialogs/repos.py:46 kram/qt/repos_dialog.py:59
+#: kram/tui/dialogs/repos.py:118
 msgid "Filter…"
 msgstr "过滤…"
 
-#: kram/gtk/dialogs/repos.py:47 kram/qt/repos_dialog.py:61
-#: kram/tui/dialogs/repos.py:120
+#: kram/gtk/dialogs/repos.py:50 kram/qt/repos_dialog.py:64
+#: kram/tui/dialogs/repos.py:123
 msgid "Show debuginfo and source repositories"
 msgstr "显示 debuginfo 和源码软件源"
 
-#: kram/gtk/dialogs/repos.py:69 kram/gtk/dialogs/repos.py:208
-#: kram/qt/repos_dialog.py:105 kram/qt/repos_dialog.py:217
-#: kram/tui/dialogs/repos.py:124
+#: kram/gtk/dialogs/repos.py:74 kram/gtk/dialogs/repos.py:214
+#: kram/qt/repos_dialog.py:110 kram/qt/repos_dialog.py:224
+#: kram/tui/dialogs/repos.py:128
 msgid "Mirrors…"
 msgstr "镜像…"
 
-#: kram/gtk/dialogs/repos.py:153 kram/qt/repos_dialog.py:67
+#: kram/gtk/dialogs/repos.py:159 kram/qt/repos_dialog.py:70
 msgid "Priority"
 msgstr "优先级"
 
-#: kram/gtk/dialogs/repos.py:207 kram/qt/repos_dialog.py:214
+#: kram/gtk/dialogs/repos.py:213 kram/qt/repos_dialog.py:221
 msgid "Show Packages"
 msgstr "显示软件包"
 
-#: kram/gtk/dialogs/repos.py:209 kram/qt/repos_dialog.py:220
+#: kram/gtk/dialogs/repos.py:215 kram/qt/repos_dialog.py:227
 msgid "Remove Repository…"
 msgstr "删除软件源…"
 
-#: kram/gtk/dialogs/repos.py:213 kram/gtk/files.py:129 kram/qt/file_list.py:245
-#: kram/qt/repos_dialog.py:205
+#: kram/gtk/dialogs/repos.py:219 kram/gtk/files.py:132 kram/qt/file_list.py:249
+#: kram/qt/repos_dialog.py:212
 msgid "Copy Path"
 msgstr "复制路径"
 
-#: kram/gtk/dialogs/upgrade.py:28 kram/qt/upgrade_dialog.py:71
+#: kram/gtk/dialogs/upgrade.py:29 kram/qt/upgrade_dialog.py:72
 #: kram/tui/dialogs/upgrade.py:50
 msgid "COPR projects: checking…"
 msgstr "COPR 项目：正在检查…"
 
-#: kram/gtk/dialogs/upgrade.py:36 kram/qt/upgrade_dialog.py:45
-#: kram/tui/dialogs/upgrade.py:129
+#: kram/gtk/dialogs/upgrade.py:37 kram/qt/upgrade_dialog.py:46
+#: kram/tui/dialogs/upgrade.py:130
 #, python-brace-format
 msgid "Fedora {version} is available"
 msgstr "Fedora {version} 已发布"
 
-#: kram/gtk/dialogs/upgrade.py:44 kram/qt/upgrade_dialog.py:51
-#: kram/tui/dialogs/upgrade.py:132
+#: kram/gtk/dialogs/upgrade.py:45 kram/qt/upgrade_dialog.py:52
+#: kram/tui/dialogs/upgrade.py:133
 msgid "Check"
 msgstr "检查"
 
-#: kram/gtk/dialogs/upgrade.py:71 kram/qt/upgrade_dialog.py:91
-#: kram/tui/dialogs/upgrade.py:139
+#: kram/gtk/dialogs/upgrade.py:72 kram/qt/upgrade_dialog.py:92
+#: kram/tui/dialogs/upgrade.py:140
 msgid "Release notes"
 msgstr "发行说明"
 
-#: kram/gtk/dialogs/upgrade.py:73 kram/qt/upgrade_dialog.py:94
-#: kram/tui/dialogs/upgrade.py:141
+#: kram/gtk/dialogs/upgrade.py:74 kram/qt/upgrade_dialog.py:95
+#: kram/tui/dialogs/upgrade.py:142
 msgid "Upgrade guide"
 msgstr "升级指南"
 
-#: kram/gtk/dialogs/upgrade.py:80 kram/qt/upgrade_dialog.py:100
-#: kram/tui/dialogs/upgrade.py:148
+#: kram/gtk/dialogs/upgrade.py:81 kram/qt/upgrade_dialog.py:101
+#: kram/tui/dialogs/upgrade.py:149
 #, python-brace-format
 msgid "Open {program}"
 msgstr "打开 {program}"
 
-#: kram/gtk/files.py:91 kram/qt/file_list.py:216
+#: kram/gtk/files.py:93 kram/qt/file_list.py:219
 msgid "Show the files in their folders"
 msgstr "按文件夹显示文件"
 
-#: kram/gtk/files.py:92 kram/qt/file_list.py:213
+#: kram/gtk/files.py:94 kram/qt/file_list.py:216
 msgid "Tree"
 msgstr "树"
 
-#: kram/gtk/files.py:94 kram/qt/file_list.py:220
+#: kram/gtk/files.py:97 kram/qt/file_list.py:223
 msgid "Show the full path of every file, one per line"
 msgstr "显示每个文件的完整路径，每行一个"
 
-#: kram/gtk/files.py:95 kram/qt/file_list.py:217
+#: kram/gtk/files.py:98 kram/qt/file_list.py:220
 msgid "List"
 msgstr "列表"
 
-#: kram/gtk/search.py:9 kram/qt/search_bar.py:27
+#: kram/gtk/search.py:9 kram/qt/search_bar.py:29
 msgid ""
 "Name / Name + summary / Description: instant ranked search.\n"
 "Provides: packages providing a capability (libvulkan.so.1, "
@@ -3805,28 +3834,32 @@ msgstr ""
 "\n"
 "多个词：必须全部匹配。^开头、结尾$、* 和 ? 是通配符。"
 
-#: kram/gtk/search.py:24 kram/qt/search_bar.py:34
+#: kram/gtk/search.py:26 kram/qt/search_bar.py:36
 msgid "Search (Ctrl+F)"
 msgstr "搜索（Ctrl+F）"
 
-#: kram/gtk/search.py:52 kram/qt/search_bar.py:67
+#: kram/gtk/search.py:55 kram/qt/search_bar.py:70
 msgid "The list is filtered by the search text"
 msgstr "列表已按搜索文本过滤"
 
-#: kram/gtk/window.py:118 kram/qt/main_window.py:69
+#: kram/gtk/window.py:123 kram/qt/main_window.py:76
 msgid "Package Manager"
 msgstr "软件包管理器"
 
-#: kram/gtk/window.py:484 kram/qt/main_window.py:535
+#: kram/gtk/window.py:173 kram/qt/search_banner.py:27
+msgid "Clear Search"
+msgstr "清除搜索"
+
+#: kram/gtk/window.py:544 kram/qt/main_window.py:616
 msgid "Open Package File"
 msgstr "打开软件包文件"
 
-#: kram/gtk/window.py:485 kram/qt/main_window.py:536 kram/tui/window.py:439
+#: kram/gtk/window.py:545 kram/qt/main_window.py:617 kram/tui/window.py:482
 msgid "RPM packages (*.rpm)"
 msgstr "RPM 软件包 (*.rpm)"
 
-#: kram/gtk/window.py:558 kram/qt/main_window.py:425
-#: kram/tui/dialogs/about.py:71
+#: kram/gtk/window.py:623 kram/qt/main_window.py:504
+#: kram/tui/dialogs/about.py:72
 msgid "A Synaptic-style package manager for Fedora."
 msgstr "一个 Synaptic 风格的 Fedora 软件包管理器。"
 
@@ -3859,18 +3892,18 @@ msgid "{n} of them is a security update"
 msgid_plural "{n} of them are security updates"
 msgstr[0] "其中 {n} 个是安全更新"
 
-#: kram/notifier/tray.py:237 kram/tui/window.py:276
+#: kram/notifier/tray.py:237 kram/tui/window.py:284
 #, python-brace-format
 msgid "The package information is {days} day old"
 msgid_plural "The package information is {days} days old"
 msgstr[0] "软件包信息已有 {days} 天"
 
-#: kram/qt/about_dialog.py:29 kram/tui/dialogs/about.py:76
-#: kram/tui/dialogs/about.py:115
+#: kram/qt/about_dialog.py:29 kram/tui/dialogs/about.py:77
+#: kram/tui/dialogs/about.py:118
 msgid "What's New"
 msgstr "新功能"
 
-#: kram/qt/main_window.py:427 kram/tui/dialogs/about.py:74
+#: kram/qt/main_window.py:506 kram/tui/dialogs/about.py:75
 msgid "Released under the MIT License."
 msgstr "以 MIT 许可证发布。"
 
@@ -3878,13 +3911,13 @@ msgstr "以 MIT 许可证发布。"
 msgid "Main toolbar"
 msgstr "主工具栏"
 
-#: kram/qt/upgrade_dialog.py:55 kram/tui/dialogs/apply.py:304
-#: kram/tui/dialogs/filters.py:225 kram/tui/dialogs/path.py:85
-#: kram/tui/dialogs/question.py:22 kram/tui/dialogs/upgrade.py:133
+#: kram/qt/upgrade_dialog.py:56 kram/tui/dialogs/apply.py:310
+#: kram/tui/dialogs/filters.py:227 kram/tui/dialogs/path.py:85
+#: kram/tui/dialogs/question.py:22 kram/tui/dialogs/upgrade.py:134
 msgid "Cancel"
 msgstr "取消"
 
-#: kram/qt/whats_new.py:13
+#: kram/qt/whats_new.py:14
 msgid "What's New in Kram"
 msgstr "Kram 新功能"
 
@@ -3892,56 +3925,47 @@ msgstr "Kram 新功能"
 msgid "Kram, the package manager, in a terminal."
 msgstr "Kram，终端中的软件包管理器。"
 
-#: kram/tui/__main__.py:13
+#: kram/tui/__main__.py:14
 msgid "open on the packages with an upgrade"
 msgstr "打开时显示可升级的软件包"
 
-#: kram/tui/__main__.py:14
+#: kram/tui/__main__.py:15
 msgid "install a package file"
 msgstr "安装软件包文件"
 
 #. TRANSLATORS: the badge on the top line of the terminal front end when it runs as root
-#: kram/tui/app.py:185
+#: kram/tui/app.py:202
 msgid "ROOT"
 msgstr "ROOT"
 
-#: kram/tui/app.py:186
+#: kram/tui/app.py:203
 msgid "changes need no password"
 msgstr "更改无需密码"
 
-#: kram/tui/app.py:264
+#: kram/tui/app.py:281
 #, python-brace-format
 msgid "Make the terminal larger: Kram needs {size}"
 msgstr "请把终端调大：Kram 需要 {size}"
 
-#: kram/tui/app.py:265 kram/tui/window.py:251
+#: kram/tui/app.py:282 kram/tui/dialogs/wait.py:75 kram/tui/window.py:258
 msgid "quit"
 msgstr "退出"
 
-#: kram/tui/app.py:283 kram/tui/search.py:156
+#: kram/tui/app.py:301 kram/tui/search.py:158
 msgid "Search"
 msgstr "搜索"
 
-#: kram/tui/app.py:284 kram/tui/menu.py:197 kram/tui/sidebar.py:333
+#: kram/tui/app.py:302 kram/tui/menu.py:200 kram/tui/sidebar.py:336
 msgid "Menu"
 msgstr "菜单"
 
-#: kram/tui/app.py:285 kram/tui/dialogs/keys.py:85
+#: kram/tui/app.py:303 kram/tui/dialogs/keys.py:85
 msgid "Keys"
 msgstr "按键"
 
-#: kram/tui/app.py:286
+#: kram/tui/app.py:304
 msgid "Focus the list"
 msgstr "转到列表"
-
-#: kram/tui/app.py:423 kram/tui/dialogs/apply.py:287
-#: kram/tui/dialogs/install.py:185 kram/tui/dialogs/upgrade.py:208
-msgid "copy"
-msgstr "复制"
-
-#: kram/tui/app.py:423
-msgid "sort"
-msgstr "排序"
 
 #: kram/tui/details.py:63
 msgctxt "details key hint"
@@ -3993,53 +4017,53 @@ msgctxt "details key hint"
 msgid "show"
 msgstr "显示"
 
-#: kram/tui/details.py:145 kram/tui/details.py:146
+#: kram/tui/details.py:146 kram/tui/details.py:147
 msgid "Next or previous link"
 msgstr "下一个或上一个链接"
 
-#: kram/tui/details.py:147
+#: kram/tui/details.py:148
 msgid "Follow the link"
 msgstr "打开链接"
 
-#: kram/tui/details.py:354 kram/tui/details.py:355
+#: kram/tui/details.py:356 kram/tui/details.py:357
 msgid "Previous or next tab"
 msgstr "上一个或下一个标签页"
 
-#: kram/tui/details.py:356
+#: kram/tui/details.py:358
 msgid "A tab by its number"
 msgstr "按编号选择标签页"
 
-#: kram/tui/details.py:357 kram/tui/details.py:501
+#: kram/tui/details.py:359 kram/tui/details.py:504
 msgid "Tabs"
 msgstr "标签页"
 
-#: kram/tui/details.py:358
+#: kram/tui/details.py:360
 msgid "Tree or list"
 msgstr "树或列表"
 
-#: kram/tui/details.py:359
+#: kram/tui/details.py:361
 msgid "Filter the files"
 msgstr "筛选文件"
 
-#: kram/tui/details.py:360
+#: kram/tui/details.py:362
 msgid "Copy the selected paths"
 msgstr "复制所选路径"
 
-#: kram/tui/details.py:363 kram/tui/details.py:365 kram/tui/sidebar.py:338
-#: kram/tui/sidebar.py:340
+#: kram/tui/details.py:365 kram/tui/details.py:367 kram/tui/sidebar.py:341
+#: kram/tui/sidebar.py:343
 msgid "Make the panel smaller or larger"
 msgstr "缩小或放大面板"
 
-#: kram/tui/details.py:449
+#: kram/tui/details.py:451
 msgctxt "details tab strip"
 msgid "advisories"
 msgstr "公告"
 
-#: kram/tui/details.py:551
+#: kram/tui/details.py:556
 msgid "No desktop to show it in"
 msgstr "没有可以显示它的桌面"
 
-#: kram/tui/details.py:553
+#: kram/tui/details.py:558
 msgid "The file is not on this system: its package is not installed"
 msgstr "此文件不在本系统中：它的软件包未安装"
 
@@ -4048,56 +4072,61 @@ msgstr "此文件不在本系统中：它的软件包未安装"
 msgid "Terminal front end, Textual {version}"
 msgstr "终端前端，Textual {version}"
 
-#: kram/tui/dialogs/about.py:67 kram/tui/dialogs/path.py:79
+#: kram/tui/dialogs/about.py:68 kram/tui/dialogs/path.py:79
 #: kram/tui/dialogs/question.py:59
 msgid "choose"
 msgstr "选择"
 
-#: kram/tui/dialogs/about.py:67 kram/tui/dialogs/about.py:117
-#: kram/tui/dialogs/cache.py:97 kram/tui/dialogs/cache.py:199
-#: kram/tui/dialogs/columns.py:62 kram/tui/dialogs/copr.py:104
-#: kram/tui/dialogs/history.py:92 kram/tui/dialogs/install.py:188
-#: kram/tui/dialogs/keys.py:87 kram/tui/dialogs/mirrors.py:79
-#: kram/tui/dialogs/progress.py:68 kram/tui/dialogs/progress.py:204
-#: kram/tui/dialogs/question.py:60 kram/tui/dialogs/repos.py:114
-#: kram/tui/dialogs/upgrade.py:209 kram/tui/menu.py:198 kram/tui/search.py:186
+#: kram/tui/dialogs/about.py:68 kram/tui/dialogs/about.py:120
+#: kram/tui/dialogs/cache.py:98 kram/tui/dialogs/cache.py:203
+#: kram/tui/dialogs/columns.py:63 kram/tui/dialogs/copr.py:106
+#: kram/tui/dialogs/history.py:93 kram/tui/dialogs/install.py:190
+#: kram/tui/dialogs/keys.py:87 kram/tui/dialogs/mirrors.py:80
+#: kram/tui/dialogs/progress.py:50 kram/tui/dialogs/progress.py:217
+#: kram/tui/dialogs/question.py:60 kram/tui/dialogs/repos.py:115
+#: kram/tui/dialogs/upgrade.py:210 kram/tui/menu.py:201 kram/tui/search.py:188
 #: kram/tui/widgets.py:246 kram/tui/widgets.py:452
 msgid "close"
 msgstr "关闭"
 
-#: kram/tui/dialogs/about.py:67 kram/tui/dialogs/cache.py:194
-#: kram/tui/dialogs/filters.py:202 kram/tui/dialogs/history.py:92
-#: kram/tui/dialogs/question.py:58 kram/tui/dialogs/upgrade.py:208
+#: kram/tui/dialogs/about.py:68 kram/tui/dialogs/cache.py:198
+#: kram/tui/dialogs/filters.py:203 kram/tui/dialogs/history.py:93
+#: kram/tui/dialogs/question.py:58 kram/tui/dialogs/upgrade.py:209
 msgid "next"
 msgstr "下一个"
 
-#: kram/tui/dialogs/about.py:77 kram/tui/dialogs/about.py:122
-#: kram/tui/dialogs/cache.py:106 kram/tui/dialogs/cache.py:184
-#: kram/tui/dialogs/columns.py:69 kram/tui/dialogs/install.py:171
-#: kram/tui/dialogs/progress.py:165 kram/tui/dialogs/question.py:22
-#: kram/tui/dialogs/upgrade.py:150
+#: kram/tui/dialogs/about.py:78 kram/tui/dialogs/about.py:125
+#: kram/tui/dialogs/cache.py:107 kram/tui/dialogs/cache.py:188
+#: kram/tui/dialogs/columns.py:70 kram/tui/dialogs/install.py:173
+#: kram/tui/dialogs/progress.py:155 kram/tui/dialogs/question.py:22
+#: kram/tui/dialogs/upgrade.py:151
 msgid "Close"
 msgstr "关闭"
 
-#: kram/tui/dialogs/about.py:117 kram/tui/dialogs/cache.py:97
-#: kram/tui/dialogs/keys.py:87 kram/tui/dialogs/progress.py:68
+#: kram/tui/dialogs/about.py:120 kram/tui/dialogs/cache.py:98
+#: kram/tui/dialogs/keys.py:87 kram/tui/dialogs/progress.py:50
 msgid "scroll"
 msgstr "滚动"
 
-#: kram/tui/dialogs/apply.py:69
+#: kram/tui/dialogs/apply.py:70
 #, python-brace-format
 msgid "{size} free on {mount}."
 msgstr "{mount} 上可用 {size}。"
 
-#: kram/tui/dialogs/apply.py:287 kram/tui/dialogs/repos.py:113
+#: kram/tui/dialogs/apply.py:288 kram/tui/dialogs/repos.py:114
 msgid "apply"
 msgstr "应用"
 
-#: kram/tui/dialogs/apply.py:287 kram/tui/dialogs/install.py:183
+#: kram/tui/dialogs/apply.py:288 kram/tui/dialogs/install.py:187
+#: kram/tui/dialogs/upgrade.py:209 kram/tui/window.py:327
+msgid "copy"
+msgstr "复制"
+
+#: kram/tui/dialogs/apply.py:288 kram/tui/dialogs/install.py:185
 msgid "tick"
 msgstr "勾选"
 
-#: kram/tui/dialogs/apply.py:288 kram/tui/dialogs/filters.py:202
+#: kram/tui/dialogs/apply.py:289 kram/tui/dialogs/filters.py:203
 #: kram/tui/dialogs/path.py:79 kram/tui/dialogs/question.py:60
 msgid "cancel"
 msgstr "取消"
@@ -4114,15 +4143,15 @@ msgstr "位置"
 msgid "Download again…"
 msgstr "重新下载…"
 
-#: kram/tui/dialogs/cache.py:180
+#: kram/tui/dialogs/cache.py:183
 msgid "Delete unused…"
 msgstr "删除未使用的…"
 
-#: kram/tui/dialogs/cache.py:182
+#: kram/tui/dialogs/cache.py:186
 msgid "Search all folders…"
 msgstr "搜索所有文件夹…"
 
-#: kram/tui/dialogs/cache.py:198
+#: kram/tui/dialogs/cache.py:202
 msgid "compare"
 msgstr "比较"
 
@@ -4130,92 +4159,92 @@ msgstr "比较"
 msgid "Columns…"
 msgstr "列…"
 
-#: kram/tui/dialogs/columns.py:61 kram/tui/menu.py:198
+#: kram/tui/dialogs/columns.py:62 kram/tui/menu.py:201
 msgid "move"
 msgstr "移动"
 
-#: kram/tui/dialogs/columns.py:61
+#: kram/tui/dialogs/columns.py:62
 msgid "show"
 msgstr "显示"
 
-#: kram/tui/dialogs/columns.py:62
+#: kram/tui/dialogs/columns.py:63
 msgid "width"
 msgstr "宽度"
 
-#: kram/tui/dialogs/columns.py:64 kram/tui/dialogs/copr.py:47
+#: kram/tui/dialogs/columns.py:65 kram/tui/dialogs/copr.py:47
 #: kram/tui/dialogs/repos.py:56
 msgctxt "short column header"
 msgid "On"
 msgstr "启用"
 
-#: kram/tui/dialogs/columns.py:65
+#: kram/tui/dialogs/columns.py:66
 msgctxt "column of the list"
 msgid "Column"
 msgstr "列"
 
-#: kram/tui/dialogs/columns.py:66
+#: kram/tui/dialogs/columns.py:67
 msgctxt "column width"
 msgid "Width"
 msgstr "宽度"
 
-#: kram/tui/dialogs/columns.py:94
+#: kram/tui/dialogs/columns.py:95
 msgctxt "column width"
 msgid "auto"
 msgstr "自动"
 
-#: kram/tui/dialogs/copr.py:103
+#: kram/tui/dialogs/copr.py:105
 msgid "enable"
 msgstr "启用"
 
-#: kram/tui/dialogs/copr.py:103 kram/tui/search.py:186
+#: kram/tui/dialogs/copr.py:105 kram/tui/search.py:188
 msgctxt "search key hint"
 msgid "search"
 msgstr "搜索"
 
-#: kram/tui/dialogs/copr.py:106
+#: kram/tui/dialogs/copr.py:108
 msgid "On this system"
 msgstr "此系统上"
 
-#: kram/tui/dialogs/copr.py:177
+#: kram/tui/dialogs/copr.py:181
 msgid "try again"
 msgstr "重试"
 
-#: kram/tui/dialogs/copr.py:223 kram/tui/dialogs/copr.py:226
+#: kram/tui/dialogs/copr.py:227 kram/tui/dialogs/copr.py:230
 #, python-brace-format
 msgid "{project} is already enabled"
 msgstr "{project} 已启用"
 
-#: kram/tui/dialogs/copr.py:237
+#: kram/tui/dialogs/copr.py:241
 msgid "No COPR projects yet. Search for one below."
 msgstr "还没有 COPR 项目。请在下方搜索。"
 
-#: kram/tui/dialogs/filters.py:202
+#: kram/tui/dialogs/filters.py:203
 msgid "save"
 msgstr "保存"
 
-#: kram/tui/dialogs/filters.py:214
+#: kram/tui/dialogs/filters.py:216
 msgid "Conditions"
 msgstr "条件"
 
-#: kram/tui/dialogs/filters.py:224 kram/tui/dialogs/question.py:22
+#: kram/tui/dialogs/filters.py:226 kram/tui/dialogs/question.py:22
 msgid "OK"
 msgstr "确定"
 
-#: kram/tui/dialogs/filters.py:265
+#: kram/tui/dialogs/filters.py:267
 msgid "No filters yet. New makes one."
 msgstr "还没有过滤器。“新建”可创建一个。"
 
-#: kram/tui/dialogs/history.py:92
+#: kram/tui/dialogs/history.py:93
 msgid "show package"
 msgstr "显示软件包"
 
-#: kram/tui/dialogs/install.py:138
+#: kram/tui/dialogs/install.py:140
 msgid "Install package file"
 msgstr "安装软件包文件"
 
 #. TRANSLATORS: the terminal's Install package file dialog: the files `rpm -V` found missing or
 #. changed in the installed copy, which a reinstall puts back
-#: kram/tui/dialogs/install.py:151
+#: kram/tui/dialogs/install.py:153
 msgid "What reinstalling repairs"
 msgstr "重新安装会修复的内容"
 
@@ -4223,23 +4252,23 @@ msgstr "重新安装会修复的内容"
 msgid "Window"
 msgstr "窗口"
 
-#: kram/tui/dialogs/mirrors.py:79
+#: kram/tui/dialogs/mirrors.py:80
 msgid "use"
 msgstr "使用"
 
-#: kram/tui/dialogs/mirrors.py:84
+#: kram/tui/dialogs/mirrors.py:86
 msgid "Fastest mirror for every repository"
 msgstr "为所有软件源使用最快的镜像"
 
-#: kram/tui/dialogs/mirrors.py:89 kram/tui/dialogs/mirrors.py:130
+#: kram/tui/dialogs/mirrors.py:92 kram/tui/dialogs/mirrors.py:136
 msgid "Test speed"
 msgstr "测试速度"
 
-#: kram/tui/dialogs/mirrors.py:91
+#: kram/tui/dialogs/mirrors.py:95
 msgid "Use selected mirror"
 msgstr "使用所选镜像"
 
-#: kram/tui/dialogs/mirrors.py:130
+#: kram/tui/dialogs/mirrors.py:136
 msgid "Stop"
 msgstr "停止"
 
@@ -4279,20 +4308,20 @@ msgstr "“{name}”已存在。要替换吗？"
 msgid "Replace"
 msgstr "替换"
 
-#: kram/tui/dialogs/progress.py:189
+#: kram/tui/dialogs/progress.py:203
 msgid "Your desktop asks for the password in its own window."
 msgstr "您的桌面会在其自己的窗口中询问密码。"
 
-#: kram/tui/dialogs/progress.py:204 kram/tui/dialogs/progress.py:206
-#: kram/tui/dialogs/progress.py:208
+#: kram/tui/dialogs/progress.py:217 kram/tui/dialogs/progress.py:219
+#: kram/tui/dialogs/progress.py:221
 msgid "log"
 msgstr "日志"
 
-#: kram/tui/dialogs/progress.py:206
+#: kram/tui/dialogs/progress.py:219
 msgid "stop"
 msgstr "停止"
 
-#: kram/tui/dialogs/progress.py:208 kram/tui/dialogs/upgrade.py:209
+#: kram/tui/dialogs/progress.py:221 kram/tui/dialogs/upgrade.py:210
 msgid "not while it runs"
 msgstr "运行时不可"
 
@@ -4338,54 +4367,54 @@ msgstr "元数据"
 msgid "{action}: {reason}"
 msgstr "{action}：{reason}"
 
-#: kram/tui/dialogs/repos.py:113
+#: kram/tui/dialogs/repos.py:114
 msgid "debug/source"
 msgstr "debuginfo/源码"
 
-#: kram/tui/dialogs/repos.py:113
+#: kram/tui/dialogs/repos.py:114
 msgid "on/off"
 msgstr "启用/禁用"
 
-#: kram/tui/dialogs/repos.py:125
+#: kram/tui/dialogs/repos.py:130
 msgid "Remove file…"
 msgstr "删除文件…"
 
-#: kram/tui/dialogs/repos.py:179
+#: kram/tui/dialogs/repos.py:185
 #, python-brace-format
 msgid "turn on {repos}"
 msgstr "启用 {repos}"
 
-#: kram/tui/dialogs/repos.py:180
+#: kram/tui/dialogs/repos.py:186
 #, python-brace-format
 msgid "turn off {repos}"
 msgstr "禁用 {repos}"
 
-#: kram/tui/dialogs/repos.py:181
+#: kram/tui/dialogs/repos.py:187
 #, python-brace-format
 msgid "Not applied yet: {changes}"
 msgstr "尚未应用：{changes}"
 
-#: kram/tui/dialogs/repos.py:266
+#: kram/tui/dialogs/repos.py:272
 msgid "The changes to the repositories are not applied yet."
 msgstr "软件源的更改尚未应用。"
 
-#: kram/tui/dialogs/repos.py:268
+#: kram/tui/dialogs/repos.py:274
 msgid "Close without applying"
 msgstr "关闭且不应用"
 
-#: kram/tui/dialogs/upgrade.py:143
+#: kram/tui/dialogs/upgrade.py:144
 msgid "To upgrade, run in a terminal:"
 msgstr "要升级，请在终端中运行："
 
-#: kram/tui/menu.py:59
+#: kram/tui/menu.py:60
 msgid "Colours…"
 msgstr "配色…"
 
-#: kram/tui/menu.py:120
+#: kram/tui/menu.py:122
 msgid "Which columns the package list shows, their order and their widths"
 msgstr "软件包列表显示哪些列、它们的顺序和宽度"
 
-#: kram/tui/menu.py:198
+#: kram/tui/menu.py:201
 msgid "run"
 msgstr "运行"
 
@@ -4421,31 +4450,31 @@ msgctxt "short column header"
 msgid "Download"
 msgstr "下载"
 
-#: kram/tui/package_list.py:338
+#: kram/tui/package_list.py:341
 msgid "Sort"
 msgstr "排序"
 
-#: kram/tui/package_list.py:339
+#: kram/tui/package_list.py:342
 msgid "Reverse the sort"
 msgstr "反转排序"
 
-#: kram/tui/package_list.py:341
+#: kram/tui/package_list.py:344
 msgid "Mark the likely action"
 msgstr "标记最可能的操作"
 
-#: kram/tui/package_list.py:344
+#: kram/tui/package_list.py:347
 msgid "Mark for installation or upgrade"
 msgstr "标记为安装或升级"
 
-#: kram/tui/package_list.py:348
+#: kram/tui/package_list.py:351
 msgid "Lock or unlock the version"
 msgstr "锁定或解锁版本"
 
-#: kram/tui/package_list.py:351
+#: kram/tui/package_list.py:354
 msgid "Context menu"
 msgstr "上下文菜单"
 
-#: kram/tui/package_list.py:353
+#: kram/tui/package_list.py:356
 msgid "Clear the selection"
 msgstr "清除选择"
 
@@ -4458,16 +4487,16 @@ msgid ""
 "Kram needs administrator rights. Kram comes back when you have answered."
 msgstr "Kram 需要管理员权限。您回答后 Kram 会回来。"
 
-#: kram/tui/root.py:262 kram/tui/root.py:264
+#: kram/tui/root.py:263 kram/tui/root.py:265
 msgid "Administrator rights"
 msgstr "管理员权限"
 
-#: kram/tui/root.py:265
+#: kram/tui/root.py:266
 #, python-brace-format
 msgid "“{what}” needs administrator rights."
 msgstr "“{what}”需要管理员权限。"
 
-#: kram/tui/root.py:266
+#: kram/tui/root.py:267
 msgid ""
 "There is no password window here (no desktop, or no polkit agent in it), so "
 "Kram steps aside for a moment: polkit asks for your password in this "
@@ -4477,19 +4506,19 @@ msgstr ""
 "这里没有密码窗口（没有桌面，或其中没有 polkit 代理），所以 Kram 会暂时让开："
 "polkit 在此终端中询问您的密码，您回答后 Kram 会回来。整个会话只询问一次。"
 
-#: kram/tui/root.py:269
+#: kram/tui/root.py:270
 msgid "Continue"
 msgstr "继续"
 
-#: kram/tui/root.py:270
+#: kram/tui/root.py:271
 msgid "Started as root (sudo kram-tui), Kram asks no password at all."
 msgstr "以 root 身份启动（sudo kram-tui）时，Kram 完全不询问密码。"
 
-#: kram/tui/root.py:304
+#: kram/tui/root.py:305
 msgid "Not authorized"
 msgstr "未授权"
 
-#: kram/tui/root.py:305
+#: kram/tui/root.py:306
 msgid "The password was not accepted, or this user may not change the system."
 msgstr "密码未被接受，或此用户无权更改系统。"
 
@@ -4513,23 +4542,23 @@ msgstr "能力：libvulkan.so.1、python3dist(requests)"
 msgid "A file: /usr/bin/7z or just 7z"
 msgstr "文件：/usr/bin/7z 或仅 7z"
 
-#: kram/tui/search.py:183
+#: kram/tui/search.py:185
 msgctxt "search key hint"
 msgid "what"
 msgstr "对象"
 
-#: kram/tui/search.py:185
+#: kram/tui/search.py:187
 msgctxt "search key hint"
 msgid "earlier"
 msgstr "历史"
 
-#: kram/tui/search.py:213
+#: kram/tui/search.py:216
 #, python-brace-format
 msgid "Filtering as you type: {n} package"
 msgid_plural "Filtering as you type: {n} packages"
 msgstr[0] "输入时筛选：{n} 个软件包"
 
-#: kram/tui/search.py:216
+#: kram/tui/search.py:219
 msgid "dnf looks this up when you press Enter"
 msgstr "按 Enter 后由 dnf 查找"
 
@@ -4549,38 +4578,38 @@ msgstr "折叠或展开"
 msgid "Filter the list by the entry"
 msgstr "按条目筛选列表"
 
-#: kram/tui/sidebar.py:330 kram/tui/sidebar.py:331
+#: kram/tui/sidebar.py:333 kram/tui/sidebar.py:334
 msgid "Previous or next view"
 msgstr "上一个或下一个视图"
 
-#: kram/tui/sidebar.py:332 kram/tui/sidebar.py:410
+#: kram/tui/sidebar.py:335 kram/tui/sidebar.py:413
 msgid "Views"
 msgstr "视图"
 
-#: kram/tui/sidebar.py:383
+#: kram/tui/sidebar.py:386
 msgctxt "sidebar key hint"
 msgid "next"
 msgstr "下一个"
 
-#: kram/tui/sidebar.py:383
+#: kram/tui/sidebar.py:386
 msgctxt "sidebar key hint"
 msgid "prev"
 msgstr "上一个"
 
-#: kram/tui/sidebar.py:384
+#: kram/tui/sidebar.py:387
 msgctxt "sidebar key hint"
 msgid "all"
 msgstr "全部"
 
-#: kram/tui/ui_port.py:78
+#: kram/tui/ui_port.py:80
 msgid "No desktop to open it in: the address is copied"
 msgstr "没有可以打开它的桌面：已复制地址"
 
-#: kram/tui/ui_port.py:85
+#: kram/tui/ui_port.py:88
 msgid "No desktop to show it in: the path is copied"
 msgstr "没有可以显示它的桌面：已复制路径"
 
-#: kram/tui/ui_port.py:89
+#: kram/tui/ui_port.py:92
 msgid "Copied"
 msgstr "已复制"
 
@@ -4588,60 +4617,68 @@ msgstr "已复制"
 msgid "pick"
 msgstr "选择"
 
-#: kram/tui/window.py:250
+#: kram/tui/window.py:257
 msgid "Another package manager is running: waiting"
 msgstr "另一个软件包管理器正在运行：等待中"
 
 #. TRANSLATORS: on the top line of the terminal front end; the key that opens its dialog follows
-#: kram/tui/window.py:283
+#: kram/tui/window.py:291
 #, python-brace-format
 msgid "Fedora {version} is out"
 msgstr "Fedora {version} 已发布"
 
-#: kram/tui/window.py:298
+#: kram/tui/window.py:306
 #, python-brace-format
 msgid "“{text}” in {filter}"
 msgstr "{filter}中的“{text}”"
 
-#: kram/tui/window.py:303
+#: kram/tui/window.py:311
 #, python-brace-format
 msgid "{n} change marked"
 msgid_plural "{n} changes marked"
 msgstr[0] "已标记 {n} 项更改"
 
-#: kram/tui/window.py:438
+#: kram/tui/window.py:327
+msgid "sort"
+msgstr "排序"
+
+#: kram/tui/window.py:329
+msgid "clear search"
+msgstr "清除搜索"
+
+#: kram/tui/window.py:481
 msgid "Open package file"
 msgstr "打开软件包文件"
 
-#: kram/tui/window.py:547
+#: kram/tui/window.py:592
 msgid "Nothing is marked"
 msgstr "没有标记任何内容"
 
-#: kram/tui/window.py:549
+#: kram/tui/window.py:594
 msgid "No package has an upgrade"
 msgstr "没有软件包可升级"
 
-#: kram/tui/window.py:551
+#: kram/tui/window.py:596
 msgid "No upgrade of this kind"
 msgstr "没有此类升级"
 
-#: kram/tui/window.py:553
+#: kram/tui/window.py:598
 msgid "No unneeded dependencies"
 msgstr "没有不需要的依赖"
 
-#: kram/tui/window.py:555
+#: kram/tui/window.py:600
 msgid "Only for one package at a time"
 msgstr "一次只能用于一个软件包"
 
-#: kram/tui/window.py:556 kram/tui/window.py:559
+#: kram/tui/window.py:601 kram/tui/window.py:604
 msgid "Not for this package"
 msgstr "不适用于此软件包"
 
-#: kram/tui/window.py:558
+#: kram/tui/window.py:603
 msgid "Not marked"
 msgstr "未标记"
 
-#: kram/tui/window.py:634
+#: kram/tui/window.py:688
 msgid "Sort by"
 msgstr "排序依据"
 

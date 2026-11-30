@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
     QMenu,
     QSplitter,
     QToolButton,
+    QVBoxLayout,
     QWidget,
 )
 from shiboken6 import isValid
@@ -47,6 +48,7 @@ from .qt_loop import QtScheduler, post
 from .qt_ui import QtUi
 from .release_watch import ReleaseWatcher
 from .repos_dialog import ReposDialog
+from .search_banner import SearchResultsBanner
 from .search_bar import SearchBar
 from .sidebar import Sidebar
 from .status_bar import MainStatusBar
@@ -190,8 +192,15 @@ class MainWindow(QMainWindow):
         self.table.emptyLinkActivated.connect(b.empty_link)
         self.details.linkActivated.connect(b.follow_link)
 
+        self.banner = SearchResultsBanner(b.clear_search)
+        list_box = QWidget()
+        column = QVBoxLayout(list_box)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(0)
+        column.addWidget(self.banner)
+        column.addWidget(self.table)
         self.vsplit = QSplitter(Qt.Orientation.Vertical)
-        self.vsplit.addWidget(self.table)
+        self.vsplit.addWidget(list_box)
         self.vsplit.addWidget(self.details)
         self.vsplit.setSizes([540, 260])
         self.vsplit.setCollapsible(1, False)  # the details can shrink to their tab bar, not vanish
@@ -331,6 +340,9 @@ class MainWindow(QMainWindow):
 
     def show_error(self, error: BaseException) -> None:
         self.status.show_error(error)
+
+    def show_search_banner(self, banner) -> None:
+        self.banner.show_banner(banner)
 
     def apply_actions(self, state: ActionState, catalog: bool, busy: bool) -> None:
         self.acts.apply_state(state, {"upgrade": self.releases.act_upgrade})

@@ -167,13 +167,19 @@ class MainWindow(Adw.ApplicationWindow):
         self.empty.set_valign(Gtk.Align.CENTER)
         self.empty.on_link = lambda kind, target: b.empty_link(target) if kind == "action" else None
         self.empty.set_visible(False)
-        overlay = Gtk.Overlay(child=self.list)
+        overlay = Gtk.Overlay(child=self.list, vexpand=True)
         overlay.add_overlay(self.empty)
+        # feature: SEARCH_RESULTS_BANNER
+        self.banner = Adw.Banner(button_label=_("Clear Search"), use_markup=False, revealed=False)
+        self.banner.connect("button-clicked", lambda _b: b.clear_search())
+        list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        list_box.append(self.banner)
+        list_box.append(overlay)
 
         self.details.on_link = b.follow_link
         self.details.on_web = self.ui.open_web_link
         self.details.set_size_request(-1, 120)  # the details can shrink to their tabs, not vanish
-        self.vpaned = Gtk.Paned(orientation=Gtk.Orientation.VERTICAL, start_child=overlay, end_child=self.details,
+        self.vpaned = Gtk.Paned(orientation=Gtk.Orientation.VERTICAL, start_child=list_box, end_child=self.details,
                                 shrink_end_child=False, resize_end_child=False, position=520)
         self.sidebar = Sidebar(b.sidebar)
         self.sidebar.on_context_menu = self._sidebar_menu
@@ -386,6 +392,11 @@ class MainWindow(Adw.ApplicationWindow):
 
     def show_error(self, error: BaseException) -> None:
         self.status.show_error(error)
+
+    def show_search_banner(self, banner) -> None:
+        if banner is not None:
+            self.banner.set_title(banner.text)
+        self.banner.set_revealed(banner is not None)
 
     def apply_actions(self, state: ActionState, catalog: bool, busy: bool) -> None:
         self.acts.apply_state(state, {"upgrade": self.upgrade_action})

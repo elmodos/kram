@@ -1192,3 +1192,31 @@ def test_the_wait_dialog_cannot_be_closed_and_offers_quit_only_for_the_lock(monk
     assert win.get_visible_dialog() is None
     win.close()
     spin(seconds=0.3)
+
+
+@pytest.mark.feature(Feature.SEARCH_RESULTS_BANNER, front="gtk")
+def test_a_banner_over_the_list_says_a_search_filters_it_and_clears_it(monkeypatch):
+    import kram.gtk.window as window_module
+    from kram.app.browser import Browser
+    snap = CatalogSnapshot(rows(30), 10, 0, 0.1, descriptions=[""] * 30)
+    catalog = SimpleNamespace(load=lambda *a, **k: snap, blocked_upgrades=lambda: {},
+                              details=lambda key: (_ for _ in ()).throw(LookupError(key)))
+    monkeypatch.setattr(window_module, "Browser",
+                        lambda view, ui, scheduler, details, post, **kw: Browser(view, ui, scheduler, details, post,
+                                                                                 catalog=catalog, **kw))
+    from kram.gtk.app import KramApplication
+    app = KramApplication()
+    app.register(None)
+    from kram.gtk.window import MainWindow
+    win = MainWindow(app)
+    win.present()
+    spin(lambda: win.browser.snapshot is not None, 5)
+    assert not win.banner.get_revealed()
+    win.browser.search.set_query("pkg001", 0)
+    win.browser.apply_filter()
+    assert win.banner.get_revealed()
+    assert win.banner.get_title() == "Search results: “pkg001” in All — 10 packages"
+    win.banner.emit("button-clicked")
+    assert not win.banner.get_revealed() and win.browser.search.text() == "" and len(win.browser.packages) == 30
+    win.close()
+    spin(seconds=0.3)

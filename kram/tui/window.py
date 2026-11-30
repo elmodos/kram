@@ -98,7 +98,7 @@ from .palette import role
 from .root import RootAccess, TuiHelperClient, is_root
 from .search import open_search
 from .sidebar import Sidebar
-from .widgets import ChoiceList
+from .widgets import ChoiceList, hint
 
 FRONT_PACKAGE = "kram-tui"
 INSTALL_DIR_KEY = "install/dir"  # the folder of the last package file opened, shared with the GUIs
@@ -150,6 +150,7 @@ class MainWindow:
     def __init__(self, app):
         self.app = app
         self.ui = app.ui
+        self._banner = None  # the search filtering the list, as the Packages title shows it
         self.details = Details(self, app.glyphs, id="details", classes="panel")
         self.scheduler = loop.TuiScheduler()
         self.root = RootAccess(app, self.ui)
@@ -312,6 +313,21 @@ class MainWindow:
 
     def show_error(self, error: BaseException) -> None:
         self.top.set_status(error_text(error))
+
+    # feature: SEARCH_RESULTS_BANNER
+    def show_search_banner(self, banner) -> None:
+        """While a search filters the list the Packages panel says so in its title, and Esc clears the search."""
+        self._banner = banner
+        panel = self.app.window.query_one("#packages")
+        panel.border_title = Text(banner.text) if banner is not None else _("Packages")
+        panel.set_class(banner is not None, "searching")
+        self.show_packages_hint()
+
+    def show_packages_hint(self) -> None:
+        pairs = [("s", _("sort")), ("y", _("copy"))]
+        if self._banner is not None:
+            pairs.append(("esc", _("clear search")))
+        self.app.window.query_one("#packages").border_subtitle = hint(*pairs)
 
     def apply_actions(self, state: ActionState, catalog: bool, busy: bool) -> None:
         self.actions = state  # the menus (§7.7) and the keys (§6.5) read it when used
@@ -740,5 +756,8 @@ class MainWindow:
         """Esc in the list: quits while the catalog waits for the lock (§7.1); False: not taken."""
         if self.waiting_for_lock and self.browser.snapshot is None:
             self.app.request_quit()
+            return True
+        if self.browser.search.filtering:  # feature: SEARCH_RESULTS_BANNER
+            self.browser.clear_search()
             return True
         return False
