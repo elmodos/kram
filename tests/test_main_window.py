@@ -143,6 +143,7 @@ def test_a_failed_check_keeps_the_last_result(fedora):
         assert settings.get("distro/target", 0) == 45
 
 
+@pytest.mark.feature(Feature.SETTINGS_WATCH_RELEASES, front="qt")
 def test_button_goes_when_the_system_gets_there_or_watching_stops(fedora):
     fedora.releases._on_reply(BODHI)
     fedora.show()
@@ -156,6 +157,7 @@ def test_button_goes_when_the_system_gets_there_or_watching_stops(fedora):
     assert not fedora.releases.act_upgrade.isVisible()
 
 
+@pytest.mark.feature(Feature.RELEASE_WATCH, front="qt")
 def test_only_reload_asks_and_only_when_watching(fedora, monkeypatch):
     asked = []
     monkeypatch.setattr(net, "fetch_json", lambda url, **kw: asked.append(urlsplit(url).hostname))
@@ -193,6 +195,7 @@ def test_a_failure_stops_the_busy_bar(app):
     assert dlg.download_bar.maximum() == 1
 
 
+@pytest.mark.feature(Feature.DIALOG_PROGRESS_LOG, front="qt")
 def test_helper_messages_of_kram_are_translated_and_dnf_text_is_kept(app, monkeypatch):
     from kram.app import progress
 
@@ -805,6 +808,7 @@ def test_a_late_result_for_a_closed_apply_dialog_is_dropped(app):
     failed(RuntimeError("late"))
 
 
+@pytest.mark.feature(Feature.SIDEBAR_COUNTS, front="qt")
 def test_marking_recounts_only_the_marked_entry(window, monkeypatch):
     from kram.app import sidebar as sidebar_module
     from kram.core.model import CatalogSnapshot, Origin, PkgRow, Status

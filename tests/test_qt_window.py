@@ -1,0 +1,669 @@
+"""The Qt main window over a made-up catalog: what its toolbar, menus, list, details, search and files do. Each test
+runs the window's own code (kram.qt); what the shared layer decides is tested without a toolkit elsewhere."""
+import os
+import time
+from types import SimpleNamespace
+
+import pytest
+
+from kram.app.parity import Feature  # noqa: E402  (the feature marks of the parity tests)
+
+pytest.importorskip("libdnf5")
+pytest.importorskip("PySide6.QtWidgets")
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+from PySide6.QtCore import QMimeData, QPoint, QPointF, Qt, QUrl  # noqa: E402
+from PySide6.QtGui import QDropEvent  # noqa: E402
+from PySide6.QtWidgets import QApplication, QDialog, QFileDialog, QToolButton  # noqa: E402
+from qt_kit import answer_questions, catch_menus, entries  # noqa: E402
+
+from kram import instance  # noqa: E402
+from kram.app import preferences  # noqa: E402
+from kram.app.icons import MARK_BACKGROUND  # noqa: E402
+from kram.core.filters import UPGRADES_SECURITY  # noqa: E402
+from kram.core.marks import Action  # noqa: E402
+from kram.core.model import (  # noqa: E402
+    Advisory,
+    CatalogSnapshot,
+    ChangelogEntry,
+    Origin,
+    PkgDetails,
+    PkgRow,
+    Status,
+    TransactionPreview,
+    VersionInfo,
+)
+from kram.core.search import Mode  # noqa: E402
+from kram.qt import main_window  # noqa: E402
+from kram.qt.package_model import COL_NAME, COL_SIZE  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def app():
+    return QApplication.instance() or QApplication([])
+
+
+def inline_submit(fn, done, failed=None):
+    """The dnf thread, run at once."""
+    try:
+        result = fn()
+    except Exception as error:  # noqa: BLE001
+        if failed is not None:
+            failed(error)
+        return
+    done(result)
+
+
+@pytest.fixture
+def window(app, monkeypatch):
+    monkeypatch.setattr(main_window.MainWindow, "reload", lambda self: None)
+    win = main_window.MainWindow()
+    monkeypatch.setattr(win.dnf, "submit", inline_submit)
+    monkeypatch.setattr(win.catalog, "blocked_upgrades", lambda: {})
+    yield win
+    win.dnf.shutdown()
+
+
+def row(name, status=Status.NOT_INSTALLED, size=1, advisories=()):
+    installed = status is not Status.NOT_INSTALLED
+    return PkgRow(name, "x86_64", f"{name} summary", "1.0-1" if installed else "",
+                  "2.0-1" if status is Status.UPGRADABLE else "1.0-1", "fedora", size, Origin.FEDORA, status,
+                  advisories=advisories)
+
+
+ROWS = [row("bash", Status.INSTALLED, 30), row("fish", size=20), row("vim", Status.UPGRADABLE, 10),
+        row("zsh", size=40)]
+
+
+def load(window, rows=ROWS) -> list[PkgRow]:
+    window.browser._on_loaded(CatalogSnapshot(rows, sum(r.status is not Status.NOT_INSTALLED for r in rows),
+                                              sum(r.status is Status.UPGRADABLE for r in rows), 0.0,
+                                              descriptions=[""] * len(rows)))
+    return rows
+
+
+def shown_names(window) -> list[str]:
+    return [window.model.row_at(window.model.index(i, COL_NAME)).name for i in range(window.model.rowCount())]
+
+
+def select(window, *names: str) -> None:
+    from PySide6.QtCore import QItemSelectionModel
+    model, sel = window.model, window.table.selectionModel()
+    sel.clearSelection()
+    for name in names:
+        i = shown_names(window).index(name)
+        sel.select(model.index(i, COL_NAME), QItemSelectionModel.SelectionFlag.Select
+                   | QItemSelectionModel.SelectionFlag.Rows)
+    sel.setCurrentIndex(model.index(shown_names(window).index(names[-1]), COL_NAME),
+                        QItemSelectionModel.SelectionFlag.NoUpdate)
+    window.browser.update_actions()
+
+
+def marks(window) -> dict[str, Action]:
+    return {key[0]: window.model.marks.get(key).action for key in window.model.marks.keys()}
+
+
+# ---------------------------------------------------------------- marking
+
+@pytest.mark.feature(Feature.MARK_INSTALL_REMOVE, front="qt")
+@pytest.mark.feature(Feature.LIST_MULTI_SELECT, front="qt")
+@pytest.mark.feature(Feature.MARK_UNMARK_ONE, front="qt")
+@pytest.mark.feature(Feature.MARK_UNMARK_ALL, front="qt")
+def test_the_package_actions_mark_every_selected_row_and_unmark_them(window):
+    load(window)
+    select(window, "fish", "zsh")  # Ctrl+click: several rows
+    assert len(window.selected_rows()) == 2
+    window.acts.mark[Action.INSTALL].trigger()
+    assert marks(window) == {"fish": Action.INSTALL, "zsh": Action.INSTALL}
+    select(window, "bash")
+    window.acts.mark[Action.REMOVE].trigger()
+    assert marks(window)["bash"] is Action.REMOVE
+    select(window, "fish")
+    window.acts.unmark.trigger()
+    assert marks(window) == {"zsh": Action.INSTALL, "bash": Action.REMOVE}
+    window.acts.unmark_all.trigger()
+    assert marks(window) == {}
+
+
+@pytest.mark.feature(Feature.LIST_ROW_TINT, front="qt")
+def test_a_marked_row_is_tinted_in_the_colour_of_its_mark(window):
+    load(window)
+    select(window, "fish")
+    window.acts.mark[Action.INSTALL].trigger()
+    select(window, "bash")
+    window.acts.mark[Action.REMOVE].trigger()
+
+    def tint(name):
+        colour = window.model.index(shown_names(window).index(name), COL_SIZE).data(Qt.ItemDataRole.BackgroundRole)
+        return colour.getRgb()[:3] if colour is not None else None
+    assert tint("fish") == tuple(MARK_BACKGROUND[Action.INSTALL][:3])
+    assert tint("bash") == tuple(MARK_BACKGROUND[Action.REMOVE][:3])
+    assert tint("zsh") is None
+
+
+@pytest.mark.feature(Feature.LIST_DOUBLE_CLICK_MARK, front="qt")
+def test_a_double_click_marks_the_likely_action_and_another_unmarks(window):
+    load(window)
+    fish = window.model.index(shown_names(window).index("fish"), COL_NAME)
+    window.table.doubleClicked.emit(fish)
+    assert marks(window) == {"fish": Action.INSTALL}
+    window.table.doubleClicked.emit(fish)
+    assert marks(window) == {}
+    vim = window.model.index(shown_names(window).index("vim"), COL_NAME)
+    window.table.doubleClicked.emit(vim)
+    assert marks(window) == {"vim": Action.UPGRADE}
+
+
+@pytest.mark.feature(Feature.MARK_UPGRADE_BY_ADVISORY, front="qt")
+@pytest.mark.feature(Feature.MARK_UPGRADE_SPLIT_BUTTON, front="qt")
+def test_the_split_button_s_menu_marks_the_upgrades_of_one_kind(window):
+    security = Advisory("FEDORA-1", "security", "important", "Fix", 0)
+    load(window, [row("kernel", Status.UPGRADABLE, advisories=(security,)), row("mesa", Status.UPGRADABLE)])
+    button = window.toolbar.widgetForAction(window.acts.mark_upgrades)
+    assert isinstance(button, QToolButton)
+    assert button.popupMode() is QToolButton.ToolButtonPopupMode.MenuButtonPopup
+    assert button.menu() is window.acts.mark_upgrades_menu and button.menu().isEnabled()
+    labels = [a.text().replace("&", "") for a in button.menu().actions() if not a.isSeparator()]
+    assert labels[0] == "Mark All Upgrades" and "Mark All Security Upgrades" in labels
+    window.acts.mark_upgrades_of_kind[UPGRADES_SECURITY].trigger()
+    assert marks(window) == {"kernel": Action.UPGRADE}
+    button.click()  # the button itself: every upgrade
+    assert marks(window) == {"kernel": Action.UPGRADE, "mesa": Action.UPGRADE}
+
+
+@pytest.mark.feature(Feature.WINDOW_HEADER_BUTTONS, front="qt")
+def test_the_toolbar_has_reload_mark_upgrades_apply_repositories_and_copr(window):
+    texts = [a.text().replace("&", "").rstrip("…") for a in window.toolbar.actions() if not a.isSeparator() and a.text()]
+    assert texts[:5] == ["Reload", "Mark All Upgrades", "Apply", "Repositories", "COPR"]
+    load(window)
+    assert window.acts.reload.isEnabled() and window.acts.mark_upgrades.isEnabled()
+    assert not window.acts.apply.isEnabled()
+    select(window, "fish")
+    window.acts.mark[Action.INSTALL].trigger()
+    assert window.acts.apply.isEnabled()
+
+
+@pytest.mark.feature(Feature.SETTINGS_TOOLBAR_STYLE, front="qt")
+def test_the_toolbar_style_is_chosen_and_saved(window):
+    chosen = next(a for a in window.acts.toolbar_styles.actions() if a.data() == "icons")
+    chosen.trigger()
+    assert window.toolbar.toolButtonStyle() is Qt.ToolButtonStyle.ToolButtonIconOnly
+    assert preferences.value(preferences.TOOLBAR_STYLE) == "icons" and window.toolbar.style_id() == "icons"
+    menu = window.createPopupMenu()  # the toolbar's right-click menu: the same choices
+    assert [a.data() for a in menu.actions()] == [a.data() for a in window.acts.toolbar_styles.actions()]
+
+
+# ---------------------------------------------------------------- menus
+
+@pytest.mark.feature(Feature.LIST_CONTEXT_MENU, front="qt")
+@pytest.mark.feature(Feature.MENU_PACKAGE, front="qt")
+def test_a_right_click_on_a_row_opens_the_package_menu(window, monkeypatch):
+    menus = catch_menus(monkeypatch, main_window)
+    load(window)
+    window.show()
+    QApplication.processEvents()
+    select(window, "fish")
+    rect = window.table.visualRect(window.model.index(shown_names(window).index("fish"), COL_NAME))
+    window._context_menu(rect.center())
+    [menu] = menus
+    found = entries(menu)
+    assert {"Mark for Installation", "Unmark", "Copy Name"} <= set(found)
+    assert found["Mark for Installation"].isEnabled() and not found["Mark for Removal"].isEnabled()
+    found["Mark for Installation"].trigger()
+    assert marks(window) == {"fish": Action.INSTALL}
+    window._context_menu(QPoint(5, window.table.viewport().height() - 2))  # under the last row: no menu
+    assert len(menus) == 1
+    window.hide()
+
+
+@pytest.mark.feature(Feature.MENU_SIDEBAR, front="qt")
+@pytest.mark.feature(Feature.SIDEBAR_CUSTOM_FILTER_MENU, front="qt")
+def test_the_sidebar_menu_has_the_entry_s_actions(window, monkeypatch):
+    from kram.core.custom_filters import Condition, CustomFilter, Field, Op
+    menus = catch_menus(monkeypatch, main_window)
+    load(window, [row("bash", Status.UNNEEDED), *ROWS[1:]])
+    window.browser.sidebar.custom = [CustomFilter("Shells", [Condition(Field.NAME, Op.CONTAINS, "sh")])]
+    window.sidebar.set_view("custom")
+    entry = next(e for e in window.browser.sidebar.entries if e.id == "custom:Shells")
+    window.sidebar.contextMenuRequested.emit(QPoint(0, 0), entry)
+    custom = entries(menus[-1])
+    # only what makes sense for a custom filter
+    assert list(custom) == ["Edit Filter…", "Delete Filter", "New Filter from Current View…", "Custom Filters…"]
+    window.sidebar.set_view("status")
+    unneeded = next(e for e in window.browser.sidebar.entries if e.id == "status:unneeded")
+    window.sidebar.contextMenuRequested.emit(QPoint(0, 0), unneeded)
+    assert any(t.startswith("Mark Unneeded") for t in entries(menus[-1]))
+
+
+@pytest.mark.feature(Feature.MENU_DOWNGRADE_SUBMENU, front="qt")
+def test_the_downgrade_submenu_is_filled_with_the_older_versions_when_it_opens(window):
+    load(window)
+    select(window, "bash")
+    bash = ROWS[0]
+    window.details_loader._row = bash
+    window.details_loader._details = details(bash, versions=[VersionInfo("1.0-1", "fedora", installed=True),
+                                                              VersionInfo("0.9-1", "fedora"),
+                                                              VersionInfo("0.8-1", "updates-archive")])
+    window.acts.downgrade_menu.aboutToShow.emit()
+    found = entries(window.acts.downgrade_menu)
+    assert [t.split()[0] for t in found] == ["0.9-1", "0.8-1"]
+    next(iter(found.values())).trigger()
+    assert marks(window) == {"bash": Action.DOWNGRADE}
+    assert window.model.marks.get(bash.key).evr == "0.9-1"
+
+
+@pytest.mark.feature(Feature.MENU_ICONS, front="qt")
+def test_every_menu_entry_has_its_icon(app, tmp_path):
+    """The actions take their icons from the icon theme (a made-up one here: the test image has none) or paint
+    them (kram.qt.icons)."""
+    from PySide6.QtGui import QIcon, QImage
+    from PySide6.QtWidgets import QWidget
+
+    from kram.app.actions import action_defs, downgrade_submenu
+    from kram.qt.actions import WindowActions, qicon
+    defs = action_defs()
+    named = {d.icon for d in defs if isinstance(d.icon, str)} | {downgrade_submenu().icon}
+    folder = tmp_path / "test-theme" / "16x16" / "actions"
+    folder.mkdir(parents=True)
+    (tmp_path / "test-theme" / "index.theme").write_text(
+        "[Icon Theme]\nName=test\nDirectories=16x16/actions\n\n[16x16/actions]\nSize=16\nType=Fixed\n")
+    image = QImage(16, 16, QImage.Format.Format_ARGB32)
+    image.fill(0xff336699)
+    for name in named:
+        image.save(str(folder / f"{name}.png"))
+    paths, theme = QIcon.themeSearchPaths(), QIcon.themeName()
+    QIcon.setThemeSearchPaths([str(tmp_path)])
+    QIcon.setThemeName("test-theme")
+    try:
+        acts = WindowActions(QWidget())
+        missing = [d.id for d in defs if d.icon is not None and acts.by_id[d.id].icon().isNull()]
+        assert missing == []
+        assert not acts.downgrade_menu.icon().isNull()
+    finally:
+        QIcon.setThemeSearchPaths(paths)
+        QIcon.setThemeName(theme)
+    painted = qicon(("status", Status.INSTALLED))  # a painted icon of kram.app.icons, drawn by kram.qt.icons
+    assert not painted.isNull() and not painted.pixmap(16, 16).isNull()
+
+
+# ---------------------------------------------------------------- version locks and markings
+
+@pytest.mark.feature(Feature.LIST_VERSION_LOCK, front="qt")
+def test_lock_and_unlock_run_dnf_versionlock_from_the_package_menu(window, monkeypatch):
+    requests = []
+    monkeypatch.setattr(window, "run_helper", lambda request, title, done: requests.append(request) or done(None))
+    load(window)
+    select(window, "bash")
+    assert window.acts.lock.isEnabled() and not window.acts.unlock.isEnabled()
+    window.acts.lock.trigger()
+    assert requests and requests[-1]["op"] == "versionlock" and requests[-1]["names"] == ["bash"]
+
+
+@pytest.mark.feature(Feature.MARKINGS_FILE, front="qt")
+def test_markings_are_saved_to_a_file_and_read_back(window, monkeypatch, tmp_path):
+    path = str(tmp_path / "marks.txt")
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *a, **k: (path, ""))
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *a, **k: (path, ""))
+    load(window)
+    select(window, "fish", "zsh")
+    window.acts.mark[Action.INSTALL].trigger()
+    window.acts.save_marks.trigger()
+    assert "fish" in open(path).read() and "2 markings saved" in window.statusBar().currentMessage()
+    window.acts.unmark_all.trigger()
+    answer_questions(monkeypatch, *["Yes"] * 3)  # whatever it asks before reading: go on
+    window.acts.read_marks.trigger()
+    assert marks(window) == {"fish": Action.INSTALL, "zsh": Action.INSTALL}
+
+
+# ---------------------------------------------------------------- the window
+
+@pytest.mark.feature(Feature.WINDOW_CLOSE_PENDING, front="qt")
+def test_closing_with_marks_asks_first(window, monkeypatch):
+    asked = answer_questions(monkeypatch, "No", "Yes")
+    monkeypatch.setattr(window.browser, "shutdown", lambda: None)
+    load(window)
+    window.show()
+    select(window, "fish")
+    window.acts.mark[Action.INSTALL].trigger()
+    assert not window.close() and window.isVisible()
+    assert "1" in asked[0][0]
+    assert window.close() and not window.isVisible()
+    assert len(asked) == 2
+
+
+@pytest.mark.feature(Feature.WINDOW_PANES_SAVED, front="qt")
+@pytest.mark.feature(Feature.DETAILS_REMEMBER_TAB, front="qt")
+def test_the_panes_columns_and_tab_are_saved_and_restored(app, monkeypatch):
+    monkeypatch.setattr(main_window.MainWindow, "reload", lambda self: None)
+    first = main_window.MainWindow()
+    first.resize(1300, 900)
+    first.show()
+    QApplication.processEvents()
+    first.hsplit.setSizes([200, 1100])
+    first.table.setColumnWidth(COL_SIZE, 123)
+    first.details.setCurrentWidget(first.details.changelog)  # the user's choice
+    first._save_settings()
+    first.hide()
+    first.dnf.shutdown()
+    second = main_window.MainWindow()
+    second.resize(1300, 900)
+    second.show()
+    QApplication.processEvents()
+    try:
+        assert second.hsplit.sizes()[0] == first.hsplit.sizes()[0]
+        assert second.table.columnWidth(COL_SIZE) == 123
+        assert second.details.current_name() == "changelog"
+        assert second.details.currentWidget() is second.details.changelog
+    finally:
+        second.hide()
+        second.dnf.shutdown()
+
+
+@pytest.mark.feature(Feature.WINDOW_STATUS_BAR, front="qt")
+def test_the_status_bar_says_what_is_listed_and_marked(window):
+    load(window)
+    text = window.status.text()
+    assert "4" in text  # the packages listed
+    select(window, "fish", "zsh")
+    window.acts.mark[Action.INSTALL].trigger()
+    assert window.status.text() != text and "2" in window.status.text()
+    assert window.status._age.text().strip()  # the age of the metadata, on the right
+
+
+@pytest.mark.feature(Feature.LIST_SORT, front="qt")
+def test_a_header_click_sorts_and_another_reverses(window):
+    load(window)
+    header = window.table.horizontalHeader()
+    header.setSortIndicator(COL_SIZE, Qt.SortOrder.AscendingOrder)
+    assert shown_names(window) == ["vim", "fish", "bash", "zsh"]
+    header.setSortIndicator(COL_SIZE, Qt.SortOrder.DescendingOrder)
+    assert shown_names(window) == ["zsh", "bash", "fish", "vim"]
+    header.setSortIndicator(COL_NAME, Qt.SortOrder.AscendingOrder)
+    assert shown_names(window) == ["bash", "fish", "vim", "zsh"]
+    assert window.browser.user_sort == (COL_NAME, False)
+
+
+@pytest.mark.feature(Feature.INSTANCE_TRAY, front="qt")
+def test_the_tray_s_request_opens_the_window_on_the_upgradable_filter(window):
+    load(window)
+    window.activate_from_outside(instance.UPGRADABLE)
+    assert window.browser.sidebar.current_entry_id == "status:upgradable"
+    assert window.isVisible() and shown_names(window) == ["vim"]
+    window.hide()
+
+
+@pytest.mark.feature(Feature.DIALOG_APPLY_CANNOT_APPLY, front="qt")
+def test_changes_that_cannot_be_applied_offer_what_is_possible_and_the_locked_packages(window, monkeypatch):
+    asked = answer_questions(monkeypatch, "Show Locked Packages")
+    load(window)
+    preview = TransactionPreview([], ["package bash-2.0-1 is filtered out by versionlock"], 0, 0, versionlock=True)
+    window.browser._cannot_apply(preview, {"op": "transaction"}, True, True)
+    text, buttons = asked[0]
+    assert "cannot be carried out" in text and "filtered out by versionlock" in text
+    assert {"Undo What Is Possible…", "Show Locked Packages", "OK"} <= set(buttons)
+    assert window.browser.sidebar.current_entry_id == "status:locked"
+
+
+# ---------------------------------------------------------------- the search
+
+@pytest.mark.feature(Feature.SEARCH_BAR, front="qt")
+@pytest.mark.feature(Feature.SEARCH_FILTER_WHILE_TYPING, front="qt")
+def test_typing_in_the_search_field_filters_the_list_and_the_field_says_so(window):
+    load(window)
+    edit = window.search.edit
+    window.acts.find.trigger()
+    assert edit.placeholderText() == "Search (Ctrl+F)"
+    tip = window.search._icon.toolTip()
+    assert tip == ""
+    edit.setText("sh")
+    deadline = time.monotonic() + 3
+    while window.model.rowCount() == 4 and time.monotonic() < deadline:  # once the typing pauses
+        QApplication.processEvents()
+    assert sorted(shown_names(window)) == ["bash", "fish", "zsh"]
+    assert window.search._icon.toolTip() == "The list is filtered by the search text"
+    edit.clear()
+    deadline = time.monotonic() + 3
+    while window.model.rowCount() != 4 and time.monotonic() < deadline:
+        QApplication.processEvents()
+    assert window.model.rowCount() == 4 and window.search._icon.toolTip() == ""
+
+
+@pytest.mark.feature(Feature.SEARCH_MODES, front="qt")
+def test_the_mode_box_lists_the_modes_and_sets_the_search_s(window):
+    box = window.search.mode_box
+    assert [box.itemText(i) for i in range(box.count())] == [
+        "Name", "Name + summary", "Description", "Provides", "File"][:box.count()]
+    box.setCurrentIndex(int(Mode.DESCRIPTION))
+    assert window.search.mode() is Mode.DESCRIPTION
+
+
+@pytest.mark.feature(Feature.DIALOG_CUSTOM_FILTERS_NEW_FROM_VIEW, front="qt")
+@pytest.mark.feature(Feature.SIDEBAR_CUSTOM_FILTER_EDIT, front="qt")
+def test_a_custom_filter_is_made_from_the_view_and_opened_by_a_double_click(window, monkeypatch):
+    from kram.qt import filters_dialog
+    opened = []
+
+    def exec_(dialog):
+        opened.append([dialog.list.item(i).text() for i in range(dialog.list.count())])
+        dialog.name.setText(dialog.name.text())
+        return QDialog.DialogCode.Accepted
+    monkeypatch.setattr(filters_dialog.FiltersDialog, "exec", exec_)
+    load(window)
+    window.browser.sidebar.select("status", "status:upgradable")
+    window.acts.new_filter.trigger()  # Settings → New Filter from View
+    assert opened == [["Upgradable"]]
+    window.sidebar.set_view("custom")
+    entry = next(e for e in window.browser.sidebar.entries if e.id == "custom:Upgradable")
+    window.sidebar.entryActivated.emit(entry)
+    assert opened[-1] == ["Upgradable"] and len(opened) == 2
+
+
+# ---------------------------------------------------------------- package files
+
+def rpm_mime(path: str) -> QMimeData:
+    mime = QMimeData()
+    mime.setUrls([QUrl.fromLocalFile(path)])
+    return mime
+
+
+@pytest.mark.feature(Feature.INSTALL_FILE_DROP, front="qt")
+def test_an_rpm_dropped_on_the_window_opens_the_installer(window, monkeypatch, tmp_path):
+    rpm = tmp_path / "tool-1.0-1.x86_64.rpm"
+    rpm.write_bytes(b"rpm")
+    opened = []
+    monkeypatch.setattr(window, "open_package_file", opened.append)
+    load(window)
+    mime = rpm_mime(str(rpm))  # kept: the event does not own it
+    window.dropEvent(QDropEvent(QPointF(10, 10), Qt.DropAction.CopyAction, mime, Qt.MouseButton.LeftButton,
+                                Qt.KeyboardModifier.NoModifier))
+    deadline = time.monotonic() + 2
+    while not opened and time.monotonic() < deadline:  # after the drop returns
+        QApplication.processEvents()
+    assert opened == [str(rpm)]
+    other = rpm_mime(str(tmp_path / "notes.txt"))
+    window.dropEvent(QDropEvent(QPointF(10, 10), Qt.DropAction.CopyAction, other, Qt.MouseButton.LeftButton,
+                                Qt.KeyboardModifier.NoModifier))
+    QApplication.processEvents()
+    assert opened == [str(rpm)]
+
+
+@pytest.mark.feature(Feature.INSTALL_FILE_OPEN_MENU, front="qt")
+def test_open_package_file_asks_for_a_file_and_opens_the_installer(window, monkeypatch, tmp_path):
+    rpm = str(tmp_path / "tool-1.0-1.x86_64.rpm")
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *a, **k: (rpm, ""))
+    shown = []
+
+    class Installer:
+        changed_system = False
+
+        def __init__(self, path, *args, **kwargs):
+            shown.append(path)
+
+        def exec(self):
+            return 0
+
+        def deleteLater(self):
+            pass
+    monkeypatch.setattr(main_window, "InstallDialog", Installer)
+    load(window)
+    assert window.acts.open_file.isEnabled()
+    window.acts.open_file.trigger()
+    assert shown == [rpm]
+
+
+@pytest.mark.feature(Feature.INSTALL_FILE_ARGUMENT, front="qt")
+def test_kram_file_rpm_runs_the_installer_alone(app, monkeypatch, tmp_path):
+    from kram.core import catalog, worker
+    from kram.ipc import client
+    from kram.qt import __main__ as entry
+    from kram.qt import install_dialog
+    rpm = str(tmp_path / "my tool.rpm")
+    seen = []
+
+    class Installer:
+        def __init__(self, path, catalog_, dnf, helper, load_catalog=False):
+            seen.append((path, load_catalog))
+
+        def exec(self):
+            seen.append("shown")
+    stopped = []
+    monkeypatch.setattr(install_dialog, "InstallDialog", Installer)
+    monkeypatch.setattr(catalog, "Catalog", lambda: object())
+    monkeypatch.setattr(worker, "DnfWorker", lambda post: SimpleNamespace(shutdown=lambda: stopped.append("dnf")))
+    monkeypatch.setattr(client, "HelperClient", lambda post: SimpleNamespace(stop=lambda: stopped.append("helper")))
+    monkeypatch.setattr(main_window, "MainWindow", lambda *a: pytest.fail("the main window was made"))
+    assert entry.install_file(QUrl.fromLocalFile(rpm).toString()) == 0
+    assert seen == [(rpm, True), "shown"] and stopped == ["helper", "dnf"]
+
+
+# ---------------------------------------------------------------- the details
+
+def details(r: PkgRow, versions=None, files=()) -> PkgDetails:
+    return PkgDetails(
+        nevra=f"{r.name}-1.0-1.x86_64", summary=r.summary, description=f"Description of {r.name}.\n\nMore.",
+        url=f"https://example.org/{r.name}", license="MIT", vendor="Fedora Project", packager="Fedora",
+        source_rpm=f"{r.name}-1.0-1.src.rpm", build_time=1780000000, install_time=1780100000, repo_id="fedora",
+        from_repo_id="fedora", install_size=1000, download_size=500, user_installed=True,
+        requires=["libc.so.6()(64bit)", "fish"], recommends=[], suggests=[], provides=[f"{r.name} = 1.0-1"],
+        conflicts=[], obsoletes=[], required_by=[("zsh", "x86_64")], files=list(files), files_complete=True,
+        changelog=[ChangelogEntry(1780000000, "Jane Doe <jane@example.org> - 1.0-1", "- First build")],
+        versions=versions or [VersionInfo("1.0-1", "fedora", installed=True),
+                              VersionInfo("2.0-1", "updates", candidate=True)])
+
+
+@pytest.mark.feature(Feature.DETAILS_DESCRIPTION, front="qt")
+@pytest.mark.feature(Feature.DETAILS_CHANGELOG, front="qt")
+@pytest.mark.feature(Feature.DETAILS_VERSIONS, front="qt")
+def test_the_tabs_show_the_description_the_versions_and_the_changelog(window):
+    tabs = window.details
+    tabs.show_package(ROWS[0], details(ROWS[0]))
+    assert "Description of bash.\nMore." in tabs.desc.toPlainText()
+    changelog = tabs.changelog.toPlainText()
+    assert "Jane Doe" in changelog and "First build" in changelog
+    versions = [[tabs.versions.topLevelItem(i).text(c) for c in range(2)]
+                for i in range(tabs.versions.topLevelItemCount())]
+    assert versions == [["1.0-1", "fedora"], ["2.0-1", "updates"]]
+    assert any(tabs.versions.topLevelItem(i).font(0).bold() for i in range(2))  # the installed or candidate one
+
+
+@pytest.mark.feature(Feature.DETAILS_LINKS, front="qt")
+@pytest.mark.feature(Feature.SYSTEM_WEB_LINKS, front="qt")
+def test_links_in_the_tabs_go_to_packages_dependencies_and_web_pages(window, monkeypatch):
+    from kram.qt import details as details_module
+    followed, opened = [], []
+    window.details.linkActivated.connect(lambda kind, value: followed.append((kind, value)))
+    monkeypatch.setattr(details_module, "open_web_link", lambda url: opened.append(url.toString()))
+    window.details.deps.anchorClicked.emit(QUrl("pkg:zsh.x86_64"))
+    window.details.deps.anchorClicked.emit(QUrl("dep:libc.so.6%28%29%2864bit%29"))
+    window.details.general.anchorClicked.emit(QUrl("https://example.org/bash"))
+    window.details.general.anchorClicked.emit(QUrl("file:///etc/passwd"))
+    assert followed == [("pkg", "zsh.x86_64"), ("dep", "libc.so.6()(64bit)")]
+    assert opened == ["https://example.org/bash"]
+
+
+@pytest.mark.feature(Feature.DETAILS_FILES_SHOW_IN_FM, front="qt")
+def test_the_files_menu_shows_an_installed_file_in_the_file_manager(window, monkeypatch):
+    from kram.qt import file_list
+    menus = catch_menus(monkeypatch, file_list)
+    asked = []
+    monkeypatch.setattr(file_list, "show_in_file_manager", asked.append)
+    files = window.details.files
+    files.tree_mode = False
+    files.set_files(["/usr/bin/bash", "/usr/share/doc/bash/README"], True)  # complete: an installed package
+    window.details.setCurrentWidget(files)
+    window.show()
+    QApplication.processEvents()
+    first = files.view.model().index(0, 0)
+    files._context_menu(files.view.visualRect(first).center())
+    found = entries(menus[-1])
+    assert found["Show in File Manager"].isEnabled()
+    found["Show in File Manager"].trigger()
+    assert asked == ["/usr/bin/bash"]
+    window.hide()
+
+
+# ---------------------------------------------------------------- the progress dialog
+
+def progress_dialog(request=None):
+    from kram.core.mainloop import Signal
+    from kram.qt.progress_dialog import ProgressDialog
+    answered = []
+    client = SimpleNamespace(event=Signal(), failed=Signal(), request=lambda _request: True,
+                             answer=lambda qid, yes: answered.append((qid, yes)))
+    dlg = ProgressDialog(client, request or {"op": "transaction"}, "Applying")
+    dlg.progress.start()
+    return dlg, client, answered
+
+
+@pytest.mark.feature(Feature.DIALOG_PROGRESS_CLOSE_LOCK, front="qt")
+@pytest.mark.feature(Feature.DIALOG_PROGRESS_AUTO_CLOSE, front="qt")
+def test_the_progress_cannot_be_closed_while_it_runs_and_closes_itself_if_asked(app):
+    from kram.core.settings import store as settings
+    dlg, client, _answered = progress_dialog()
+    dlg.show()
+    assert not dlg.buttons.isEnabled()
+    dlg.reject()  # Esc, the window's close button
+    assert dlg.isVisible()
+    dlg.auto_close.setChecked(True)
+    client.event.emit({"event": "done", "ok": True})
+    assert not dlg.isVisible() and dlg.ok
+    assert settings.get("progress/auto_close", False) is True  # the next one starts with it
+    again, client, _answered = progress_dialog()
+    assert again.auto_close.isChecked()
+    again.show()
+    client.event.emit({"event": "done", "ok": False, "stage": "exception", "error": "boom"})
+    assert again.isVisible() and again.buttons.isEnabled()  # a failure stays for the user to read
+    again.reject()
+    assert not again.isVisible()
+
+
+@pytest.mark.feature(Feature.DIALOG_PROGRESS_KEY_QUESTION, front="qt")
+def test_the_progress_dialog_asks_about_a_repository_s_key(app, monkeypatch):
+    asked = answer_questions(monkeypatch, "Yes", "No")
+    dlg, client, answered = progress_dialog()
+    question = {"event": "question", "kind": "gpg_key", "key_id": "ABCD", "user_ids": ["Fedora"],
+                "fingerprint": "F1", "url": "file:///key"}
+    client.event.emit({**question, "id": 4})
+    client.event.emit({**question, "id": 5})
+    assert answered == [(4, True), (5, False)]
+    assert "Fingerprint: F1" in asked[0][0] and set(asked[0][1]) == {"Yes", "No"}
+    assert "Key ABCD: importing" in dlg.log.toPlainText()
+
+
+# ---------------------------------------------------------------- custom filters
+
+@pytest.mark.feature(Feature.DIALOG_CUSTOM_FILTERS_MATCH, front="qt")
+def test_a_filter_matches_all_or_any_of_its_conditions(app):
+    from kram.core.custom_filters import Condition, CustomFilter, Field, Op
+    from kram.qt.filters_dialog import FiltersDialog
+    shells = CustomFilter("Shells", [Condition(Field.NAME, Op.CONTAINS, "sh"), Condition(Field.NAME, Op.CONTAINS, "z")])
+    snap = CatalogSnapshot(ROWS, 2, 1, 0.0, descriptions=[""] * len(ROWS))
+    dlg = FiltersDialog([shells], snap)
+    assert dlg.match.currentText() == "all conditions"
+    dlg.edit.update_count()
+    assert dlg.count.text() == "1 package matches"  # zsh
+    dlg.match.setCurrentIndex(1)
+    dlg.edit.update_count()
+    assert dlg.count.text() == "3 packages match"  # bash, fish, zsh
+    assert dlg.filters()[0].match_all is False
+    dlg.deleteLater()

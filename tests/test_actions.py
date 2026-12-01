@@ -176,6 +176,8 @@ def window():
     win.dnf.shutdown()
 
 
+@pytest.mark.feature(Feature.MENU_ACCELERATORS, front="qt")
+@pytest.mark.feature(Feature.SETTINGS_REGISTRY, front="qt")
 def test_the_qt_menus_are_those_of_0_11_3(window):
     """Recorded from the window of 0.11.3, before the menus were data: menu bar, context menu, the shortcuts of
     the table and of the window."""

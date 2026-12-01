@@ -304,6 +304,7 @@ def test_a_pasted_path_names_an_existing_rpm(rpm, monkeypatch, tmp_path):
     assert pasted_rpm("") is None
 
 
+@pytest.mark.feature(Feature.INSTALL_FILE_DROP, front="tui")
 def test_a_pasted_rpm_opens_the_installer_but_not_over_a_dialog(rpm, monkeypatch, tmp_path):
     """The terminal's paste reaches the app, which hands it to the focused widget (the list), which leaves it to the
     window (Textual's App.on_event)."""

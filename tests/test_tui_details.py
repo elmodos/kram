@@ -536,6 +536,7 @@ def test_y_copies_the_selected_paths(monkeypatch):
     run(test)
 
 
+@pytest.mark.feature(Feature.DETAILS_FILES_SHOW_IN_FM, front="tui")
 def test_o_without_a_desktop_says_there_is_none(monkeypatch):
     monkeypatch.setattr("kram.tui.ui_port.has_desktop", lambda environ=None: False)
     use_catalog(monkeypatch)
@@ -550,6 +551,7 @@ def test_o_without_a_desktop_says_there_is_none(monkeypatch):
     run(test)
 
 
+@pytest.mark.feature(Feature.DETAILS_FILES_SHOW_IN_FM, front="tui")
 def test_o_with_a_desktop_shows_an_installed_file(monkeypatch, tmp_path):
     monkeypatch.setattr("kram.tui.ui_port.has_desktop", lambda environ=None: True)
     present = tmp_path / "tool"

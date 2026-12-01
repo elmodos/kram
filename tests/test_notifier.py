@@ -289,3 +289,51 @@ def test_notifications_without_a_toolkit(monkeypatch, autostart):
     assert killed == [42] and states[-1].notifiers[0].toggle_text == "Turn Back On"
     n.set_enabled(True)
     assert ui.kinds() == ["warn"] and ui.calls[0][2] == "not allowed"
+
+
+def _notifier_dialog(monkeypatch, timer_state):
+    pytest.importorskip("PySide6.QtWidgets")
+    import os
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from PySide6.QtWidgets import QApplication
+
+    from kram.notifier import control
+    from kram.qt import notifier_dialog
+
+    QApplication.instance() or QApplication([])
+    monkeypatch.setattr(control, "checker_enabled", lambda: True)
+    monkeypatch.setattr(control, "fedora_timer_state", lambda: timer_state[0])
+    monkeypatch.setattr(notifier_dialog, "bus", FakeBus())
+    return notifier_dialog.NotifierDialog()
+
+
+@pytest.mark.feature(Feature.DIALOG_NOTIFICATIONS_STALE_DAYS, front="qt")
+def test_the_days_before_the_icon_says_stale_are_set_in_the_dialog(monkeypatch, autostart):
+    from kram.app import preferences
+    dialog = _notifier_dialog(monkeypatch, ["enabled"])
+    assert dialog.stale_row.isEnabled() and dialog.stale_days.value() == preferences.value(preferences.STALE_DAYS)
+    dialog.stale_days.setValue(14)
+    assert preferences.value(preferences.STALE_DAYS) == 14 and notifier.stale_days() == 14
+    assert dialog.stale_days.suffix().strip() == "days"
+    dialog.stale_days.setValue(1)
+    assert dialog.stale_days.suffix().strip() == "day"
+
+
+@pytest.mark.feature(Feature.DIALOG_NOTIFICATIONS_FEDORA_TIMER, front="qt")
+def test_the_button_turns_fedora_s_update_check_on(monkeypatch, autostart):
+    from kram.app import notifier as app_notifier
+    from kram.notifier import control
+    state = ["disabled"]
+    dialog = _notifier_dialog(monkeypatch, state)
+    ran = []
+
+    def run(argv, post, done, **kw):
+        ran.append(argv)
+        state[0] = "enabled"
+        done(0, "", "")
+        return object()
+    monkeypatch.setattr(app_notifier.proc, "run", run)
+    assert not dialog.fedora_button.isHidden() and dialog.fedora_button.isEnabled()
+    dialog.fedora_button.click()
+    assert ran == [["systemctl", "enable", "--now", control.FEDORA_TIMER]]
+    assert dialog.fedora_button.isHidden()

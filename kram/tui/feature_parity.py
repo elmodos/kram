@@ -25,15 +25,4 @@ NO_SINGLE_PLACE = {
     Feature.WINDOW_KEYBOARD_ONLY: "a property of every window and dialog, not of one place",
 }
 
-UNTESTED = {
-    Feature.DETAILS_FILES_SHOW_IN_FM: "no marked test",
-    Feature.INSTALL_FILE_DROP: "no marked test",
-    Feature.INSTANCE_TRAY: "no marked test",
-    Feature.LIST_ROW_TINT: "no marked test",
-    Feature.MARK_UPGRADE_SPLIT_BUTTON: "no marked test",
-    Feature.MENU_BAR: "no marked test",
-    Feature.SEARCH_BAR: "no marked test",
-    Feature.SYSTEM_FILE_MANAGER: "no marked test",
-    Feature.SYSTEM_WEB_LINKS: "no marked test",
-    Feature.WINDOW_HEADER_BUTTONS: "no marked test",
-}
+UNTESTED: dict = {}

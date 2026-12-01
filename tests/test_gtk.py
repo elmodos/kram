@@ -442,6 +442,7 @@ def _select_repo(dlg, repo_id: str) -> None:
 @pytest.mark.feature(Feature.DIALOG_REPOSITORIES, front="gtk")
 @pytest.mark.feature(Feature.DIALOG_REPOSITORIES_FILTER, front="gtk")
 @pytest.mark.feature(Feature.DIALOG_REPOSITORIES_SHOW_AUX, front="gtk")
+@pytest.mark.feature(Feature.DIALOG_REPOSITORIES_REMOVE, front="gtk")
 def test_the_repositories_dialog_toggles_filters_and_chooses():
     from collections import Counter
 
@@ -790,6 +791,7 @@ def test_the_custom_filters_dialog_edits_a_copy():
 @pytest.mark.feature(Feature.DIALOG_HISTORY, front="gtk")
 @pytest.mark.feature(Feature.DIALOG_HISTORY_FILTER, front="gtk")
 @pytest.mark.feature(Feature.DIALOG_HISTORY_UNDO, front="gtk")
+@pytest.mark.feature(Feature.DIALOG_HISTORY_OPEN_PACKAGE, front="gtk")
 def test_the_history_window_loads_filters_and_undoes(monkeypatch):
     from kram.app import history
     from kram.core.history import HistoryItem, HistoryTransaction
@@ -872,6 +874,7 @@ def test_the_install_dialog_shows_the_file_and_installs_it(monkeypatch):
     win.destroy()
 
 
+@pytest.mark.feature(Feature.INSTALL_FILE_ARGUMENT, front="gtk")
 def test_kram_file_rpm_runs_the_installer_on_its_own():
     from kram.gtk.app import file_argument
     assert file_argument(["--upgradable"]) is None
@@ -978,6 +981,7 @@ def test_every_section_button_has_an_icon_the_theme_has():
     assert not missing, f"icons the theme lacks: {missing}"
 
 
+@pytest.mark.feature(Feature.WINDOW_KEYBOARD_ONLY, front="gtk")
 def test_tab_leaves_the_package_table_for_the_next_widget():
     """The table's own keyboard focus would walk its rows; Tab must move to the widget after it (and Shift+Tab back)."""
     from kram.gtk.package_list import PackageListView

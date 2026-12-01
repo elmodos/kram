@@ -191,3 +191,13 @@ def test_history_without_a_toolkit(monkeypatch):
     assert not view.undo.enabled  # 2 failed
     h.current_changed(1)
     assert view.undo.enabled and [p.bold for p in view.packages] == [False, False, True]
+
+
+@pytest.mark.feature(Feature.DIALOG_HISTORY_OPEN_PACKAGE, front="qt")
+def test_double_clicking_a_package_asks_the_window_to_show_it(dialog):
+    dlg, _catalog = dialog
+    shown = []
+    dlg.showPackage.connect(shown.append)
+    dlg.list.setCurrentItem(dlg._items[3])  # dnf5 remove fish
+    dlg.packages.itemDoubleClicked.emit(dlg.packages.topLevelItem(0), 0)
+    assert shown == [("fish", "x86_64")]

@@ -26,6 +26,7 @@ def test_ui_modules_import():
         importlib.import_module(f"kram.qt.{mod.name}")
 
 
+@pytest.mark.feature(Feature.ICON_NON_PIXELATED, front="qt")
 def test_icons_render(app):
     from kram.core.marks import Action
     from kram.core.model import Origin, Status
@@ -192,6 +193,7 @@ def test_apply_dialog_explains_a_group_whose_packages_are_in_place(app):
 
 @pytest.mark.feature(Feature.DIALOG_INSTALL_FILE, front="qt")
 @pytest.mark.feature(Feature.DIALOG_INSTALL_FILE_COMMAND, front="qt")
+@pytest.mark.feature(Feature.DIALOG_INSTALL_FILE_RECOMMENDATIONS, front="qt")
 def test_install_dialog(app, monkeypatch):
     import time
 
@@ -314,3 +316,53 @@ def test_whats_new_dialog(app):
     assert f"{kram.__version__} — 2026-11-10 (this version)" in text and "Two" in text and "0.0.1" in text
     empty = WhatsNewDialog([])
     assert "not available" in empty.text.toPlainText()
+
+
+@pytest.mark.feature(Feature.DIALOG_INSTALL_FILE_CHECK, front="qt")
+def test_install_dialog_checks_the_installed_files_before_a_reinstall(app, monkeypatch):
+    import time
+
+    from kram.app import install
+    from kram.core import local_rpm
+    from kram.core.local_rpm import LocalRpm, Signature, VerifyResult
+    from kram.core.model import LocalTarget, PreviewItem, TransactionPreview
+    from kram.qt import install_dialog
+
+    rpm = LocalRpm("/tmp/tool-2.0-1.x86_64.rpm", "ab" * 32, 1000, "tool", None, "2.0", "1", "x86_64", "A tool",
+                   "Does things.", "", "MIT", "", "", 0, 5000, False, [], [], [], [], ["tool"], [], [],
+                   ["/usr/bin/tool"], [], "", Signature("ok", "dbfcf71c6d9f90a6", "Fedora"))
+    monkeypatch.setattr(local_rpm, "read", lambda path: rpm)
+    started = []
+    monkeypatch.setattr(install.proc, "run", lambda cmd, post, env, done: started.append(done) or object())
+    monkeypatch.setattr(local_rpm, "parse_verify",
+                        lambda out: VerifyResult(changed=[("/etc/tool.conf", "5T", True)], missing=["/usr/bin/tool"]))
+
+    class Catalog:
+        def open_local(self, path):
+            return LocalTarget("reinstall", "2.0-1", "", "", {"requires": [], "recommends": [], "suggests": []})
+
+        def resolve_local(self, path, action, exclude, sizes=True):
+            items = [PreviewItem("reinstall", "tool", "x86_64", "2.0-1", "2.0-1", "@commandline", 1000, 5000, "user")]
+            return TransactionPreview(items, [], 0, 0)
+
+        def forget_local(self):
+            pass
+
+    class Dnf:
+        def submit(self, fn, done, failed=None):
+            done(fn())
+
+    class Helper:
+        busy = False
+
+    dlg = install_dialog.InstallDialog(rpm.path, Catalog(), Dnf(), Helper())
+    deadline = time.monotonic() + 10
+    while not started and time.monotonic() < deadline:  # the file is read on a thread of its own
+        app.processEvents()
+    assert "Checking the installed files" in dlg.status.text() and not dlg.install.isEnabled()
+    started[0](1, "whatever", "")  # rpm -V has answered
+    assert dlg.install.isEnabled() and dlg.install.text() == "Reinstall"
+    assert dlg.files.toPlainText().startswith("# Missing: /usr/bin/tool\n# Changed (contents, modification time): "
+                                             "/etc/tool.conf — a configuration file")
+    assert "2 installed files are missing or changed (see the Files tab)." in dlg.notes_text()
+    dlg.deleteLater()

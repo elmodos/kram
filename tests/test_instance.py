@@ -9,12 +9,14 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from kram import instance  # noqa: E402
 from kram.app.browser import Browser  # noqa: E402
+from kram.app.parity import Feature  # noqa: E402
 from kram.qt import (
     main_window,  # noqa: E402
     single_instance,  # noqa: E402
 )
 
 
+@pytest.mark.feature(Feature.INSTANCE_ACTIVATION_TOKEN, front="qt")
 def test_service_passes_the_view_and_keeps_the_token(monkeypatch):
     monkeypatch.delenv("XDG_ACTIVATION_TOKEN", raising=False)
     seen = []

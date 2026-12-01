@@ -522,6 +522,7 @@ def test_removing_a_package_asks_about_what_depends_on_it(monkeypatch):
 @pytest.mark.feature(Feature.MARK_UPGRADE_ALL, front="tui")
 @pytest.mark.feature(Feature.MARK_UPGRADE_BY_ADVISORY, front="tui")
 @pytest.mark.feature(Feature.MARK_UNNEEDED, front="tui")
+@pytest.mark.feature(Feature.MARK_UPGRADE_SPLIT_BUTTON, front="tui")
 def test_u_lists_the_advisory_kinds_and_marks_the_one_chosen(monkeypatch):
     async def test(app, pilot):
         app.action_mark_upgrades()  # U, ctrl+u
@@ -553,6 +554,7 @@ def test_u_without_advisories_marks_every_upgrade_at_once(monkeypatch):
     run(monkeypatch, test, CatalogSnapshot(rows(3) + plain, 1, 1, 0.1))
 
 
+@pytest.mark.feature(Feature.WINDOW_HEADER_BUTTONS, front="tui")
 def test_the_footer_shows_reload_and_apply_and_mark_upgrades_while_they_are_on(monkeypatch):
     """The footer has f5 Reload always, U Mark All Upgrades while a package has an upgrade, a Apply while something
     is marked; Menu, Keys and Quit stand on its right (§5.5)."""

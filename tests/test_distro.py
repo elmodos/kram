@@ -3,6 +3,7 @@ import os
 
 import pytest
 
+from kram.app.parity import Feature
 from kram.core import distro
 from kram.core.copr import parse_chroots
 from kram.core.distro import FedoraRelease, UpgradeProgram
@@ -119,6 +120,7 @@ def test_dialog_lists_copr_projects_without_a_build(dialog):
     assert dialog.copr_item.child(0).text(0) == "a/old"
 
 
+@pytest.mark.feature(Feature.RELEASE_DIALOG, front="qt")
 def test_dialog_shows_the_simulation(dialog, monkeypatch):
     from kram.core import upgrade_audit
     from kram.core.upgrade_audit import AuditResult

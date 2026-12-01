@@ -19,6 +19,7 @@ from textual.widgets import Input, OptionList  # noqa: E402
 
 from kram import __version__  # noqa: E402
 from kram.app import preferences  # noqa: E402
+from kram.app.parity import Feature  # noqa: E402
 from kram.app.ports import CANCEL, OK, Question  # noqa: E402
 from kram.app.ports import Button as QuestionButton
 from kram.core.marks import Action  # noqa: E402
@@ -476,6 +477,8 @@ def test_messages_and_status():
     run(test)
 
 
+@pytest.mark.feature(Feature.SYSTEM_WEB_LINKS, front="tui")
+@pytest.mark.feature(Feature.SYSTEM_FILE_MANAGER, front="tui")
 def test_links_without_a_desktop_are_copied(monkeypatch):
     monkeypatch.delenv("DISPLAY", raising=False)
     monkeypatch.delenv("WAYLAND_DISPLAY", raising=False)
@@ -486,6 +489,23 @@ def test_links_without_a_desktop_are_copied(monkeypatch):
         app.ui.show_in_file_manager("/usr/bin/vim")
         assert app.clipboard == "/usr/bin/vim"
         assert "copied" in app.window.query_one("#top").render().plain
+    run(test)
+
+
+@pytest.mark.feature(Feature.SYSTEM_WEB_LINKS, front="tui")
+@pytest.mark.feature(Feature.SYSTEM_FILE_MANAGER, front="tui")
+def test_links_with_a_desktop_go_to_xdg_open(monkeypatch):
+    """With a desktop a web link opens in the browser and a file shows in its folder, both by xdg-open; nothing is
+    copied."""
+    monkeypatch.setattr("kram.tui.ui_port.has_desktop", lambda environ=None: True)
+    spawned = []
+    monkeypatch.setattr("kram.tui.ui_port.spawn_detached", lambda argv: spawned.append(argv) or True)
+
+    async def test(app, pilot):
+        assert app.ui.open_web_link("https://example.org/") is True
+        app.ui.show_in_file_manager("/usr/bin/vim")
+        assert spawned == [["xdg-open", "https://example.org/"], ["xdg-open", "/usr/bin"]]
+        assert app.clipboard == ""
     run(test)
 
 
@@ -628,6 +648,19 @@ def test_command_line(capsys):
     assert stop.value.code == 0 and "kram-tui" in capsys.readouterr().out
     app = KramApp(upgradable=True, file=None)
     assert app.upgradable and app.file is None
+
+
+@pytest.mark.feature(Feature.INSTANCE_TRAY, front="tui")
+def test_kram_tui_upgradable_opens_on_the_upgradable_filter(monkeypatch):
+    """`kram-tui --upgradable`, what the tray's notification would open: Status → Upgradable once loaded."""
+    from test_tui_window import loaded, snapshot, use_catalog
+    use_catalog(monkeypatch, snapshot(6))
+
+    async def test(app, pilot):
+        await loaded(app, pilot)
+        sidebar = app.main.browser.sidebar
+        assert sidebar.current_view == "status" and sidebar.current_entry_id == "status:upgradable"
+    run(test, app=KramApp(**vars(parse_args(["--upgradable"]))))
 
 
 def test_a_modal_window_is_transparent_in_16_colours():

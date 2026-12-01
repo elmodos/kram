@@ -87,6 +87,7 @@ def highlighted(popup: MenuPopup) -> str:
 # ---------------------------------------------------------------- the entries (§7.7.1)
 
 @pytest.mark.feature(Feature.MENU_PACKAGE, front="tui")
+@pytest.mark.feature(Feature.MENU_BAR, front="tui")
 def test_the_menus_are_the_menu_bar_s_and_package_has_every_package_action(monkeypatch):
     use_catalog(monkeypatch)
 

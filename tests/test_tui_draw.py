@@ -13,6 +13,7 @@ from tui_kit import assert_snapshot, cells, grid, plain, scheme_fixture, styles_
 from kram import __version__  # noqa: E402
 from kram.app.columns import COL_NAME  # noqa: E402
 from kram.app.package_list import PackageList  # noqa: E402
+from kram.app.parity import Feature  # noqa: E402
 from kram.core.marks import Action, MarkSet  # noqa: E402
 from kram.core.model import Origin, PkgRow, Status  # noqa: E402
 from kram.tui import palette  # noqa: E402
@@ -94,6 +95,7 @@ def test_a_16_colour_reverse_cursor_keeps_a_glyph_s_colour(scheme):
 
 
 @pytest.mark.parametrize("scheme", ["kram-ayu-dark"], indirect=True)
+@pytest.mark.feature(Feature.LIST_ROW_TINT, front="tui")
 def test_marked_rows_are_tinted_in_high_colour(scheme):
     lines = list_lines(packages({"zsh": Action.INSTALL, "htop": Action.REMOVE}), cursor=None, ansi=False)
     assert role("tint-marked").bgcolor in {s.bgcolor for s in styles_at(lines[3], "zsh")}

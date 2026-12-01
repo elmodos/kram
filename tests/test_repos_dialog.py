@@ -255,6 +255,7 @@ def test_a_removal_runs_while_the_dialog_stays_open_and_it_then_shows_the_new_li
     assert dlg._selected_id() == "updates"  # the selection stays on its repository
 
 
+@pytest.mark.feature(Feature.SYSTEM_FILE_MANAGER, front="qt")
 def test_show_in_file_manager_selects_the_file_or_falls_back_to_its_folder():
     asked, opened = [], []
     files.show_in_file_manager(COPR_FILE, lambda uri: asked.append(uri) or True, opened.append)
@@ -297,3 +298,24 @@ def test_the_dialog_can_be_shown_and_thrown_away(app):
     del dlg
     gc.collect()
     gc.collect()
+
+
+@pytest.mark.feature(Feature.DIALOG_REPOSITORIES_FILTER, front="qt")
+@pytest.mark.feature(Feature.DIALOG_REPOSITORIES_SHOW_AUX, front="qt")
+def test_the_filter_and_the_debuginfo_and_source_checkbox_hide_rows(app):
+    dlg = ReposDialog(REPOS + MORE, Counter(), None)
+
+    def shown_ids():
+        t = dlg.table
+        return {t.item(r, COL_ID).text() for r in range(t.rowCount()) if not t.isRowHidden(r)}
+    assert "insync-source" not in shown_ids() and "insync" in shown_ids()  # debuginfo and sources hidden at first
+    dlg.show_aux.setChecked(True)
+    assert "insync-source" in shown_ids()
+    dlg.filter.setText("INSYNC")
+    assert shown_ids() == {"insync", "insync-source"}
+    dlg.filter.setText("visual studio")  # the name counts too
+    assert shown_ids() == {"code"}
+    dlg.filter.clear()
+    dlg.show_aux.setChecked(False)
+    assert len(shown_ids()) == len(REPOS + MORE) - 1
+    dlg.deleteLater()

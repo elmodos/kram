@@ -373,3 +373,19 @@ def test_clone_copies_everything_even_when_writes_are_short(tmp_path, monkeypatc
         os.close(fd)
     assert digest == hashlib.sha256(data).hexdigest()
     assert open(path, "rb").read() == data
+
+
+@pytest.mark.feature(Feature.DIALOG_CLEANUP_COMPARE, front="qt")
+def test_compare_shows_the_two_files_as_a_coloured_diff(etc, monkeypatch):
+    new = leftovers.Leftover(str(etc / "ssh" / "sshd_config.rpmnew"), 10, 0, K.NEW, "openssh-server")
+    module, dlg = leftover_dialog(monkeypatch, leftovers.LeftoverReport([new], 0), lambda _r, _t: None)
+    shown = []
+    monkeypatch.setattr(module._DiffDialog, "exec", lambda diff: shown.append(diff))
+    dlg.cleanup.compare(new)
+    [diff] = shown
+    assert "+UsePAM yes" in diff.view.toPlainText().splitlines()
+    assert str(etc / "ssh" / "sshd_config") in diff.findChild(module.QLabel).text()
+    diff._highlighter.rehighlight()  # Qt's highlighter colours the first text after a timer
+    added = diff.view.document().findBlock(diff.view.toPlainText().index("+UsePAM"))
+    colours = {f.format.foreground().color().name() for f in added.layout().formats()}
+    assert colours and colours <= {"#1b7a1b", "#7fd67f"}  # green, in a light or a dark palette

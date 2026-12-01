@@ -120,6 +120,7 @@ def test_the_list_filters_once_typing_pauses_and_says_how_many(monkeypatch):
     run(test)
 
 
+@pytest.mark.feature(Feature.SEARCH_BAR, front="tui")
 def test_slash_opens_the_search_and_the_window_s_keys_are_text_in_it(monkeypatch):
     use_catalog(monkeypatch)
 
