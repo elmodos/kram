@@ -667,3 +667,45 @@ def test_a_filter_matches_all_or_any_of_its_conditions(app):
     assert dlg.count.text() == "3 packages match"  # bash, fish, zsh
     assert dlg.filters()[0].match_all is False
     dlg.deleteLater()
+
+
+# ---------------------------------------------------------------- the keyboard
+
+@pytest.mark.feature(Feature.WINDOW_KEYBOARD_ONLY, front="qt")
+def test_tab_leaves_the_package_table_for_the_next_widget(app):
+    """The table's Tab would walk its cells; Tab must move to the widget after it (and Shift+Tab back), as in GTK."""
+    from PySide6.QtCore import QEvent
+    from PySide6.QtGui import QKeyEvent
+    from PySide6.QtWidgets import QPushButton, QVBoxLayout, QWidget
+
+    from kram.app.package_list import PackageList
+    from kram.qt.package_model import PackageTableModel
+    from kram.qt.package_view import PackageView
+    packages = PackageList()
+    packages.set_rows(ROWS, "x86_64")
+    host = QWidget()
+    before, after = QPushButton("before"), QPushButton("after")
+    view = PackageView()
+    view.setModel(PackageTableModel(host, packages))
+    column = QVBoxLayout(host)
+    for w in (before, view, after):
+        column.addWidget(w)
+    host.show()
+    QApplication.setActiveWindow(host)
+    view.setFocus()
+    view.setCurrentIndex(view.model().index(0, 0))
+    QApplication.processEvents()
+    assert QApplication.focusWidget() is view
+
+    def press(modifiers):
+        key = Qt.Key.Key_Backtab if modifiers else Qt.Key.Key_Tab
+        QApplication.sendEvent(QApplication.focusWidget(), QKeyEvent(QEvent.Type.KeyPress, key, modifiers))
+        QApplication.processEvents()
+    press(Qt.KeyboardModifier.NoModifier)
+    assert QApplication.focusWidget() is after
+    assert view.currentIndex().row() == 0  # the cursor did not move on to another cell
+    press(Qt.KeyboardModifier.ShiftModifier)
+    assert QApplication.focusWidget() is view
+    press(Qt.KeyboardModifier.ShiftModifier)
+    assert QApplication.focusWidget() is before
+    host.close()

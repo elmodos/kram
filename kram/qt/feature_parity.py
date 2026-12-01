@@ -16,5 +16,4 @@ NO_SINGLE_PLACE = {
 UNTESTED = {
     Feature.SYSTEM_POLKIT: "the helper's requests are tested; the prompt is not",
     Feature.WINDOW_FRACTIONAL_SCALE: "checked by hand",
-    Feature.WINDOW_KEYBOARD_ONLY: "not tested",
 }
