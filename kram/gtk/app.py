@@ -15,6 +15,8 @@ INSTANCE_XML = f"""<node><interface name="{instance.INTERFACE}">
 </interface></node>"""
 EXTRA_CSS = """
 entry.kram-filtering { outline: 2px solid alpha(var(--accent-color), 0.6); outline-offset: -2px; }
+listview.navigation-sidebar.kram-sidebar { padding-top: 3px; padding-bottom: 3px; }
+listview.navigation-sidebar.kram-sidebar > row { min-height: 24px; padding: 2px 6px; margin: 0 4px 1px 4px; }
 """
 
 

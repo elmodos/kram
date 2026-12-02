@@ -66,6 +66,7 @@ class Sidebar(Gtk.Box):
         factory.connect("unbind", self._unbind)
         self.list = Gtk.ListView(model=self._selection, factory=factory)
         self.list.add_css_class("navigation-sidebar")
+        self.list.add_css_class("kram-sidebar")
         self.list.connect("activate", self._activated)
         click = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)
         click.connect("pressed", self._right_click)
