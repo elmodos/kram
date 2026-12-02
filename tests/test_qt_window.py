@@ -651,6 +651,26 @@ def test_the_progress_log_shows_each_scriptlet_with_its_output(app):
     dlg.progress.stop()
 
 
+@pytest.mark.feature(Feature.DIALOG_PROGRESS_LOG_COLLAPSE, front="qt")
+def test_the_progress_log_collapses_is_remembered_and_expands_for_an_error(app):
+    from kram.app.progress import LOG_SHOWN_KEY
+    from kram.core.settings import store as settings
+    dlg, client, _answered = progress_dialog()
+    assert dlg.details.isChecked() and dlg.log.isVisibleTo(dlg) and dlg.height() == 460  # expanded at first
+    dlg.details.click()
+    assert not dlg.log.isVisibleTo(dlg) and dlg.height() < 300 and settings.get(LOG_SHOWN_KEY, True) is False
+    dlg.details.click()
+    assert dlg.log.isVisibleTo(dlg) and dlg.height() == 460 and settings.get(LOG_SHOWN_KEY, False) is True
+    dlg.details.click()
+    dlg.progress.stop()
+    again, client, _answered = progress_dialog()
+    assert not again.details.isChecked() and not again.log.isVisibleTo(again)  # remembered
+    client.event.emit({"event": "done", "ok": False, "stage": "exception", "error": "boom"})
+    assert again.details.isChecked() and again.log.isVisibleTo(again)  # the error is not hidden
+    assert settings.get(LOG_SHOWN_KEY, True) is False  # and the user's choice stays
+    again.progress.stop()
+
+
 @pytest.mark.feature(Feature.DIALOG_PROGRESS_KEY_QUESTION, front="qt")
 def test_the_progress_dialog_asks_about_a_repository_s_key(app, monkeypatch):
     asked = answer_questions(monkeypatch, "Yes", "No")

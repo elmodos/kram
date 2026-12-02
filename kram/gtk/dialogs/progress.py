@@ -3,7 +3,7 @@ from collections.abc import Callable
 
 from gi.repository import Adw, GLib, Gtk
 
-from ...app.progress import WAITING, Bar, Progress, Stage, can_cancel, shows_download, shows_rpm
+from ...app.progress import LOG_SHOWN_KEY, WAITING, Bar, Progress, Stage, can_cancel, shows_download, shows_rpm
 from ...core.settings import store as settings
 from ...i18n import _
 from ...ipc.client import HelperClient
@@ -12,6 +12,7 @@ from .common import frame, standard_button, text_view, wrapped
 
 AUTO_CLOSE_KEY = "progress/auto_close"  # shared with Qt
 PULSE_MS = 120
+HEIGHT = 460  # with the log expanded; collapsed, the dialog is as tall as what is left
 
 
 # feature: DIALOG_PROGRESS
@@ -19,7 +20,7 @@ class ProgressDialog(Adw.Dialog):
     """`done(ok, result)` once it closes. `start()` sends the request: False when the helper is busy with another."""
 
     def __init__(self, client: HelperClient, request: dict, title: str, done: Callable[[bool, dict], None]):
-        super().__init__(title=title, content_width=720, content_height=460, can_close=False)
+        super().__init__(title=title, content_width=720, content_height=HEIGHT, can_close=False)
         self.client, self.request = client, request
         self._done = done
         self._pulsing: dict[Gtk.ProgressBar, int] = {}
@@ -54,12 +55,15 @@ class ProgressDialog(Adw.Dialog):
             w.set_visible(shows_download(request))
         self._set_busy(self.download_bar, True)  # busy until the first download reports its size
 
-        details = Gtk.Label(label=_("Details"), xalign=0, margin_top=6)
-        details.add_css_class("heading")
-        body.append(details)
         log_box, self.log = text_view()
         self._scroller = log_box
-        body.append(log_box)
+        # feature: DIALOG_PROGRESS_LOG_COLLAPSE
+        self.details = Gtk.Expander(label=_("Details"), child=log_box, margin_top=6, vexpand=True,
+                                    expanded=bool(settings.get(LOG_SHOWN_KEY, True)))
+        self._revealing = False  # reveal_log: the user's choice stays as it is
+        self.details.connect("notify::expanded", self._log_toggled)
+        body.append(self.details)
+        self._fit_log()
 
         # feature: DIALOG_PROGRESS_AUTO_CLOSE
         self.auto_close = Gtk.CheckButton(label=_("Close when finished successfully"),
@@ -75,6 +79,18 @@ class ProgressDialog(Adw.Dialog):
 
     def start(self) -> bool:
         return self.progress.start()
+
+    def _log_toggled(self, *_args) -> None:
+        if not self._revealing:
+            settings.set(LOG_SHOWN_KEY, self.details.get_expanded())
+        self._fit_log()
+
+    def _fit_log(self) -> None:
+        """Expanded, the log takes the dialog's height; collapsed, the dialog shrinks to what is left instead of
+        keeping an empty area."""
+        shown = self.details.get_expanded()
+        self.details.set_vexpand(shown)
+        self.set_content_height(HEIGHT if shown else -1)  # -1: back to the content's natural height
 
     def _closed(self, _dialog) -> None:
         settings.set(AUTO_CLOSE_KEY, self.auto_close.get_active())
@@ -135,6 +151,12 @@ class ProgressDialog(Adw.Dialog):
 
     def allow_cancel(self, on: bool) -> None:
         self.cancel_button.set_sensitive(on)
+
+    def reveal_log(self) -> None:
+        if not self.details.get_expanded():
+            self._revealing = True
+            self.details.set_expanded(True)
+            self._revealing = False
 
     def request_done(self, ok: bool) -> None:
         self.set_can_close(True)

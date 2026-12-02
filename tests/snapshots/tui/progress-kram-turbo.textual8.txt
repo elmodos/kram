@@ -1,16 +1,16 @@
 text:
 | Kram TUI v1.23.4  All  60                                                    Metadata: unknown age |
 |┌─ Status ─────────────────┐┌─ Packages ───────────────────────────────────────────────────────────┐|
-|│   All                 60 ││ S  Package ↑    Installed        Latest           Repository         │|
-|│ ■ I╔═ Applying changes ═════════════════════════════════════════════════════════════════════╗    │|
-|│ □ N║ The transaction has 2 packages. Downloading…                                           ║ 10▁│|
-|│ ▲ U║                                                                                        ║ 2. │|
-|│ * I║ Downloaded 1.1 MB of 2.9 MB                                                            ║ 2. │|
-|│ ◇ U║ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  40% ║ 3. │|
-|│ ◆ O║                                                                                        ║ 4. │|
-|│ ▼ N║ Installation                                                                           ║ 5. │|
-|│ L L║ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   0% ║ 6. │|
-|│ ✓ M║                                                                                        ║ 7. │|
+|│   A╔═ Applying changes ═════════════════════════════════════════════════════════════════════╗    │|
+|│ ■ I║ The transaction has 2 packages. Downloading…                                           ║    │|
+|│ □ N║                                                                                        ║ 10▁│|
+|│ ▲ U║ Downloaded 1.1 MB of 2.9 MB                                                            ║ 2. │|
+|│ * I║ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  40% ║ 2. │|
+|│ ◇ U║                                                                                        ║ 3. │|
+|│ ◆ O║ Installation                                                                           ║ 4. │|
+|│ ▼ N║ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   0% ║ 5. │|
+|│ L L║                                                                                        ║ 6. │|
+|│ ✓ M║ - Details                                                                              ║ 7. │|
 |│    ║ ┌────────────────────────────────────────────────────────────────────────────────────┐ ║ 8. │|
 |│    ║ │ 12:00:05  install  virt-manager-5.1.0-1.noarch                                     │ ║ 9. │|
 |│    ║ │ 12:00:05  install  virt-viewer-11.0-1.x86_64                                       │ ║10. │|
@@ -25,38 +25,38 @@ text:
 |│    ║ [ ] Close when finished successfully                                                   ║    │|
 |│    ║                                                                                        ║    │|
 |│    ║                                                                             < Cancel > ║    │|
-|│    ╚════════════════════════════════════════════════════════════════════ esc cancel  l log ═╝    │|
+|│    ╚═════════════════════════════════════════════════════════ esc cancel  d details  l log ═╝    │|
 |│                          ││                                                                      │|
 |└── [ prev  ] next  v all ─┘└───────────────────────────────────────────── [ prev  ] next  t tabs ─┘|
 | s Sort                                                                                             |
 styles:
 |abbbbbbbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
 |ddeeeeeeeeddddddddddddddddddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff|
-|dghgiiiggggggggggggggggghhgdfjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjkf|
-|dlmllffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffnnnkf|
-|dlellfoppppppppppppppppppppppppppppppppppppppppppppoooooooooooooooooooooooooooooooooooooooooooflllkf|
-|dlqllfoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooofllllf|
-|dlmllfollllllllllllllllllllllllllloooooooooooooooooooooooooooooooooooooooooooooooooooooooooooofllllf|
-|dlellfoffffffffffffffffffffffffffffffffrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrsslllofllllf|
-|dltllfoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooofllllf|
-|dlullfollllllllllllooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooofllllf|
-|dlqllforrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrsssllofllllf|
-|dlullfoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooofllllf|
-|dllllfoffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffofllllf|
-|dllllfofovvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvofofllllf|
-|dllllfofovvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvofofllllf|
-|dllllfofovvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvofofllllf|
-|dllllfofovvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvofoffffff|
-|dllllfofovvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvofofddddd|
-|dllllfofovvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvofoflllld|
-|dllllfofovvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvofoflllld|
-|dllllfofovvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvofoflllld|
-|dllllfoffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffoflllld|
-|dllllfooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooflllld|
-|dllllfolllllllllllllllllllllllllllllllllllloooooooooooooooooooooooooooooooooooooooooooooooooooflllld|
-|dllllfooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooflllld|
-|dllllfooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooolllllllllloflllld|
-|dllllffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffwwwfffffffffwffffffflllld|
+|dghgiffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffjjjkf|
+|dlmllfnoooooooooooooooooooooooooooooooooooooooooooonnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnfpppkf|
+|dlellfnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnflllkf|
+|dlqllfnlllllllllllllllllllllllllllnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnfllllf|
+|dlmllfnffffffffffffffffffffffffffffffffrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrsslllnfllllf|
+|dlellfnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnfllllf|
+|dltllfnllllllllllllnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnfllllf|
+|dlullfnrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrsssllnfllllf|
+|dlqllfnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnfllllf|
+|dlullfnlllllllllnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnfllllf|
+|dllllfnffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffnfllllf|
+|dllllfnfnvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvnfnfllllf|
+|dllllfnfnvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvnfnfllllf|
+|dllllfnfnvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvnfnfllllf|
+|dllllfnfnvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvnfnffffff|
+|dllllfnfnvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvnfnfddddd|
+|dllllfnfnvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvnfnflllld|
+|dllllfnfnvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvnfnflllld|
+|dllllfnfnvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvnfnflllld|
+|dllllfnffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffnflllld|
+|dllllfnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnflllld|
+|dllllfnllllllllllllllllllllllllllllllllllllnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnflllld|
+|dllllfnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnflllld|
+|dllllfnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnllllllllllnflllld|
+|dllllfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffwwwfffffffffwffffffffffwffffffflllld|
 |dllllllllllllllllllllllllllddlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllld|
 |dddexeeeeeeexeeeeeeexeeeeeddddddddddddddddddddddddddddddddddddddddddddddddexeeeeeeexeeeeeeexeeeeeedd|
 |ayccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
@@ -74,9 +74,9 @@ j: Style(color=Color('color(11)', ColorType.STANDARD, number=11), bgcolor=Color(
 k: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), reverse=True)
 l: Style(color=Color('color(11)', ColorType.STANDARD, number=11), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
 m: Style(color=Color('color(10)', ColorType.STANDARD, number=10), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
-n: cursor
-o: tint-marked
-p: Style(color=Color('color(11)', ColorType.STANDARD, number=11), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
+n: tint-marked
+o: Style(color=Color('color(11)', ColorType.STANDARD, number=11), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
+p: cursor
 q: Style(color=Color('color(14)', ColorType.STANDARD, number=14), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
 r: Style(color=Color('color(4)', ColorType.STANDARD, number=4), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
 s: Style(color=Color('color(11)', ColorType.STANDARD, number=11), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), reverse=False)

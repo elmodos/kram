@@ -9,6 +9,7 @@ import pytest
 
 pytest.importorskip("textual")
 
+from rich.text import Text  # noqa: E402
 from test_tui_window import WIDE, loaded, snapshot, use_catalog  # noqa: E402
 from textual.widgets import Log, ProgressBar  # noqa: E402
 
@@ -258,6 +259,40 @@ def test_the_log_shows_each_scriptlet_with_its_output(monkeypatch):
         assert dialog.lines[-1].endswith("  WARNING: Scriptlet %post of foo-0:1.2-1.noarch failed; rpm went on with "
                                          "the transaction")
         assert "updating the cache" in shown(dialog)  # in the log under the bars
+    run(monkeypatch, test)
+
+
+@pytest.mark.feature(Feature.DIALOG_PROGRESS_LOG_COLLAPSE, front="tui")
+def test_the_log_collapses_is_remembered_and_expands_for_an_error(monkeypatch):
+    from kram.app.progress import LOG_SHOWN_KEY
+    from kram.tui.widgets import Disclosure
+
+    async def test(app, pilot):
+        dialog, client, _finished = await show(app, pilot, {"op": "transaction"})
+        details = dialog.query_one("#details", Disclosure)
+        await pilot.pause(0.1)
+        assert details.value and log_of(dialog).display and log_of(dialog).has_focus
+        assert details.render().plain == "- Details"
+        dialog.action_details()  # d
+        await pilot.pause(0.1)
+        assert not log_of(dialog).display and details.has_focus and details.render().plain == "+ Details"
+        assert settings.get(LOG_SHOWN_KEY, True) is False
+        assert "d details" in Text.from_markup(str(dialog.query_one("#progress-box").border_subtitle)).plain
+        details.action_toggle()  # Enter on it
+        await pilot.pause(0.1)
+        assert log_of(dialog).display and settings.get(LOG_SHOWN_KEY, False) is True
+        details.action_toggle()
+        client.event.emit({"event": "done", "ok": True})
+        await pilot.pause()
+        dialog.close()
+        await until(pilot, lambda: len(app.screen_stack) == 1)
+        dialog, client, _finished = await show(app, pilot, {"op": "transaction"})
+        await pilot.pause(0.1)
+        assert not dialog.query_one("#details", Disclosure).value and not log_of(dialog).display  # remembered
+        client.event.emit({"event": "done", "ok": False, "stage": "exception", "error": "boom"})
+        await pilot.pause(0.1)
+        assert log_of(dialog).display and dialog.query_one("#details", Disclosure).value  # the error is not hidden
+        assert settings.get(LOG_SHOWN_KEY, True) is False  # and the user's choice stays
     run(monkeypatch, test)
 
 

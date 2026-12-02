@@ -7,15 +7,15 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QDialog,
     QDialogButtonBox,
-    QGroupBox,
     QLabel,
     QMessageBox,
     QPlainTextEdit,
     QProgressBar,
+    QToolButton,
     QVBoxLayout,
 )
 
-from ..app.progress import BUSY, WAITING, Bar, Progress, Stage, can_cancel, shows_download, shows_rpm
+from ..app.progress import BUSY, LOG_SHOWN_KEY, WAITING, Bar, Progress, Stage, can_cancel, shows_download, shows_rpm
 from ..core.settings import store as settings
 from ..i18n import _
 from ..ipc.client import HelperClient
@@ -53,13 +53,21 @@ class ProgressDialog(QDialog):
         self.download_bar.setVisible(shows_download(request))
         self.download_bar.setRange(0, 0)  # busy until the first download reports its size
 
+        # feature: DIALOG_PROGRESS_LOG_COLLAPSE
+        self.details = QToolButton()
+        self.details.setText(_("Details"))
+        self.details.setCheckable(True)
+        self.details.setAutoRaise(True)
+        self.details.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        self.details.toggled.connect(lambda on: self._show_log(on, remember=True))
+        lay.addWidget(self.details)
         # feature: DIALOG_PROGRESS_LOG
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
         self.log.setFont(QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont))
-        box = QGroupBox(_("Details"))
-        QVBoxLayout(box).addWidget(self.log)
-        lay.addWidget(box, 1)
+        lay.addWidget(self.log, 1)
+        lay.addStretch()  # takes the room of a collapsed log, under it
+        self._log_height = self.height()  # the dialog's height before the log was collapsed
 
         # feature: DIALOG_PROGRESS_AUTO_CLOSE
         self.auto_close = QCheckBox(_("Close when finished successfully"))
@@ -74,6 +82,7 @@ class ProgressDialog(QDialog):
         self.cancel_button.setVisible(can_cancel(request))
         self.cancel_button.clicked.connect(self.progress.cancel)
         lay.addWidget(self.buttons)
+        self._show_log(bool(settings.get(LOG_SHOWN_KEY, True)), remember=False)
 
     # the outcome, for the callers
     ok = property(lambda self: self.progress.ok)
@@ -93,6 +102,26 @@ class ProgressDialog(QDialog):
         settings.set("progress/auto_close", self.auto_close.isChecked())
         self.progress.stop()
         super().done(result)
+
+    def _show_log(self, shown: bool, remember: bool) -> None:
+        """Expand or collapse "Details"; the dialog grows back to its height before, or shrinks to what is left."""
+        if remember:
+            settings.set(LOG_SHOWN_KEY, shown)
+        if self.details.isChecked() != shown:
+            self.details.blockSignals(True)
+            self.details.setChecked(shown)
+            self.details.blockSignals(False)
+        self.details.setArrowType(Qt.ArrowType.DownArrow if shown else Qt.ArrowType.RightArrow)
+        if shown == self.log.isVisibleTo(self):
+            return
+        if not shown:
+            self._log_height = self.height()
+        self.log.setVisible(shown)
+        self.layout().activate()
+        if shown:
+            self.resize(self.width(), max(self._log_height, self.sizeHint().height()))
+        else:
+            self.resize(self.width(), self.minimumSizeHint().height())
 
     def _on_event(self, ev: dict) -> None:
         self.progress.on_event(ev)
@@ -125,6 +154,10 @@ class ProgressDialog(QDialog):
     # feature: DIALOG_PROGRESS_SCRIPTLETS
     def append_log(self, line: str) -> None:
         self.log.appendPlainText(line)
+
+    def reveal_log(self) -> None:
+        if not self.log.isVisibleTo(self):
+            self._show_log(True, remember=False)
 
     def allow_cancel(self, on: bool) -> None:
         self.cancel_button.setEnabled(on)

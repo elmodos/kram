@@ -10,6 +10,7 @@ from kram.core.mainloop import Signal
 class View:
     def __init__(self):
         self.stages, self.download, self.rpm, self.log, self.done, self.cancel = [], [], [], [], [], []
+        self.revealed = 0
 
     def show_stage(self, stage):
         self.stages.append(stage)
@@ -22,6 +23,9 @@ class View:
 
     def append_log(self, line):
         self.log.append(line)
+
+    def reveal_log(self):
+        self.revealed += 1
 
     def allow_cancel(self, on):
         self.cancel.append(on)
@@ -158,3 +162,33 @@ def test_each_scriptlet_is_a_line_of_the_log_with_what_it_printed():
                        "text": "Scriptlet %preun of foo-0:1.2-1.noarch failed"})
     assert view.log[-2:] == ["12:00:05      preun failing",
                              "12:00:05  ERROR: Scriptlet %preun of foo-0:1.2-1.noarch failed"]
+
+
+def test_a_warning_or_an_error_expands_the_log_and_nothing_else_does():
+    p, client, view, _ui, _answered = progress()
+    p.start()
+    client.event.emit({"event": "rpm", "step": "script", "nevra": "a-0:1-1.noarch", "script": "%post"})
+    client.event.emit({"event": "rpm", "step": "script_done", "nevra": "a-0:1-1.noarch", "script": "%post", "code": 0,
+                       "output": "fine\n"})
+    assert view.revealed == 0
+    client.event.emit({"event": "rpm", "step": "script_done", "nevra": "a-0:1-1.noarch", "script": "%post", "code": 1,
+                       "output": ""})
+    assert view.revealed == 1  # WARNING
+    client.event.emit({"event": "log", "key": "script_error", "params": {"script": "%preun", "nevra": "a"},
+                       "text": "Scriptlet %preun of a failed"})
+    assert view.revealed == 2  # ERROR
+    client.event.emit({"event": "done", "ok": False, "stage": "run", "error": "Rpm transaction failed."})
+    assert view.revealed == 3
+    p.stop()
+    for done in ({"event": "done", "ok": True},
+                 {"event": "done", "ok": False, "stage": "cancelled", "key": "cancelled", "params": {},
+                  "error": "Cancelled. Nothing was changed."}):
+        p, client, view, _ui, _answered = progress()
+        p.start()
+        client.event.emit(done)
+        assert view.revealed == 0  # a success, and a cancel the user chose, leave it as it is
+        p.stop()
+    p, client, view, _ui, _answered = progress()
+    p.start()
+    client.failed.emit("helper died")
+    assert view.revealed == 1

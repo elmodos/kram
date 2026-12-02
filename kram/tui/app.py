@@ -179,8 +179,10 @@ App:ansi .dialog.progress #log, App:ansi .dialog.apply #apply-scroll {
     background: $background; border: $panel-border $border-blurred; }
 App:ansi .dialog.progress #log:focus, App:ansi .dialog.apply #apply-scroll:focus {
     border: $panel-border $accent; }
+.dialog.progress #details { margin-top: 1; }
+.dialog.progress #log { margin-top: 0; }  /* right under its Details line */
 /* a short terminal: no empty lines, so that the buttons stay in */
-.dialog.progress.-short .bar-label, .dialog.progress.-short #log, .dialog.progress.-short .gap,
+.dialog.progress.-short .bar-label, .dialog.progress.-short #details, .dialog.progress.-short .gap,
 .dialog.progress.-short .buttons, .dialog.apply.-short #apply-scroll, .dialog.apply.-short #download-only,
 .dialog.apply.-short .buttons { margin-top: 0; }
 

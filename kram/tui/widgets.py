@@ -222,6 +222,47 @@ class CheckBox(Widget, can_focus=True):
         self.action_toggle()
 
 
+class Disclosure(Widget, can_focus=True):
+    """`- Label` while what it folds is shown, `+ Label` while it is folded, the folding glyphs of the sidebar's
+    tree; space, Enter or a click switches it and posts Changed."""
+
+    class Changed(Message):
+        def __init__(self, disclosure: "Disclosure", value: bool):
+            super().__init__()
+            self.disclosure, self.value = disclosure, value
+
+        @property
+        def control(self) -> "Disclosure":
+            return self.disclosure
+
+    BINDINGS = [Binding("space,enter", "toggle", show=False)]
+    DEFAULT_CSS = """
+    Disclosure { width: auto; height: 1; background: transparent; color: $foreground; }
+    Disclosure:focus { text-style: reverse; }
+    """
+
+    def __init__(self, label: str, value: bool = True, id: str | None = None, classes: str = ""):
+        super().__init__(id=id, classes=classes)
+        self.label, self.value = label, value
+
+    def render(self) -> Text:
+        glyphs = self.app.glyphs
+        return Text(f"{glyphs.unfolded if self.value else glyphs.folded} {self.label}")
+
+    def set_value(self, value: bool) -> None:
+        """Without the Changed message: the program sets it, the user did not."""
+        self.value = value
+        self.refresh()
+
+    def action_toggle(self) -> None:
+        self.value = not self.value
+        self.refresh()
+        self.post_message(self.Changed(self, self.value))
+
+    def on_click(self) -> None:
+        self.action_toggle()
+
+
 class ChoiceList(ModalScreen):
     """A short list over everything else, the current item highlighted: Enter picks (the screen's result is the
     item's value), Esc closes (None). Its frame is the app's `.window` rule, as every modal window's."""

@@ -46,6 +46,7 @@ SCRIPT_OUTPUT_INDENT = "    "  # a scriptlet's output in the log, under the line
 STAGE_KEYS = ("loading_repos", "refreshing")  # helper messages that also replace the line above the progress bars
 
 
+LOG_SHOWN_KEY = "progress/log_shown"  # "Details" expanded; shared by every front end
 WAITING = N_("Waiting for authentication…")
 BUSY = N_("Another operation is still running. Try again when it has finished.")
 
@@ -94,6 +95,10 @@ class ProgressView(Protocol):
     def show_rpm(self, bar: Bar, label: str | None) -> None: ...
 
     def append_log(self, line: str) -> None: ...
+
+    def reveal_log(self) -> None:
+        """Expand a collapsed "Details" for a warning or an error, without changing the remembered choice."""
+        ...
 
     def allow_cancel(self, on: bool) -> None:
         """The Cancel button, which a dialog shows only where `can_cancel` says, is usable while `on`. Turned off for
@@ -164,6 +169,7 @@ class Progress:
         if kind == "log":
             if ev.get("key") == "script_error":
                 self._append(_("ERROR: {message}").format(message=helper_text(ev, "text")))
+                self._view.reveal_log()
             else:
                 self._append(helper_text(ev, "text"))
             if ev.get("key") in STAGE_KEYS and not self.cancelling:  # the password was accepted: say what runs instead
@@ -249,6 +255,7 @@ class Progress:
             self._append(_("WARNING: {message}").format(
                 message=_("Scriptlet {script} of {nevra} failed; rpm went on with the transaction").format(
                     script=ev.get("script", ""), nevra=ev.get("nevra", ""))))
+            self._view.reveal_log()
 
     def _set_rpm_position(self, position: int) -> None:
         count = max(self._rpm_count, 1)
@@ -312,6 +319,7 @@ class Progress:
         self._append(_("ERROR: {message}").format(message=message))
         for d in details:
             self._append("  " + d)
+        self._view.reveal_log()
 
 
 def helper_text(ev: dict, field: str) -> str:

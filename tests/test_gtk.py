@@ -396,6 +396,31 @@ def test_the_progress_log_shows_each_scriptlet_with_its_output():
     dlg.progress.stop()
 
 
+@pytest.mark.feature(Feature.DIALOG_PROGRESS_LOG_COLLAPSE, front="gtk")
+def test_the_progress_log_collapses_is_remembered_and_expands_for_an_error():
+    """The dialog's content height, not its allocation: broadway lays a dialog out again only now and then."""
+    from kram.app.progress import LOG_SHOWN_KEY
+    from kram.core.mainloop import Signal
+    from kram.core.settings import store as settings
+    from kram.gtk.dialogs.progress import HEIGHT, ProgressDialog
+    client = SimpleNamespace(event=Signal(), failed=Signal(), request=lambda _r: True, answer=lambda *a: None)
+    dlg = ProgressDialog(client, {"op": "transaction"}, "Applying changes", lambda ok, r: None)
+    assert dlg.details.get_expanded() and dlg.get_content_height() == HEIGHT  # expanded at first
+    dlg.details.set_expanded(False)  # a click on Details
+    assert 0 < dlg.get_content_height() < HEIGHT - 100  # its natural height: no empty area where the log was
+    assert not dlg.details.get_vexpand() and settings.get(LOG_SHOWN_KEY, True) is False
+    dlg.details.set_expanded(True)
+    assert dlg.get_content_height() == HEIGHT and settings.get(LOG_SHOWN_KEY, False) is True
+    dlg.details.set_expanded(False)
+    again = ProgressDialog(client, {"op": "transaction"}, "Applying changes", lambda ok, r: None)
+    assert not again.details.get_expanded() and again.get_content_height() < HEIGHT  # remembered
+    again.start()
+    client.event.emit({"event": "done", "ok": False, "stage": "exception", "error": "boom"})
+    assert again.details.get_expanded() and again.get_content_height() == HEIGHT  # the error is not hidden
+    assert settings.get(LOG_SHOWN_KEY, True) is False  # and the user's choice stays
+    again.progress.stop()
+
+
 @pytest.mark.feature(Feature.DIALOG_PROGRESS_AUTO_CLOSE, front="gtk")
 def test_the_progress_dialog_closes_itself_after_a_success_if_asked():
     from kram.core.mainloop import Signal

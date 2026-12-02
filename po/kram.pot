@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kram\n"
 "Report-Msgid-Bugs-To: https://github.com/elmodos/kram/issues\n"
-"POT-Creation-Date: 2026-12-02 16:44+0200\n"
+"POT-Creation-Date: 2026-12-02 17:38+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -202,7 +202,7 @@ msgid "Install a downloaded .rpm file (you can also drop it on the window)"
 msgstr ""
 
 #: kram/app/actions.py:100 kram/gtk/dialogs/wait.py:22
-#: kram/qt/wait_dialog.py:33 kram/tui/app.py:311 kram/tui/app.py:669
+#: kram/qt/wait_dialog.py:33 kram/tui/app.py:313 kram/tui/app.py:671
 #: kram/tui/dialogs/wait.py:43
 msgid "Quit"
 msgstr ""
@@ -2458,15 +2458,16 @@ msgstr ""
 msgid "Sidebar and details"
 msgstr ""
 
-#: kram/app/preferences.py:117 kram/tui/app.py:299
+#: kram/app/preferences.py:117 kram/tui/app.py:301
 msgid "Sidebar"
 msgstr ""
 
 #: kram/app/preferences.py:118 kram/gtk/dialogs/install.py:94
-#: kram/gtk/dialogs/progress.py:57 kram/gtk/ui_port.py:32
-#: kram/qt/install_dialog.py:114 kram/qt/progress_dialog.py:60
-#: kram/tui/app.py:300 kram/tui/app.py:370 kram/tui/dialogs/install.py:167
-#: kram/tui/dialogs/progress.py:270 kram/tui/package_list.py:355
+#: kram/gtk/dialogs/progress.py:61 kram/gtk/ui_port.py:32
+#: kram/qt/install_dialog.py:114 kram/qt/progress_dialog.py:58
+#: kram/tui/app.py:302 kram/tui/app.py:372 kram/tui/dialogs/install.py:167
+#: kram/tui/dialogs/progress.py:156 kram/tui/dialogs/progress.py:294
+#: kram/tui/package_list.py:355
 msgid "Details"
 msgstr ""
 
@@ -2614,74 +2615,74 @@ msgstr ""
 msgid "The helper must run as root"
 msgstr ""
 
-#: kram/app/progress.py:43 kram/app/progress.py:283
+#: kram/app/progress.py:43 kram/app/progress.py:290
 msgid "Cancelled. Nothing was changed."
 msgstr ""
 
-#: kram/app/progress.py:49
+#: kram/app/progress.py:50
 msgid "Waiting for authentication…"
 msgstr ""
 
-#: kram/app/progress.py:50
+#: kram/app/progress.py:51
 msgid "Another operation is still running. Try again when it has finished."
 msgstr ""
 
-#: kram/app/progress.py:145 kram/app/progress.py:146 kram/app/upgrade.py:173
+#: kram/app/progress.py:150 kram/app/progress.py:151 kram/app/upgrade.py:173
 #: kram/app/upgrade.py:174
 msgid "Cancelling…"
 msgstr ""
 
-#: kram/app/progress.py:166 kram/app/progress.py:312
+#: kram/app/progress.py:171 kram/app/progress.py:319
 #, python-brace-format
 msgid "ERROR: {message}"
 msgstr ""
 
-#: kram/app/progress.py:174
+#: kram/app/progress.py:180
 #, python-brace-format
 msgid "The transaction has {n} package. Downloading…"
 msgid_plural "The transaction has {n} packages. Downloading…"
 msgstr[0] ""
 msgstr[1] ""
 
-#: kram/app/progress.py:193 kram/app/upgrade.py:27
+#: kram/app/progress.py:199 kram/app/upgrade.py:27
 #, python-brace-format
 msgid "Downloading {name}"
 msgstr ""
 
-#: kram/app/progress.py:198 kram/app/upgrade.py:29
+#: kram/app/progress.py:204 kram/app/upgrade.py:29
 #, python-brace-format
 msgid "Download failed: {error}"
 msgstr ""
 
-#: kram/app/progress.py:207
+#: kram/app/progress.py:213
 #, python-brace-format
 msgid "Downloaded {done} of {total}"
 msgstr ""
 
-#: kram/app/progress.py:215
+#: kram/app/progress.py:221
 msgid "Too late to cancel: the installation has already started."
 msgstr ""
 
-#: kram/app/progress.py:218
+#: kram/app/progress.py:224
 msgid "Preparing the rpm transaction…"
 msgstr ""
 
-#: kram/app/progress.py:249
+#: kram/app/progress.py:255
 #, python-brace-format
 msgid "WARNING: {message}"
 msgstr ""
 
-#: kram/app/progress.py:250
+#: kram/app/progress.py:256
 #, python-brace-format
 msgid "Scriptlet {script} of {nevra} failed; rpm went on with the transaction"
 msgstr ""
 
-#: kram/app/progress.py:256
+#: kram/app/progress.py:263
 #, python-brace-format
 msgid "Package {index} of {count}"
 msgstr ""
 
-#: kram/app/progress.py:263
+#: kram/app/progress.py:270
 #, python-brace-format
 msgid ""
 "Import the OpenPGP key used to verify packages?\n"
@@ -2692,52 +2693,52 @@ msgid ""
 "From: {url}"
 msgstr ""
 
-#: kram/app/progress.py:269
+#: kram/app/progress.py:276
 #, python-brace-format
 msgid "Key {key_id}: importing"
 msgstr ""
 
-#: kram/app/progress.py:269
+#: kram/app/progress.py:276
 #, python-brace-format
 msgid "Key {key_id}: rejected"
 msgstr ""
 
-#: kram/app/progress.py:272
+#: kram/app/progress.py:279
 msgid "Import key"
 msgstr ""
 
-#: kram/app/progress.py:282
+#: kram/app/progress.py:289
 msgid "Cancelled."
 msgstr ""
 
-#: kram/app/progress.py:282
+#: kram/app/progress.py:289
 msgid "Nothing was changed."
 msgstr ""
 
-#: kram/app/progress.py:290 kram/app/progress.py:292 kram/app/upgrade.py:208
+#: kram/app/progress.py:297 kram/app/progress.py:299 kram/app/upgrade.py:208
 msgid "Done."
 msgstr ""
 
-#: kram/app/progress.py:290
+#: kram/app/progress.py:297
 msgid "Packages downloaded."
 msgstr ""
 
-#: kram/app/progress.py:294 kram/app/progress.py:311
+#: kram/app/progress.py:301 kram/app/progress.py:318
 msgid "unknown error"
 msgstr ""
 
-#: kram/app/progress.py:296
+#: kram/app/progress.py:303
 #, python-brace-format
 msgid ""
 "Another package operation is running: {process}. Try again when it has "
 "finished."
 msgstr ""
 
-#: kram/app/progress.py:311
+#: kram/app/progress.py:318
 msgid "Error:"
 msgstr ""
 
-#: kram/app/release_watch.py:48 kram/tui/app.py:313
+#: kram/app/release_watch.py:48 kram/tui/app.py:315
 msgid "A new Fedora release"
 msgstr ""
 
@@ -3507,8 +3508,8 @@ msgid "Hub"
 msgstr ""
 
 #: kram/gtk/dialogs/copr.py:52 kram/gtk/dialogs/repos.py:158
-#: kram/qt/copr_dialog.py:53 kram/qt/repos_dialog.py:70 kram/tui/app.py:369
-#: kram/tui/app.py:601 kram/tui/dialogs/copr.py:49 kram/tui/dialogs/copr.py:120
+#: kram/qt/copr_dialog.py:53 kram/qt/repos_dialog.py:70 kram/tui/app.py:371
+#: kram/tui/app.py:603 kram/tui/dialogs/copr.py:49 kram/tui/dialogs/copr.py:120
 #: kram/tui/dialogs/repos.py:59 kram/tui/dialogs/repos.py:126
 #: kram/tui/window.py:322
 msgid "Packages"
@@ -3726,18 +3727,18 @@ msgstr ""
 msgid "Other update notifiers"
 msgstr ""
 
-#: kram/gtk/dialogs/progress.py:45 kram/qt/progress_dialog.py:44
-#: kram/tui/dialogs/progress.py:88
+#: kram/gtk/dialogs/progress.py:46 kram/qt/progress_dialog.py:44
+#: kram/tui/dialogs/progress.py:90
 msgid "Download"
 msgstr ""
 
-#: kram/gtk/dialogs/progress.py:47 kram/qt/progress_dialog.py:46
-#: kram/tui/dialogs/progress.py:89
+#: kram/gtk/dialogs/progress.py:48 kram/qt/progress_dialog.py:46
+#: kram/tui/dialogs/progress.py:91
 msgid "Installation"
 msgstr ""
 
-#: kram/gtk/dialogs/progress.py:65 kram/qt/progress_dialog.py:65
-#: kram/tui/dialogs/progress.py:154
+#: kram/gtk/dialogs/progress.py:69 kram/qt/progress_dialog.py:73
+#: kram/tui/dialogs/progress.py:159
 msgid "Close when finished successfully"
 msgstr ""
 
@@ -3909,9 +3910,9 @@ msgstr ""
 msgid "Released under the MIT License."
 msgstr ""
 
-#: kram/qt/progress_dialog.py:73 kram/qt/upgrade_dialog.py:56
+#: kram/qt/progress_dialog.py:81 kram/qt/upgrade_dialog.py:56
 #: kram/tui/dialogs/apply.py:310 kram/tui/dialogs/filters.py:227
-#: kram/tui/dialogs/path.py:85 kram/tui/dialogs/progress.py:157
+#: kram/tui/dialogs/path.py:85 kram/tui/dialogs/progress.py:162
 #: kram/tui/dialogs/question.py:22 kram/tui/dialogs/upgrade.py:134
 msgid "Cancel"
 msgstr ""
@@ -3937,36 +3938,36 @@ msgid "install a package file"
 msgstr ""
 
 #. TRANSLATORS: the badge on the top line of the terminal front end when it runs as root
-#: kram/tui/app.py:202
+#: kram/tui/app.py:204
 msgid "ROOT"
 msgstr ""
 
-#: kram/tui/app.py:203
+#: kram/tui/app.py:205
 msgid "changes need no password"
 msgstr ""
 
-#: kram/tui/app.py:281
+#: kram/tui/app.py:283
 #, python-brace-format
 msgid "Make the terminal larger: Kram needs {size}"
 msgstr ""
 
-#: kram/tui/app.py:282 kram/tui/dialogs/wait.py:75 kram/tui/window.py:258
+#: kram/tui/app.py:284 kram/tui/dialogs/wait.py:75 kram/tui/window.py:258
 msgid "quit"
 msgstr ""
 
-#: kram/tui/app.py:301 kram/tui/search.py:158
+#: kram/tui/app.py:303 kram/tui/search.py:158
 msgid "Search"
 msgstr ""
 
-#: kram/tui/app.py:302 kram/tui/menu.py:200 kram/tui/sidebar.py:336
+#: kram/tui/app.py:304 kram/tui/menu.py:200 kram/tui/sidebar.py:336
 msgid "Menu"
 msgstr ""
 
-#: kram/tui/app.py:303 kram/tui/dialogs/keys.py:85
+#: kram/tui/app.py:305 kram/tui/dialogs/keys.py:85
 msgid "Keys"
 msgstr ""
 
-#: kram/tui/app.py:304
+#: kram/tui/app.py:306
 msgid "Focus the list"
 msgstr ""
 
@@ -4085,10 +4086,10 @@ msgstr ""
 #: kram/tui/dialogs/columns.py:63 kram/tui/dialogs/copr.py:106
 #: kram/tui/dialogs/history.py:93 kram/tui/dialogs/install.py:190
 #: kram/tui/dialogs/keys.py:87 kram/tui/dialogs/mirrors.py:80
-#: kram/tui/dialogs/progress.py:51 kram/tui/dialogs/progress.py:224
+#: kram/tui/dialogs/progress.py:52 kram/tui/dialogs/progress.py:228
 #: kram/tui/dialogs/question.py:60 kram/tui/dialogs/repos.py:115
 #: kram/tui/dialogs/upgrade.py:210 kram/tui/menu.py:201 kram/tui/search.py:188
-#: kram/tui/widgets.py:246 kram/tui/widgets.py:452
+#: kram/tui/widgets.py:287 kram/tui/widgets.py:493
 msgid "close"
 msgstr ""
 
@@ -4101,13 +4102,13 @@ msgstr ""
 #: kram/tui/dialogs/about.py:78 kram/tui/dialogs/about.py:125
 #: kram/tui/dialogs/cache.py:107 kram/tui/dialogs/cache.py:188
 #: kram/tui/dialogs/columns.py:70 kram/tui/dialogs/install.py:173
-#: kram/tui/dialogs/progress.py:158 kram/tui/dialogs/question.py:22
+#: kram/tui/dialogs/progress.py:163 kram/tui/dialogs/question.py:22
 #: kram/tui/dialogs/upgrade.py:151
 msgid "Close"
 msgstr ""
 
 #: kram/tui/dialogs/about.py:120 kram/tui/dialogs/cache.py:98
-#: kram/tui/dialogs/keys.py:87 kram/tui/dialogs/progress.py:51
+#: kram/tui/dialogs/keys.py:87 kram/tui/dialogs/progress.py:52
 msgid "scroll"
 msgstr ""
 
@@ -4130,7 +4131,7 @@ msgid "tick"
 msgstr ""
 
 #: kram/tui/dialogs/apply.py:289 kram/tui/dialogs/filters.py:203
-#: kram/tui/dialogs/path.py:79 kram/tui/dialogs/progress.py:228
+#: kram/tui/dialogs/path.py:79 kram/tui/dialogs/progress.py:232
 #: kram/tui/dialogs/question.py:60
 msgid "cancel"
 msgstr ""
@@ -4312,20 +4313,25 @@ msgstr ""
 msgid "Replace"
 msgstr ""
 
-#: kram/tui/dialogs/progress.py:206
+#: kram/tui/dialogs/progress.py:210
 msgid "Your desktop asks for the password in its own window."
 msgstr ""
 
-#: kram/tui/dialogs/progress.py:224 kram/tui/dialogs/progress.py:226
 #: kram/tui/dialogs/progress.py:228 kram/tui/dialogs/progress.py:230
+#: kram/tui/dialogs/progress.py:232 kram/tui/dialogs/progress.py:234
+msgid "details"
+msgstr ""
+
+#: kram/tui/dialogs/progress.py:228 kram/tui/dialogs/progress.py:230
+#: kram/tui/dialogs/progress.py:232 kram/tui/dialogs/progress.py:234
 msgid "log"
 msgstr ""
 
-#: kram/tui/dialogs/progress.py:226
+#: kram/tui/dialogs/progress.py:230
 msgid "stop"
 msgstr ""
 
-#: kram/tui/dialogs/progress.py:230 kram/tui/dialogs/upgrade.py:210
+#: kram/tui/dialogs/progress.py:234 kram/tui/dialogs/upgrade.py:210
 msgid "not while it runs"
 msgstr ""
 
@@ -4616,7 +4622,7 @@ msgstr ""
 msgid "Copied"
 msgstr ""
 
-#: kram/tui/widgets.py:246 kram/tui/widgets.py:452
+#: kram/tui/widgets.py:287 kram/tui/widgets.py:493
 msgid "pick"
 msgstr ""
 
