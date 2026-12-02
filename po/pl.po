@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kram\n"
 "Report-Msgid-Bugs-To: https://github.com/elmodos/kram/issues\n"
-"POT-Creation-Date: 2026-11-30 18:24+0200\n"
+"POT-Creation-Date: 2026-12-02 15:33+0200\n"
 "PO-Revision-Date: 2026-11-04 14:07+0200\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2720,10 +2720,10 @@ msgid "Sidebar"
 msgstr "Panel boczny"
 
 #: kram/app/preferences.py:118 kram/gtk/dialogs/install.py:94
-#: kram/gtk/dialogs/progress.py:52 kram/gtk/ui_port.py:32
+#: kram/gtk/dialogs/progress.py:57 kram/gtk/ui_port.py:32
 #: kram/qt/install_dialog.py:114 kram/qt/progress_dialog.py:60
 #: kram/tui/app.py:300 kram/tui/app.py:370 kram/tui/dialogs/install.py:167
-#: kram/tui/dialogs/progress.py:253 kram/tui/package_list.py:355
+#: kram/tui/dialogs/progress.py:270 kram/tui/package_list.py:355
 msgid "Details"
 msgstr "Szczegóły"
 
@@ -2872,15 +2872,24 @@ msgstr "{path}: {error}"
 msgid "The helper must run as root"
 msgstr "Pomocnik musi działać jako root"
 
-#: kram/app/progress.py:47
+#: kram/app/progress.py:43 kram/app/progress.py:264
+msgid "Cancelled. Nothing was changed."
+msgstr "Anulowano. Nic nie zostało zmienione."
+
+#: kram/app/progress.py:48
 msgid "Waiting for authentication…"
 msgstr "Oczekiwanie na uwierzytelnienie…"
 
-#: kram/app/progress.py:48
+#: kram/app/progress.py:49
 msgid "Another operation is still running. Try again when it has finished."
 msgstr "Trwa inna operacja. Spróbuj ponownie, gdy się zakończy."
 
-#: kram/app/progress.py:140
+#: kram/app/progress.py:144 kram/app/progress.py:145 kram/app/upgrade.py:173
+#: kram/app/upgrade.py:174
+msgid "Cancelling…"
+msgstr "Anulowanie…"
+
+#: kram/app/progress.py:170
 #, python-brace-format
 msgid "The transaction has {n} package. Downloading…"
 msgid_plural "The transaction has {n} packages. Downloading…"
@@ -2888,31 +2897,35 @@ msgstr[0] "Transakcja obejmuje {n} pakiet. Pobieranie…"
 msgstr[1] "Transakcja obejmuje {n} pakiety. Pobieranie…"
 msgstr[2] "Transakcja obejmuje {n} pakietów. Pobieranie…"
 
-#: kram/app/progress.py:159 kram/app/upgrade.py:27
+#: kram/app/progress.py:189 kram/app/upgrade.py:27
 #, python-brace-format
 msgid "Downloading {name}"
 msgstr "Pobieranie {name}"
 
-#: kram/app/progress.py:164 kram/app/upgrade.py:29
+#: kram/app/progress.py:194 kram/app/upgrade.py:29
 #, python-brace-format
 msgid "Download failed: {error}"
 msgstr "Pobieranie nie powiodło się: {error}"
 
-#: kram/app/progress.py:173
+#: kram/app/progress.py:203
 #, python-brace-format
 msgid "Downloaded {done} of {total}"
 msgstr "Pobrano {done} z {total}"
 
-#: kram/app/progress.py:180
+#: kram/app/progress.py:211
+msgid "Too late to cancel: the installation has already started."
+msgstr "Za późno na anulowanie: instalacja już się rozpoczęła."
+
+#: kram/app/progress.py:214
 msgid "Preparing the rpm transaction…"
 msgstr "Przygotowywanie transakcji rpm…"
 
-#: kram/app/progress.py:203
+#: kram/app/progress.py:237
 #, python-brace-format
 msgid "Package {index} of {count}"
 msgstr "Pakiet {index} z {count}"
 
-#: kram/app/progress.py:210
+#: kram/app/progress.py:244
 #, python-brace-format
 msgid ""
 "Import the OpenPGP key used to verify packages?\n"
@@ -2929,33 +2942,41 @@ msgstr ""
 "Utworzony: {created}\n"
 "Źródło: {url}"
 
-#: kram/app/progress.py:216
+#: kram/app/progress.py:250
 #, python-brace-format
 msgid "Key {key_id}: importing"
 msgstr "Klucz {key_id}: importowanie"
 
-#: kram/app/progress.py:216
+#: kram/app/progress.py:250
 #, python-brace-format
 msgid "Key {key_id}: rejected"
 msgstr "Klucz {key_id}: odrzucony"
 
-#: kram/app/progress.py:219
+#: kram/app/progress.py:253
 msgid "Import key"
 msgstr "Importuj klucz"
 
-#: kram/app/progress.py:231 kram/app/progress.py:233 kram/app/upgrade.py:208
+#: kram/app/progress.py:263
+msgid "Cancelled."
+msgstr "Anulowano."
+
+#: kram/app/progress.py:263
+msgid "Nothing was changed."
+msgstr "Nic nie zostało zmienione."
+
+#: kram/app/progress.py:271 kram/app/progress.py:273 kram/app/upgrade.py:208
 msgid "Done."
 msgstr "Gotowe."
 
-#: kram/app/progress.py:231
+#: kram/app/progress.py:271
 msgid "Packages downloaded."
 msgstr "Pobrano pakiety."
 
-#: kram/app/progress.py:235 kram/app/progress.py:251
+#: kram/app/progress.py:275 kram/app/progress.py:292
 msgid "unknown error"
 msgstr "nieznany błąd"
 
-#: kram/app/progress.py:237
+#: kram/app/progress.py:277
 #, python-brace-format
 msgid ""
 "Another package operation is running: {process}. Try again when it has "
@@ -2964,11 +2985,11 @@ msgstr ""
 "Trwa inna operacja na pakietach: {process}. Spróbuj ponownie, gdy się "
 "zakończy."
 
-#: kram/app/progress.py:251
+#: kram/app/progress.py:292
 msgid "Error:"
 msgstr "Błąd:"
 
-#: kram/app/progress.py:252
+#: kram/app/progress.py:293
 #, python-brace-format
 msgid "ERROR: {message}"
 msgstr "BŁĄD: {message}"
@@ -3286,10 +3307,6 @@ msgstr "Projekty COPR, których nie udało się sprawdzić: {n}"
 msgid ""
 "Downloading the package lists of Fedora {version}. This can take a while…"
 msgstr "Pobieranie list pakietów Fedory {version}. Może to chwilę potrwać…"
-
-#: kram/app/upgrade.py:173 kram/app/upgrade.py:174
-msgid "Cancelling…"
-msgstr "Anulowanie…"
 
 #: kram/app/upgrade.py:186
 #, python-brace-format
@@ -4015,18 +4032,18 @@ msgstr "Wymaga hasła"
 msgid "Other update notifiers"
 msgstr "Inne programy powiadamiające o aktualizacjach"
 
-#: kram/gtk/dialogs/progress.py:40 kram/qt/progress_dialog.py:44
-#: kram/tui/dialogs/progress.py:87
+#: kram/gtk/dialogs/progress.py:45 kram/qt/progress_dialog.py:44
+#: kram/tui/dialogs/progress.py:88
 msgid "Download"
 msgstr "Pobieranie"
 
-#: kram/gtk/dialogs/progress.py:42 kram/qt/progress_dialog.py:46
-#: kram/tui/dialogs/progress.py:88
+#: kram/gtk/dialogs/progress.py:47 kram/qt/progress_dialog.py:46
+#: kram/tui/dialogs/progress.py:89
 msgid "Installation"
 msgstr "Instalacja"
 
-#: kram/gtk/dialogs/progress.py:60 kram/qt/progress_dialog.py:65
-#: kram/tui/dialogs/progress.py:153
+#: kram/gtk/dialogs/progress.py:65 kram/qt/progress_dialog.py:65
+#: kram/tui/dialogs/progress.py:154
 msgid "Close when finished successfully"
 msgstr "Zamknij po pomyślnym zakończeniu"
 
@@ -4164,11 +4181,11 @@ msgstr "Menedżer pakietów dla Fedory w stylu Synaptic."
 msgid "Could not start pkexec. Is polkit installed?"
 msgstr "Nie można uruchomić pkexec. Czy polkit jest zainstalowany?"
 
-#: kram/ipc/client.py:141 kram/tui/root.py:52
+#: kram/ipc/client.py:147 kram/tui/root.py:52
 msgid "Authentication was cancelled or not authorized."
 msgstr "Uwierzytelnianie zostało anulowane lub odmówiono uprawnień."
 
-#: kram/ipc/client.py:143 kram/tui/root.py:53
+#: kram/ipc/client.py:149 kram/tui/root.py:53
 #, python-brace-format
 msgid "The privileged helper exited unexpectedly (code {code})."
 msgstr ""
@@ -4211,15 +4228,16 @@ msgstr "Co nowego"
 msgid "Released under the MIT License."
 msgstr "Udostępniany na licencji MIT."
 
-#: kram/qt/toolbar.py:25
-msgid "Main toolbar"
-msgstr "Główny pasek narzędzi"
-
-#: kram/qt/upgrade_dialog.py:56 kram/tui/dialogs/apply.py:310
-#: kram/tui/dialogs/filters.py:227 kram/tui/dialogs/path.py:85
+#: kram/qt/progress_dialog.py:73 kram/qt/upgrade_dialog.py:56
+#: kram/tui/dialogs/apply.py:310 kram/tui/dialogs/filters.py:227
+#: kram/tui/dialogs/path.py:85 kram/tui/dialogs/progress.py:157
 #: kram/tui/dialogs/question.py:22 kram/tui/dialogs/upgrade.py:134
 msgid "Cancel"
 msgstr "Anuluj"
+
+#: kram/qt/toolbar.py:25
+msgid "Main toolbar"
+msgstr "Główny pasek narzędzi"
 
 #: kram/qt/whats_new.py:14
 msgid "What's New in Kram"
@@ -4386,7 +4404,7 @@ msgstr "wybierz"
 #: kram/tui/dialogs/columns.py:63 kram/tui/dialogs/copr.py:106
 #: kram/tui/dialogs/history.py:93 kram/tui/dialogs/install.py:190
 #: kram/tui/dialogs/keys.py:87 kram/tui/dialogs/mirrors.py:80
-#: kram/tui/dialogs/progress.py:50 kram/tui/dialogs/progress.py:217
+#: kram/tui/dialogs/progress.py:51 kram/tui/dialogs/progress.py:224
 #: kram/tui/dialogs/question.py:60 kram/tui/dialogs/repos.py:115
 #: kram/tui/dialogs/upgrade.py:210 kram/tui/menu.py:201 kram/tui/search.py:188
 #: kram/tui/widgets.py:246 kram/tui/widgets.py:452
@@ -4402,13 +4420,13 @@ msgstr "dalej"
 #: kram/tui/dialogs/about.py:78 kram/tui/dialogs/about.py:125
 #: kram/tui/dialogs/cache.py:107 kram/tui/dialogs/cache.py:188
 #: kram/tui/dialogs/columns.py:70 kram/tui/dialogs/install.py:173
-#: kram/tui/dialogs/progress.py:155 kram/tui/dialogs/question.py:22
+#: kram/tui/dialogs/progress.py:158 kram/tui/dialogs/question.py:22
 #: kram/tui/dialogs/upgrade.py:151
 msgid "Close"
 msgstr "Zamknij"
 
 #: kram/tui/dialogs/about.py:120 kram/tui/dialogs/cache.py:98
-#: kram/tui/dialogs/keys.py:87 kram/tui/dialogs/progress.py:50
+#: kram/tui/dialogs/keys.py:87 kram/tui/dialogs/progress.py:51
 msgid "scroll"
 msgstr "przewiń"
 
@@ -4431,7 +4449,8 @@ msgid "tick"
 msgstr "zaznacz"
 
 #: kram/tui/dialogs/apply.py:289 kram/tui/dialogs/filters.py:203
-#: kram/tui/dialogs/path.py:79 kram/tui/dialogs/question.py:60
+#: kram/tui/dialogs/path.py:79 kram/tui/dialogs/progress.py:228
+#: kram/tui/dialogs/question.py:60
 msgid "cancel"
 msgstr "anuluj"
 
@@ -4612,20 +4631,20 @@ msgstr "„{name}” już istnieje. Zastąpić?"
 msgid "Replace"
 msgstr "Zastąp"
 
-#: kram/tui/dialogs/progress.py:203
+#: kram/tui/dialogs/progress.py:206
 msgid "Your desktop asks for the password in its own window."
 msgstr "Pulpit pyta o hasło we własnym oknie."
 
-#: kram/tui/dialogs/progress.py:217 kram/tui/dialogs/progress.py:219
-#: kram/tui/dialogs/progress.py:221
+#: kram/tui/dialogs/progress.py:224 kram/tui/dialogs/progress.py:226
+#: kram/tui/dialogs/progress.py:228 kram/tui/dialogs/progress.py:230
 msgid "log"
 msgstr "dziennik"
 
-#: kram/tui/dialogs/progress.py:219
+#: kram/tui/dialogs/progress.py:226
 msgid "stop"
 msgstr "zatrzymaj"
 
-#: kram/tui/dialogs/progress.py:221 kram/tui/dialogs/upgrade.py:210
+#: kram/tui/dialogs/progress.py:230 kram/tui/dialogs/upgrade.py:210
 msgid "not while it runs"
 msgstr "nie w trakcie działania"
 

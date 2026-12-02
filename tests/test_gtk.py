@@ -339,6 +339,45 @@ def test_the_progress_dialog_follows_the_helper_and_stays_until_it_is_done():
     win.destroy()
 
 
+@pytest.mark.feature(Feature.DIALOG_PROGRESS_CANCEL_DOWNLOAD, front="gtk")
+def test_the_progress_dialog_cancels_while_downloading_and_not_once_rpm_runs():
+    from kram.core.mainloop import Signal
+    from kram.gtk.dialogs.progress import ProgressDialog
+    win = Gtk.Window()
+    win.present()
+    cancels = []
+    client = SimpleNamespace(event=Signal(), failed=Signal(), request=lambda _r: True, answer=lambda *a: None,
+                             cancel=lambda: cancels.append(1))
+    finished = []
+    dlg = ProgressDialog(client, {"op": "transaction"}, "Applying changes", lambda ok, r: finished.append(ok))
+    dlg.auto_close.set_active(False)
+    assert dlg.start()
+    dlg.present(win)
+    assert dlg.cancel_button.get_visible() and dlg.cancel_button.get_sensitive()
+    client.event.emit({"event": "download", "id": 1, "name": "a", "done": 50, "total": 100})
+    dlg.cancel_button.emit("clicked")
+    assert cancels == [1] and not dlg.cancel_button.get_sensitive() and dlg.stage.get_text() == "Cancelling…"
+    dlg.close()  # still refused until the helper has stopped
+    spin(seconds=0.1)
+    assert not finished
+    client.event.emit({"event": "done", "ok": False, "stage": "cancelled", "key": "cancelled", "params": {},
+                       "error": "Cancelled. Nothing was changed."})
+    assert dlg.stage.get_text() == "Cancelled. Nothing was changed." and "error" not in dlg.stage.get_css_classes()
+    assert dlg.close_button.get_sensitive()
+    dlg.close_button.emit("clicked")
+    spin(lambda: bool(finished), 2)
+    assert finished == [False]
+
+    rpm = ProgressDialog(client, {"op": "transaction"}, "Applying changes", lambda ok, r: None)
+    rpm.start()
+    client.event.emit({"event": "rpm", "step": "prepare"})
+    assert not rpm.cancel_button.get_sensitive()
+    rpm.progress.stop()
+    refresh = ProgressDialog(client, {"op": "refresh"}, "Refreshing metadata", lambda ok, r: None)
+    assert not refresh.cancel_button.get_visible()  # only Apply changes can be cancelled
+    win.destroy()
+
+
 @pytest.mark.feature(Feature.DIALOG_PROGRESS_AUTO_CLOSE, front="gtk")
 def test_the_progress_dialog_closes_itself_after_a_success_if_asked():
     from kram.core.mainloop import Signal

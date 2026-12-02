@@ -35,6 +35,10 @@ Protocol: one JSON request per line on stdin, JSON event lines on stdout.
   {"op": "remove_leftovers", "paths": ["/etc/...rpmsave", ...]}   see check_leftover()
   {"op": "clean_cache", "target": "dnf_packages"|"dnf_metadata"|"packagekit"}   see clean_cache()
   {"op": "answer", "id": N, "yes": bool}                   reply to a "question" event (only while asked)
+  {"op": "cancel"}                                         stop a transaction or local_install while it loads the
+                                                           repositories or downloads the packages; its "done" has
+                                                           stage "cancelled". Ignored once the rpm transaction has
+                                                           started ("rpm" event, step "prepare"), and between requests
   {"op": "quit"}
 Events: {"event": "log"|"resolved"|"download"|"rpm"|"question"|"done", ...}; every request ends with "done".
 A "done" with stage "locked" (and "process": "dnf5 (pid 71)") means another package operation holds rpm.
@@ -54,6 +58,7 @@ import locale
 import os
 import pwd
 import re
+import select
 import shutil
 import signal
 import stat
@@ -128,6 +133,9 @@ _proto = None  # private copy of the original stdout, see main()
 # raises from inside rpm's callbacks, which aborts the process in the middle of a transaction, so from then on the
 # helper discards its output and finishes the work it has started.
 _gui_gone = False
+# run_goal: the GUI may cancel the request (_cancellable) and has asked to (_cancelled), see cancel_requested()
+_cancellable = False
+_cancelled = False
 
 
 def _drop_gui() -> None:
@@ -147,6 +155,75 @@ def _drop_gui() -> None:
         old.close()
     except (OSError, ValueError):
         pass
+
+
+class Input:
+    """The GUI's request lines from `fd` (stdin), read without Python's buffering: `cancel_requested` looks for a
+    cancel from inside the download callbacks, without blocking, and must not leave a line in a buffer it cannot
+    see. Lines it reads that are no cancel wait here for `readline`."""
+
+    def __init__(self, fd: int = 0):
+        self._fd = fd
+        self._buffer = b""
+        self._lines: list[bytes] = []
+        self._eof = False
+
+    def _read(self) -> None:
+        try:
+            chunk = os.read(self._fd, 65536)
+        except OSError:
+            chunk = b""
+        if not chunk:
+            self._eof = True
+            if self._buffer:  # a last line without its newline
+                self._lines.append(self._buffer)
+                self._buffer = b""
+            return
+        *lines, self._buffer = (self._buffer + chunk).split(b"\n")
+        self._lines.extend(line + b"\n" for line in lines)
+
+    def readline(self) -> str:
+        """The next line with its newline, blocking; "" at the end of the input."""
+        while not self._lines and not self._eof:
+            self._read()
+        return self._lines.pop(0).decode(errors="replace") if self._lines else ""
+
+    def take_cancel(self) -> bool:
+        """Read what has arrived, without blocking; True if it holds a cancel, which is taken out."""
+        while not self._eof:
+            try:
+                ready, _w, _x = select.select([self._fd], [], [], 0)
+            except (OSError, ValueError):
+                break
+            if not ready:
+                break
+            self._read()
+        kept = [line for line in self._lines if not is_cancel(line)]
+        found = len(kept) != len(self._lines)
+        self._lines = kept
+        return found
+
+
+def is_cancel(line: str | bytes) -> bool:
+    try:
+        req = json.loads(line)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return False
+    return isinstance(req, dict) and req.get("op") == "cancel"
+
+
+_input = Input()
+
+
+def cancel_requested() -> bool:
+    """Whether the GUI has cancelled the request, while it may (`_cancellable`). Cheap enough for every download
+    callback: one select() without a timeout."""
+    global _cancelled
+    if not _cancellable:
+        return False
+    if not _cancelled:
+        _cancelled = _input.take_cancel()
+    return _cancelled
 
 
 def emit(event: str, **fields) -> None:
@@ -516,7 +593,11 @@ def ask(question_id: int, **fields) -> bool:
     emit("question", id=question_id, **fields)
     if _gui_gone:  # the question could not be sent: nobody is there to answer it
         return False
-    line = sys.stdin.readline()
+    global _cancelled
+    line = _input.readline()
+    while is_cancel(line):  # sent before the question reached the GUI: the request stops after the answer
+        _cancelled = True
+        line = _input.readline()
     try:
         reply = json.loads(line)
     except json.JSONDecodeError:
@@ -987,6 +1068,7 @@ def emit_locked(holder: str) -> None:
 
 def run_goal(make_goal, test: bool, download_only: bool) -> None:
     import libdnf5
+    global _cancellable, _cancelled
 
     if (holder := lock_holder()) and not download_only:
         emit_locked(holder)
@@ -995,33 +1077,23 @@ def run_goal(make_goal, test: bool, download_only: bool) -> None:
     # Keep Python references: the UniquePtr owns only the C++ side, and if the Python object is collected
     # libdnf5 calls into a dead director and aborts the whole process.
     download_cb, rpm_cb, key_cb = DownloadProgress(), RpmProgress(), KeyImport()
-    log("loading_repos", "Loading repositories…")
-    base = make_base(download_cb)
-    for repo in libdnf5.repo.RepoQuery(base):
-        repo.set_callbacks(libdnf5.repo.RepoCallbacksUniquePtr(key_cb.for_repo()))
-
-    tr = make_goal(base).resolve()
-    if tr.get_problems() != libdnf5.base.GoalProblem_NO_PROBLEM:
-        emit("done", ok=False, stage="resolve", error="\n".join(tr.get_resolve_logs_as_strings()))
-        return
-    emit("resolved", items=[
-        {"action": libdnf5.base.transaction.transaction_item_action_to_string(tp.get_action()),
-         "nevra": tp.get_package().get_nevra()}
-        for tp in tr.get_transaction_packages()
-    ])
-
-    download, install = transaction_space(tr)
-    if short := space_shortfall(download, 0 if download_only else install, base.get_config().cachedir):
-        mount, missing = short[0]
-        fail("space", "no_space", "Not enough disk space on {mount}: {size} more is needed",
-             details=[f"{m}: {human_size(n)}" for m, n in short], mount=mount, size=human_size(missing))
+    # until the rpm transaction starts, the GUI may cancel: the download callbacks then abort the download, and
+    # nothing on the system has changed
+    _cancellable, _cancelled = True, False
+    try:
+        # the Base too: the transaction only points to it, and libdnf5 aborts the process if it is freed first
+        base, tr = _resolve_and_download(make_goal, download_only, download_cb, key_cb)
+    except Exception:
+        if not cancel_requested():
+            raise
+        tr = None
+        emit_cancelled()  # libdnf5's error for the aborted download says nothing the user does not know
+    finally:
+        _cancellable = False
+    if tr is None:
         return
 
-    tr.download()
-    if download_only:
-        emit("done", ok=True, download_only=True)
-        return
-
+    emit("rpm", step="prepare")  # the GUI's cancel is off from here on; rpm's own transaction_start says it again
     if holder := lock_holder():  # it may have started while this one resolved and downloaded
         emit_locked(holder)
         return
@@ -1034,6 +1106,53 @@ def run_goal(make_goal, test: bool, download_only: bool) -> None:
              details=problems)
         return
     emit("done", ok=True, test=test)
+
+
+def _resolve_and_download(make_goal, download_only: bool, download_cb, key_cb):
+    """Load the repositories, resolve and download: (the Base, the resolved transaction ready to run), the
+    transaction None after its "done" was sent (a failure, a cancel, or a download only)."""
+    import libdnf5
+
+    log("loading_repos", "Loading repositories…")
+    base = make_base(download_cb)
+    for repo in libdnf5.repo.RepoQuery(base):
+        repo.set_callbacks(libdnf5.repo.RepoCallbacksUniquePtr(key_cb.for_repo()))
+    if cancel_requested():
+        emit_cancelled()
+        return base, None
+
+    tr = make_goal(base).resolve()
+    if tr.get_problems() != libdnf5.base.GoalProblem_NO_PROBLEM:
+        emit("done", ok=False, stage="resolve", error="\n".join(tr.get_resolve_logs_as_strings()))
+        return base, None
+    emit("resolved", items=[
+        {"action": libdnf5.base.transaction.transaction_item_action_to_string(tp.get_action()),
+         "nevra": tp.get_package().get_nevra()}
+        for tp in tr.get_transaction_packages()
+    ])
+
+    download, install = transaction_space(tr)
+    if short := space_shortfall(download, 0 if download_only else install, base.get_config().cachedir):
+        mount, missing = short[0]
+        fail("space", "no_space", "Not enough disk space on {mount}: {size} more is needed",
+             details=[f"{m}: {human_size(n)}" for m, n in short], mount=mount, size=human_size(missing))
+        return base, None
+
+    if cancel_requested():
+        emit_cancelled()
+        return base, None
+    tr.download()
+    if cancel_requested():  # after the last callback: the packages are here, but the user asked to stop
+        emit_cancelled()
+        return base, None
+    if download_only:
+        emit("done", ok=True, download_only=True)
+        return base, None
+    return base, tr
+
+
+def emit_cancelled() -> None:
+    fail("cancelled", "cancelled", "Cancelled. Nothing was changed.")
 
 
 def _run_uninterrupted(tr, test: bool):
@@ -1086,7 +1205,7 @@ def _guarded(default):
 def _callbacks():
     """Callback classes need libdnf5, which is imported lazily so `ping` stays fast."""
     import libdnf5
-    OK = libdnf5.repo.DownloadCallbacks.OK
+    OK, ABORT = libdnf5.repo.DownloadCallbacks.OK, libdnf5.repo.DownloadCallbacks.ABORT
 
     class DownloadProgress(libdnf5.repo.DownloadCallbacks):
         def __init__(self):
@@ -1103,6 +1222,10 @@ def _callbacks():
 
         @_guarded(OK)
         def progress(self, user_cb_data, total_to_download, downloaded):
+            # librepo calls this about once a second even while nothing arrives, so a cancel is never kept waiting
+            # long; ABORT stops every download of the batch, and the call that started it raises
+            if cancel_requested():
+                return ABORT
             # metadata downloads report total=0 until the size is known; nothing to show yet
             if total_to_download > 0 and self._throttle(user_cb_data, downloaded, total_to_download):
                 emit("download", id=user_cb_data, total=total_to_download, done=downloaded)
@@ -1110,13 +1233,17 @@ def _callbacks():
 
         @_guarded(OK)
         def end(self, user_cb_data, status, msg):
-            emit("download", id=user_cb_data, end=True,
-                 ok=status != libdnf5.repo.DownloadCallbacks.TransferStatus_ERROR, msg=msg or "")
+            failed = status == libdnf5.repo.DownloadCallbacks.TransferStatus_ERROR
+            if failed and cancel_requested():  # every unfinished download ends "interrupted": no error of its own
+                emit("download", id=user_cb_data, end=True, ok=False, cancelled=True, msg="")
+            else:
+                emit("download", id=user_cb_data, end=True, ok=not failed, msg=msg or "")
             return OK
 
         @_guarded(OK)
         def mirror_failure(self, user_cb_data, msg, url, metadata):
-            log("mirror_failure", "Mirror unavailable: {url}: {error}", url=url, error=msg)
+            if not cancel_requested():  # the abort itself reads as a failure of the mirror
+                log("mirror_failure", "Mirror unavailable: {url}: {error}", url=url, error=msg)
             return OK
 
     class RpmProgress(libdnf5.rpm.TransactionCallbacks):
@@ -1213,7 +1340,7 @@ def main() -> int:
     if os.geteuid() != 0 and "--allow-non-root" not in sys.argv:
         fail("startup", "not_root", "The helper must run as root")
         return 1
-    while line := sys.stdin.readline():
+    while line := _input.readline():
         line = line.strip()
         if not line:
             continue
@@ -1222,6 +1349,8 @@ def main() -> int:
             if not isinstance(req, dict):
                 raise ProtocolError("request must be an object")
             op = req.get("op")
+            if op == "cancel":  # too late: the request it was meant for has ended
+                continue
             if op == "ping":
                 emit("done", ok=True, uid=os.geteuid())
             elif op in ("transaction", "local_install", "refresh", "repo_set_enabled", "copr", "clean_cache",

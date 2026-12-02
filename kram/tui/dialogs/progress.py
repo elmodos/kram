@@ -4,9 +4,10 @@ request, as kram.gtk.dialogs.progress is.
 The stage line in bold, the download bar and, for a transaction, the package bar, as wide as the dialog with their
 labels above them (T17); the log under them in a frame of its own, scrolling (arrows when it has the
 focus, `PgUp`/`PgDn` from anywhere in the dialog, the wheel), `l` for the whole log; `[x] Close when finished
-successfully`, the GUIs' setting. `< Close >` only once the request is over. Nothing can stop the helper once it has
-the request, and a transaction must not be stopped anyway: until then, while the authentication runs, Esc stops;
-after that Esc does nothing and the hint says so. Quitting is refused meanwhile by Browser.can_close.
+successfully`, the GUIs' setting. `< Close >` only once the request is over. While the authentication runs, Esc
+stops it. Apply changes then has `< Cancel >` (and Esc) while the helper loads the repositories and downloads: the
+helper stops the download and nothing is changed. Once rpm starts nothing stops it: Esc does nothing and the hint
+says so; other requests cannot be cancelled at all. Quitting is refused meanwhile by Browser.can_close.
 
 The dialog keeps what it shows in its own fields and draws them when it is mounted: during the authentication
 (kram.tui.root) the request's progress may arrive before the dialog is on the screen, or the dialog may never be.
@@ -152,6 +153,8 @@ class ProgressDialog(ModalScreen):
             # feature: DIALOG_PROGRESS_AUTO_CLOSE
             yield CheckBox(_("Close when finished successfully"), self.auto_close, id="auto-close", classes="gap")
             with Horizontal(classes="buttons"):
+                # feature: DIALOG_PROGRESS_CANCEL_DOWNLOAD
+                yield Button(_("Cancel"), id="cancel")
                 yield Button(_("Close"), id="close", variant="primary")
 
     def on_mount(self) -> None:
@@ -212,11 +215,17 @@ class ProgressDialog(ModalScreen):
                     widget.update(total=None)
         close = self.query_one("#close", Button)
         close.display = self.finished is not None  # no button that does nothing while it runs
+        cancel = self.query_one("#cancel", Button)
+        cancel.display = self.finished is None and self.progress.cancellable
+        if cancel.has_focus and not cancel.display:
+            self.query_one("#log", Log).focus()
         box = self.query_one("#progress-box")
         if self.finished is not None:
             box.border_subtitle = hint(("enter", _("close")), ("l", _("log")))
         elif self.root is not None and self.root.active:
             box.border_subtitle = hint(("esc", _("stop")), ("l", _("log")))
+        elif self.progress.cancellable:
+            box.border_subtitle = hint(("esc", _("cancel")), ("l", _("log")))
         else:
             box.border_subtitle = hint(("l", _("log")), ("esc", _("not while it runs")))
 
@@ -237,10 +246,18 @@ class ProgressDialog(ModalScreen):
     def action_escape(self) -> None:
         if self.finished is not None:
             self.close()
-        elif self.root is not None and self.root.active:
+        else:
+            self.action_cancel()
+
+    def action_cancel(self) -> None:
+        if self.finished is not None:
+            return
+        if self.root is not None and self.root.active:
             self._close_when_done = True
             self.root.stop()
-        # else: the helper has the request; nothing stops it (the hint says so)
+        else:
+            # until rpm starts; after that nothing stops the helper (the hint says so)
+            self.progress.cancel()
 
     def action_page(self, direction: int) -> None:
         log = self.query_one("#log", Log)
@@ -257,6 +274,8 @@ class ProgressDialog(ModalScreen):
         event.stop()
         if event.button.id == "close":
             self.close()
+        elif event.button.id == "cancel":
+            self.action_cancel()
 
     def on_check_box_changed(self, event: CheckBox.Changed) -> None:
         event.stop()
@@ -284,6 +303,9 @@ class ProgressDialog(ModalScreen):
             self._log_dialog.append(line)
         if self._ready:
             self.query_one("#log", Log).write_line(line)  # follows the end unless the user has scrolled up
+
+    def allow_cancel(self, on: bool) -> None:
+        self._paint()  # the button and the hint follow `progress.cancellable`
 
     def request_done(self, ok: bool) -> None:
         self.finished = ok

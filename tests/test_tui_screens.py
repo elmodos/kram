@@ -5,6 +5,8 @@ A change in the layout, a border, a colour shows up as a diff of those files (`K
 scripts/tui_check.sh quick` rewrites both sets, to be read in the diff).
 """
 import asyncio
+from datetime import datetime
+from types import SimpleNamespace
 
 import pytest
 
@@ -15,9 +17,11 @@ from test_tui_window import loaded, snapshot, use_catalog  # noqa: E402
 from tui_kit import assert_snapshot, grid, roles_of, screen_lines  # noqa: E402
 
 from kram.app import preferences  # noqa: E402
+from kram.core.mainloop import Signal  # noqa: E402
 from kram.core.marks import Action  # noqa: E402
 from kram.tui.app import KramApp  # noqa: E402
 from kram.tui.dialogs.apply import ApplyDialog  # noqa: E402
+from kram.tui.dialogs.progress import ProgressDialog  # noqa: E402
 from kram.tui.search import open_search  # noqa: E402
 
 SCHEMES = ("kram-terminal", "kram-turbo")
@@ -103,3 +107,23 @@ def test_the_question_dialog(monkeypatch, scheme):
         app.ui.error("Failed", "The transaction did not work.", informative="Nothing was changed.",
                      details="Problem: conflicting requests\n  - nothing provides libfoo.so.1")
     shot(monkeypatch, "question", (100, 30), scheme, setup)
+
+
+@pytest.mark.parametrize("scheme", SCHEMES)
+def test_the_progress_dialog_while_it_downloads(monkeypatch, scheme):
+    """Apply changes downloading: the bars, the log, and < Cancel > with Esc in the hint."""
+    use_catalog(monkeypatch, snapshot(60), clock=True)
+
+    async def setup(app, pilot):
+        client = SimpleNamespace(event=Signal(), failed=Signal(), request=lambda _r: True, cancel=lambda: None)
+        dialog = ProgressDialog(client, {"op": "transaction"}, "Applying changes", lambda ok, result: None, app.ui)
+        dialog.progress._now = lambda: datetime(2026, 1, 1, 12, 0, 5)
+        dialog.start()
+        dialog.show()
+        await pilot.pause()
+        client.event.emit({"event": "resolved", "items": [{"action": "Install", "nevra": "virt-manager-5.1.0-1.noarch"},
+                                                          {"action": "Install", "nevra": "virt-viewer-11.0-1.x86_64"}]})
+        client.event.emit({"event": "download", "id": 1, "name": "virt-manager-5.1.0-1.noarch", "done": 0,
+                           "total": 3000000})
+        client.event.emit({"event": "download", "id": 1, "done": 1200000, "total": 3000000})
+    shot(monkeypatch, "progress", (100, 30), scheme, setup)

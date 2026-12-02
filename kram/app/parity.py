@@ -69,6 +69,7 @@ class Feature(Enum):
     DIALOG_NOTIFICATIONS_STALE_DAYS = "dialog_notifications_stale_days"
     DIALOG_PROGRESS = "dialog_progress"
     DIALOG_PROGRESS_AUTO_CLOSE = "dialog_progress_auto_close"
+    DIALOG_PROGRESS_CANCEL_DOWNLOAD = "dialog_progress_cancel_download"
     DIALOG_PROGRESS_CLOSE_LOCK = "dialog_progress_close_lock"
     DIALOG_PROGRESS_KEY_QUESTION = "dialog_progress_key_question"
     DIALOG_PROGRESS_LOG = "dialog_progress_log"
@@ -210,6 +211,7 @@ DESCRIPTIONS: dict[Feature, str] = {
     Feature.DIALOG_NOTIFICATIONS_STALE_DAYS: 'Warn when the package information is older than N days',
     Feature.DIALOG_PROGRESS: 'The progress of a helper request: stage, bars, log',
     Feature.DIALOG_PROGRESS_AUTO_CLOSE: "Checkbox 'Close when finished successfully', remembered",
+    Feature.DIALOG_PROGRESS_CANCEL_DOWNLOAD: 'Cancel while Apply changes loads the repositories or downloads the packages; nothing is changed and the marks stay. Off once the rpm transaction starts',
     Feature.DIALOG_PROGRESS_CLOSE_LOCK: 'The dialog cannot be closed while the transaction runs (Esc, close button, window close)',
     Feature.DIALOG_PROGRESS_KEY_QUESTION: 'The GPG key question of a repository, answered in the dialog',
     Feature.DIALOG_PROGRESS_LOG: "'Details' log of the helper's events, timestamped",

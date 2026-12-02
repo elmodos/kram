@@ -25,9 +25,10 @@ from kram.tui.widgets import Button, CheckBox  # noqa: E402
 
 
 def fake_client(accepted: bool = True):
-    answered = []
+    answered, cancels = [], []
     return SimpleNamespace(event=Signal(), failed=Signal(), request=lambda _r: accepted, busy=False,
-                           answer=lambda qid, yes: answered.append((qid, yes)), answered=answered)
+                           answer=lambda qid, yes: answered.append((qid, yes)), answered=answered,
+                           cancel=lambda: cancels.append(1), cancels=cancels)
 
 
 def run(monkeypatch, test, load=None):
@@ -110,6 +111,54 @@ def test_the_dialog_follows_the_helper_and_stays_until_it_is_done(monkeypatch):
         await until(pilot, lambda: finished)
         assert finished == [(True, {"event": "done", "ok": True})] and not client.event._slots
         assert len(app.screen_stack) == 1
+    run(monkeypatch, test)
+
+
+@pytest.mark.feature(Feature.DIALOG_PROGRESS_CANCEL_DOWNLOAD, front="tui")
+def test_cancel_while_downloading_keeps_the_dialog_until_the_helper_has_stopped(monkeypatch):
+    async def test(app, pilot):
+        settings.set(AUTO_CLOSE_KEY, True)  # a cancel is no success: the dialog stays to say so
+        dialog, client, finished = await show(app, pilot, {"op": "transaction"})
+        cancel = dialog.query_one("#cancel", Button)
+        assert cancel.display and not dialog.query_one("#close", Button).display
+        assert "cancel" in str(dialog.query_one("#progress-box").border_subtitle)
+        client.event.emit({"event": "download", "id": 1, "name": "a", "done": 50, "total": 100})
+        cancel.focus()
+        await pilot.pause()
+        cancel.action_press()  # Enter on < Cancel >
+        await pilot.pause()
+        assert client.cancels == [1] and dialog.stage.text == "Cancelling…"
+        assert not cancel.display and log_of(dialog).has_focus  # the focus does not stay on a hidden button
+        assert "not while it runs" in str(dialog.query_one("#progress-box").border_subtitle)
+        dialog.action_escape()  # a second Esc sends nothing more, and closes nothing
+        await pilot.pause()
+        assert client.cancels == [1] and app.screen is dialog
+        client.event.emit({"event": "done", "ok": False, "stage": "cancelled", "key": "cancelled", "params": {},
+                           "error": "Cancelled. Nothing was changed."})
+        await pilot.pause()
+        assert dialog.stage.text == "Cancelled." and dialog.stage.detail == "Nothing was changed."
+        assert dialog.finished is False and app.screen is dialog and not cancel.display
+        dialog.action_escape()  # done: Esc closes
+        await until(pilot, lambda: finished)
+        assert finished[0][0] is False
+    run(monkeypatch, test)
+
+
+def test_esc_cancels_until_rpm_starts_and_a_refresh_has_no_cancel(monkeypatch):
+    async def test(app, pilot):
+        dialog, client, _finished = await show(app, pilot, {"op": "transaction"})
+        dialog.action_escape()
+        assert client.cancels == [1]
+        dialog, client, _finished = await show(app, pilot, {"op": "transaction"})
+        client.event.emit({"event": "rpm", "step": "prepare"})
+        await pilot.pause()
+        assert not dialog.query_one("#cancel", Button).display
+        dialog.action_escape()
+        assert client.cancels == []
+        dialog, client, _finished = await show(app, pilot, {"op": "refresh"}, "Refreshing metadata")
+        assert not dialog.query_one("#cancel", Button).display
+        dialog.action_escape()
+        assert client.cancels == []
     run(monkeypatch, test)
 
 

@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from ..app.progress import BUSY, WAITING, Bar, Progress, Stage, shows_download, shows_rpm
+from ..app.progress import BUSY, WAITING, Bar, Progress, Stage, can_cancel, shows_download, shows_rpm
 from ..core.settings import store as settings
 from ..i18n import _
 from ..ipc.client import HelperClient
@@ -67,7 +67,12 @@ class ProgressDialog(QDialog):
         lay.addWidget(self.auto_close)
         self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         self.buttons.rejected.connect(self.reject)
-        self.buttons.setEnabled(False)
+        self.close_button = self.buttons.button(QDialogButtonBox.StandardButton.Close)
+        self.close_button.setEnabled(False)
+        # feature: DIALOG_PROGRESS_CANCEL_DOWNLOAD
+        self.cancel_button = self.buttons.addButton(_("Cancel"), QDialogButtonBox.ButtonRole.ActionRole)
+        self.cancel_button.setVisible(can_cancel(request))
+        self.cancel_button.clicked.connect(self.progress.cancel)
         lay.addWidget(self.buttons)
 
     # the outcome, for the callers
@@ -120,7 +125,12 @@ class ProgressDialog(QDialog):
     def append_log(self, line: str) -> None:
         self.log.appendPlainText(line)
 
+    def allow_cancel(self, on: bool) -> None:
+        self.cancel_button.setEnabled(on)
+
     def request_done(self, ok: bool) -> None:
-        self.buttons.setEnabled(True)
+        self.close_button.setEnabled(True)
+        self.close_button.setDefault(True)
+        self.close_button.setFocus()
         if ok and self.auto_close.isChecked():
             self.accept()

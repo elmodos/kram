@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kram\n"
 "Report-Msgid-Bugs-To: https://github.com/elmodos/kram/issues\n"
-"POT-Creation-Date: 2026-11-30 18:24+0200\n"
+"POT-Creation-Date: 2026-12-02 15:33+0200\n"
 "PO-Revision-Date: 2026-11-04 14:07+0200\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2567,10 +2567,10 @@ msgid "Sidebar"
 msgstr "サイドバー"
 
 #: kram/app/preferences.py:118 kram/gtk/dialogs/install.py:94
-#: kram/gtk/dialogs/progress.py:52 kram/gtk/ui_port.py:32
+#: kram/gtk/dialogs/progress.py:57 kram/gtk/ui_port.py:32
 #: kram/qt/install_dialog.py:114 kram/qt/progress_dialog.py:60
 #: kram/tui/app.py:300 kram/tui/app.py:370 kram/tui/dialogs/install.py:167
-#: kram/tui/dialogs/progress.py:253 kram/tui/package_list.py:355
+#: kram/tui/dialogs/progress.py:270 kram/tui/package_list.py:355
 msgid "Details"
 msgstr "詳細"
 
@@ -2717,46 +2717,59 @@ msgstr "{path}: {error}"
 msgid "The helper must run as root"
 msgstr "ヘルパーは root で実行する必要があります"
 
-#: kram/app/progress.py:47
+#: kram/app/progress.py:43 kram/app/progress.py:264
+msgid "Cancelled. Nothing was changed."
+msgstr "キャンセルしました。何も変更されていません。"
+
+#: kram/app/progress.py:48
 msgid "Waiting for authentication…"
 msgstr "認証を待っています…"
 
-#: kram/app/progress.py:48
+#: kram/app/progress.py:49
 msgid "Another operation is still running. Try again when it has finished."
 msgstr "別の操作がまだ実行中です。完了してから再試行してください。"
 
-#: kram/app/progress.py:140
+#: kram/app/progress.py:144 kram/app/progress.py:145 kram/app/upgrade.py:173
+#: kram/app/upgrade.py:174
+msgid "Cancelling…"
+msgstr "キャンセルしています…"
+
+#: kram/app/progress.py:170
 #, python-brace-format
 msgid "The transaction has {n} package. Downloading…"
 msgid_plural "The transaction has {n} packages. Downloading…"
 msgstr[0] ""
 "トランザクションには {n} 個のパッケージがあります。ダウンロードしています…"
 
-#: kram/app/progress.py:159 kram/app/upgrade.py:27
+#: kram/app/progress.py:189 kram/app/upgrade.py:27
 #, python-brace-format
 msgid "Downloading {name}"
 msgstr "{name} をダウンロードしています"
 
-#: kram/app/progress.py:164 kram/app/upgrade.py:29
+#: kram/app/progress.py:194 kram/app/upgrade.py:29
 #, python-brace-format
 msgid "Download failed: {error}"
 msgstr "ダウンロードに失敗しました: {error}"
 
-#: kram/app/progress.py:173
+#: kram/app/progress.py:203
 #, python-brace-format
 msgid "Downloaded {done} of {total}"
 msgstr "{total} 中 {done} をダウンロード済み"
 
-#: kram/app/progress.py:180
+#: kram/app/progress.py:211
+msgid "Too late to cancel: the installation has already started."
+msgstr "キャンセルするには遅すぎます。インストールはすでに始まっています。"
+
+#: kram/app/progress.py:214
 msgid "Preparing the rpm transaction…"
 msgstr "rpm トランザクションを準備しています…"
 
-#: kram/app/progress.py:203
+#: kram/app/progress.py:237
 #, python-brace-format
 msgid "Package {index} of {count}"
 msgstr "パッケージ {index} / {count}"
 
-#: kram/app/progress.py:210
+#: kram/app/progress.py:244
 #, python-brace-format
 msgid ""
 "Import the OpenPGP key used to verify packages?\n"
@@ -2773,33 +2786,41 @@ msgstr ""
 "作成日: {created}\n"
 "取得元: {url}"
 
-#: kram/app/progress.py:216
+#: kram/app/progress.py:250
 #, python-brace-format
 msgid "Key {key_id}: importing"
 msgstr "鍵 {key_id}: インポートしています"
 
-#: kram/app/progress.py:216
+#: kram/app/progress.py:250
 #, python-brace-format
 msgid "Key {key_id}: rejected"
 msgstr "鍵 {key_id}: 拒否しました"
 
-#: kram/app/progress.py:219
+#: kram/app/progress.py:253
 msgid "Import key"
 msgstr "鍵をインポート"
 
-#: kram/app/progress.py:231 kram/app/progress.py:233 kram/app/upgrade.py:208
+#: kram/app/progress.py:263
+msgid "Cancelled."
+msgstr "キャンセルしました。"
+
+#: kram/app/progress.py:263
+msgid "Nothing was changed."
+msgstr "何も変更されていません。"
+
+#: kram/app/progress.py:271 kram/app/progress.py:273 kram/app/upgrade.py:208
 msgid "Done."
 msgstr "完了しました。"
 
-#: kram/app/progress.py:231
+#: kram/app/progress.py:271
 msgid "Packages downloaded."
 msgstr "パッケージをダウンロードしました。"
 
-#: kram/app/progress.py:235 kram/app/progress.py:251
+#: kram/app/progress.py:275 kram/app/progress.py:292
 msgid "unknown error"
 msgstr "不明なエラー"
 
-#: kram/app/progress.py:237
+#: kram/app/progress.py:277
 #, python-brace-format
 msgid ""
 "Another package operation is running: {process}. Try again when it has "
@@ -2808,11 +2829,11 @@ msgstr ""
 "別のパッケージ操作が実行中です: {process}。終了してからもう一度お試しくださ"
 "い。"
 
-#: kram/app/progress.py:251
+#: kram/app/progress.py:292
 msgid "Error:"
 msgstr "エラー:"
 
-#: kram/app/progress.py:252
+#: kram/app/progress.py:293
 #, python-brace-format
 msgid "ERROR: {message}"
 msgstr "エラー: {message}"
@@ -3114,10 +3135,6 @@ msgid ""
 msgstr ""
 "Fedora {version} のパッケージ一覧をダウンロードしています。しばらく時間がかか"
 "る場合があります…"
-
-#: kram/app/upgrade.py:173 kram/app/upgrade.py:174
-msgid "Cancelling…"
-msgstr "キャンセルしています…"
 
 #: kram/app/upgrade.py:186
 #, python-brace-format
@@ -3847,18 +3864,18 @@ msgstr "パスワードを求めます"
 msgid "Other update notifiers"
 msgstr "ほかの更新通知"
 
-#: kram/gtk/dialogs/progress.py:40 kram/qt/progress_dialog.py:44
-#: kram/tui/dialogs/progress.py:87
+#: kram/gtk/dialogs/progress.py:45 kram/qt/progress_dialog.py:44
+#: kram/tui/dialogs/progress.py:88
 msgid "Download"
 msgstr "ダウンロード"
 
-#: kram/gtk/dialogs/progress.py:42 kram/qt/progress_dialog.py:46
-#: kram/tui/dialogs/progress.py:88
+#: kram/gtk/dialogs/progress.py:47 kram/qt/progress_dialog.py:46
+#: kram/tui/dialogs/progress.py:89
 msgid "Installation"
 msgstr "インストール"
 
-#: kram/gtk/dialogs/progress.py:60 kram/qt/progress_dialog.py:65
-#: kram/tui/dialogs/progress.py:153
+#: kram/gtk/dialogs/progress.py:65 kram/qt/progress_dialog.py:65
+#: kram/tui/dialogs/progress.py:154
 msgid "Close when finished successfully"
 msgstr "正常に終了したら閉じる"
 
@@ -3995,11 +4012,11 @@ msgstr "Synaptic スタイルの Fedora 向けパッケージマネージャー�
 msgid "Could not start pkexec. Is polkit installed?"
 msgstr "pkexec を起動できませんでした。polkit はインストールされていますか？"
 
-#: kram/ipc/client.py:141 kram/tui/root.py:52
+#: kram/ipc/client.py:147 kram/tui/root.py:52
 msgid "Authentication was cancelled or not authorized."
 msgstr "認証がキャンセルされたか、許可されませんでした。"
 
-#: kram/ipc/client.py:143 kram/tui/root.py:53
+#: kram/ipc/client.py:149 kram/tui/root.py:53
 #, python-brace-format
 msgid "The privileged helper exited unexpectedly (code {code})."
 msgstr "特権ヘルパーが予期せず終了しました (コード {code})。"
@@ -4035,15 +4052,16 @@ msgstr "新機能"
 msgid "Released under the MIT License."
 msgstr "MIT ライセンスの下で公開されています。"
 
-#: kram/qt/toolbar.py:25
-msgid "Main toolbar"
-msgstr "メインツールバー"
-
-#: kram/qt/upgrade_dialog.py:56 kram/tui/dialogs/apply.py:310
-#: kram/tui/dialogs/filters.py:227 kram/tui/dialogs/path.py:85
+#: kram/qt/progress_dialog.py:73 kram/qt/upgrade_dialog.py:56
+#: kram/tui/dialogs/apply.py:310 kram/tui/dialogs/filters.py:227
+#: kram/tui/dialogs/path.py:85 kram/tui/dialogs/progress.py:157
 #: kram/tui/dialogs/question.py:22 kram/tui/dialogs/upgrade.py:134
 msgid "Cancel"
 msgstr "キャンセル"
+
+#: kram/qt/toolbar.py:25
+msgid "Main toolbar"
+msgstr "メインツールバー"
 
 #: kram/qt/whats_new.py:14
 msgid "What's New in Kram"
@@ -4212,7 +4230,7 @@ msgstr "選択"
 #: kram/tui/dialogs/columns.py:63 kram/tui/dialogs/copr.py:106
 #: kram/tui/dialogs/history.py:93 kram/tui/dialogs/install.py:190
 #: kram/tui/dialogs/keys.py:87 kram/tui/dialogs/mirrors.py:80
-#: kram/tui/dialogs/progress.py:50 kram/tui/dialogs/progress.py:217
+#: kram/tui/dialogs/progress.py:51 kram/tui/dialogs/progress.py:224
 #: kram/tui/dialogs/question.py:60 kram/tui/dialogs/repos.py:115
 #: kram/tui/dialogs/upgrade.py:210 kram/tui/menu.py:201 kram/tui/search.py:188
 #: kram/tui/widgets.py:246 kram/tui/widgets.py:452
@@ -4228,13 +4246,13 @@ msgstr "次へ"
 #: kram/tui/dialogs/about.py:78 kram/tui/dialogs/about.py:125
 #: kram/tui/dialogs/cache.py:107 kram/tui/dialogs/cache.py:188
 #: kram/tui/dialogs/columns.py:70 kram/tui/dialogs/install.py:173
-#: kram/tui/dialogs/progress.py:155 kram/tui/dialogs/question.py:22
+#: kram/tui/dialogs/progress.py:158 kram/tui/dialogs/question.py:22
 #: kram/tui/dialogs/upgrade.py:151
 msgid "Close"
 msgstr "閉じる"
 
 #: kram/tui/dialogs/about.py:120 kram/tui/dialogs/cache.py:98
-#: kram/tui/dialogs/keys.py:87 kram/tui/dialogs/progress.py:50
+#: kram/tui/dialogs/keys.py:87 kram/tui/dialogs/progress.py:51
 msgid "scroll"
 msgstr "スクロール"
 
@@ -4257,7 +4275,8 @@ msgid "tick"
 msgstr "チェック"
 
 #: kram/tui/dialogs/apply.py:289 kram/tui/dialogs/filters.py:203
-#: kram/tui/dialogs/path.py:79 kram/tui/dialogs/question.py:60
+#: kram/tui/dialogs/path.py:79 kram/tui/dialogs/progress.py:228
+#: kram/tui/dialogs/question.py:60
 msgid "cancel"
 msgstr "キャンセル"
 
@@ -4438,20 +4457,20 @@ msgstr "「{name}」は既に存在します。置き換えますか?"
 msgid "Replace"
 msgstr "置き換え"
 
-#: kram/tui/dialogs/progress.py:203
+#: kram/tui/dialogs/progress.py:206
 msgid "Your desktop asks for the password in its own window."
 msgstr "デスクトップが専用のウィンドウでパスワードを求めます。"
 
-#: kram/tui/dialogs/progress.py:217 kram/tui/dialogs/progress.py:219
-#: kram/tui/dialogs/progress.py:221
+#: kram/tui/dialogs/progress.py:224 kram/tui/dialogs/progress.py:226
+#: kram/tui/dialogs/progress.py:228 kram/tui/dialogs/progress.py:230
 msgid "log"
 msgstr "ログ"
 
-#: kram/tui/dialogs/progress.py:219
+#: kram/tui/dialogs/progress.py:226
 msgid "stop"
 msgstr "停止"
 
-#: kram/tui/dialogs/progress.py:221 kram/tui/dialogs/upgrade.py:210
+#: kram/tui/dialogs/progress.py:230 kram/tui/dialogs/upgrade.py:210
 msgid "not while it runs"
 msgstr "実行中は不可"
 

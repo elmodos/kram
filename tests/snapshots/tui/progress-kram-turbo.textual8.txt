@@ -1,0 +1,88 @@
+text:
+| Kram TUI v1.23.4  All  60                                                    Metadata: unknown age |
+|┌─ Status ─────────────────┐┌─ Packages ───────────────────────────────────────────────────────────┐|
+|│   All                 60 ││ S  Package ↑    Installed        Latest           Repository         │|
+|│ ■ I╔═ Applying changes ═════════════════════════════════════════════════════════════════════╗    │|
+|│ □ N║ The transaction has 2 packages. Downloading…                                           ║ 10▁│|
+|│ ▲ U║                                                                                        ║ 2. │|
+|│ * I║ Downloaded 1.1 MB of 2.9 MB                                                            ║ 2. │|
+|│ ◇ U║ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  40% ║ 3. │|
+|│ ◆ O║                                                                                        ║ 4. │|
+|│ ▼ N║ Installation                                                                           ║ 5. │|
+|│ L L║ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   0% ║ 6. │|
+|│ ✓ M║                                                                                        ║ 7. │|
+|│    ║ ┌────────────────────────────────────────────────────────────────────────────────────┐ ║ 8. │|
+|│    ║ │ 12:00:05  install  virt-manager-5.1.0-1.noarch                                     │ ║ 9. │|
+|│    ║ │ 12:00:05  install  virt-viewer-11.0-1.x86_64                                       │ ║10. │|
+|│    ║ │ 12:00:05  Downloading virt-manager-5.1.0-1.noarch                                  │ ║    │|
+|│    ║ │                                                                                    │ ║py ─┘|
+|│    ║ │                                                                                    │ ║────┐|
+|│    ║ │                                                                                    │ ║    │|
+|│    ║ │                                                                                    │ ║    │|
+|│    ║ │                                                                                    │ ║    │|
+|│    ║ └────────────────────────────────────────────────────────────────────────────────────┘ ║    │|
+|│    ║                                                                                        ║    │|
+|│    ║ [ ] Close when finished successfully                                                   ║    │|
+|│    ║                                                                                        ║    │|
+|│    ║                                                                             < Cancel > ║    │|
+|│    ╚════════════════════════════════════════════════════════════════════ esc cancel  l log ═╝    │|
+|│                          ││                                                                      │|
+|└── [ prev  ] next  v all ─┘└───────────────────────────────────────────── [ prev  ] next  t tabs ─┘|
+| s Sort                                                                                             |
+styles:
+|abbbbbbbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
+|ddeeeeeeeeddddddddddddddddddffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff|
+|dghgiiiggggggggggggggggghhgdfjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjkf|
+|dlmllffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffnnnkf|
+|dlellfoppppppppppppppppppppppppppppppppppppppppppppoooooooooooooooooooooooooooooooooooooooooooflllkf|
+|dlqllfoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooofllllf|
+|dlmllfollllllllllllllllllllllllllloooooooooooooooooooooooooooooooooooooooooooooooooooooooooooofllllf|
+|dlellfoffffffffffffffffffffffffffffffffrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrsslllofllllf|
+|dltllfoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooofllllf|
+|dlullfollllllllllllooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooofllllf|
+|dlqllforrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrsssllofllllf|
+|dlullfoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooofllllf|
+|dllllfoffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffofllllf|
+|dllllfofovvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvofofllllf|
+|dllllfofovvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvofofllllf|
+|dllllfofovvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvofofllllf|
+|dllllfofovvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvofoffffff|
+|dllllfofovvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvofofddddd|
+|dllllfofovvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvofoflllld|
+|dllllfofovvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvofoflllld|
+|dllllfofovvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvofoflllld|
+|dllllfoffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffoflllld|
+|dllllfooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooflllld|
+|dllllfolllllllllllllllllllllllllllllllllllloooooooooooooooooooooooooooooooooooooooooooooooooooflllld|
+|dllllfooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooflllld|
+|dllllfooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooolllllllllloflllld|
+|dllllffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffwwwfffffffffwffffffflllld|
+|dllllllllllllllllllllllllllddlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllld|
+|dddexeeeeeeexeeeeeeexeeeeeddddddddddddddddddddddddddddddddddddddddddddddddexeeeeeeexeeeeeeexeeeeeedd|
+|ayccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
+legend:
+a: Style(color=Color('color(11)', ColorType.STANDARD, number=11), bgcolor=Color('color(7)', ColorType.STANDARD, number=7))
+b: Style(color=Color('color(0)', ColorType.STANDARD, number=0), bgcolor=Color('color(7)', ColorType.STANDARD, number=7), bold=True)
+c: Style(color=Color('color(0)', ColorType.STANDARD, number=0), bgcolor=Color('color(7)', ColorType.STANDARD, number=7))
+d: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
+e: Style(color=Color('color(11)', ColorType.STANDARD, number=11), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), dim=True)
+f: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
+g: cursor-blurred
+h: Style(color=Color('color(11)', ColorType.STANDARD, number=11), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), dim=True, underline=True)
+i: Style(color=Color('color(11)', ColorType.STANDARD, number=11), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True, underline=True)
+j: Style(color=Color('color(11)', ColorType.STANDARD, number=11), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True, dim=True)
+k: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), reverse=True)
+l: Style(color=Color('color(11)', ColorType.STANDARD, number=11), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
+m: Style(color=Color('color(10)', ColorType.STANDARD, number=10), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
+n: cursor
+o: tint-marked
+p: Style(color=Color('color(11)', ColorType.STANDARD, number=11), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
+q: Style(color=Color('color(14)', ColorType.STANDARD, number=14), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
+r: Style(color=Color('color(4)', ColorType.STANDARD, number=4), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
+s: Style(color=Color('color(11)', ColorType.STANDARD, number=11), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), reverse=False)
+t: Style(color=Color('color(9)', ColorType.STANDARD, number=9), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
+u: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
+v: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
+w: Style(color=Color('color(14)', ColorType.STANDARD, number=14), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
+x: Style(color=Color('color(14)', ColorType.STANDARD, number=14), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True, dim=True)
+y: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bgcolor=Color('color(7)', ColorType.STANDARD, number=7))

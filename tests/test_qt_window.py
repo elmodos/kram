@@ -621,7 +621,7 @@ def test_the_progress_cannot_be_closed_while_it_runs_and_closes_itself_if_asked(
     from kram.core.settings import store as settings
     dlg, client, _answered = progress_dialog()
     dlg.show()
-    assert not dlg.buttons.isEnabled()
+    assert not dlg.close_button.isEnabled()
     dlg.reject()  # Esc, the window's close button
     assert dlg.isVisible()
     dlg.auto_close.setChecked(True)
@@ -632,7 +632,7 @@ def test_the_progress_cannot_be_closed_while_it_runs_and_closes_itself_if_asked(
     assert again.auto_close.isChecked()
     again.show()
     client.event.emit({"event": "done", "ok": False, "stage": "exception", "error": "boom"})
-    assert again.isVisible() and again.buttons.isEnabled()  # a failure stays for the user to read
+    assert again.isVisible() and again.close_button.isEnabled()  # a failure stays for the user to read
     again.reject()
     assert not again.isVisible()
 

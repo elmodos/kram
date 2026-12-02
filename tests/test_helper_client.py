@@ -156,3 +156,14 @@ def test_stop_survives_a_helper_it_cannot_kill(monkeypatch):
     client._proc = _StubbornProc()
     client.stop()  # must not raise
 
+
+
+def test_cancel_is_sent_only_while_a_request_runs(monkeypatch, tmp_path):
+    _loop, client, _events, _failures = _client(monkeypatch, tmp_path)
+    written = []
+    monkeypatch.setattr(client, "_write", written.append)
+    client.cancel()
+    assert written == []  # between requests: nothing to cancel
+    client.busy = True
+    client.cancel()
+    assert written == [{"op": "cancel"}]

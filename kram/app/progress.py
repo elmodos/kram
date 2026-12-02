@@ -40,6 +40,7 @@ HELPER_MESSAGES = {
     "file_changed": N_("{path}: the file changed after it was checked"),
     "file_not_removed": N_("{path}: {error}"),
     "not_root": N_("The helper must run as root"),
+    "cancelled": N_("Cancelled. Nothing was changed."),
 }
 STAGE_KEYS = ("loading_repos", "refreshing")  # helper messages that also replace the line above the progress bars
 
@@ -51,6 +52,11 @@ BUSY = N_("Another operation is still running. Try again when it has finished.")
 def shows_rpm(request: dict) -> bool:
     """The Installation bar: only requests that run an rpm transaction."""
     return request.get("op") in ("transaction", "local_install")
+
+
+def can_cancel(request: dict) -> bool:
+    """The Cancel button: Apply changes and a package file's installation, until rpm starts (kram_helper.run_goal)."""
+    return shows_rpm(request)
 
 
 def shows_download(request: dict) -> bool:
@@ -88,6 +94,11 @@ class ProgressView(Protocol):
 
     def append_log(self, line: str) -> None: ...
 
+    def allow_cancel(self, on: bool) -> None:
+        """The Cancel button, which a dialog shows only where `can_cancel` says, is usable while `on`. Turned off for
+        good when the user cancels, when the rpm transaction starts and when the request is over."""
+        ...
+
     def request_done(self, ok: bool) -> None:
         """The request is over: the dialog may close now (and closes itself after a success, if the user wants)."""
         ...
@@ -109,6 +120,8 @@ class Progress:
         self._started: set[tuple[str, str]] = set()
         self._last_logged: tuple[str, str] | None = None  # (step, nevra) of the last rpm line in the log
         self._connected = False  # the helper's signals reach this only while it is running the request
+        self.cancellable = can_cancel(request)  # the Cancel button works now
+        self.cancelling = False  # the user cancelled; the helper has not said yet whether it stopped in time
 
     def start(self) -> bool:
         """Send the request. False when the helper is busy with another one: nothing is connected then, since a
@@ -119,6 +132,22 @@ class Progress:
         self.client.failed.connect(self.on_failed)
         self._connected = True
         return True
+
+    def cancel(self) -> None:
+        """The Cancel button: the helper stops the download, and its "done" says so. Too late once rpm has started:
+        the button is off by then, but a click may cross the helper's word that it starts."""
+        if not (self.cancellable and self.running):
+            return
+        self._no_cancel()
+        self.cancelling = True
+        self.client.cancel()
+        self._view.show_stage(Stage(_("Cancelling…")))
+        self._append(_("Cancelling…"))
+
+    def _no_cancel(self) -> None:
+        if self.cancellable:
+            self.cancellable = False
+            self._view.allow_cancel(False)
 
     def stop(self) -> None:
         if self._connected:
@@ -133,12 +162,13 @@ class Progress:
         kind = ev.get("event")
         if kind == "log":
             self._append(helper_text(ev, "text"))
-            if ev.get("key") in STAGE_KEYS:  # the password was accepted: say what runs instead
+            if ev.get("key") in STAGE_KEYS and not self.cancelling:  # the password was accepted: say what runs instead
                 self._view.show_stage(Stage(helper_text(ev, "text")))
         elif kind == "resolved":
             n = len(ev["items"])
-            self._view.show_stage(Stage(ngettext("The transaction has {n} package. Downloading…",
-                                                 "The transaction has {n} packages. Downloading…", n).format(n=n)))
+            if not self.cancelling:  # "Cancelling…" stays
+                self._view.show_stage(Stage(ngettext("The transaction has {n} package. Downloading…",
+                                                     "The transaction has {n} packages. Downloading…", n).format(n=n)))
             width = max((len(action_text(i["action"])) for i in ev["items"]), default=0)
             for item in ev["items"]:
                 self._append(f"{action_text(item['action']):>{width}}  {item['nevra']}")
@@ -160,7 +190,7 @@ class Progress:
         if ev.get("end"):
             _done, total = self._downloads.get(i, (0, 0))
             self._downloads[i] = (total, total)
-            if not ev.get("ok"):
+            if not ev.get("ok") and not ev.get("cancelled"):
                 self._append(_("Download failed: {error}").format(error=ev.get("msg")))
         else:
             self._downloads[i] = (ev.get("done", 0), ev.get("total", 0))
@@ -175,6 +205,10 @@ class Progress:
 
     def _on_rpm(self, ev: dict) -> None:
         step = ev.get("step")
+        self._no_cancel()
+        if self.cancelling:
+            self.cancelling = False
+            self._append(_("Too late to cancel: the installation has already started."))
         self._view.show_download(Bar(1000, 1000), None)
         if step == "prepare":
             self._view.show_stage(Stage(_("Preparing the rpm transaction…")))
@@ -222,7 +256,13 @@ class Progress:
         self.running = False
         self.ok = bool(ev.get("ok"))
         self.result = ev
-        if self.ok:
+        self._no_cancel()
+        self.cancelling = False
+        if ev.get("stage") == "cancelled":
+            self._view.show_download(Bar(0, 1), None)  # stops the busy animation
+            self._view.show_stage(Stage(_("Cancelled."), "done", _("Nothing was changed.")))
+            self._append(_("Cancelled. Nothing was changed."))
+        elif self.ok:
             self._view.show_download(Bar(1, 1), None)
             if self._rpm_count:
                 self._set_rpm_position(self._rpm_count)
@@ -243,6 +283,7 @@ class Progress:
 
     def on_failed(self, message: str) -> None:
         self.running = False
+        self._no_cancel()
         self._show_error(message, [])
         self._view.request_done(False)
 

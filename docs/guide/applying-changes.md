@@ -53,6 +53,11 @@ transaction](../screenshots/progress.png)
 
 *Downloading and installing, with a log of each step.*
 
+While the packages download, *Cancel* stops the download: nothing on the system is changed, and the marks stay, so
+you can apply them again later. Packages that were already downloaded stay in the package cache and are not
+downloaded again. Once the installation itself has started, it cannot be cancelled: stopping rpm half-way would leave
+the system half-changed.
+
 The first change in a session asks for the administrator password (polkit); later ones in the same session
 do not. The work is done by a small helper that runs as root; the rest of Kram runs as you.
 

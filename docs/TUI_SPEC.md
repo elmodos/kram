@@ -474,9 +474,11 @@ their labels above. The log (`DIALOG_PROGRESS_LOG`): with timestamps, under the 
 framed area that scrolls (arrows when focused, as it is while the request runs; `PgUp`/`PgDn`; the wheel), 8 lines,
 fewer on a short terminal (below 22 rows without the empty lines between the dialog's
 parts, and with no room left for the frame only through `l`); it follows new lines unless scrolled up. `l` opens it over the whole dialog. `[x] Close when finished successfully`, remembered (`DIALOG_PROGRESS_AUTO_CLOSE`).
-While the helper has the request, `Esc` and quit do nothing and the hint says so (`esc not while it runs`,
-`DIALOG_PROGRESS_CLOSE_LOCK`); before that, while authentication runs, `Esc` stops (the helper has no cancel
-operation). Outcomes of authentication (cancelled, not authorized, pkexec missing) show as the dialog's error stage
+While authentication runs, `Esc` stops it. Apply changes (a transaction, a package file) then has `< Cancel >`
+while the helper loads the repositories and downloads, and `Esc` does the same (`esc cancel`,
+`DIALOG_PROGRESS_CANCEL_DOWNLOAD`): the helper stops the download, the stage says "Cancelled. Nothing was changed.",
+the marks stay. Once the rpm transaction starts, and for every other request, `Esc` and quit do nothing and the hint
+says so (`esc not while it runs`, `DIALOG_PROGRESS_CLOSE_LOCK`). Outcomes of authentication (cancelled, not authorized, pkexec missing) show as the dialog's error stage
 with `< Close >`; a cancel the user chose shows nothing more. No Close button until done. The OpenPGP key question is a §10.21 question over it
 (`DIALOG_PROGRESS_KEY_QUESTION`). Waiting for a desktop's polkit window shows "Waiting for authentication… Your
 desktop asks for the password in its own window."

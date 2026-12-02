@@ -23,6 +23,13 @@ exec "$engine" run --rm -v "$src:/src$opt" "registry.fedoraproject.org/fedora:$r
     ! rpm -q fish ncurses-term
     echo "### unsatisfiable request"
     ! $d "{\"op\":\"transaction\",\"install\":[\"no-such-package-kram\"]}"
+    echo "### cancel while downloading: nothing installed, the helper serves the next request"
+    out=$($d --cancel "{\"op\":\"transaction\",\"install\":[\"firefox\"]}" "{\"op\":\"ping\"}" || true)
+    echo "$out" | grep -v "^DOWNLOAD"
+    echo "$out" | grep -q "^DONE {.ok.: False, .stage.: .cancelled."
+    echo "$out" | grep -q "^DONE {.ok.: True, .uid.: 0}"
+    ! echo "$out" | grep -q "^RPM"
+    ! rpm -q firefox
     echo "### download only"
     $d "{\"op\":\"transaction\",\"install\":[\"fish\"],\"download_only\":true}"
     ! rpm -q fish

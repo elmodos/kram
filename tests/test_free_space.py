@@ -21,8 +21,14 @@ def disks(monkeypatch):
     def fake_mount(path):
         return "/var/cache" if state["split"] and path.startswith("/var/cache") else "/"
 
-    def fake_stat(path):
-        return SimpleNamespace(st_dev=2 if path == "/var/cache" else 1)
+    real_stat = os.stat
+
+    def fake_stat(path, *args, **kwargs):
+        # only the two made-up mount points: the patch is on the os module itself, and an import while it is on
+        # (PySide's import hook reads the source through linecache) needs the real files' stat
+        if path in ("/", "/var/cache"):
+            return SimpleNamespace(st_dev=2 if path == "/var/cache" else 1)
+        return real_stat(path, *args, **kwargs)
 
     def fake_statvfs(path):
         free = 2 * GB if path == "/var/cache" else 5 * GB

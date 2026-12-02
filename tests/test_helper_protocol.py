@@ -110,25 +110,71 @@ def test_refuses_non_root_without_flag():
     assert json.loads(out.stdout)["stage"] == "startup"
 
 
+def _input_of(helper, text: str):
+    """The helper's request input over a pipe that holds `text` and is then closed."""
+    read, write = os.pipe()
+    os.write(write, text.encode())
+    os.close(write)
+    return helper.Input(read), read
+
+
 def test_question_waits_for_answer():
     """ask() must consume exactly one reply line and treat anything but a matching yes as no."""
-    import importlib.util
     import io
 
-    spec = importlib.util.spec_from_file_location("kram_helper_under_test", HELPER)
-    helper = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(helper)
+    helper = _load_helper()
     helper._proto = io.StringIO()
     for reply, expected in [('{"op": "answer", "id": 1, "yes": true}', True),
                             ('{"op": "answer", "id": 2, "yes": true}', False),   # wrong id
                             ('{"op": "answer", "id": 1, "yes": "true"}', False),  # not a bool
                             ("garbage", False), ("", False)]:
-        sys.stdin, old = io.StringIO(reply + "\n" if reply else ""), sys.stdin
+        helper._input, fd = _input_of(helper, reply + "\n" if reply else "")
         try:
             assert helper.ask(1, kind="gpg_key") is expected
         finally:
-            sys.stdin = old
+            os.close(fd)
     assert '"question"' in helper._proto.getvalue()
+
+
+def test_a_cancel_before_the_answer_is_kept_for_after_it():
+    """The GUI's cancel may cross the question: ask() takes the answer that follows, and the request stops after."""
+    import io
+
+    helper = _load_helper()
+    helper._proto = io.StringIO()
+    helper._input, fd = _input_of(helper, '{"op": "cancel"}\n{"op": "answer", "id": 1, "yes": true}\n')
+    helper._cancellable, helper._cancelled = True, False
+    try:
+        assert helper.ask(1, kind="gpg_key") is True
+        assert helper.cancel_requested()
+    finally:
+        os.close(fd)
+
+
+def test_the_download_callbacks_find_a_cancel_without_blocking():
+    helper = _load_helper()
+    read, write = os.pipe()
+    try:
+        helper._input = helper.Input(read)
+        helper._cancellable, helper._cancelled = True, False
+        assert not helper.cancel_requested()  # nothing has arrived: no wait
+        os.write(write, b'{"op": "answer", "id": 3, "yes": false}\n{"op": "can')
+        assert not helper.cancel_requested()  # half a line is no cancel yet
+        os.write(write, b'cel"}\n')
+        assert helper.cancel_requested() and helper.cancel_requested()  # it stays cancelled
+        assert helper._input.readline() == '{"op": "answer", "id": 3, "yes": false}\n'  # the other line waits
+        helper._cancellable, helper._cancelled = False, False
+        os.write(write, b'{"op": "cancel"}\n')
+        assert not helper.cancel_requested()  # once rpm runs, or between requests, a cancel is not looked for
+        assert helper.is_cancel(helper._input.readline())
+    finally:
+        os.close(read)
+        os.close(write)
+
+
+def test_a_late_cancel_between_requests_is_ignored():
+    events = talk('{"op": "cancel"}', '{"op": "ping"}', '{"op": "cancel"}')
+    assert [ev["event"] for ev in events] == ["done"] and events[0]["ok"] is True
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason="root passes the check")
@@ -192,3 +238,67 @@ def test_helper_exits_cleanly_when_the_gui_closes_its_end():
     proc.stdin.write('{"op": "ping"}\n')
     proc.stdin.close()
     assert proc.wait(30) == 0
+
+
+def _goal_helper(monkeypatch, request_input: str):
+    import io
+    pytest.importorskip("libdnf5")
+    helper = _load_helper()
+    helper._proto = io.StringIO()
+    helper.DownloadProgress, helper.RpmProgress, helper.KeyImport = helper._callbacks()
+    helper._input, fd = _input_of(helper, request_input)
+    monkeypatch.setattr(helper, "lock_holder", lambda: None)
+    return helper, fd
+
+
+def _events(helper) -> list[dict]:
+    return [json.loads(line) for line in helper._proto.getvalue().splitlines()]
+
+
+def test_a_download_aborted_for_a_cancel_ends_cancelled_and_runs_nothing(monkeypatch):
+    helper, fd = _goal_helper(monkeypatch, '{"op": "cancel"}\n')
+
+    def downloading(*_args):
+        assert helper.cancel_requested()  # what DownloadProgress.progress asks, and then returns ABORT
+        raise RuntimeError("Failed to download packages")  # libdnf5's error for the aborted download
+    monkeypatch.setattr(helper, "_resolve_and_download", downloading)
+    try:
+        helper.run_goal(lambda base: None, test=False, download_only=False)
+    finally:
+        os.close(fd)
+    assert _events(helper) == [{"event": "done", "ok": False, "stage": "cancelled", "key": "cancelled", "params": {},
+                                "error": "Cancelled. Nothing was changed."}]
+    assert not helper._cancellable and not helper.cancel_requested()
+
+
+def test_a_download_error_without_a_cancel_is_an_error(monkeypatch):
+    helper, fd = _goal_helper(monkeypatch, "")
+
+    def downloading(*_args):
+        raise RuntimeError("Failed to download packages")
+    monkeypatch.setattr(helper, "_resolve_and_download", downloading)
+    try:
+        with pytest.raises(RuntimeError):  # main() reports it as a failed "done"
+            helper.run_goal(lambda base: None, test=False, download_only=False)
+    finally:
+        os.close(fd)
+    assert not helper._cancellable
+
+
+def test_the_download_callbacks_abort_on_a_cancel_and_stay_quiet_about_it(monkeypatch):
+    import libdnf5
+    helper, fd = _goal_helper(monkeypatch, "")
+    callbacks = libdnf5.repo.DownloadCallbacks
+    progress = helper.DownloadProgress()
+    try:
+        helper._cancellable, helper._cancelled = True, False
+        assert progress.progress(1, 100, 10) == callbacks.OK
+        helper._cancelled = True
+        assert progress.progress(1, 100, 20) == callbacks.ABORT
+        progress.end(1, callbacks.TransferStatus_ERROR, "Interrupted")
+        progress.mirror_failure(1, "Curl error (42): Callback aborted", "https://mirror/x.rpm", None)
+    finally:
+        helper._cancellable = helper._cancelled = False
+        os.close(fd)
+    assert _events(helper) == [{"event": "download", "id": 1, "total": 100, "done": 10},
+                               {"event": "download", "id": 1, "end": True, "ok": False, "cancelled": True, "msg": ""}]

@@ -3,7 +3,7 @@ from collections.abc import Callable
 
 from gi.repository import Adw, GLib, Gtk
 
-from ...app.progress import WAITING, Bar, Progress, Stage, shows_download, shows_rpm
+from ...app.progress import WAITING, Bar, Progress, Stage, can_cancel, shows_download, shows_rpm
 from ...core.settings import store as settings
 from ...i18n import _
 from ...ipc.client import HelperClient
@@ -30,6 +30,11 @@ class ProgressDialog(Adw.Dialog):
         self.close_button.set_sensitive(False)
         self.close_button.connect("clicked", lambda _b: self.close())
         header.pack_end(self.close_button)
+        # feature: DIALOG_PROGRESS_CANCEL_DOWNLOAD
+        self.cancel_button = standard_button("_Cancel")
+        self.cancel_button.set_visible(can_cancel(request))
+        self.cancel_button.connect("clicked", lambda _b: self.progress.cancel())
+        header.pack_start(self.cancel_button)
 
         heading = Gtk.Label(label=title, xalign=0)
         heading.add_css_class("title-4")
@@ -127,6 +132,9 @@ class ProgressDialog(Adw.Dialog):
         buffer.insert(buffer.get_end_iter(), ("\n" if buffer.get_char_count() else "") + line)
         if at_end:  # follow the log, unless the user scrolled up to read
             GLib.idle_add(lambda: (adj.set_value(adj.get_upper()), GLib.SOURCE_REMOVE)[1])
+
+    def allow_cancel(self, on: bool) -> None:
+        self.cancel_button.set_sensitive(on)
 
     def request_done(self, ok: bool) -> None:
         self.set_can_close(True)

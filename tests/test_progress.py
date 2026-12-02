@@ -3,13 +3,13 @@ from datetime import datetime
 from types import SimpleNamespace
 
 from kram.app.ports import RecordingUi
-from kram.app.progress import BUSY_BAR, Bar, Progress, Stage, shows_download, shows_rpm
+from kram.app.progress import BUSY_BAR, Bar, Progress, Stage, can_cancel, shows_download, shows_rpm
 from kram.core.mainloop import Signal
 
 
 class View:
     def __init__(self):
-        self.stages, self.download, self.rpm, self.log, self.done = [], [], [], [], []
+        self.stages, self.download, self.rpm, self.log, self.done, self.cancel = [], [], [], [], [], []
 
     def show_stage(self, stage):
         self.stages.append(stage)
@@ -23,16 +23,20 @@ class View:
     def append_log(self, line):
         self.log.append(line)
 
+    def allow_cancel(self, on):
+        self.cancel.append(on)
+
     def request_done(self, ok):
         self.done.append(ok)
 
 
-def progress(answers=(), accepted=True):
+def progress(answers=(), accepted=True, request=None):
     answered = []
     client = SimpleNamespace(event=Signal(), failed=Signal(), request=lambda _r: accepted,
-                             answer=lambda qid, yes: answered.append((qid, yes)))
+                             answer=lambda qid, yes: answered.append((qid, yes)), cancels=[])
+    client.cancel = lambda: client.cancels.append(1)
     view, ui = View(), RecordingUi(list(answers))
-    p = Progress(client, {"op": "transaction"}, view, ui, now=lambda: datetime(2026, 1, 1, 12, 0, 5))
+    p = Progress(client, request or {"op": "transaction"}, view, ui, now=lambda: datetime(2026, 1, 1, 12, 0, 5))
     return p, client, view, ui, answered
 
 
@@ -72,3 +76,60 @@ def test_success_fills_the_bars_and_a_failure_says_why():
     client.failed.emit("helper died\nmore")
     assert view.stages[-1] == Stage("Error:", "error", "helper died") and view.done == [False]
     assert view.log[-1] == "12:00:05  ERROR: helper died\nmore" and view.download[-1] == (Bar(0, 1), None)
+
+
+def test_only_apply_changes_can_be_cancelled():
+    assert can_cancel({"op": "transaction"}) and can_cancel({"op": "local_install"})
+    assert not can_cancel({"op": "refresh"}) and not can_cancel({"op": "clean_cache", "target": "dnf_metadata"})
+    p, client, view, _ui, _answered = progress(request={"op": "refresh"})
+    p.start()
+    assert not p.cancellable
+    p.cancel()
+    assert client.cancels == [] and view.cancel == []
+
+
+def test_a_cancel_while_downloading_says_nothing_changed():
+    p, client, view, _ui, _answered = progress()
+    p.start()
+    client.event.emit({"event": "download", "id": 1, "name": "a", "done": 50, "total": 100})
+    assert p.cancellable
+    p.cancel()
+    assert client.cancels == [1] and view.cancel == [False] and not p.cancellable and p.cancelling
+    assert view.stages[-1] == Stage("Cancelling…") and view.log[-1] == "12:00:05  Cancelling…"
+    p.cancel()  # a second click does nothing
+    assert client.cancels == [1]
+    # the stage stays "Cancelling…" while the helper loads and resolves; the aborted downloads are no errors
+    client.event.emit({"event": "resolved", "items": [{"action": "Install", "nevra": "a-1-1.noarch"}]})
+    client.event.emit({"event": "download", "id": 1, "end": True, "ok": False, "cancelled": True, "msg": ""})
+    assert view.stages[-1] == Stage("Cancelling…") and not any("Download failed" in line for line in view.log)
+    client.event.emit({"event": "done", "ok": False, "stage": "cancelled", "key": "cancelled", "params": {},
+                       "error": "Cancelled. Nothing was changed."})
+    assert view.stages[-1] == Stage("Cancelled.", "done", "Nothing was changed.")
+    assert view.log[-1] == "12:00:05  Cancelled. Nothing was changed."
+    assert view.done == [False] and not p.ok and not p.running and view.download[-1] == (Bar(0, 1), None)
+    assert view.cancel == [False]
+
+
+def test_cancel_is_off_once_rpm_starts_and_a_crossing_cancel_is_too_late():
+    p, client, view, _ui, _answered = progress()
+    p.start()
+    client.event.emit({"event": "rpm", "step": "prepare"})
+    assert view.cancel == [False] and not p.cancellable
+    p.cancel()
+    assert client.cancels == []
+
+    p, client, view, _ui, _answered = progress()
+    p.start()
+    p.cancel()  # sent while the helper already went on to rpm
+    client.event.emit({"event": "rpm", "step": "prepare"})
+    assert view.log[-1] == "12:00:05  Too late to cancel: the installation has already started."
+    assert view.stages[-1] == Stage("Preparing the rpm transaction…")
+    client.event.emit({"event": "done", "ok": True})
+    assert view.stages[-1] == Stage("Done.", "done", "") and view.done == [True]
+
+
+def test_the_end_of_a_request_turns_cancel_off():
+    p, client, view, _ui, _answered = progress()
+    p.start()
+    client.failed.emit("helper died")
+    assert view.cancel == [False] and not p.cancellable

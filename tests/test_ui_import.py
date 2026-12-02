@@ -304,6 +304,41 @@ def test_progress_counts_packages_not_rpm_steps(app):
     assert dlg.rpm_bar.value() == dlg.rpm_bar.maximum()
 
 
+@pytest.mark.feature(Feature.DIALOG_PROGRESS_CANCEL_DOWNLOAD, front="qt")
+def test_progress_cancels_while_downloading_and_not_once_rpm_runs(app):
+    from types import SimpleNamespace
+
+    from kram.core.mainloop import Signal
+    from kram.qt.progress_dialog import ProgressDialog
+
+    cancels = []
+    client = SimpleNamespace(event=Signal(), failed=Signal(), request=lambda _request: True,
+                             cancel=lambda: cancels.append(1))
+    dlg = ProgressDialog(client, {"op": "transaction"}, "Applying changes")
+    dlg.progress.start()
+    assert not dlg.cancel_button.isHidden() and dlg.cancel_button.isEnabled()
+    assert not dlg.close_button.isEnabled()
+    client.event.emit({"event": "download", "id": 1, "name": "a", "done": 50, "total": 100})
+    dlg.cancel_button.click()
+    assert cancels == [1] and not dlg.cancel_button.isEnabled() and dlg.stage.text() == "Cancelling…"
+    dlg.reject()  # Esc: still refused until the helper has stopped
+    assert dlg.running
+    client.event.emit({"event": "done", "ok": False, "stage": "cancelled", "key": "cancelled", "params": {},
+                       "error": "Cancelled. Nothing was changed."})
+    assert "Cancelled." in dlg.stage.text() and "Nothing was changed." in dlg.stage.text()
+    assert dlg.close_button.isEnabled() and not dlg.ok
+    assert dlg.log.toPlainText().splitlines()[-1].endswith("Cancelled. Nothing was changed.")
+    dlg.progress.stop()
+
+    rpm = ProgressDialog(client, {"op": "transaction"}, "Applying changes")
+    rpm.progress.start()
+    client.event.emit({"event": "rpm", "step": "prepare"})
+    assert not rpm.cancel_button.isEnabled()
+    rpm.progress.stop()
+    refresh = ProgressDialog(client, {"op": "refresh"}, "Refreshing metadata")
+    assert refresh.cancel_button.isHidden()  # only Apply changes can be cancelled
+
+
 @pytest.mark.feature(Feature.DIALOG_WHATS_NEW, front="qt")
 def test_whats_new_dialog(app):
     import kram

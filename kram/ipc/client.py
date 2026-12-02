@@ -77,6 +77,12 @@ class HelperClient:
     def answer(self, question_id: int, yes: bool) -> None:
         self._write({"op": "answer", "id": question_id, "yes": yes})
 
+    def cancel(self) -> None:
+        """Ask the running request to stop. The helper honours it only while a transaction loads the repositories or
+        downloads: its "done" then has stage "cancelled". Later, or between requests, it is ignored."""
+        if self.busy:
+            self._write({"op": "cancel"})
+
     def stop(self) -> None:
         if not self._running():
             return
