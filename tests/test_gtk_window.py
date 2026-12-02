@@ -821,6 +821,7 @@ def _install_page(monkeypatch, rpm, catalog):
 
 
 @pytest.mark.feature(Feature.DIALOG_INSTALL_FILE_CHECK, front="gtk")
+@pytest.mark.feature(Feature.DIALOG_INSTALL_FILE_FILES, front="gtk")
 def test_a_reinstall_checks_the_installed_files_first(monkeypatch):
     from test_install_flow import Catalog, make_rpm
 
@@ -828,7 +829,8 @@ def test_a_reinstall_checks_the_installed_files_first(monkeypatch):
     from kram.core import local_rpm
     from kram.core.local_rpm import VerifyResult
     started = []
-    monkeypatch.setattr(install.proc, "run", lambda cmd, post, env, done: started.append(done) or object())
+    monkeypatch.setattr(install.proc, "run",
+                        lambda cmd, post, env, done: started.append(done) or SimpleNamespace(kill=lambda: None))
     monkeypatch.setattr(local_rpm, "parse_verify",
                         lambda out: VerifyResult(changed=[("/etc/tool.conf", "5T", True)], missing=["/usr/bin/tool"]))
     host, page = _install_page(monkeypatch, make_rpm(), Catalog(action="reinstall"))
@@ -836,8 +838,19 @@ def test_a_reinstall_checks_the_installed_files_first(monkeypatch):
     assert "Checking the installed files" in page.status.get_text() and not page.install.get_sensitive()
     started[0](1, "whatever", "")
     assert page.install.get_sensitive()
-    assert page.files.get_buffer().props.text.startswith("# Missing: /usr/bin/tool")
+    assert page.repairs.get_buffer().props.text.startswith("Missing: /usr/bin/tool\nChanged")
+    assert page.repairs_box.get_visible()
     assert "2 installed files are missing or changed (see the Files tab)." in page.notes_text()
+    files = page.files
+    files._rebuild()  # the tree is built when the tab is shown
+    assert files.tree_mode and not files.notice.get_visible()
+    assert [files.selection.get_item(i).get_item().path for i in range(files.selection.get_n_items())] == [
+        "/usr", "/usr/bin", "/usr/bin/tool"]
+    files.tree_mode = False  # kept as the main window's Files tab keeps it
+    page.closed()
+    from kram.app.files import FILES_VIEW_KEY
+    from kram.core.settings import store as settings
+    assert settings.get(FILES_VIEW_KEY) == "list"
     host.destroy()
 
 

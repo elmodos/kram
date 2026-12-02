@@ -10,13 +10,16 @@ from gi.repository import Adw, GLib, Gtk
 
 from ...app.apply_review import ChangeSection, RecRow
 from ...app.doc import Doc, Span
+from ...app.files import FILES_VIEW_KEY
 from ...app.icons import STATE_ICONS
 from ...app.install import INDENT, Install, InstallButton, Note
 from ...app.progress import BUSY
+from ...core.settings import store as settings
 from ...core.worker import DnfWorker
 from ...i18n import _
 from .. import icons
 from ..doc_view import DocView, spans_markup
+from ..files import FileList
 from ..loop import post
 from ..ui_port import GtkUi
 from .apply import ChangesTree, RecommendationsList
@@ -86,7 +89,19 @@ class InstallPage(Gtk.Box):
         changes_box.append(self.changes)
         deps = Gtk.Paned(orientation=Gtk.Orientation.VERTICAL, start_child=changes_box, end_child=deps_page,
                          shrink_start_child=False, shrink_end_child=False, position=260)
-        files_page, self.files = text_view()
+        # feature: DIALOG_INSTALL_FILE_FILES
+        files_page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        # what a reinstall repairs, above the files: a few lines, or many that scroll
+        self.repairs_box, self.repairs = text_view(height=110)
+        self.repairs.add_css_class("error")
+        self.repairs_box.set_margin_start(6)
+        self.repairs_box.set_margin_end(6)
+        self.repairs_box.set_margin_top(6)
+        self.repairs_box.set_visible(False)
+        self.files = FileList(self.ui)
+        self.files.tree_mode = settings.get(FILES_VIEW_KEY, "tree") != "list"
+        files_page.append(self.repairs_box)
+        files_page.append(self.files)
         changelog_page, self.changelog = _doc_page()
         scripts_page, self.scripts = text_view()
         for name, widget, title, icon in [
@@ -157,6 +172,7 @@ class InstallPage(Gtk.Box):
 
     def closed(self) -> None:
         self.install_logic.close()
+        settings.set(FILES_VIEW_KEY, "tree" if self.files.tree_mode else "list")
 
     # ---------------------------------------------------------------- InstallView
 
@@ -212,8 +228,10 @@ class InstallPage(Gtk.Box):
     def show_deps(self, doc: Doc) -> None:
         self.deps.set_doc(doc)
 
-    def show_files(self, text: str) -> None:
-        self.files.get_buffer().set_text(text)
+    def show_files(self, paths: list[str], repairs: list[str]) -> None:
+        self.repairs.get_buffer().set_text("\n".join(repairs))
+        self.repairs_box.set_visible(bool(repairs))
+        self.files.set_files(paths, True)  # a package file lists all its files
 
     def show_changes(self, sections: list[ChangeSection], problems: list[str]) -> None:
         self.changes.show_sections(sections, problems)

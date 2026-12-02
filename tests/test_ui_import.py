@@ -354,8 +354,10 @@ def test_whats_new_dialog(app):
 
 
 @pytest.mark.feature(Feature.DIALOG_INSTALL_FILE_CHECK, front="qt")
+@pytest.mark.feature(Feature.DIALOG_INSTALL_FILE_FILES, front="qt")
 def test_install_dialog_checks_the_installed_files_before_a_reinstall(app, monkeypatch):
     import time
+    from types import SimpleNamespace
 
     from kram.app import install
     from kram.core import local_rpm
@@ -368,7 +370,8 @@ def test_install_dialog_checks_the_installed_files_before_a_reinstall(app, monke
                    ["/usr/bin/tool"], [], "", Signature("ok", "dbfcf71c6d9f90a6", "Fedora"))
     monkeypatch.setattr(local_rpm, "read", lambda path: rpm)
     started = []
-    monkeypatch.setattr(install.proc, "run", lambda cmd, post, env, done: started.append(done) or object())
+    monkeypatch.setattr(install.proc, "run",
+                        lambda cmd, post, env, done: started.append(done) or SimpleNamespace(kill=lambda: None))
     monkeypatch.setattr(local_rpm, "parse_verify",
                         lambda out: VerifyResult(changed=[("/etc/tool.conf", "5T", True)], missing=["/usr/bin/tool"]))
 
@@ -397,7 +400,18 @@ def test_install_dialog_checks_the_installed_files_before_a_reinstall(app, monke
     assert "Checking the installed files" in dlg.status.text() and not dlg.install.isEnabled()
     started[0](1, "whatever", "")  # rpm -V has answered
     assert dlg.install.isEnabled() and dlg.install.text() == "Reinstall"
-    assert dlg.files.toPlainText().startswith("# Missing: /usr/bin/tool\n# Changed (contents, modification time): "
-                                             "/etc/tool.conf — a configuration file")
+    assert dlg.repairs.toPlainText() == ("Missing: /usr/bin/tool\nChanged (contents, modification time): "
+                                         "/etc/tool.conf — a configuration file")
     assert "2 installed files are missing or changed (see the Files tab)." in dlg.notes_text()
+    files = dlg.files
+    files._rebuild()  # the tree is built when the tab is shown
+    assert files.tree_mode and not files.notice.isVisible() and files.count.text() == "1 file"
+    usr = files.tree_model.index(0, 0)
+    assert usr.data() == "usr" and files.tree_model.index(0, 0, files.tree_model.index(0, 0, usr)).data() == "tool"
+    files.tree_mode = False  # kept as the main window's Files tab keeps it
+    assert files.flat_model.index(0, 0).data() == "/usr/bin/tool"
+    dlg.reject()
+    from kram.app.files import FILES_VIEW_KEY
+    from kram.core.settings import store as settings
+    assert settings.get(FILES_VIEW_KEY) == "list"
     dlg.deleteLater()

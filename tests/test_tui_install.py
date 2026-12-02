@@ -25,7 +25,7 @@ from kram.tui import __main__ as tui_main  # noqa: E402
 from kram.tui import installer  # noqa: E402
 from kram.tui.app import KramApp  # noqa: E402
 from kram.tui.dialogs.apply import ChangeList, Lines, RecBox  # noqa: E402
-from kram.tui.dialogs.install import InstallDialog, note_text, split_files  # noqa: E402
+from kram.tui.dialogs.install import InstallDialog, files_text, note_text  # noqa: E402
 from kram.tui.dialogs.path import PathDialog  # noqa: E402
 from kram.tui.dialogs.progress import AUTO_CLOSE_KEY, ProgressDialog  # noqa: E402
 from kram.tui.dialogs.question import QuestionDialog  # noqa: E402
@@ -141,7 +141,7 @@ def test_the_dialog_shows_what_the_file_does_and_the_command(rpm, monkeypatch):
         assert text(dialog, "command") == f"sudo dnf5 install {rpm.path}"
         assert "Does things." in dialog.query_one("#description").render().plain
         assert "bash" in dialog.query_one("#deps").render().plain
-        assert text(dialog, "scripts") == "echo hi" and text(dialog, "files") == "/usr/bin/tool"
+        assert text(dialog, "scripts") == "echo hi"
         button = dialog.query_one("#install", Button)
         assert button.label == "Upgrade" and button.enabled and button.has_focus  # the default button
         assert "ctrl+a upgrade" in box._border_subtitle.plain
@@ -163,13 +163,28 @@ def test_a_file_that_cannot_be_installed_says_why_and_has_no_button(rpm, monkeyp
     run_alone(monkeypatch, test)
 
 
-def test_note_lines_and_the_files_split():
+@pytest.mark.feature(Feature.DIALOG_INSTALL_FILE_FILES, front="tui")
+def test_the_files_are_a_tree_or_a_list_kept_as_the_files_tab_keeps_them(rpm, monkeypatch):
+    async def test(app, pilot):
+        dialog, _results = await show(app, pilot, rpm.path, Catalog())
+        box = dialog.query_one("#install-box")
+        assert text(dialog, "files") == files_text(["/usr/bin/tool"], True, app.glyphs).plain
+        assert "f list" in box._border_subtitle.plain
+        await pilot.press("f")
+        assert text(dialog, "files") == "/usr/bin/tool" and "f tree" in box._border_subtitle.plain
+        assert settings.get("details/files-view") == "list"
+    run_alone(monkeypatch, test)
+
+
+def test_note_lines_and_the_files_text():
     from kram.app.icons import ERROR, INFO
     assert note_text(install.note(ERROR, "No."), UNICODE).plain == "✗ No."
     assert note_text(install.note(INFO, "So."), UNICODE).plain == "i So."
     assert note_text(install.note(install.INDENT, "a\nb"), UNICODE).plain == "  a\nb"
-    assert split_files("# Missing: /a\n# Changed: /b\n\n/a\n/b") == (["Missing: /a", "Changed: /b"], "/a\n/b")
-    assert split_files("/a") == ([], "/a")
+    assert files_text(["/usr/bin/a", "/usr/lib/b"], True, UNICODE).plain.splitlines() == [
+        "/", "└─ usr/", "   ├─ bin/", "   │  └─ a", "   └─ lib/", "      └─ b"]
+    assert files_text(["/usr/bin/a", "/usr/lib/b"], False, UNICODE).plain == "/usr/bin/a\n/usr/lib/b"
+    assert files_text([], True, UNICODE).plain == ""
 
 
 @pytest.mark.feature(Feature.DIALOG_INSTALL_FILE_CHECK, front="tui")

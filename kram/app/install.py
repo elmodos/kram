@@ -208,19 +208,17 @@ def deps_doc(r: LocalRpm, t: LocalTarget | None, preview: TransactionPreview | N
     return Doc(blocks or [Inline((italic(_("No dependencies")),))])
 
 
-def files_text(r: LocalRpm, v: VerifyResult | None) -> str:
-    """The file list, after what `rpm -V` found wrong with the installed copy."""
-    head = []
-    if v is not None:
-        head += ["# " + _("Missing: {path}").format(path=p) for p in v.missing]
-        for path, flags, config in v.changed:
-            what = ", ".join(_(VERIFY_FLAGS[c]) for c in flags if c in VERIFY_FLAGS)
-            line = _("Changed ({what}): {path}").format(what=what, path=path)
-            head.append("# " + line + (" — " + _("a configuration file") if config else ""))
-        head += ["# " + _("Could not check: {path}").format(path=p) for p in v.unreadable]
-        if head:
-            head.append("")
-    return "\n".join(head + r.files)
+def repair_lines(v: VerifyResult | None) -> list[str]:
+    """What `rpm -V` found wrong with the installed copy, a line per file: what a reinstall repairs."""
+    if v is None:
+        return []
+    lines = [_("Missing: {path}").format(path=p) for p in v.missing]
+    for path, flags, config in v.changed:
+        what = ", ".join(_(VERIFY_FLAGS[c]) for c in flags if c in VERIFY_FLAGS)
+        line = _("Changed ({what}): {path}").format(what=what, path=path)
+        lines.append(line + (" — " + _("a configuration file") if config else ""))
+    lines += [_("Could not check: {path}").format(path=p) for p in v.unreadable]
+    return lines
 
 
 # ---------------------------------------------------------------- the dialog
@@ -253,7 +251,10 @@ class InstallView(Protocol):
 
     def show_deps(self, doc: Doc) -> None: ...
 
-    def show_files(self, text: str) -> None: ...
+    def show_files(self, paths: list[str], repairs: list[str]) -> None:
+        """The file's paths (the Files tab's tree or list, kram.app.files) and what a reinstall repairs
+        (`repair_lines`), shown above them."""
+        ...
 
     def show_changes(self, sections: list[ChangeSection], problems: list[str]) -> None: ...
 
@@ -357,7 +358,7 @@ class Install:
         self._view.show_title(rpm.name, f"{rpm.evr}.{rpm.arch}", rpm.summary)
         self._view.show_file(description_doc(rpm), details_doc(rpm), changelog_doc(rpm), scripts_text(rpm))
         self._show_deps()
-        self._view.show_files(files_text(rpm, self.verify))
+        self._view.show_files(rpm.files, repair_lines(self.verify))
         self._start_verify()
         self._render()
 
@@ -437,7 +438,7 @@ class Install:
             return
         self._busy.pop("verify")
         self.verify = local_rpm.parse_verify(stdout)
-        self._view.show_files(files_text(self.rpm, self.verify))
+        self._view.show_files(self.rpm.files, repair_lines(self.verify))
         self._render()
 
     # ---------------------------------------------------------------- installing

@@ -109,6 +109,6 @@ def test_a_reinstall_checks_the_installed_files_first(monkeypatch):
     _logic, view = run(monkeypatch, make_rpm(), Catalog(action="reinstall"))
     assert "Checking the installed files" in view.status and not view.button.enabled
     started[0](1, "whatever", "")
-    assert view.button.enabled and view.files.startswith(
-        "# Missing: /usr/bin/tool\n# Changed (contents, modification time): /etc/tool.conf — a configuration file")
+    assert view.button.enabled and view.files == (["/usr/bin/tool"], [
+        "Missing: /usr/bin/tool", "Changed (contents, modification time): /etc/tool.conf — a configuration file"])
     assert "2 installed files are missing or changed (see the Files tab)." in [n.spans[0] for n in view.notes]

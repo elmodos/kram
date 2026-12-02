@@ -27,12 +27,15 @@ from PySide6.QtWidgets import (
 
 from ..app.apply_review import ChangeSection, RecRow
 from ..app.doc import Doc, Span
+from ..app.files import FILES_VIEW_KEY
 from ..app.icons import ERROR, STATE_ICONS
 from ..app.install import INDENT, Install, InstallButton, Note
+from ..core.settings import store as settings
 from ..core.worker import DnfWorker
 from ..i18n import _
 from .apply_dialog import ChangesTree, RecommendationsList
 from .doc_html import spans_html, to_html
+from .file_list import FileList
 from .icons import icon
 from .links import open_web_link
 from .progress_dialog import ProgressDialog
@@ -108,11 +111,22 @@ class InstallDialog(QDialog):
         deps.addWidget(self.deps)
         deps.setChildrenCollapsible(False)
         deps.setSizes([300, 200])
-        self.files = _plain()
+        # feature: DIALOG_INSTALL_FILE_FILES
+        files = QWidget()
+        files_lay = QVBoxLayout(files)
+        files_lay.setContentsMargins(0, 0, 0, 0)
+        self.repairs = _plain()  # what a reinstall repairs, above the files: a few lines, or many that scroll
+        self.repairs.setStyleSheet(f"color: {ERROR}")
+        self.repairs.setMaximumHeight(self.repairs.fontMetrics().lineSpacing() * 7)
+        self.repairs.setVisible(False)
+        self.files = FileList()
+        self.files.tree_mode = settings.get(FILES_VIEW_KEY, "tree") != "list"
+        files_lay.addWidget(self.repairs)
+        files_lay.addWidget(self.files, 1)
         self.changelog = _browser()
         self.scripts = _plain()
         for widget, title in [(self.desc, _("Description")), (self.details, _("Details")),
-                              (deps, _("Dependencies")), (self.files, _("Files")),
+                              (deps, _("Dependencies")), (files, _("Files")),
                               (self.changelog, _("Changelog")), (self.scripts, _("Scripts"))]:
             self.tabs.addTab(widget, title)
 
@@ -175,6 +189,7 @@ class InstallDialog(QDialog):
 
     def done(self, result: int) -> None:
         self.install_logic.close()
+        settings.set(FILES_VIEW_KEY, "tree" if self.files.tree_mode else "list")
         super().done(result)
 
     # ---------------------------------------------------------------- InstallView
@@ -242,8 +257,10 @@ class InstallDialog(QDialog):
     def show_deps(self, doc: Doc) -> None:
         self.deps.setHtml(to_html(doc))
 
-    def show_files(self, text: str) -> None:
-        self.files.setPlainText(text)
+    def show_files(self, paths: list[str], repairs: list[str]) -> None:
+        self.repairs.setPlainText("\n".join(repairs))
+        self.repairs.setVisible(bool(repairs))
+        self.files.set_files(paths, True)  # a package file lists all its files
 
     def show_changes(self, sections: list[ChangeSection], problems: list[str]) -> None:
         self.changes.show_sections(sections)

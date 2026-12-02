@@ -29,17 +29,19 @@ from textual.widget import Widget
 
 from ...app.apply_review import ChangeSection, RecRow
 from ...app.doc import Doc, Span
+from ...app.files import FILES_VIEW_KEY
 from ...app.icons import ERROR, INFO, OK, WARN
 from ...app.install import INDENT, Install, InstallButton, Note
+from ...core.file_tree import build_tree
+from ...core.settings import store as settings
 from ...core.worker import DnfWorker
-from ...i18n import _
+from ...i18n import _, pgettext
 from .. import loop
 from ..doc_view import doc_lines, spans_text
+from ..files import list_rows, tree_rows
 from ..palette import role
 from ..widgets import Button, ButtonBar, CheckBox, hint
 from .apply import ChangeList, Lines, RecBox, RecList
-
-CHECK_PREFIX = "# "  # files_text's lines of what `rpm -V` found, before the file list
 
 
 def note_text(note: Note, glyphs) -> Text:
@@ -57,15 +59,23 @@ def note_text(note: Note, glyphs) -> Text:
     return text
 
 
-def split_files(text: str) -> tuple[list[str], str]:
-    """files_text as (what `rpm -V` found, the file list)."""
-    lines = text.split("\n")
-    check = []
-    while lines and lines[0].startswith(CHECK_PREFIX):
-        check.append(lines.pop(0)[len(CHECK_PREFIX):])
-    if check and lines and not lines[0]:
-        lines.pop(0)
-    return check, "\n".join(lines)
+# feature: DIALOG_INSTALL_FILE_FILES
+# feature-partial: DIALOG_INSTALL_FILE_FILES -- no filter: the files are a section of the dialog's one scrolling page
+def files_text(paths: list[str], tree: bool, glyphs) -> Text:
+    """The files as the Files tab draws them (kram.tui.files), without its cursor: a tree with box drawing, every
+    folder open, or the full paths."""
+    if not paths:
+        return Text()
+    rows = tree_rows(build_tree(paths), glyphs) if tree else list_rows(paths)
+    text = Text()
+    for i, r in enumerate(rows):
+        if i:
+            text.append("\n")
+        text.append(r.prefix, role("muted"))
+        text.append(r.name)
+        if r.folder and r.path != "/":
+            text.append("/")
+    return text
 
 
 class DocBlock(Widget):
@@ -102,6 +112,7 @@ class InstallDialog(ModalScreen):
         Binding("escape", "close", show=False),
         Binding("ctrl+a", "install", show=False, priority=True),
         Binding("y", "copy_command", show=False),
+        Binding("f", "files_mode", show=False),
         Binding("pageup", "page(-1)", show=False),
         Binding("pagedown", "page(1)", show=False),
     ]
@@ -128,6 +139,8 @@ class InstallDialog(ModalScreen):
         self._dismissing = self._close_pending = False  # not `_closing`: that is Textual's own
         self._button_focused = False  # the default button gets the focus once, when it first can be pressed
         self.installing = False
+        self.file_paths: list[str] = []
+        self.files_tree = settings.get(FILES_VIEW_KEY, "tree") != "list"
 
     @property
     def changed_system(self) -> bool:
@@ -185,6 +198,8 @@ class InstallDialog(ModalScreen):
         pairs = [("space", _("tick"))] if self.query(RecBox) else []
         if self.command:
             pairs.append(("y", _("copy")))
+        if self.file_paths:
+            pairs.append(("f", pgettext("details key hint", "list" if self.files_tree else "tree")))
         if self.button.visible and self.button.enabled:
             pairs.append(("ctrl+a", self.button.text.lower()))
         pairs.append(("esc", _("close")))
@@ -316,10 +331,24 @@ class InstallDialog(ModalScreen):
     def show_deps(self, doc: Doc) -> None:
         self._show_doc("deps", doc)
 
-    def show_files(self, text: str) -> None:
-        check, files = split_files(text)
-        self._show("check", "\n".join(check), "danger", "check-title")
-        self._show("files", files, "muted", "files-title")
+    def show_files(self, paths: list[str], repairs: list[str]) -> None:
+        self._show("check", "\n".join(repairs), "danger", "check-title")
+        self.file_paths = list(paths)
+        self._show_file_list()
+        self._hint()
+
+    def _show_file_list(self) -> None:
+        self.query_one("#files", Lines).show(lambda: files_text(self.file_paths, self.files_tree, self.app.glyphs))
+        self.query_one("#files-title", Lines).display = bool(self.file_paths)
+
+    def action_files_mode(self) -> None:
+        """`f`: the files as a tree or as a list, kept as the Files tab keeps it."""
+        if not self.file_paths:
+            return
+        self.files_tree = not self.files_tree
+        settings.set(FILES_VIEW_KEY, "tree" if self.files_tree else "list")
+        self._show_file_list()
+        self._hint()
 
     def show_changes(self, sections: list[ChangeSection], problems: list[str]) -> None:
         self.query_one(ChangeList).show(sections)

@@ -55,6 +55,7 @@ class Feature(Enum):
     DIALOG_INSTALL_FILE = "dialog_install_file"
     DIALOG_INSTALL_FILE_CHECK = "dialog_install_file_check"
     DIALOG_INSTALL_FILE_COMMAND = "dialog_install_file_command"
+    DIALOG_INSTALL_FILE_FILES = "dialog_install_file_files"
     DIALOG_INSTALL_FILE_RECOMMENDATIONS = "dialog_install_file_recommendations"
     DIALOG_MIRRORS = "dialog_mirrors"
     DIALOG_MIRRORS_APPLY_IN_PLACE = "dialog_mirrors_apply_in_place"
@@ -200,6 +201,7 @@ DESCRIPTIONS: dict[Feature, str] = {
     Feature.DIALOG_INSTALL_FILE: 'Install Package File: what an .rpm does, and the install button',
     Feature.DIALOG_INSTALL_FILE_CHECK: 'Reinstall checks the installed files with rpm -V first; what it repairs is listed',
     Feature.DIALOG_INSTALL_FILE_COMMAND: "'Equivalent command': sudo dnf5 install <file>, read-only",
+    Feature.DIALOG_INSTALL_FILE_FILES: 'The files of the package file as a folder tree or a flat list, as the Files tab shows them, with the filter',
     Feature.DIALOG_INSTALL_FILE_RECOMMENDATIONS: 'Recommended packages of the file, with checkboxes',
     Feature.DIALOG_MIRRORS: 'Mirrors of a repository: the list its metalink gives, and pinning the repository to one',
     Feature.DIALOG_MIRRORS_APPLY_IN_PLACE: 'Use Selected Mirror, Automatic and the fastest-mirror switch run over the Mirrors window, which stays open and then shows the new state',
