@@ -4,6 +4,7 @@
 The dialogs are in kram.gtk.dialogs.
 """
 import json
+import os
 from collections.abc import Callable
 from pathlib import Path
 
@@ -111,16 +112,30 @@ class MainWindow(Adw.ApplicationWindow):
         self._build()
         self._connect_actions()
         self._restore_settings()
+        self.set_root(os.geteuid() == 0)
         self.connect("close-request", self._close_request)
         preferences.changed.connect(self._pref_changed)
         b.reload()
 
     # ---------------------------------------------------------------- construction
 
+    def set_root(self, on: bool) -> None:
+        """Run as root: the header tinted red (.kram-root in app.py's CSS) and the ROOT badge beside the title."""
+        (self.add_css_class if on else self.remove_css_class)("kram-root")
+        self.root_badge.set_visible(on)
+
     # feature: WINDOW_HEADER_BUTTONS
     def _build(self) -> None:
         b = self.browser
-        header = Adw.HeaderBar(title_widget=Adw.WindowTitle(title="Kram", subtitle=_("Package Manager")))
+        # feature: WINDOW_ROOT_INDICATOR
+        # TRANSLATORS: the badge in the header of the GTK window when Kram runs as root
+        self.root_badge = Gtk.Label(label=_("ROOT"), valign=Gtk.Align.CENTER, visible=False,
+                                    tooltip_text=_("changes need no password"))
+        self.root_badge.add_css_class("kram-root-badge")
+        title = Gtk.Box(spacing=8)
+        title.append(Adw.WindowTitle(title="Kram", subtitle=_("Package Manager")))
+        title.append(self.root_badge)
+        header = Adw.HeaderBar(title_widget=title)
         reload = Gtk.Button(icon_name=header_icon("reload"), action_name="win.reload",
                             tooltip_text=f"{self.acts.defs['reload'].label} (Ctrl+R)")
         # feature: MARK_UPGRADE_SPLIT_BUTTON

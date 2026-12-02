@@ -177,6 +177,17 @@ def test_the_header_has_reload_mark_upgrades_apply_repositories_and_copr(make_wi
     assert labels[0] == "Mark All Upgrades" and "Mark All Security Upgrades" in labels
 
 
+@pytest.mark.feature(Feature.WINDOW_ROOT_INDICATOR, front="gtk")
+def test_run_as_root_the_header_is_tinted_and_shows_the_root_badge(make_window):
+    win = make_window()
+    win.set_root(True)
+    header = next(w for w in _walk(win) if isinstance(w, Adw.HeaderBar))
+    assert win.has_css_class("kram-root") and win.root_badge.get_visible()
+    assert win.root_badge in list(_walk(header)) and win.root_badge.get_label() == "ROOT"
+    win.set_root(False)
+    assert not win.has_css_class("kram-root") and not win.root_badge.get_visible()
+
+
 @pytest.mark.feature(Feature.MARK_UNMARK_ONE, front="gtk")
 @pytest.mark.feature(Feature.MARK_UNMARK_ALL, front="gtk")
 @pytest.mark.feature(Feature.MARK_APPLY_BUTTON, front="gtk")

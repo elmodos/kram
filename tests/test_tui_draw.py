@@ -143,6 +143,7 @@ def test_the_top_line_drops_from_the_right_what_does_not_fit(scheme):
     assert "stale" not in plain(top_line_text(Text("All"), right, False, 25))
 
 
+@pytest.mark.feature(Feature.WINDOW_ROOT_INDICATOR, front="tui")
 def test_the_root_badge_goes_last_its_note_first(scheme):
     wide = plain(top_line_text(Text("All"), [], True, 80))
     assert "ROOT" in wide and "changes need no password" in wide

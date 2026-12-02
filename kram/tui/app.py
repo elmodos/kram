@@ -198,6 +198,7 @@ class Body(Horizontal):
         self.app.apply_layout()
 
 
+# feature: WINDOW_ROOT_INDICATOR
 def root_badge(note: bool) -> list[Text]:
     """The ROOT badge of the top line (§5.4, §11.2), with its note or without."""
     # TRANSLATORS: the badge on the top line of the terminal front end when it runs as root

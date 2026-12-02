@@ -151,6 +151,7 @@ class Feature(Enum):
     WINDOW_HEADER_BUTTONS = "window_header_buttons"
     WINDOW_KEYBOARD_ONLY = "window_keyboard_only"
     WINDOW_PANES_SAVED = "window_panes_saved"
+    WINDOW_ROOT_INDICATOR = "window_root_indicator"
     WINDOW_STATUS_BAR = "window_status_bar"
 
 
@@ -296,6 +297,7 @@ DESCRIPTIONS: dict[Feature, str] = {
     Feature.WINDOW_HEADER_BUTTONS: 'Header: Reload, Apply, Mark upgrades, COPR, Repositories',
     Feature.WINDOW_KEYBOARD_ONLY: 'Everything reachable from the keyboard',
     Feature.WINDOW_PANES_SAVED: 'The window size and the pane dividers are saved',
+    Feature.WINDOW_ROOT_INDICATOR: 'Run as root, the window says so: a ROOT badge, and in GTK a red-tinted header',
     Feature.WINDOW_STATUS_BAR: "Status bar: the number of packages, the catalog's age, the warning link",
 }
 
