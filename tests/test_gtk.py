@@ -1048,6 +1048,52 @@ def test_the_column_menu_hides_columns_and_the_state_comes_back():
     assert other.view.get_columns().get_item(1).get_id() == str(COL_STATUS)
 
 
+@pytest.mark.feature(Feature.LIST_COLUMNS, front="gtk")
+def test_a_dragged_header_moves_its_column_and_a_clicked_one_sorts():
+    """GTK's own column moves never start (a title claims the press): the view's gesture moves and sorts instead."""
+    from kram.app.columns import COL_NAME, COL_SUMMARY
+    from kram.gtk.package_list import PackageListView
+    packages = PackageList()
+    packages.set_rows(rows(20), "x86_64")
+    view = PackageListView(packages)
+    sorted_by = []
+    view.on_sort = lambda column, descending: sorted_by.append((column, descending))
+    win = Gtk.Window(child=view, default_width=1400, default_height=400)
+    win.present()
+    laid_out = lambda: [r.origin.x for _c, r in view._header_titles()][-1:] > [100.0]  # noqa: E731
+    spin(laid_out, seconds=3)
+    assert laid_out()
+    titles = {int(c.get_id()): r for c, r in view._header_titles()}
+    order = lambda: [int(c.get_id()) for c in view.view.get_columns()]  # noqa: E731
+    gesture = view._header_gesture
+    name, summary = titles[COL_NAME], titles[COL_SUMMARY]
+    y = name.origin.y + name.size.height / 2
+    x = name.origin.x + name.size.width / 2
+
+    gesture.emit("drag-begin", x, y)  # a click on Name sorts by it, a second one turns the order round
+    gesture.emit("drag-end", 0.0, 0.0)
+    gesture.emit("drag-begin", x, y)
+    gesture.emit("drag-end", 1.0, 0.0)
+    assert sorted_by == [(COL_NAME, False), (COL_NAME, True)]
+
+    before = order()
+    gesture.emit("drag-begin", x, y)  # dragged onto Summary: Name takes its place
+    gesture.emit("drag-update", 40.0, 0.0)
+    gesture.emit("drag-end", summary.origin.x + 10 - x, 0.0)
+    after = [c for c in before if c != COL_NAME]
+    after.insert(before.index(COL_SUMMARY), COL_NAME)
+    assert order() == after and view.column_state()["order"] == after
+    assert len(sorted_by) == 2  # the drag sorted nothing
+
+    spin(seconds=0.2)
+    titles = {int(c.get_id()): r for c, r in view._header_titles()}
+    edge = titles[COL_SUMMARY].origin.x + titles[COL_SUMMARY].size.width
+    gesture.emit("drag-begin", edge - 1, y)  # the border between two titles is GTK's resizing
+    gesture.emit("drag-end", 60.0, 0.0)
+    assert order() == after and len(sorted_by) == 2
+    win.destroy()
+
+
 @pytest.mark.feature(Feature.DIALOG_ABOUT_TOOLKIT, front="gtk")
 def test_the_gtk_front_end_names_gtk_and_libadwaita():
     from kram.gtk.window import toolkit_versions

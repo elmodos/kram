@@ -10,7 +10,7 @@ no Gtk.SortListModel ever asks them to compare.
 """
 from collections.abc import Callable
 
-from gi.repository import Gdk, Gio, GLib, GObject, Gtk, Pango
+from gi.repository import Gdk, Gio, GLib, GObject, Graphene, Gtk, Pango
 
 from ..app.columns import (
     ALIGN_RIGHT,
@@ -149,6 +149,13 @@ class PackageListView(Gtk.ScrolledWindow):
         self.insert_action_group("columns", self._column_actions)
         for column in self.columns:
             column.set_header_menu(header_menu)
+        self._header_drag: tuple[Gtk.ColumnViewColumn, float] | None = None
+        header_drag = self._header_gesture = Gtk.GestureDrag(button=Gdk.BUTTON_PRIMARY,
+                                                             propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        header_drag.connect("drag-begin", self._header_drag_begin)
+        header_drag.connect("drag-update", self._header_drag_update)
+        header_drag.connect("drag-end", self._header_drag_end)
+        view.add_controller(header_drag)
         self._sort_handler = view.get_sorter().connect("changed", self._header_sorted)
         view.connect("activate", lambda _v, pos: self.on_activate(pos))
         self.selection.connect("selection-changed", self._selection_changed)
@@ -200,6 +207,69 @@ class PackageListView(Gtk.ScrolledWindow):
         return {"order": order,
                 "widths": {str(c): self.columns[c].get_fixed_width() for c in order if c != COL_SUMMARY},
                 "hidden": [c for c in order if not self.columns[c].get_visible()]}
+
+    # feature: LIST_COLUMNS
+    # GTK's own column moves never start: since GTK 4.10 (commit 33e77747) a header title claims the button press, so
+    # the ColumnView's drag gesture is cancelled and the release sorts by that column instead. This gesture takes the
+    # press on a title before the title does: released in place it sorts as GTK's title would, dragged it moves the
+    # column to where it was dropped. A press at the border between two titles is left to GTK's resizing.
+    RESIZE_ZONE = 4  # half of GTK's DRAG_WIDTH around a title's right edge
+
+    def _header_titles(self) -> list[tuple[Gtk.ColumnViewColumn, Graphene.Rect]]:
+        """Each shown column with its header title's bounds in the view: the titles are the children of the view's
+        first child, the header row, in the order of the shown columns."""
+        model = self.view.get_columns()
+        shown = [c for c in (model.get_item(i) for i in range(model.get_n_items())) if c.get_visible()]
+        titles, child = [], self.view.get_first_child().get_first_child()
+        while child is not None:
+            if child.get_visible():
+                ok, bounds = child.compute_bounds(self.view)
+                if ok:
+                    titles.append(bounds)
+            child = child.get_next_sibling()
+        return list(zip(shown, titles, strict=True)) if len(titles) == len(shown) else []
+
+    def _header_drag_begin(self, gesture: Gtk.GestureDrag, x: float, y: float) -> None:
+        self._header_drag = None
+        for i, (column, r) in enumerate(self._header_titles()):
+            if not (r.origin.y <= y < r.origin.y + r.size.height and r.origin.x <= x < r.origin.x + r.size.width):
+                continue
+            right = r.origin.x + r.size.width
+            if x >= right - self.RESIZE_ZONE or (i > 0 and x < r.origin.x + self.RESIZE_ZONE):
+                return  # GTK resizes
+            self._header_drag = (column, x)
+            gesture.set_state(Gtk.EventSequenceState.CLAIMED)
+            return
+
+    def _moved_enough(self, offset_x: float) -> bool:
+        return abs(offset_x) >= self.view.get_settings().props.gtk_dnd_drag_threshold
+
+    def _header_drag_update(self, _gesture: Gtk.GestureDrag, offset_x: float, _offset_y: float) -> None:
+        if self._header_drag is not None and self._moved_enough(offset_x):
+            self.view.set_cursor_from_name("grabbing")
+
+    def _header_drag_end(self, _gesture: Gtk.GestureDrag, offset_x: float, _offset_y: float) -> None:
+        if self._header_drag is None:
+            return
+        column, start = self._header_drag
+        self._header_drag = None
+        self.view.set_cursor(None)
+        if not self._moved_enough(offset_x):  # a click: the sort GTK's title would have made
+            if column.get_sorter() is not None:
+                sorter = self.view.get_sorter()
+                again = (sorter.get_primary_sort_column() is column
+                         and sorter.get_primary_sort_order() == Gtk.SortType.ASCENDING)
+                self.view.sort_by_column(column, Gtk.SortType.DESCENDING if again else Gtk.SortType.ASCENDING)
+            return
+        titles = self._header_titles()
+        if not titles:
+            return
+        x = start + offset_x
+        target = next((c for c, r in titles if x < r.origin.x + r.size.width), titles[-1][0])
+        model = self.view.get_columns()
+        index = next(i for i in range(model.get_n_items()) if model.get_item(i) is target)
+        if target is not column:
+            self.view.insert_column(index, column)
 
     def restore_columns(self, state: dict) -> None:
         """Back as `column_state` gave them; a state of another version may lack columns: they keep their place."""
