@@ -1,5 +1,5 @@
 %global appid io.github.elmodos.Kram
-%global base_version 0.15.0
+%global base_version 0.16.0
 # the first version that is split into kram-common + kram-qt + kram-gtk; the single kram package before it is
 # obsoleted by kram-qt
 %global split_version 0.12.0
@@ -295,6 +295,16 @@ rm -f "$state"
 %{python3_sitelib}/kram/tui/
 
 %changelog
+* Wed Dec 02 2026 Modo Ltunzher <offnormal@gmail.com> - 0.16.0-1
+- Apply changes can be cancelled while the packages download; nothing is changed and the marks stay.
+- The log of Apply changes shows each package script that runs, with what it printed; a failed one is a warning or an error.
+- The log of Apply changes can be folded away under Details; the choice is remembered, and a warning or an error unfolds it again.
+- GTK: The columns of the package list can be moved by dragging their headers; a header drag no longer sorts by that column.
+- GTK: The filter list on the left is more compact, like the Qt front end's.
+- GTK: Run as root, the window's header is tinted red and shows a ROOT badge.
+- TUI: In the Terminal colour scheme the empty part of a progress bar is grey, and it no longer disappears with Textual 8.2.
+- Install Package File: the Files tab shows the files as a folder tree or a flat list with a filter, as the main window does.
+
 * Mon Nov 30 2026 Modo Ltunzher <offnormal@gmail.com> - 0.15.0-1
 - New package kram-tui: Kram in a terminal (text consoles, ssh), installable next to kram or kram-gtk.
 - Terminal front end: 15 colour schemes, among them Catppuccin, Dracula, Gruvbox, Monokai, Rosé Pine and Tango.
