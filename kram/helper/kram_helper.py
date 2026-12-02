@@ -41,6 +41,9 @@ Protocol: one JSON request per line on stdin, JSON event lines on stdout.
                                                            started ("rpm" event, step "prepare"), and between requests
   {"op": "quit"}
 Events: {"event": "log"|"resolved"|"download"|"rpm"|"question"|"done", ...}; every request ends with "done".
+A scriptlet is "rpm" step "script" when it starts and step "script_done" when it ends, with its "output" (stdout and
+stderr, as libdnf5 captured them) and rpm's "code": 0 fine, 1 failed but rpm went on, 2 failed (a "log" with key
+"script_error" follows). The scriptlet's own exit code is not reported by rpm.
 A "done" with stage "locked" (and "process": "dnf5 (pid 71)") means another package operation holds rpm.
 A "done" with stage "packagekit" (and "reason": "offline"|"transaction") means its cache must not be touched now.
 "log" events, and a failed "done" with its own message, carry an English "text"/"error" plus a "key" and "params" so
@@ -127,6 +130,7 @@ OFFLINE_MARKERS = ("/system-update", "/var/lib/PackageKit/prepared-update", "/va
 BUS_TIMEOUT = 5  # s
 
 PROGRESS_INTERVAL = 0.1  # s; progress callbacks fire hundreds of times per file, the GUI needs ~10/s
+MAX_SCRIPT_OUTPUT = 32 << 10  # characters of a scriptlet's output sent to the GUI: its end, where an error is
 
 _proto = None  # private copy of the original stdout, see main()
 # set when the GUI closed its end of the pipes (it crashed, was killed, or the session ended). A write to a closed pipe
@@ -1097,6 +1101,7 @@ def run_goal(make_goal, test: bool, download_only: bool) -> None:
     if holder := lock_holder():  # it may have started while this one resolved and downloaded
         emit_locked(holder)
         return
+    rpm_cb.transaction = tr  # the scriptlets' output (get_last_script_output)
     tr.set_callbacks(libdnf5.rpm.TransactionCallbacksUniquePtr(rpm_cb))
     tr.set_description("kram")
     result = _run_uninterrupted(tr, test)
@@ -1250,6 +1255,8 @@ def _callbacks():
         def __init__(self):
             super().__init__()
             self._throttle = _Throttle()
+            self.transaction = None  # set before it runs
+            self._stopped = None  # (nevra, type) of the last scriptlet script_stop reported
 
         @_guarded(None)
         def transaction_start(self, total):
@@ -1283,10 +1290,26 @@ def _callbacks():
                  script=libdnf5.rpm.TransactionCallbacks.script_type_to_string(type))
 
         @_guarded(None)
+        def script_stop(self, item, nevra, type, return_code):
+            self._script_done(nevra, type, return_code)
+
+        @_guarded(None)
         def script_error(self, item, nevra, type, return_code):
-            log("script_error", "Scriptlet {script} of {nevra} failed with exit code {code}",
+            # libdnf5 calls script_stop first, with the same output: sent once
+            if self._stopped != (libdnf5.rpm.to_full_nevra_string(nevra), type):
+                self._script_done(nevra, type, return_code)
+            log("script_error", "Scriptlet {script} of {nevra} failed",
                 script=libdnf5.rpm.TransactionCallbacks.script_type_to_string(type),
-                nevra=libdnf5.rpm.to_full_nevra_string(nevra), code=return_code)
+                nevra=libdnf5.rpm.to_full_nevra_string(nevra))
+
+        def _script_done(self, nevra, type, return_code) -> None:
+            full = libdnf5.rpm.to_full_nevra_string(nevra)
+            self._stopped = (full, type)
+            output = self.transaction.get_last_script_output() if self.transaction is not None else ""
+            if len(output) > MAX_SCRIPT_OUTPUT:
+                output = "…" + output[-MAX_SCRIPT_OUTPUT:]
+            emit("rpm", step="script_done", nevra=full,
+                 script=libdnf5.rpm.TransactionCallbacks.script_type_to_string(type), code=return_code, output=output)
 
     class RepoKeyCallbacks(libdnf5.repo.RepoCallbacks):
         def __init__(self, owner):

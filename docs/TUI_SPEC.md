@@ -473,7 +473,8 @@ summary line (`DIALOG_APPLY_FREE_SPACE`). When nothing can be done: the problem 
 their labels above. The log (`DIALOG_PROGRESS_LOG`): with timestamps, under the bars in a
 framed area that scrolls (arrows when focused, as it is while the request runs; `PgUp`/`PgDn`; the wheel), 8 lines,
 fewer on a short terminal (below 22 rows without the empty lines between the dialog's
-parts, and with no room left for the frame only through `l`); it follows new lines unless scrolled up. `l` opens it over the whole dialog. `[x] Close when finished successfully`, remembered (`DIALOG_PROGRESS_AUTO_CLOSE`).
+parts, and with no room left for the frame only through `l`); it follows new lines unless scrolled up. Each rpm scriptlet is a line of it, with its output indented under it and a
+`WARNING:` or `ERROR:` line when it fails (`DIALOG_PROGRESS_SCRIPTLETS`). `l` opens it over the whole dialog. `[x] Close when finished successfully`, remembered (`DIALOG_PROGRESS_AUTO_CLOSE`).
 While authentication runs, `Esc` stops it. Apply changes (a transaction, a package file) then has `< Cancel >`
 while the helper loads the repositories and downloads, and `Esc` does the same (`esc cancel`,
 `DIALOG_PROGRESS_CANCEL_DOWNLOAD`): the helper stops the download, the stage says "Cancelled. Nothing was changed.",

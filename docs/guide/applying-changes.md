@@ -53,6 +53,10 @@ transaction](../screenshots/progress.png)
 
 *Downloading and installing, with a log of each step.*
 
+The log also shows each package script (scriptlet) that rpm runs while it installs and removes packages, such as
+`%post`, with what the script printed indented under it. A script that fails but lets rpm go on is a *WARNING*; one
+that stops its package is an *ERROR*.
+
 While the packages download, *Cancel* stops the download: nothing on the system is changed, and the marks stay, so
 you can apply them again later. Packages that were already downloaded stay in the package cache and are not
 downloaded again. Once the installation itself has started, it cannot be cancelled: stopping rpm half-way would leave

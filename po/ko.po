@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kram\n"
 "Report-Msgid-Bugs-To: https://github.com/elmodos/kram/issues\n"
-"POT-Creation-Date: 2026-12-02 15:33+0200\n"
+"POT-Creation-Date: 2026-12-02 16:44+0200\n"
 "PO-Revision-Date: 2026-11-04 14:07+0200\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2614,8 +2614,8 @@ msgstr "미러를 사용할 수 없음: {url}: {error}"
 
 #: kram/app/progress.py:31
 #, python-brace-format
-msgid "Scriptlet {script} of {nevra} failed with exit code {code}"
-msgstr "{nevra}의 {script} 스크립틀릿이 종료 코드 {code}(으)로 실패했습니다"
+msgid "Scriptlet {script} of {nevra} failed"
+msgstr "{nevra}의 {script} 스크립틀릿이 실패했습니다"
 
 #: kram/app/progress.py:32
 #, python-brace-format
@@ -2671,58 +2671,73 @@ msgstr "{path}: {error}"
 msgid "The helper must run as root"
 msgstr "도우미는 root로 실행해야 합니다"
 
-#: kram/app/progress.py:43 kram/app/progress.py:264
+#: kram/app/progress.py:43 kram/app/progress.py:283
 msgid "Cancelled. Nothing was changed."
 msgstr "취소했습니다. 아무것도 변경되지 않았습니다."
 
-#: kram/app/progress.py:48
+#: kram/app/progress.py:49
 msgid "Waiting for authentication…"
 msgstr "인증을 기다리는 중…"
 
-#: kram/app/progress.py:49
+#: kram/app/progress.py:50
 msgid "Another operation is still running. Try again when it has finished."
 msgstr "다른 작업이 아직 진행 중입니다. 끝난 뒤 다시 시도하세요."
 
-#: kram/app/progress.py:144 kram/app/progress.py:145 kram/app/upgrade.py:173
+#: kram/app/progress.py:145 kram/app/progress.py:146 kram/app/upgrade.py:173
 #: kram/app/upgrade.py:174
 msgid "Cancelling…"
 msgstr "취소하는 중…"
 
-#: kram/app/progress.py:170
+#: kram/app/progress.py:166 kram/app/progress.py:312
+#, python-brace-format
+msgid "ERROR: {message}"
+msgstr "오류: {message}"
+
+#: kram/app/progress.py:174
 #, python-brace-format
 msgid "The transaction has {n} package. Downloading…"
 msgid_plural "The transaction has {n} packages. Downloading…"
 msgstr[0] "트랜잭션에 패키지 {n}개가 있습니다. 다운로드 중…"
 
-#: kram/app/progress.py:189 kram/app/upgrade.py:27
+#: kram/app/progress.py:193 kram/app/upgrade.py:27
 #, python-brace-format
 msgid "Downloading {name}"
 msgstr "{name} 다운로드 중"
 
-#: kram/app/progress.py:194 kram/app/upgrade.py:29
+#: kram/app/progress.py:198 kram/app/upgrade.py:29
 #, python-brace-format
 msgid "Download failed: {error}"
 msgstr "다운로드 실패: {error}"
 
-#: kram/app/progress.py:203
+#: kram/app/progress.py:207
 #, python-brace-format
 msgid "Downloaded {done} of {total}"
 msgstr "{total} 중 {done} 다운로드함"
 
-#: kram/app/progress.py:211
+#: kram/app/progress.py:215
 msgid "Too late to cancel: the installation has already started."
 msgstr "취소하기에는 너무 늦었습니다. 설치가 이미 시작되었습니다."
 
-#: kram/app/progress.py:214
+#: kram/app/progress.py:218
 msgid "Preparing the rpm transaction…"
 msgstr "rpm 트랜잭션 준비 중…"
 
-#: kram/app/progress.py:237
+#: kram/app/progress.py:249
+#, python-brace-format
+msgid "WARNING: {message}"
+msgstr "경고: {message}"
+
+#: kram/app/progress.py:250
+#, python-brace-format
+msgid "Scriptlet {script} of {nevra} failed; rpm went on with the transaction"
+msgstr "{nevra}의 {script} 스크립틀릿이 실패했습니다. rpm은 트랜잭션을 계속 진행했습니다"
+
+#: kram/app/progress.py:256
 #, python-brace-format
 msgid "Package {index} of {count}"
 msgstr "패키지 {index} / {count}"
 
-#: kram/app/progress.py:244
+#: kram/app/progress.py:263
 #, python-brace-format
 msgid ""
 "Import the OpenPGP key used to verify packages?\n"
@@ -2739,55 +2754,50 @@ msgstr ""
 "생성일: {created}\n"
 "출처: {url}"
 
-#: kram/app/progress.py:250
+#: kram/app/progress.py:269
 #, python-brace-format
 msgid "Key {key_id}: importing"
 msgstr "키 {key_id}: 가져오는 중"
 
-#: kram/app/progress.py:250
+#: kram/app/progress.py:269
 #, python-brace-format
 msgid "Key {key_id}: rejected"
 msgstr "키 {key_id}: 거부됨"
 
-#: kram/app/progress.py:253
+#: kram/app/progress.py:272
 msgid "Import key"
 msgstr "키 가져오기"
 
-#: kram/app/progress.py:263
+#: kram/app/progress.py:282
 msgid "Cancelled."
 msgstr "취소했습니다."
 
-#: kram/app/progress.py:263
+#: kram/app/progress.py:282
 msgid "Nothing was changed."
 msgstr "아무것도 변경되지 않았습니다."
 
-#: kram/app/progress.py:271 kram/app/progress.py:273 kram/app/upgrade.py:208
+#: kram/app/progress.py:290 kram/app/progress.py:292 kram/app/upgrade.py:208
 msgid "Done."
 msgstr "완료."
 
-#: kram/app/progress.py:271
+#: kram/app/progress.py:290
 msgid "Packages downloaded."
 msgstr "패키지를 다운로드했습니다."
 
-#: kram/app/progress.py:275 kram/app/progress.py:292
+#: kram/app/progress.py:294 kram/app/progress.py:311
 msgid "unknown error"
 msgstr "알 수 없는 오류"
 
-#: kram/app/progress.py:277
+#: kram/app/progress.py:296
 #, python-brace-format
 msgid ""
 "Another package operation is running: {process}. Try again when it has "
 "finished."
 msgstr "다른 패키지 작업이 실행 중입니다: {process}. 끝난 뒤 다시 시도하세요."
 
-#: kram/app/progress.py:292
+#: kram/app/progress.py:311
 msgid "Error:"
 msgstr "오류:"
-
-#: kram/app/progress.py:293
-#, python-brace-format
-msgid "ERROR: {message}"
-msgstr "오류: {message}"
 
 #: kram/app/release_watch.py:48 kram/tui/app.py:313
 msgid "A new Fedora release"

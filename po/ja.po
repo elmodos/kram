@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kram\n"
 "Report-Msgid-Bugs-To: https://github.com/elmodos/kram/issues\n"
-"POT-Creation-Date: 2026-12-02 15:33+0200\n"
+"POT-Creation-Date: 2026-12-02 16:44+0200\n"
 "PO-Revision-Date: 2026-11-04 14:07+0200\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2660,8 +2660,8 @@ msgstr "ミラーを利用できません: {url}: {error}"
 
 #: kram/app/progress.py:31
 #, python-brace-format
-msgid "Scriptlet {script} of {nevra} failed with exit code {code}"
-msgstr "{nevra} の {script} スクリプトレットが終了コード {code} で失敗しました"
+msgid "Scriptlet {script} of {nevra} failed"
+msgstr "{nevra} の {script} スクリプトレットが失敗しました"
 
 #: kram/app/progress.py:32
 #, python-brace-format
@@ -2717,59 +2717,74 @@ msgstr "{path}: {error}"
 msgid "The helper must run as root"
 msgstr "ヘルパーは root で実行する必要があります"
 
-#: kram/app/progress.py:43 kram/app/progress.py:264
+#: kram/app/progress.py:43 kram/app/progress.py:283
 msgid "Cancelled. Nothing was changed."
 msgstr "キャンセルしました。何も変更されていません。"
 
-#: kram/app/progress.py:48
+#: kram/app/progress.py:49
 msgid "Waiting for authentication…"
 msgstr "認証を待っています…"
 
-#: kram/app/progress.py:49
+#: kram/app/progress.py:50
 msgid "Another operation is still running. Try again when it has finished."
 msgstr "別の操作がまだ実行中です。完了してから再試行してください。"
 
-#: kram/app/progress.py:144 kram/app/progress.py:145 kram/app/upgrade.py:173
+#: kram/app/progress.py:145 kram/app/progress.py:146 kram/app/upgrade.py:173
 #: kram/app/upgrade.py:174
 msgid "Cancelling…"
 msgstr "キャンセルしています…"
 
-#: kram/app/progress.py:170
+#: kram/app/progress.py:166 kram/app/progress.py:312
+#, python-brace-format
+msgid "ERROR: {message}"
+msgstr "エラー: {message}"
+
+#: kram/app/progress.py:174
 #, python-brace-format
 msgid "The transaction has {n} package. Downloading…"
 msgid_plural "The transaction has {n} packages. Downloading…"
 msgstr[0] ""
 "トランザクションには {n} 個のパッケージがあります。ダウンロードしています…"
 
-#: kram/app/progress.py:189 kram/app/upgrade.py:27
+#: kram/app/progress.py:193 kram/app/upgrade.py:27
 #, python-brace-format
 msgid "Downloading {name}"
 msgstr "{name} をダウンロードしています"
 
-#: kram/app/progress.py:194 kram/app/upgrade.py:29
+#: kram/app/progress.py:198 kram/app/upgrade.py:29
 #, python-brace-format
 msgid "Download failed: {error}"
 msgstr "ダウンロードに失敗しました: {error}"
 
-#: kram/app/progress.py:203
+#: kram/app/progress.py:207
 #, python-brace-format
 msgid "Downloaded {done} of {total}"
 msgstr "{total} 中 {done} をダウンロード済み"
 
-#: kram/app/progress.py:211
+#: kram/app/progress.py:215
 msgid "Too late to cancel: the installation has already started."
 msgstr "キャンセルするには遅すぎます。インストールはすでに始まっています。"
 
-#: kram/app/progress.py:214
+#: kram/app/progress.py:218
 msgid "Preparing the rpm transaction…"
 msgstr "rpm トランザクションを準備しています…"
 
-#: kram/app/progress.py:237
+#: kram/app/progress.py:249
+#, python-brace-format
+msgid "WARNING: {message}"
+msgstr "警告: {message}"
+
+#: kram/app/progress.py:250
+#, python-brace-format
+msgid "Scriptlet {script} of {nevra} failed; rpm went on with the transaction"
+msgstr "{nevra} の {script} スクリプトレットが失敗しました。rpm はトランザクションを続行しました"
+
+#: kram/app/progress.py:256
 #, python-brace-format
 msgid "Package {index} of {count}"
 msgstr "パッケージ {index} / {count}"
 
-#: kram/app/progress.py:244
+#: kram/app/progress.py:263
 #, python-brace-format
 msgid ""
 "Import the OpenPGP key used to verify packages?\n"
@@ -2786,41 +2801,41 @@ msgstr ""
 "作成日: {created}\n"
 "取得元: {url}"
 
-#: kram/app/progress.py:250
+#: kram/app/progress.py:269
 #, python-brace-format
 msgid "Key {key_id}: importing"
 msgstr "鍵 {key_id}: インポートしています"
 
-#: kram/app/progress.py:250
+#: kram/app/progress.py:269
 #, python-brace-format
 msgid "Key {key_id}: rejected"
 msgstr "鍵 {key_id}: 拒否しました"
 
-#: kram/app/progress.py:253
+#: kram/app/progress.py:272
 msgid "Import key"
 msgstr "鍵をインポート"
 
-#: kram/app/progress.py:263
+#: kram/app/progress.py:282
 msgid "Cancelled."
 msgstr "キャンセルしました。"
 
-#: kram/app/progress.py:263
+#: kram/app/progress.py:282
 msgid "Nothing was changed."
 msgstr "何も変更されていません。"
 
-#: kram/app/progress.py:271 kram/app/progress.py:273 kram/app/upgrade.py:208
+#: kram/app/progress.py:290 kram/app/progress.py:292 kram/app/upgrade.py:208
 msgid "Done."
 msgstr "完了しました。"
 
-#: kram/app/progress.py:271
+#: kram/app/progress.py:290
 msgid "Packages downloaded."
 msgstr "パッケージをダウンロードしました。"
 
-#: kram/app/progress.py:275 kram/app/progress.py:292
+#: kram/app/progress.py:294 kram/app/progress.py:311
 msgid "unknown error"
 msgstr "不明なエラー"
 
-#: kram/app/progress.py:277
+#: kram/app/progress.py:296
 #, python-brace-format
 msgid ""
 "Another package operation is running: {process}. Try again when it has "
@@ -2829,14 +2844,9 @@ msgstr ""
 "別のパッケージ操作が実行中です: {process}。終了してからもう一度お試しくださ"
 "い。"
 
-#: kram/app/progress.py:292
+#: kram/app/progress.py:311
 msgid "Error:"
 msgstr "エラー:"
-
-#: kram/app/progress.py:293
-#, python-brace-format
-msgid "ERROR: {message}"
-msgstr "エラー: {message}"
 
 #: kram/app/release_watch.py:48 kram/tui/app.py:313
 msgid "A new Fedora release"

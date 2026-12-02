@@ -378,6 +378,24 @@ def test_the_progress_dialog_cancels_while_downloading_and_not_once_rpm_runs():
     win.destroy()
 
 
+@pytest.mark.feature(Feature.DIALOG_PROGRESS_SCRIPTLETS, front="gtk")
+def test_the_progress_log_shows_each_scriptlet_with_its_output():
+    from kram.core.mainloop import Signal
+    from kram.gtk.dialogs.progress import ProgressDialog
+    client = SimpleNamespace(event=Signal(), failed=Signal(), request=lambda _r: True, answer=lambda *a: None)
+    dlg = ProgressDialog(client, {"op": "transaction"}, "Applying changes", lambda ok, r: None)
+    dlg.start()
+    for ev in [{"event": "rpm", "step": "script", "nevra": "foo-0:1.2-1.noarch", "script": "%post"},
+               {"event": "rpm", "step": "script_done", "nevra": "foo-0:1.2-1.noarch", "script": "%post", "code": 1,
+                "output": "updating the cache\n"}]:
+        client.event.emit(ev)
+    lines = dlg.log.get_buffer().props.text.splitlines()
+    assert lines[-3].endswith("  Running scriptlet %post of foo-0:1.2-1.noarch")
+    assert lines[-2].endswith("      updating the cache")
+    assert lines[-1].endswith("  WARNING: Scriptlet %post of foo-0:1.2-1.noarch failed; rpm went on with the transaction")
+    dlg.progress.stop()
+
+
 @pytest.mark.feature(Feature.DIALOG_PROGRESS_AUTO_CLOSE, front="gtk")
 def test_the_progress_dialog_closes_itself_after_a_success_if_asked():
     from kram.core.mainloop import Signal

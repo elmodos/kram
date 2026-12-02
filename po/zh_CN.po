@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kram\n"
 "Report-Msgid-Bugs-To: https://github.com/elmodos/kram/issues\n"
-"POT-Creation-Date: 2026-12-02 15:33+0200\n"
+"POT-Creation-Date: 2026-12-02 16:44+0200\n"
 "PO-Revision-Date: 2026-11-04 14:07+0200\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2561,8 +2561,8 @@ msgstr "镜像不可用：{url}：{error}"
 
 #: kram/app/progress.py:31
 #, python-brace-format
-msgid "Scriptlet {script} of {nevra} failed with exit code {code}"
-msgstr "{nevra} 的 {script} 脚本失败，退出代码 {code}"
+msgid "Scriptlet {script} of {nevra} failed"
+msgstr "{nevra} 的 {script} 脚本失败"
 
 #: kram/app/progress.py:32
 #, python-brace-format
@@ -2618,58 +2618,73 @@ msgstr "{path}: {error}"
 msgid "The helper must run as root"
 msgstr "辅助程序必须以 root 身份运行"
 
-#: kram/app/progress.py:43 kram/app/progress.py:264
+#: kram/app/progress.py:43 kram/app/progress.py:283
 msgid "Cancelled. Nothing was changed."
 msgstr "已取消。未做任何更改。"
 
-#: kram/app/progress.py:48
+#: kram/app/progress.py:49
 msgid "Waiting for authentication…"
 msgstr "正在等待认证…"
 
-#: kram/app/progress.py:49
+#: kram/app/progress.py:50
 msgid "Another operation is still running. Try again when it has finished."
 msgstr "另一项操作仍在进行中。请等其完成后再试。"
 
-#: kram/app/progress.py:144 kram/app/progress.py:145 kram/app/upgrade.py:173
+#: kram/app/progress.py:145 kram/app/progress.py:146 kram/app/upgrade.py:173
 #: kram/app/upgrade.py:174
 msgid "Cancelling…"
 msgstr "正在取消…"
 
-#: kram/app/progress.py:170
+#: kram/app/progress.py:166 kram/app/progress.py:312
+#, python-brace-format
+msgid "ERROR: {message}"
+msgstr "错误：{message}"
+
+#: kram/app/progress.py:174
 #, python-brace-format
 msgid "The transaction has {n} package. Downloading…"
 msgid_plural "The transaction has {n} packages. Downloading…"
 msgstr[0] "此事务包含 {n} 个软件包。正在下载…"
 
-#: kram/app/progress.py:189 kram/app/upgrade.py:27
+#: kram/app/progress.py:193 kram/app/upgrade.py:27
 #, python-brace-format
 msgid "Downloading {name}"
 msgstr "正在下载 {name}"
 
-#: kram/app/progress.py:194 kram/app/upgrade.py:29
+#: kram/app/progress.py:198 kram/app/upgrade.py:29
 #, python-brace-format
 msgid "Download failed: {error}"
 msgstr "下载失败：{error}"
 
-#: kram/app/progress.py:203
+#: kram/app/progress.py:207
 #, python-brace-format
 msgid "Downloaded {done} of {total}"
 msgstr "已下载 {done} / {total}"
 
-#: kram/app/progress.py:211
+#: kram/app/progress.py:215
 msgid "Too late to cancel: the installation has already started."
 msgstr "来不及取消了：安装已经开始。"
 
-#: kram/app/progress.py:214
+#: kram/app/progress.py:218
 msgid "Preparing the rpm transaction…"
 msgstr "正在准备 rpm 事务…"
 
-#: kram/app/progress.py:237
+#: kram/app/progress.py:249
+#, python-brace-format
+msgid "WARNING: {message}"
+msgstr "警告：{message}"
+
+#: kram/app/progress.py:250
+#, python-brace-format
+msgid "Scriptlet {script} of {nevra} failed; rpm went on with the transaction"
+msgstr "{nevra} 的 {script} 脚本失败；rpm 继续执行了事务"
+
+#: kram/app/progress.py:256
 #, python-brace-format
 msgid "Package {index} of {count}"
 msgstr "软件包 {index} / {count}"
 
-#: kram/app/progress.py:244
+#: kram/app/progress.py:263
 #, python-brace-format
 msgid ""
 "Import the OpenPGP key used to verify packages?\n"
@@ -2686,55 +2701,50 @@ msgstr ""
 "创建时间：{created}\n"
 "来源：{url}"
 
-#: kram/app/progress.py:250
+#: kram/app/progress.py:269
 #, python-brace-format
 msgid "Key {key_id}: importing"
 msgstr "密钥 {key_id}：正在导入"
 
-#: kram/app/progress.py:250
+#: kram/app/progress.py:269
 #, python-brace-format
 msgid "Key {key_id}: rejected"
 msgstr "密钥 {key_id}：已拒绝"
 
-#: kram/app/progress.py:253
+#: kram/app/progress.py:272
 msgid "Import key"
 msgstr "导入密钥"
 
-#: kram/app/progress.py:263
+#: kram/app/progress.py:282
 msgid "Cancelled."
 msgstr "已取消。"
 
-#: kram/app/progress.py:263
+#: kram/app/progress.py:282
 msgid "Nothing was changed."
 msgstr "未做任何更改。"
 
-#: kram/app/progress.py:271 kram/app/progress.py:273 kram/app/upgrade.py:208
+#: kram/app/progress.py:290 kram/app/progress.py:292 kram/app/upgrade.py:208
 msgid "Done."
 msgstr "完成。"
 
-#: kram/app/progress.py:271
+#: kram/app/progress.py:290
 msgid "Packages downloaded."
 msgstr "软件包已下载。"
 
-#: kram/app/progress.py:275 kram/app/progress.py:292
+#: kram/app/progress.py:294 kram/app/progress.py:311
 msgid "unknown error"
 msgstr "未知错误"
 
-#: kram/app/progress.py:277
+#: kram/app/progress.py:296
 #, python-brace-format
 msgid ""
 "Another package operation is running: {process}. Try again when it has "
 "finished."
 msgstr "另一个软件包操作正在进行：{process}。请在其完成后重试。"
 
-#: kram/app/progress.py:292
+#: kram/app/progress.py:311
 msgid "Error:"
 msgstr "错误："
-
-#: kram/app/progress.py:293
-#, python-brace-format
-msgid "ERROR: {message}"
-msgstr "错误：{message}"
 
 #: kram/app/release_watch.py:48 kram/tui/app.py:313
 msgid "A new Fedora release"

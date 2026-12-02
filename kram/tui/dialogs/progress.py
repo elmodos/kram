@@ -297,6 +297,7 @@ class ProgressDialog(ModalScreen):
         self.rpm = (bar, self.rpm[1] if label is None else label)
         self._paint()
 
+    # feature: DIALOG_PROGRESS_SCRIPTLETS
     def append_log(self, line: str) -> None:
         self.lines.append(line)
         if self._log_dialog is not None:

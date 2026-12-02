@@ -122,6 +122,7 @@ class ProgressDialog(QDialog):
     def show_rpm(self, bar: Bar, label: str | None) -> None:
         self._set_bar(self.rpm_bar, self.rpm_label, bar, label)
 
+    # feature: DIALOG_PROGRESS_SCRIPTLETS
     def append_log(self, line: str) -> None:
         self.log.appendPlainText(line)
 

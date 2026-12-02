@@ -244,6 +244,23 @@ def test_a_screen_with_no_room_for_the_log_leaves_it_to_l(monkeypatch):
     run(monkeypatch, test)
 
 
+@pytest.mark.feature(Feature.DIALOG_PROGRESS_SCRIPTLETS, front="tui")
+def test_the_log_shows_each_scriptlet_with_its_output(monkeypatch):
+    async def test(app, pilot):
+        dialog, client, _finished = await show(app, pilot, {"op": "transaction"})
+        for ev in [{"event": "rpm", "step": "script", "nevra": "foo-0:1.2-1.noarch", "script": "%post"},
+               {"event": "rpm", "step": "script_done", "nevra": "foo-0:1.2-1.noarch", "script": "%post", "code": 1,
+                "output": "updating the cache\n"}]:
+            client.event.emit(ev)
+        await pilot.pause()
+        assert dialog.lines[-3].endswith("  Running scriptlet %post of foo-0:1.2-1.noarch")
+        assert dialog.lines[-2].endswith("      updating the cache")
+        assert dialog.lines[-1].endswith("  WARNING: Scriptlet %post of foo-0:1.2-1.noarch failed; rpm went on with "
+                                         "the transaction")
+        assert "updating the cache" in shown(dialog)  # in the log under the bars
+    run(monkeypatch, test)
+
+
 @pytest.mark.feature(Feature.DIALOG_PROGRESS_AUTO_CLOSE, front="tui")
 def test_close_when_finished_successfully_is_remembered(monkeypatch):
     async def test(app, pilot):

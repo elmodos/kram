@@ -73,6 +73,7 @@ class Feature(Enum):
     DIALOG_PROGRESS_CLOSE_LOCK = "dialog_progress_close_lock"
     DIALOG_PROGRESS_KEY_QUESTION = "dialog_progress_key_question"
     DIALOG_PROGRESS_LOG = "dialog_progress_log"
+    DIALOG_PROGRESS_SCRIPTLETS = "dialog_progress_scriptlets"
     DIALOG_REPOSITORIES = "dialog_repositories"
     DIALOG_REPOSITORIES_FILTER = "dialog_repositories_filter"
     DIALOG_REPOSITORIES_MIRRORS = "dialog_repositories_mirrors"
@@ -215,6 +216,7 @@ DESCRIPTIONS: dict[Feature, str] = {
     Feature.DIALOG_PROGRESS_CLOSE_LOCK: 'The dialog cannot be closed while the transaction runs (Esc, close button, window close)',
     Feature.DIALOG_PROGRESS_KEY_QUESTION: 'The GPG key question of a repository, answered in the dialog',
     Feature.DIALOG_PROGRESS_LOG: "'Details' log of the helper's events, timestamped",
+    Feature.DIALOG_PROGRESS_SCRIPTLETS: "Each rpm scriptlet that runs is a line of the log, with what it printed under it; a failed one is a warning or an error",
     Feature.DIALOG_REPOSITORIES: "Repositories: enable and disable, show packages, remove the user's own",
     Feature.DIALOG_REPOSITORIES_FILTER: 'Filter the repositories by id or name',
     Feature.DIALOG_REPOSITORIES_MIRRORS: 'Mirrors… for a repository that has a list of mirrors; off, with the reason, for one that has one address',

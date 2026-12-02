@@ -28,7 +28,7 @@ HELPER_MESSAGES = {
     "loading_repos": N_("Loading repositories…"),
     "refreshing": N_("Refreshing repository metadata…"),
     "mirror_failure": N_("Mirror unavailable: {url}: {error}"),
-    "script_error": N_("Scriptlet {script} of {nevra} failed with exit code {code}"),
+    "script_error": N_("Scriptlet {script} of {nevra} failed"),
     "key_imported": N_("Imported key {key_id}"),
     "copying_package": N_("Copying {name}…"),
     "files_removed": N_("Files removed: {count}"),
@@ -42,6 +42,7 @@ HELPER_MESSAGES = {
     "not_root": N_("The helper must run as root"),
     "cancelled": N_("Cancelled. Nothing was changed."),
 }
+SCRIPT_OUTPUT_INDENT = "    "  # a scriptlet's output in the log, under the line that says it runs
 STAGE_KEYS = ("loading_repos", "refreshing")  # helper messages that also replace the line above the progress bars
 
 
@@ -161,7 +162,10 @@ class Progress:
     def on_event(self, ev: dict) -> None:
         kind = ev.get("event")
         if kind == "log":
-            self._append(helper_text(ev, "text"))
+            if ev.get("key") == "script_error":
+                self._append(_("ERROR: {message}").format(message=helper_text(ev, "text")))
+            else:
+                self._append(helper_text(ev, "text"))
             if ev.get("key") in STAGE_KEYS and not self.cancelling:  # the password was accepted: say what runs instead
                 self._view.show_stage(Stage(helper_text(ev, "text")))
         elif kind == "resolved":
@@ -226,10 +230,25 @@ class Progress:
                 self._set_rpm_position(len(self._started))
             text = _(STEP_TEXT[step]).format(nevra=ev["nevra"], script=ev.get("script", ""))
             self._view.show_stage(Stage(text))
+            if step == "script":
+                self._append(text)
             # "start" and the first "progress" of a package both come with done == 0: log it once
-            if step != "script" and ev.get("done") == 0 and self._last_logged != (step, ev["nevra"]):
+            elif ev.get("done") == 0 and self._last_logged != (step, ev["nevra"]):
                 self._last_logged = (step, ev["nevra"])
                 self._append(text)
+        elif step == "script_done":
+            self._on_script_done(ev)
+
+    def _on_script_done(self, ev: dict) -> None:
+        """What the scriptlet printed, under the line that said it runs; rpm's code 1 is a failure it went on
+        after (a critical one, 2, is the helper's "script_error" log that follows)."""
+        for line in ev.get("output", "").splitlines():
+            if line.strip():
+                self._append(SCRIPT_OUTPUT_INDENT + line.rstrip())
+        if ev.get("code") == 1:
+            self._append(_("WARNING: {message}").format(
+                message=_("Scriptlet {script} of {nevra} failed; rpm went on with the transaction").format(
+                    script=ev.get("script", ""), nevra=ev.get("nevra", ""))))
 
     def _set_rpm_position(self, position: int) -> None:
         count = max(self._rpm_count, 1)

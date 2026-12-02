@@ -133,3 +133,28 @@ def test_the_end_of_a_request_turns_cancel_off():
     p.start()
     client.failed.emit("helper died")
     assert view.cancel == [False] and not p.cancellable
+
+
+def test_each_scriptlet_is_a_line_of_the_log_with_what_it_printed():
+    p, client, view, _ui, _answered = progress()
+    p.start()
+    nevra = "foo-0:1.2-1.noarch"
+    client.event.emit({"event": "rpm", "step": "script", "nevra": nevra, "script": "%post"})
+    assert view.stages[-1] == Stage("Running scriptlet %post of foo-0:1.2-1.noarch")
+    client.event.emit({"event": "rpm", "step": "script_done", "nevra": nevra, "script": "%post", "code": 0,
+                       "output": "post to stdout\n\npost to stderr  \n"})
+    assert view.log == ["12:00:05  Running scriptlet %post of foo-0:1.2-1.noarch",
+                        "12:00:05      post to stdout", "12:00:05      post to stderr"]
+    # rpm went on after it (code 1): a warning
+    client.event.emit({"event": "rpm", "step": "script", "nevra": nevra, "script": "%triggerin"})
+    client.event.emit({"event": "rpm", "step": "script_done", "nevra": nevra, "script": "%triggerin", "code": 1,
+                       "output": ""})
+    assert view.log[-1] == ("12:00:05  WARNING: Scriptlet %triggerin of foo-0:1.2-1.noarch failed; rpm went on "
+                            "with the transaction")
+    # a critical failure: the helper's error follows its output
+    client.event.emit({"event": "rpm", "step": "script_done", "nevra": nevra, "script": "%preun", "code": 2,
+                       "output": "preun failing\n"})
+    client.event.emit({"event": "log", "key": "script_error", "params": {"script": "%preun", "nevra": nevra},
+                       "text": "Scriptlet %preun of foo-0:1.2-1.noarch failed"})
+    assert view.log[-2:] == ["12:00:05      preun failing",
+                             "12:00:05  ERROR: Scriptlet %preun of foo-0:1.2-1.noarch failed"]

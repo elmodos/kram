@@ -13,8 +13,11 @@ exec "$engine" run --rm -v "$src:/src$opt" "registry.fedoraproject.org/fedora:$r
     rpm -e $(rpm -q gpg-pubkey) >/dev/null
     d="python3 /src/scripts/helper_driver.py --direct"
     echo "### install fish (key import question expected)"
-    $d "{\"op\":\"transaction\",\"install\":[\"fish\"]}"
+    out=$($d "{\"op\":\"transaction\",\"install\":[\"fish\"]}")
+    echo "$out"
     rpm -q fish
+    echo "### the scriptlets that ran came with the rpm code and their output"
+    echo "$out" | grep -q "^RPM {.step.: .script_done., .nevra.: .*, .script.: .%post., .code.: 0, .output.: "
     echo "### mark fish as dependency, then reinstall"
     $d "{\"op\":\"transaction\",\"mark_dep\":[\"fish\"]}" "{\"op\":\"transaction\",\"reinstall\":[\"fish\"]}"
     dnf5 -q repoquery --installed --qf "%{name} %{reason}\n" fish

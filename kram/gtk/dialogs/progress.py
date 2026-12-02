@@ -124,7 +124,7 @@ class ProgressDialog(Adw.Dialog):
     def show_rpm(self, bar: Bar, label: str | None) -> None:
         self._set_bar(self.rpm_bar, self.rpm_label, bar, label)
 
-    # feature: DIALOG_PROGRESS_LOG
+    # feature: DIALOG_PROGRESS_LOG, DIALOG_PROGRESS_SCRIPTLETS
     def append_log(self, line: str) -> None:
         buffer = self.log.get_buffer()
         adj = self._scroller.get_vadjustment()

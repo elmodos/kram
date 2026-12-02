@@ -637,6 +637,20 @@ def test_the_progress_cannot_be_closed_while_it_runs_and_closes_itself_if_asked(
     assert not again.isVisible()
 
 
+@pytest.mark.feature(Feature.DIALOG_PROGRESS_SCRIPTLETS, front="qt")
+def test_the_progress_log_shows_each_scriptlet_with_its_output(app):
+    dlg, client, _answered = progress_dialog()
+    for ev in [{"event": "rpm", "step": "script", "nevra": "foo-0:1.2-1.noarch", "script": "%post"},
+               {"event": "rpm", "step": "script_done", "nevra": "foo-0:1.2-1.noarch", "script": "%post", "code": 1,
+                "output": "updating the cache\n"}]:
+        client.event.emit(ev)
+    lines = dlg.log.toPlainText().splitlines()
+    assert lines[-3].endswith("  Running scriptlet %post of foo-0:1.2-1.noarch")
+    assert lines[-2].endswith("      updating the cache")
+    assert lines[-1].endswith("  WARNING: Scriptlet %post of foo-0:1.2-1.noarch failed; rpm went on with the transaction")
+    dlg.progress.stop()
+
+
 @pytest.mark.feature(Feature.DIALOG_PROGRESS_KEY_QUESTION, front="qt")
 def test_the_progress_dialog_asks_about_a_repository_s_key(app, monkeypatch):
     asked = answer_questions(monkeypatch, "Yes", "No")

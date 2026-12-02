@@ -3,6 +3,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -302,3 +303,32 @@ def test_the_download_callbacks_abort_on_a_cancel_and_stay_quiet_about_it(monkey
         os.close(fd)
     assert _events(helper) == [{"event": "download", "id": 1, "total": 100, "done": 10},
                                {"event": "download", "id": 1, "end": True, "ok": False, "cancelled": True, "msg": ""}]
+
+
+def test_a_scriptlet_s_output_is_sent_once_with_rpm_s_code(monkeypatch):
+    """script_stop sends the output libdnf5 captured; script_error, which follows a critical failure, adds only its
+    message. rpm's code, not the scriptlet's own exit code, is all libdnf5 reports."""
+    import libdnf5
+    helper, fd = _goal_helper(monkeypatch, "")
+    callbacks = libdnf5.rpm.TransactionCallbacks
+    nevra = list(libdnf5.rpm.Nevra.parse("kramtest-0:1.0-1.noarch"))[0]
+    progress = helper.RpmProgress()
+    progress.transaction = SimpleNamespace(get_last_script_output=lambda: "pre says hello\n")
+    try:
+        progress.script_start(None, nevra, callbacks.ScriptType_PRE_INSTALL)
+        progress.script_stop(None, nevra, callbacks.ScriptType_PRE_INSTALL, 0)
+        progress.transaction = SimpleNamespace(get_last_script_output=lambda: "x" * (helper.MAX_SCRIPT_OUTPUT + 5))
+        progress.script_stop(None, nevra, callbacks.ScriptType_PRE_UNINSTALL, 2)
+        progress.script_error(None, nevra, callbacks.ScriptType_PRE_UNINSTALL, 2)
+        progress.script_error(None, nevra, callbacks.ScriptType_POST_INSTALL, 2)  # without a script_stop first
+    finally:
+        os.close(fd)
+    events = _events(helper)
+    assert events[0] == {"event": "rpm", "step": "script", "nevra": "kramtest-0:1.0-1.noarch", "script": "%pre"}
+    assert events[1] == {"event": "rpm", "step": "script_done", "nevra": "kramtest-0:1.0-1.noarch", "script": "%pre",
+                         "code": 0, "output": "pre says hello\n"}
+    assert events[2]["script"] == "%preun" and events[2]["code"] == 2
+    assert events[2]["output"] == "…" + "x" * helper.MAX_SCRIPT_OUTPUT  # its end, where an error is
+    assert events[3] == {"event": "log", "key": "script_error", "params": {"script": "%preun",
+                         "nevra": "kramtest-0:1.0-1.noarch"}, "text": "Scriptlet %preun of kramtest-0:1.0-1.noarch failed"}
+    assert [ev.get("step") or ev["key"] for ev in events[4:]] == ["script_done", "script_error"]
