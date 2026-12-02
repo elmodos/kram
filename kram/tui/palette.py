@@ -116,7 +116,7 @@ def role(name: str, bar: bool = False) -> Style:
             return Style()
         return _static.styles[(name, bar and name in BAR_ROLES)]
     component = f"role--{name}"
-    if bar and name in BAR_ROLES and any(palette.app.has_class(c) for c in SCHEME_CLASSES):
+    if bar and name in BAR_ROLES and any(palette.app.has_class(c) for c in BAR_SCHEME_CLASSES):
         component = f"role--bar-{name}"
     try:
         style = palette.get_component_rich_style(component, partial=True)
@@ -328,7 +328,8 @@ HIGH_COLOUR_THEMES = (
 THEMES = ANSI_THEMES + HIGH_COLOUR_THEMES
 # what a scheme's theme variables cannot say: the app carries the class "-<theme name>" (`scheme_class`), and these
 # rules follow the app's own CSS. Turbo Vision: the menu bar (our top line) and the status line grey, black text,
-# red keys; the cursor black on green
+# red keys; the cursor black on green. The terminal's own colours: a progress bar's track (drawn in its background
+# colour, $surface) grey, not the terminal's default, which Textual 8.2 draws as blanks
 SCHEME_CSS = """
 App.-kram-turbo KeyFooter, App.-kram-turbo #top { background: ansi_white; color: ansi_black; }
 App.-kram-turbo Palette > .role--bar-muted { color: ansi_black; }
@@ -338,8 +339,12 @@ App.-kram-turbo Palette > .role--bar-marked { color: ansi_black; text-style: bol
 App.-kram-turbo Palette > .role--bar-danger { color: ansi_red; text-style: bold; }
 App.-kram-turbo Palette > .role--bar-badge { background: ansi_red; color: ansi_bright_white; text-style: bold; }
 App.-kram-turbo Palette > .role--cursor { background: ansi_green; color: ansi_black; text-style: none; }
+App.-kram-terminal Bar > .bar--bar, App.-kram-terminal Bar > .bar--indeterminate,
+App.-kram-terminal Bar > .bar--complete { background: ansi_bright_black; }
 """
-SCHEME_CLASSES = ("-kram-turbo",)
+SCHEME_CLASSES = ("-kram-turbo", "-kram-terminal")
+# the schemes among them whose top line and footer have role--bar-<name> styles of their own (BAR_ROLES)
+BAR_SCHEME_CLASSES = ("-kram-turbo",)
 ANSI_SCHEMES = preferences.TUI_ANSI_SCHEMES
 DEFAULT_SCHEME = preferences.TUI_SCHEME_DEFAULT
 
