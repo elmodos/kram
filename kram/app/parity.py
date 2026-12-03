@@ -65,9 +65,6 @@ class Feature(Enum):
     DIALOG_MIRRORS_OVER_REPOSITORIES = "dialog_mirrors_over_repositories"
     DIALOG_MIRRORS_PIN = "dialog_mirrors_pin"
     DIALOG_MIRRORS_SPEED_TEST = "dialog_mirrors_speed_test"
-    DIALOG_NOTIFICATIONS = "dialog_notifications"
-    DIALOG_NOTIFICATIONS_FEDORA_TIMER = "dialog_notifications_fedora_timer"
-    DIALOG_NOTIFICATIONS_STALE_DAYS = "dialog_notifications_stale_days"
     DIALOG_PROGRESS = "dialog_progress"
     DIALOG_PROGRESS_AUTO_CLOSE = "dialog_progress_auto_close"
     DIALOG_PROGRESS_CANCEL_DOWNLOAD = "dialog_progress_cancel_download"
@@ -126,11 +123,23 @@ class Feature(Enum):
     SEARCH_FILTER_WHILE_TYPING = "search_filter_while_typing"
     SEARCH_MODES = "search_modes"
     SEARCH_RESULTS_BANNER = "search_results_banner"
+    SETTINGS_COLUMNS = "settings_columns"
+    SETTINGS_FILES_VIEW = "settings_files_view"
     SETTINGS_MENU_BAR = "settings_menu_bar"
+    SETTINGS_PAGE_APPEARANCE = "settings_page_appearance"
+    SETTINGS_PAGE_FILE = "settings_page_file"
+    SETTINGS_PAGE_GENERAL = "settings_page_general"
+    SETTINGS_PAGE_UPDATE_CHECKS = "settings_page_update_checks"
+    SETTINGS_PAGE_UPDATE_SOURCES = "settings_page_update_sources"
     SETTINGS_REGISTRY = "settings_registry"
+    SETTINGS_RESTORE_DEFAULTS = "settings_restore_defaults"
+    SETTINGS_SOURCE_FORM = "settings_source_form"
     SETTINGS_STATUS_CLICK = "settings_status_click"
     SETTINGS_TOOLBAR_STYLE = "settings_toolbar_style"
+    SETTINGS_UPDATE_CHECKS_FEDORA_TIMER = "settings_update_checks_fedora_timer"
+    SETTINGS_UPDATE_CHECKS_STALE_DAYS = "settings_update_checks_stale_days"
     SETTINGS_WATCH_RELEASES = "settings_watch_releases"
+    SETTINGS_WINDOW = "settings_window"
     SIDEBAR_COUNTS = "sidebar_counts"
     SIDEBAR_CUSTOM_FILTER_EDIT = "sidebar_custom_filter_edit"
     SIDEBAR_CUSTOM_FILTER_MENU = "sidebar_custom_filter_menu"
@@ -211,9 +220,6 @@ DESCRIPTIONS: dict[Feature, str] = {
     Feature.DIALOG_MIRRORS_OVER_REPOSITORIES: 'Mirrors opens over Repositories, which stays open behind it',
     Feature.DIALOG_MIRRORS_PIN: 'Use Selected Mirror: pin the repository to it; asks about an out-of-date or plain http mirror',
     Feature.DIALOG_MIRRORS_SPEED_TEST: 'Test Speed: how fast each mirror answers and downloads, the quickest first; Stop',
-    Feature.DIALOG_NOTIFICATIONS: "Update Notifications: the tray icon, the stale-data days, Fedora's timer, other notifiers",
-    Feature.DIALOG_NOTIFICATIONS_FEDORA_TIMER: "Turn On Fedora's Update Check: asks for the password, shows the timer's state",
-    Feature.DIALOG_NOTIFICATIONS_STALE_DAYS: 'Warn when the package information is older than N days',
     Feature.DIALOG_PROGRESS: 'The progress of a helper request: stage, bars, log',
     Feature.DIALOG_PROGRESS_AUTO_CLOSE: "Checkbox 'Close when finished successfully', remembered",
     Feature.DIALOG_PROGRESS_CANCEL_DOWNLOAD: 'Cancel while Apply changes loads the repositories or downloads the packages; nothing is changed and the marks stay. Off once the rpm transaction starts',
@@ -273,11 +279,36 @@ DESCRIPTIONS: dict[Feature, str] = {
     Feature.SEARCH_MODES: 'Search modes: Name, Name + summary, Description, Provides, File',
     Feature.SEARCH_RESULTS_BANNER: 'A band over the list while a search filters it: the search, the sidebar entry, '
                                    'the count, Clear',
+    Feature.SETTINGS_COLUMNS:
+        "Appearance: which columns the package list shows and their order; an open window follows at once",
+    Feature.SETTINGS_FILES_VIEW:
+        "Appearance: the Files tab as a folder tree or a list; the open tabs and the install dialog follow at once",
     Feature.SETTINGS_MENU_BAR: "The 'Show Menu Bar' setting: the menu bar instead of the header menu",
-    Feature.SETTINGS_REGISTRY: 'Settings come from one registry: a new setting shows up in both front ends',
+    Feature.SETTINGS_PAGE_APPEARANCE:
+        "The Appearance page: the front end's own look (toolbar, menu bar, colour scheme), the columns, the Files tab",
+    Feature.SETTINGS_PAGE_FILE:
+        "The Settings File page, last in the page list: where kram.conf and sources/ are, Open Folder, Restore Defaults",
+    Feature.SETTINGS_PAGE_GENERAL:
+        "The General page: the status click, closing the progress window, Watch Fedora Releases, asking before quitting",
+    Feature.SETTINGS_PAGE_UPDATE_CHECKS:
+        "The Update Checks page: the tray icon, the stale-data days, Fedora's timer, other notifiers",
+    Feature.SETTINGS_PAGE_UPDATE_SOURCES:
+        "The Update Sources page: the sources with their state, System packages (dnf) first, built in and always on",
+    Feature.SETTINGS_REGISTRY: 'Settings come from one registry: a new setting shows up in every front end',
+    Feature.SETTINGS_RESTORE_DEFAULTS:
+        "Restore Defaults per page, and Restore All Defaults… after a question; sizes, the search history and the tray "
+        "icon are kept",
+    Feature.SETTINGS_SOURCE_FORM:
+        "A source's own page: the common fields (checked, counted in the tray), then the form from its manifest",
     Feature.SETTINGS_STATUS_CLICK: 'The setting: clicking the status icon marks the likely action',
     Feature.SETTINGS_TOOLBAR_STYLE: "Toolbar style (Qt's own setting)",
+    Feature.SETTINGS_UPDATE_CHECKS_FEDORA_TIMER:
+        "Turn On Fedora's Update Check: asks for the password, shows the timer's state",
+    Feature.SETTINGS_UPDATE_CHECKS_STALE_DAYS: 'Warn when the package information is older than N days',
     Feature.SETTINGS_WATCH_RELEASES: 'The setting Watch Fedora Releases: the Fedora N button follows it',
+    Feature.SETTINGS_WINDOW:
+        "Settings → Preferences… (Ctrl+,): one window, the page list on the left, the page on the right; changes "
+        "apply at once, only Close",
     Feature.SIDEBAR_COUNTS: 'The counts beside each sidebar entry',
     Feature.SIDEBAR_CUSTOM_FILTER_EDIT: 'Double click a custom filter to edit it',
     Feature.SIDEBAR_CUSTOM_FILTER_MENU: 'Custom filter menu: only the actions that make sense for a custom filter',
@@ -337,8 +368,8 @@ ACTION_FEATURES: dict[str, Feature] = {
     "mark_upgrades.security": Feature.MARK_UPGRADE_BY_ADVISORY,
     "mark_upgrades.security_high": Feature.MARK_UPGRADE_BY_ADVISORY,
     "new_filter": Feature.DIALOG_CUSTOM_FILTERS_NEW_FROM_VIEW,
-    "notifications": Feature.DIALOG_NOTIFICATIONS,
     "open_file": Feature.INSTALL_FILE_OPEN_MENU,
+    "preferences": Feature.SETTINGS_WINDOW,
     "properties": Feature.DETAILS_TABS,
     "quit": Feature.MENU_BAR,
     "read_marks": Feature.MARKINGS_FILE,
@@ -354,17 +385,21 @@ ACTION_FEATURES: dict[str, Feature] = {
 }
 
 SETTING_FEATURES: dict[str, Feature] = {
-    "gtk/menubar": Feature.SETTINGS_MENU_BAR,
+    "details/files-view": Feature.SETTINGS_FILES_VIEW,
     "distro/watch": Feature.SETTINGS_WATCH_RELEASES,
+    "gtk/columns": Feature.SETTINGS_COLUMNS,
+    "gtk/menubar": Feature.SETTINGS_MENU_BAR,
+    "progress/auto_close": Feature.DIALOG_PROGRESS_AUTO_CLOSE,
+    "qt/columns": Feature.SETTINGS_COLUMNS,
     "table/status_click": Feature.SETTINGS_STATUS_CLICK,
     "toolbar/style": Feature.SETTINGS_TOOLBAR_STYLE,
     "tui/centre_scrolling": Feature.SETTINGS_REGISTRY,
-    "tui/columns": Feature.LIST_COLUMNS,
+    "tui/columns": Feature.SETTINGS_COLUMNS,
     "tui/confirm_quit": Feature.WINDOW_CLOSE_PENDING,
     "tui/details_height": Feature.WINDOW_PANES_SAVED,
     "tui/pinned": Feature.WINDOW_PANES_SAVED,
     "tui/scheme": Feature.SETTINGS_REGISTRY,
     "tui/sidebar_width": Feature.WINDOW_PANES_SAVED,
     "tui/status_glyphs": Feature.SETTINGS_REGISTRY,
-    "update_checker/stale_days": Feature.DIALOG_NOTIFICATIONS_STALE_DAYS,
+    "update_checker/stale_days": Feature.SETTINGS_UPDATE_CHECKS_STALE_DAYS,
 }

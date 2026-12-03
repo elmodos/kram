@@ -150,28 +150,25 @@ def test_the_header_shows_one_sort_and_sorts_through_the_list():
     assert sorter.get_primary_sort_column() is None
 
 
-@pytest.mark.feature(Feature.SETTINGS_REGISTRY, front="gtk")
-def test_the_settings_menu_has_exactly_the_gtk_preferences(monkeypatch):
-    """§4.1a: a preference of the registry shows up in the GTK menus with no GTK code, and only those for GTK."""
-    from kram.gtk.actions import WindowActions, pref_action_name
+def test_the_menus_hold_no_settings_and_preferences_has_its_key(monkeypatch):
+    """The settings are in the settings window only; Settings → Preferences… opens it (Ctrl+,)."""
+    from kram.gtk.actions import WindowActions
     app = Adw.Application()
     win = Gtk.ApplicationWindow()
     acts = WindowActions(win, app)
-    menu = acts.menu_bar()
-    found = set()
+    found = []
 
     def walk(model):
         for i in range(model.get_n_items()):
             action = model.get_item_attribute_value(i, "action", None)
             if action is not None:
-                found.add(action.get_string())
+                found.append(action.get_string())
             for link in ("section", "submenu"):
                 if (sub := model.get_item_link(i, link)) is not None:
                     walk(sub)
-    walk(menu)
-    wanted = {f"win.{pref_action_name(p)}" for p in preferences.prefs_for("gtk") if p.kind == "bool" and p.visible()}
-    assert {a for a in found if a.startswith("win.pref-")} == wanted
-    assert "win.pref-gtk-menubar" in wanted and not any("toolbar" in a for a in found)
+    walk(acts.menu_bar())
+    assert "win.preferences" in found and not any(a.startswith("win.pref-") for a in found)
+    assert app.get_accels_for_action("win.preferences") == ["<Control>comma"]
 
 
 @pytest.mark.feature(Feature.MENU_BAR, front="gtk")
@@ -443,10 +440,10 @@ def test_the_progress_dialog_closes_itself_after_a_success_if_asked():
     win.destroy()
 
 
-@pytest.mark.feature(Feature.DIALOG_NOTIFICATIONS, front="gtk")
-def test_the_notifier_dialog_turns_things_on_and_off(monkeypatch, tmp_path):
+@pytest.mark.feature(Feature.SETTINGS_PAGE_UPDATE_CHECKS, front="gtk")
+def test_the_update_checks_page_turns_things_on_and_off(monkeypatch, tmp_path):
     from kram.app.ports import FakeBus
-    from kram.gtk.dialogs import notifier as notifier_dialog
+    from kram.gtk.dialogs import update_checks as notifier_dialog
     from kram.notifier import control
     system = tmp_path / "xdg-autostart"
     system.mkdir()
@@ -457,7 +454,7 @@ def test_the_notifier_dialog_turns_things_on_and_off(monkeypatch, tmp_path):
     monkeypatch.setattr(control, "set_checker_enabled", lambda on: calls.append(on) or "")
     monkeypatch.setattr(control, "fedora_timer_state", lambda: "disabled")
     monkeypatch.setattr(notifier_dialog, "bus", FakeBus())
-    dialog = notifier_dialog.NotifierDialog()
+    dialog = notifier_dialog.UpdateChecksPage()
     assert dialog.fedora_button.get_visible() and not dialog.stale_days.get_sensitive()
     dialog.enabled.set_active(True)
     assert calls == [True] and dialog.stale_days.get_sensitive()

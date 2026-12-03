@@ -16,10 +16,13 @@ from PySide6.QtWidgets import (
     QStyleOptionViewItem,
     QTableView,
 )
+from shiboken6 import isValid
 
+from ..app import preferences
+from ..app.columns import DEFAULT_COLUMNS, column_title
 from ..app.doc import Doc
 from .doc_html import to_html
-from .package_model import COL_ADVISORY, COL_CANDIDATE, COL_DOWNLOAD, COL_SIZE, HEADERS, HIDEABLE
+from .package_model import COL_ADVISORY, COL_CANDIDATE, COL_DOWNLOAD, COL_SIZE, HIDEABLE
 
 # bumped when columns change: an old saved state would put widths and hidden flags on the wrong columns
 HEADER_STATE_KEY = "table/header-v2"
@@ -164,6 +167,8 @@ class PackageView(QTableView):
         header = self.header()
         header.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         header.customContextMenuRequested.connect(self._header_menu)
+        header.sectionMoved.connect(lambda *_args: self._columns_changed())
+        preferences.watch(self._pref_changed)
 
     # ---------------------------------------------------------------- columns
 
@@ -184,14 +189,66 @@ class PackageView(QTableView):
         header = self.header()
         m = QMenu(self)
         for col in HIDEABLE:
-            act = m.addAction(HEADERS[col])
+            act = m.addAction(column_title(col))
             act.setCheckable(True)
             act.setChecked(not header.isSectionHidden(col))
-            act.toggled.connect(lambda on, c=col: header.setSectionHidden(c, not on))
+            act.toggled.connect(lambda on, c=col: self._show_column(c, on))
         m.exec(header.viewport().mapToGlobal(pos))
 
+    def _show_column(self, col: int, on: bool) -> None:
+        self.header().setSectionHidden(col, not on)
+        self._columns_changed()
+
+    # feature: SETTINGS_COLUMNS
+    def column_state(self) -> dict:
+        """The columns in the order shown and the hidden ones, as the setting keeps them (`qt/columns`, readable by
+        the settings window; the widths stay in the header's own state)."""
+        header = self.header()
+        return {"order": [header.logicalIndex(v) for v in range(header.count())],
+                "hidden": [c for c in HIDEABLE if header.isSectionHidden(c)]}
+
+    def apply_column_state(self, state: dict) -> None:
+        header = self.header()
+        order, hidden = state.get("order"), state.get("hidden")
+        if not (isinstance(order, list) and sorted(order) == list(range(header.count()))):
+            order = list(DEFAULT_COLUMNS["qt"][0])
+        if not isinstance(hidden, list):
+            hidden = list(DEFAULT_COLUMNS["qt"][1])
+        self._applying = True
+        try:
+            for visual, logical in enumerate(order):
+                if header.visualIndex(logical) != visual:
+                    header.moveSection(header.visualIndex(logical), visual)
+            for col in HIDEABLE:
+                header.setSectionHidden(col, col in hidden)
+        finally:
+            self._applying = False
+
+    def _columns_changed(self) -> None:
+        if not getattr(self, "_applying", False):
+            preferences.set_columns_state("qt", self.column_state())
+
+    def _pref_changed(self, key: str) -> None:
+        """The settings window changed the columns, or restored them."""
+        if key == preferences.QT_COLUMNS and isValid(self):
+            state = preferences.columns_state("qt")
+            if state != self.column_state():
+                self.apply_column_state(state)
+
     def restore_columns(self, settings: QSettings) -> None:
-        """Widths, order and hidden columns as the user left them."""
+        """Widths, order and hidden columns as the user left them: the widths from the header's state, the order and
+        the hidden ones from the setting the settings window changes too (the header's state until it is there)."""
+        self._applying = True
+        try:
+            self._restore_header(settings)
+        finally:
+            self._applying = False
+        if preferences.columns_state("qt"):
+            self.apply_column_state(preferences.columns_state("qt"))
+        else:
+            self._columns_changed()
+
+    def _restore_header(self, settings: QSettings) -> None:
         if not (state := settings.value(HEADER_STATE_KEY)):
             return
         if settings.value(DOWNLOAD_COLUMN_KEY, False, type=bool):

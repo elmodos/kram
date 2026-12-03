@@ -24,7 +24,6 @@ from ..app.browser import Browser, ReposChoice, Wait, rpm_path
 from ..app.custom_filters import CustomFilters
 from ..app.details import DETAILS_TAB_KEY
 from ..app.doc import Doc
-from ..app.files import FILES_VIEW_KEY
 from ..app.mirrors import MirrorChoice
 from ..app.package_list import Sort
 from ..core.model import CatalogSnapshot, PkgRow, TransactionPreview
@@ -40,7 +39,6 @@ from .details import DetailsTabs
 from .history_dialog import HistoryDialog
 from .install_dialog import InstallDialog
 from .mirrors_dialog import MirrorsDialog
-from .notifier_dialog import NotifierDialog
 from .package_model import COL_NAME, COL_STATUS, PackageTableModel
 from .package_view import PackageView
 from .progress_dialog import ProgressDialog
@@ -50,6 +48,7 @@ from .release_watch import ReleaseWatcher
 from .repos_dialog import ReposDialog
 from .search_banner import SearchResultsBanner
 from .search_bar import SearchBar
+from .settings_dialog import SettingsDialog
 from .sidebar import Sidebar
 from .status_bar import MainStatusBar
 from .toolbar import MainToolBar
@@ -102,7 +101,7 @@ class MainWindow(QMainWindow):
         self.table.addActions(self.acts.table_actions())
         self._build_toolbar()
         self.acts.fill_menu_bar(self.menuBar())
-        self.acts.watch_releases.toggled.connect(lambda _on: self.releases.update_button())
+        preferences.watch(self._pref_changed)
 
         self.setAcceptDrops(True)  # an .rpm file dropped anywhere on the window opens the installer
         self._restore_settings()
@@ -121,7 +120,7 @@ class MainWindow(QMainWindow):
             (acts.apply, b.apply), (acts.unmark_all, self.marker.unmark_all),
             (acts.properties, lambda: self.details.select_name("general")),
             (acts.repos, b.open_repos), (acts.copr, self.open_copr), (acts.cache, self.open_cache),
-            (acts.notifications, self.open_notifications), (acts.history, lambda: self.open_history()),
+            (acts.preferences, self.open_preferences), (acts.history, lambda: self.open_history()),
             (acts.show_in_history, self.show_in_history),
             (acts.why_blocked, lambda: self.details.select_name("dependencies")),
             (acts.filters, lambda: self.custom_filters.edit()), (acts.new_filter, self.new_filter_from_view),
@@ -151,7 +150,7 @@ class MainWindow(QMainWindow):
 
     # feature: WINDOW_HEADER_BUTTONS
     def _build_toolbar(self):
-        tb = self.toolbar = MainToolBar(self.acts.toolbar_styles)
+        tb = self.toolbar = MainToolBar(self)
         tb.addActions([self.acts.reload, self.acts.mark_upgrades, self.acts.apply])
         # a click marks every upgrade, as before; the arrow next to it offers the other ways
         # feature: MARK_UPGRADE_SPLIT_BUTTON
@@ -227,7 +226,6 @@ class MainWindow(QMainWindow):
         else:  # saved before 0.7 by position, from the tabs before the advisories tab came
             old = ("description", "general", "dependencies", "files", "versions", "changelog")
             self.details.select_name(old[min(max(settings.get("details/tab", 0), 0), len(old) - 1)])
-        self.details.files.tree_mode = settings.get(FILES_VIEW_KEY, "tree") != "list"
         self.browser.restore_settings()
         self.custom_filters.restore()
 
@@ -237,7 +235,6 @@ class MainWindow(QMainWindow):
             column, descending = self.browser.user_sort
             self.table.header().setSortIndicator(column, _order(descending))
         settings.set(DETAILS_TAB_KEY, self.details.current_name())
-        settings.set(FILES_VIEW_KEY, "tree" if self.details.files.tree_mode else "list")
         # Browser.shutdown saves the rest; then QSettings reads the file they changed before it writes its own keys
         s = QSettings()
         s.setValue("window/geometry", self.saveGeometry())
@@ -572,10 +569,21 @@ class MainWindow(QMainWindow):
         if len(rows) == 1:
             self.open_history(rows[0].name)
 
-    def open_notifications(self):
-        dlg = NotifierDialog(self)
+    # feature: SETTINGS_WINDOW
+    def open_preferences(self, page: str = "") -> None:
+        """Settings → Preferences… (Ctrl+,): over the dialog open now, if any."""
+        dlg = SettingsDialog(QApplication.activeModalWidget() or self)
+        if page:
+            dlg.show_page(page)
         dlg.exec()
         dlg.deleteLater()
+
+    # feature: SETTINGS_WATCH_RELEASES
+    def _pref_changed(self, key: str) -> None:
+        if not isValid(self):
+            return
+        if key == preferences.WATCH_RELEASES:
+            self.releases.update_button()
 
     def open_upgrade(self) -> None:
         target = self.releases.target()

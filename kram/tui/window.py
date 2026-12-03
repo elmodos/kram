@@ -25,9 +25,9 @@ The Repositories dialog (kram.tui.dialogs.repos, §10.4) and the Mirrors dialog 
 as the GUIs' windows do.
 
 Settings → Custom Filters…, New Filter from Current View and `e` on a custom filter open the Custom Filters dialog
-(kram.tui.dialogs.filters, §10.10) and Columns… is kram.tui.dialogs.columns (§10.18), saved as the list follows it.
-There is no Update Notifications… (§10.11): the top line still warns about stale package information after the days
-set in a GUI. As in the GUIs, a Reload asks Bodhi whether a new Fedora release is out (kram.app.release_watch): the
+(kram.tui.dialogs.filters, §10.10). Settings → Preferences… is the settings window (kram.tui.dialogs.settings): the
+list follows its columns (kram.tui.columns_editor) at once. There is no tray (§10.11): the top line warns about stale
+package information after the days set on its Update Checks page. As in the GUIs, a Reload asks Bodhi whether a new Fedora release is out (kram.app.release_watch): the
 top line says so, and `r` opens the Fedora N dialog (kram.tui.dialogs.upgrade, §10.12), whose check is kept for the
 session.
 
@@ -39,7 +39,6 @@ The actions of kram.app.actions run here, by id (`run_action`), whether from the
 each runs is what the GUIs connect to it (kram.gtk.window._connect_actions). Whether one is enabled comes from
 `Browser.update_actions` (`apply_actions`), and the menu says why one is not (`disabled_reason`).
 """
-import json
 import os
 import shlex
 from collections.abc import Callable
@@ -78,11 +77,11 @@ from ..core.settings import store as settings
 from ..i18n import _, ngettext
 from ..notifier import stale_days
 from . import loop
+from .columns_editor import saved_columns
 from .details import Details
 from .dialogs.about import AboutDialog
 from .dialogs.apply import ApplyDialog
 from .dialogs.cache import CacheDialog
-from .dialogs.columns import ColumnsDialog
 from .dialogs.copr import CoprDialog
 from .dialogs.filters import FiltersDialog
 from .dialogs.history import HistoryDialog
@@ -90,10 +89,11 @@ from .dialogs.install import InstallDialog
 from .dialogs.mirrors import MirrorsDialog
 from .dialogs.progress import ProgressDialog
 from .dialogs.repos import ReposDialog
+from .dialogs.settings import SettingsScreen
 from .dialogs.upgrade import UpgradeDialog, UpgradeState
 from .dialogs.wait import WaitDialog
 from .menu import menu_title, open_table_menu
-from .package_list import Columns, PackageTable, column_label
+from .package_list import PackageTable, column_label
 from .palette import role
 from .root import RootAccess, TuiHelperClient, is_root
 from .search import open_search
@@ -185,11 +185,7 @@ class MainWindow:
         b = self.browser
         b.restore_settings()
         b.custom_filters.restore()
-        try:
-            columns = json.loads(preferences.value(preferences.TUI_COLUMNS))
-        except (TypeError, ValueError):
-            columns = {}
-        self.list.set_columns(Columns.from_dict(columns))
+        self.list.set_columns(saved_columns())
         self.top.set_root(is_root())
         self.details.select_name(settings.get(DETAILS_TAB_KEY, "description"))
         if self.app.upgradable:
@@ -209,6 +205,8 @@ class MainWindow:
     def _pref_changed(self, key: str) -> None:
         if key == preferences.WATCH_RELEASES:  # SETTINGS_WATCH_RELEASES: the notice follows it at once
             self.show_release()
+        elif key == preferences.TUI_COLUMNS:  # SETTINGS_COLUMNS: the settings window's editor, Restore Defaults
+            self.list.set_columns(saved_columns())
 
     @property
     def top(self):
@@ -523,15 +521,10 @@ class MainWindow:
         self.app.push_screen(UpgradeDialog(state, check, self.releases.running, self.releases.running_eol(),
                                            self.ui))
 
-    def open_columns(self) -> None:
-        """Settings → Columns… (§10.18): a change shows in the list at once and is saved."""
-        def apply(columns: Columns) -> None:
-            self.list.set_columns(columns)
-            preferences.set_value(preferences.TUI_COLUMNS, json.dumps(columns.to_dict()))
-
-        def shown_width(col: int) -> int:
-            return next((w for c, w in self.list.columns if c == col), 0)
-        self.app.push_screen(ColumnsDialog(self.list.columns_state, apply, shown_width))
+    # feature: SETTINGS_WINDOW
+    def open_preferences(self, page: str = preferences.GENERAL) -> None:
+        """Settings → Preferences… (`,`): the settings window over the whole screen."""
+        self.app.push_screen(SettingsScreen(page))
 
     def open_cache(self) -> None:
         """Settings → Cleanup… (kram.gtk.window.open_cache)."""
@@ -620,6 +613,7 @@ class MainWindow:
             # feature: MARK_APPLY_BUTTON
             "apply": b.apply, "repos": b.open_repos, "copr": self.open_copr, "history": self.open_history,
             "open_file": self.open_package_file, "cache": self.open_cache,
+            "preferences": self.open_preferences,
             "show_in_history": self.show_in_history,
             # feature: LIST_VERSION_LOCK
             "lock": lambda: b.set_version_lock(True), "unlock": lambda: b.set_version_lock(False),

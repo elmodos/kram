@@ -22,13 +22,14 @@ from textual.containers import Horizontal, Vertical
 from textual.screen import ModalScreen
 from textual.widgets import Log, ProgressBar, Static
 
+from ...app import preferences
 from ...app.progress import BUSY_BAR, LOG_SHOWN_KEY, WAITING, Bar, Progress, Stage, shows_download, shows_rpm
 from ...core.settings import store as settings
 from ...i18n import _
 from ..palette import role
 from ..widgets import Button, CheckBox, Disclosure, hint
 
-AUTO_CLOSE_KEY = "progress/auto_close"  # shared with the GUIs
+AUTO_CLOSE_KEY = preferences.PROGRESS_AUTO_CLOSE  # shared with the GUIs
 LOG_ROWS = 10  # the log under the bars with its frame, at most; a short terminal gives it less
 SHORT = 22     # rows of the screen below which the dialog has no empty lines between its parts
 DIALOG_SHARE = 0.9  # of the screen's height, as every dialog (the app's `.dialog` rule)
@@ -91,7 +92,7 @@ class ProgressDialog(ModalScreen):
         self.rpm: tuple[Bar, str] = (Bar(0, 1), _("Installation"))
         self.lines: list[str] = []
         self.finished: bool | None = None  # None while the request runs, else whether it succeeded
-        self.auto_close = bool(settings.get(AUTO_CLOSE_KEY, False))
+        self.auto_close = bool(preferences.value(preferences.PROGRESS_AUTO_CLOSE))
         self.log_shown = bool(settings.get(LOG_SHOWN_KEY, True))  # the log under the bars; `l` shows it anyway
         self._close_when_done = False  # Esc stopped the authentication: close when it has ended
         self._log_dialog: LogDialog | None = None
@@ -132,7 +133,6 @@ class ProgressDialog(ModalScreen):
             self.close()
 
     def _dismissed(self, _result) -> None:
-        settings.set(AUTO_CLOSE_KEY, self.auto_close)
         self.progress.stop()
         done, self._done = self._done, None
         if done is not None:
@@ -304,7 +304,7 @@ class ProgressDialog(ModalScreen):
     def on_check_box_changed(self, event: CheckBox.Changed) -> None:
         event.stop()
         self.auto_close = event.value
-        settings.set(AUTO_CLOSE_KEY, event.value)  # saved on change (§13.3)
+        preferences.set_value(preferences.PROGRESS_AUTO_CLOSE, event.value)  # saved on change (§13.3)
 
     # ---------------------------------------------------------------- ProgressView
 

@@ -82,8 +82,8 @@ def action_defs() -> list[ActionDef]:
                   enabled=False),
         ActionDef("cache", _("Cleanup…"), "edit-clear-all",
                   tip=_("Clean the package caches and remove leftover configuration files"), enabled=False),
-        ActionDef("notifications", _("Update Notifications…"), "preferences-desktop-notification",
-                  tip=_("An icon in the system tray when updates are available")),
+        ActionDef("preferences", _("Preferences…"), "settings-configure", ("Ctrl+,",),
+                  _("Kram's settings: the look, update checks, update sources")),
         ActionDef("find", _("Find"), "edit-find", ("Ctrl+F",)),
         ActionDef("back", _("Back"), "go-previous", ("Alt+Left",),
                   _("Go back to the previous package (after following a dependency)")),
@@ -136,12 +136,11 @@ TABLE_SHORTCUT_ACTIONS = ("copy_name", "copy_nevra", *map(mark_id, MARK_ACTIONS)
 
 @dataclass(frozen=True)
 class MenuItem:
-    """One entry: an action (by id), a submenu, a separator, or the preferences of a section (kram.app.preferences)
-    that the front end's toolkit has: a checkable entry per bool, a submenu of choices per choice."""
+    """One entry: an action (by id), a submenu or a separator. The settings are in no menu: they are in the settings
+    window (Settings → Preferences…)."""
     action: str | None = None
     submenu: "Menu | None" = None
     separator: bool = False
-    prefs: str | None = None
 
 
 @dataclass(frozen=True)
@@ -188,17 +187,17 @@ def table_menu() -> Menu:
     return Menu("", (*package_menu_items(), SEPARATOR, *_items("copy_name", "copy_nevra")))
 
 
-def menu_bar(without: frozenset[str] = frozenset()) -> tuple[Menu, ...]:
-    """The menu bar; `without`: the actions a front end does not have (the terminal's Update Notifications…)."""
-    settings = [a for a in ("repos", "copr", "cache", "notifications") if a not in without]
+def menu_bar() -> tuple[Menu, ...]:
+    """The menu bar. Settings: the settings window, then the tools that change the system or have an edit-then-apply
+    flow of their own, as in Synaptic (docs/PLAN.md §10)."""
     return (
         Menu(_("&File"), _items("open_file", SEPARATOR, "reload", "reload_cache", SEPARATOR, "read_marks",
                                 "save_marks", "export_csv", SEPARATOR, "history", SEPARATOR, "quit")),
         Menu(_("&Edit"), _items(mark_upgrades_menu(), "mark_unneeded", SEPARATOR, "unmark_all", "apply", SEPARATOR,
                                 "copy_name", "copy_nevra", SEPARATOR, "find")),
         Menu(_("&Package"), (*package_menu_items(), *_items(SEPARATOR, "properties", "back"))),
-        Menu(_("&Settings"), _items(*settings, SEPARATOR, "filters", "new_filter", SEPARATOR,
-                                    MenuItem(prefs="settings"))),
+        Menu(_("&Settings"), _items("preferences", SEPARATOR, "repos", "copr", "cache", SEPARATOR, "filters",
+                                    "new_filter")),
         Menu(_("&Help"), _items("about")),
     )
 

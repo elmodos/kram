@@ -161,22 +161,22 @@ def test_recheck_only_when_the_checker_is_on(monkeypatch, enabled):
     assert (started in calls) is enabled  # never shows the icon of a checker the user turned off
 
 
-@pytest.mark.feature(Feature.DIALOG_NOTIFICATIONS, front="qt")
-def test_notifier_dialog(monkeypatch, autostart):
+@pytest.mark.feature(Feature.SETTINGS_PAGE_UPDATE_CHECKS, front="qt")
+def test_the_update_checks_page(monkeypatch, autostart):
     pytest.importorskip("PySide6.QtWidgets")
     import os
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     from PySide6.QtWidgets import QApplication
 
     from kram.notifier import control
-    from kram.qt import notifier_dialog
+    from kram.qt import update_checks as notifier_dialog
 
     QApplication.instance() or QApplication([])
     calls = []
     monkeypatch.setattr(control, "checker_enabled", lambda: bool(calls) and calls[-1])
     monkeypatch.setattr(control, "set_checker_enabled", lambda on: calls.append(on) or "")
     monkeypatch.setattr(control, "fedora_timer_state", lambda: "disabled")
-    dialog = notifier_dialog.NotifierDialog()
+    dialog = notifier_dialog.UpdateChecksPage()
     assert not dialog.fedora_button.isHidden()
     assert not dialog.stale_row.isEnabled()
     dialog.enabled.setChecked(True)
@@ -189,8 +189,8 @@ def test_notifier_dialog(monkeypatch, autostart):
     assert not row.notifier.turned_off()
 
 
-def test_notifier_dialog_rereads_on_activation(monkeypatch, autostart):
-    """The user may delete the override in the file manager the dialog opened, or turn things on elsewhere."""
+def test_the_update_checks_page_rereads_when_the_window_is_activated(monkeypatch, autostart):
+    """The user may delete the override in the file manager the page opened, or turn things on elsewhere."""
     pytest.importorskip("PySide6.QtWidgets")
     import os
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -198,7 +198,7 @@ def test_notifier_dialog_rereads_on_activation(monkeypatch, autostart):
     from PySide6.QtWidgets import QApplication
 
     from kram.notifier import control
-    from kram.qt import notifier_dialog
+    from kram.qt import update_checks as notifier_dialog
 
     QApplication.instance() or QApplication([])
     enabled = [False]
@@ -206,13 +206,15 @@ def test_notifier_dialog_rereads_on_activation(monkeypatch, autostart):
     monkeypatch.setattr(control, "set_checker_enabled", lambda on: pytest.fail("not the user's click"))
     monkeypatch.setattr(control, "fedora_timer_state", lambda: "enabled")
     monkeypatch.setattr(notifier_dialog, "bus", FakeBus())
-    dialog = notifier_dialog.NotifierDialog()
+    from kram.qt.settings_dialog import SettingsDialog
+    window = SettingsDialog()
+    dialog = window.update_checks
     [row] = dialog.rows
     row.toggle.click()
     assert row.toggle.text() == "Turn Back On"
     row.notifier.override().unlink()  # deleted by hand
     enabled[0] = True                 # turned on in a terminal
-    QApplication.sendEvent(dialog, QEvent(QEvent.Type.WindowActivate))
+    QApplication.sendEvent(window, QEvent(QEvent.Type.WindowActivate))
     assert row.toggle.text() == "Turn Off"
     assert dialog.enabled.isChecked() and dialog.stale_row.isEnabled()
 
@@ -298,16 +300,16 @@ def _notifier_dialog(monkeypatch, timer_state):
     from PySide6.QtWidgets import QApplication
 
     from kram.notifier import control
-    from kram.qt import notifier_dialog
+    from kram.qt import update_checks as notifier_dialog
 
     QApplication.instance() or QApplication([])
     monkeypatch.setattr(control, "checker_enabled", lambda: True)
     monkeypatch.setattr(control, "fedora_timer_state", lambda: timer_state[0])
     monkeypatch.setattr(notifier_dialog, "bus", FakeBus())
-    return notifier_dialog.NotifierDialog()
+    return notifier_dialog.UpdateChecksPage()
 
 
-@pytest.mark.feature(Feature.DIALOG_NOTIFICATIONS_STALE_DAYS, front="qt")
+@pytest.mark.feature(Feature.SETTINGS_UPDATE_CHECKS_STALE_DAYS, front="qt")
 def test_the_days_before_the_icon_says_stale_are_set_in_the_dialog(monkeypatch, autostart):
     from kram.app import preferences
     dialog = _notifier_dialog(monkeypatch, ["enabled"])
@@ -319,7 +321,7 @@ def test_the_days_before_the_icon_says_stale_are_set_in_the_dialog(monkeypatch, 
     assert dialog.stale_days.suffix().strip() == "day"
 
 
-@pytest.mark.feature(Feature.DIALOG_NOTIFICATIONS_FEDORA_TIMER, front="qt")
+@pytest.mark.feature(Feature.SETTINGS_UPDATE_CHECKS_FEDORA_TIMER, front="qt")
 def test_the_button_turns_fedora_s_update_check_on(monkeypatch, autostart):
     from kram.app import notifier as app_notifier
     from kram.notifier import control

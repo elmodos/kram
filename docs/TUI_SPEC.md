@@ -241,8 +241,8 @@ filters. New Filter from Current View is in the menu."
 dim blocked).
 
 7.3.2 Columns, by default: `S` (2 cells: status glyph and flag), Package, Installed, Latest, Repository, Size,
-Summary. Hideable and orderable as `HIDEABLE` says (Reason, Update type, Download size are hidden by default), in a
-Columns… dialog (§10.18). Widths: Package fits 95% of the shown names (12–48); versions 16; repository 12; sizes 9;
+Summary. Hideable and orderable as `HIDEABLE` says (Reason, Update type, Download size are hidden by default), on the
+settings window's Appearance page (§10.18). Widths: Package fits 95% of the shown names (12–48); versions 16; repository 12; sizes 9;
 Summary takes the room left, at least 20 (T20). Headers are the short ones (`Installed`, `Latest`, `Size`).
 
 7.3.3 When the columns do not fit, the list scrolls sideways (`← →`); `S` and Package stay in place if they take at
@@ -348,8 +348,11 @@ with a `← back` line; preferences as `[x]` entries; dynamic menus (Downgrade t
 
 7.7.2 The row's context menu (`.`) is `table_menu()` as a one-column popup next to the cursor row.
 
-7.7.3 Settings in the menu come from the registry (`SETTINGS_REGISTRY`); TUI-only settings (§13) are added after
-them, then Colours… (§10.17).
+7.7.3 The settings are in no menu (decided 2026-12-03): Settings → Preferences… (`,`) opens the settings window
+(`SETTINGS_WINDOW`, docs/PLAN.md §10 "Settings window"), drawn from the registry (`SETTINGS_REGISTRY`): the page list
+on the left, the sources indented under Update Sources, Settings File apart at the end; the page on the right; Tab
+between them, ↑ ↓ from field to field, a popup list for a choice, `<` `>` for a number (`< 7 days >`). The colour scheme (§10.17) and the columns
+(§10.18) are on its Appearance page.
 
 ## 8. Widgets of our own
 
@@ -394,7 +397,7 @@ restart.
 a `transparent` background, so the window stays in sight under them; the footer, text fields and checkboxes use
 plain theme colours (T19).
 
-9.4 Schemes (Settings → Colours…, §10.17), saved:
+9.4 Schemes (Settings → Preferences… → Appearance → Colour scheme, §10.17), saved:
 
 | Scheme | Kind | Notes |
 |---|---|---|
@@ -445,14 +448,14 @@ it holds no logic of its own.
 | 10.8 | Install package file | `install` | `DIALOG_INSTALL_FILE*`, `INSTALL_FILE_*` |
 | 10.9 | Cleanup | `cache` | `DIALOG_CLEANUP*` |
 | 10.10 | Custom filters | `custom_filters`, `filters_edit` | `DIALOG_CUSTOM_FILTERS*` |
-| 10.11 | ~~Update notifications~~ (not in the terminal) | | `DIALOG_NOTIFICATIONS*` |
+| 10.11 | Update checks: the stale days only | `settings` | `SETTINGS_PAGE_UPDATE_CHECKS` (partial) |
 | 10.12 | Fedora N | `upgrade`, `release_watch` | `RELEASE_*` |
 | 10.13 | About | | `DIALOG_ABOUT_TOOLKIT` |
 | 10.14 | What's New | `whats_new` | `DIALOG_WHATS_NEW*` |
 | 10.15 | Save / read markings, export CSV | `markings` | `MARKINGS_*` |
 | 10.16 | Conflicts | `apply_review` | `DIALOG_APPLY_CONFLICTS` |
 | 10.17 | Colours | `palette` | §9.4 |
-| 10.18 | Columns | `columns` | `LIST_COLUMNS` |
+| 10.18 | Columns, on the Appearance page | `columns_editor` | `LIST_COLUMNS`, `SETTINGS_COLUMNS` |
 | 10.19 | Quit | `status` | `WINDOW_CLOSE_PENDING` |
 | 10.20 | Keys | | `WINDOW_KEYBOARD_ONLY` |
 | 10.21 | Question / message | `ports.Question` | every question of the presenters |
@@ -523,10 +526,10 @@ folders >` needs root.
 10.10 **Custom filters.** List of filters; editor: name, Match all / any (`(•)` choices), conditions as rows of
 field, operator, value; live count "Matches 1,234 packages"; New Filter from Current View pre-fills it.
 
-10.11 **Update notifications: not in the terminal** (decided 2026-11-26). The dialog is about the desktop: a tray
-icon, the desktop's own update notifiers, polkit's window for Fedora's timer. Over SSH or on a machine without a
-desktop it would mean nothing, so Settings has no Update Notifications… entry. The top line still warns about stale
-package information after the days set in a GUI (7 by default).
+10.11 **Update checks: the stale days only** (decided 2026-11-26). The GUIs' Update Checks page is about the desktop:
+a tray icon, the desktop's own update notifiers, polkit's window for Fedora's timer. Over SSH or on a machine without
+a desktop they would mean nothing, so the terminal's Update Checks page has only the days after which the top line
+warns about stale package information (7 by default).
 
 10.12 **Fedora N.** The dialog of `kram/app/upgrade.py`: COPR builds check with its log and `< Cancel >`, release
 notes and guide links (§7.4.5), and the command of the upgrade tool to run.
@@ -540,10 +543,12 @@ notes and guide links (§7.4.5), and the command of the upgrade tool to run.
 10.16 **Conflicts**: the installed packages that conflict with the marks, offered for removal, then Apply; when
 Kram's own front end is among them, it says Kram will close after the transaction.
 
-10.17 **Colours**: the schemes of §9.4 as a `ChoiceList`; the window behind changes while the cursor moves (a
+10.17 **Colours** (the colour scheme on the Appearance page of the settings window): the schemes of §9.4 as a
+`ChoiceList`; `← →` step through them in place; the window behind changes while the cursor moves (a
 preview); `Enter` keeps, `Esc` goes back.
 
-10.18 **Columns**: `[x]` per hideable column, `alt+↑ ↓` reorders, `< >` on a row narrows / widens; saved.
+10.18 **Columns** (the Appearance page of the settings window): `[x]` per hideable column, `alt+↑ ↓` reorders,
+`< >` on a row narrows / widens; saved at once, and the list follows.
 
 10.19 **Quit**: only when something is pending or running (`WINDOW_CLOSE_PENDING`): marks not applied ("Quit and
 lose 16 marks?", `< Quit >` / `< Cancel >`, Cancel focused; confirmed 2026-11-24), a transaction running (quitting
@@ -613,14 +618,15 @@ from changing the system at once.
 ## 13. Settings
 
 13.1 Shared settings come from the registry `kram/app/preferences.py` and `kram/core/settings.py` (the same file as
-the GUIs). A setting with a toolkit other than "tui" is ignored. Settings meant for every front end are marked for "qt" and "gtk" today
-(`BOTH`); the step that builds the TUI's Settings menu adds "tui" to those that apply (Status click, Watch
-releases).
+the GUIs). A setting with a toolkit other than "tui" is ignored. The shared ones the terminal has (`ALL`): status
+click, close the progress window, Watch Fedora Releases, the Files tab's view, the stale days.
 
 13.2 TUI settings (toolkit "tui"): colour scheme (default Terminal); centre scrolling (on); status glyphs (automatic: symbols on UTF-8, letters otherwise / letters); sidebar width (28); details height (12); pinned panels (both); columns (order, shown, widths); progress
 auto-close (shared with the GUIs' meaning); confirm quit with marks (on).
 
-13.3 Saved on change, not on exit (a terminal may be closed under Kram).
+13.3 Saved on change, not on exit (a terminal may be closed under Kram). The settings window's Settings File page
+shows the files and restores a page's defaults, or all of them after a question; under `sudo` it says whose settings
+these are (root's).
 
 ## 14. Quality
 
@@ -700,7 +706,8 @@ NOT_INTENDED (reason). This is the plan the front end was built from; what it su
 | DIALOG_HISTORY … DIALOG_HISTORY_UNDO | §10.7 | S |
 | DIALOG_INSTALL_FILE … _RECOMMENDATIONS | §10.8 | S |
 | DIALOG_MIRRORS … DIALOG_MIRRORS_SPEED_TEST | §10.5 | S |
-| DIALOG_NOTIFICATIONS … _STALE_DAYS | §10.11 | N (not for a terminal) |
+| SETTINGS_PAGE_UPDATE_CHECKS, SETTINGS_UPDATE_CHECKS_STALE_DAYS | §10.11 | P (the stale days only), S |
+| SETTINGS_UPDATE_CHECKS_FEDORA_TIMER | §10.11 | N (not for a terminal) |
 | DIALOG_PROGRESS … DIALOG_PROGRESS_LOG | §10.2 | S |
 | DIALOG_REPOSITORIES … _UPDATES_IN_PLACE | §10.4 | S |
 | DIALOG_WHATS_NEW, _OVER_ABOUT | §10.14 | S |

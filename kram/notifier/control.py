@@ -1,5 +1,5 @@
-"""What Kram's "Update Notifications" dialog reads and changes: our user units, Fedora's metadata timer and the
-update notifiers of other programs. No Qt here; the D-Bus questions (is a notifier running) are the dialog's.
+"""What the Update Checks page of Kram's settings window reads and changes: our user units, Fedora's metadata timer
+and the update notifiers of other programs. No Qt here; the D-Bus questions (is a notifier running) are the dialog's.
 """
 import os
 import subprocess
@@ -86,7 +86,7 @@ class Notifier:
         """XDG autostart: a file of the same name in ~/.config/autostart wins; Hidden=true means "deleted"."""
         override = self.override()
         override.parent.mkdir(parents=True, exist_ok=True)
-        override.write_text(f"[Desktop Entry]\n# written by Kram (Settings → Update Notifications): {self.name}'s "
+        override.write_text(f"[Desktop Entry]\n# written by Kram (Settings → Preferences… → Update Checks): {self.name}'s "
                             "update notifier is turned off for this user. Delete this file to turn it back on.\n"
                             "Type=Application\nHidden=true\n")
 

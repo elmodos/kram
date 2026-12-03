@@ -3,6 +3,7 @@ from collections.abc import Callable
 
 from gi.repository import Adw, GLib, Gtk
 
+from ...app import preferences
 from ...app.progress import LOG_SHOWN_KEY, WAITING, Bar, Progress, Stage, can_cancel, shows_download, shows_rpm
 from ...core.settings import store as settings
 from ...i18n import _
@@ -10,7 +11,7 @@ from ...ipc.client import HelperClient
 from ..ui_port import GtkUi
 from .common import frame, standard_button, text_view, wrapped
 
-AUTO_CLOSE_KEY = "progress/auto_close"  # shared with Qt
+AUTO_CLOSE_KEY = preferences.PROGRESS_AUTO_CLOSE  # shared with Qt
 PULSE_MS = 120
 HEIGHT = 460  # with the log expanded; collapsed, the dialog is as tall as what is left
 
@@ -67,7 +68,9 @@ class ProgressDialog(Adw.Dialog):
 
         # feature: DIALOG_PROGRESS_AUTO_CLOSE
         self.auto_close = Gtk.CheckButton(label=_("Close when finished successfully"),
-                                          active=bool(settings.get(AUTO_CLOSE_KEY, False)))
+                                          active=bool(preferences.value(preferences.PROGRESS_AUTO_CLOSE)))
+        self.auto_close.connect("toggled", lambda b: preferences.set_value(preferences.PROGRESS_AUTO_CLOSE,
+                                                                           b.get_active()))
         body.append(self.auto_close)
         self.connect("close-attempt", lambda _d: None)  # Escape mid-transaction: nothing happens
         self.connect("closed", self._closed)
@@ -93,7 +96,6 @@ class ProgressDialog(Adw.Dialog):
         self.set_content_height(HEIGHT if shown else -1)  # -1: back to the content's natural height
 
     def _closed(self, _dialog) -> None:
-        settings.set(AUTO_CLOSE_KEY, self.auto_close.get_active())
         for bar in list(self._pulsing):
             self._set_busy(bar, False)
         self.progress.stop()

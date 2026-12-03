@@ -22,7 +22,7 @@ from kram.core import distro, net, upgrade_audit  # noqa: E402
 from kram.core.custom_filters import STATUS_ANY_INSTALLED, Condition, CustomFilter, Field, Op  # noqa: E402
 from kram.core.marks import Action  # noqa: E402
 from kram.core.settings import store as settings  # noqa: E402
-from kram.tui.dialogs.columns import ColumnsDialog  # noqa: E402
+from kram.tui.columns_editor import ColumnsEditor  # noqa: E402
 from kram.tui.dialogs.filters import ConditionRow, FiltersDialog  # noqa: E402
 from kram.tui.dialogs.path import PathDialog  # noqa: E402
 from kram.tui.dialogs.question import QuestionDialog  # noqa: E402
@@ -69,7 +69,7 @@ def test_the_keys_of_the_dialogs():
     text field too."""
     def keys(screen):
         return {key: (b.action, b.priority) for b in screen.BINDINGS for key in b.key.split(",")}
-    filters, columns, upgrade = keys(FiltersDialog), keys(ColumnsDialog), keys(UpgradeDialog)
+    filters, columns, upgrade = keys(FiltersDialog), keys(ColumnsEditor), keys(UpgradeDialog)
     assert filters["ctrl+s"] == ("accept", True) and filters["escape"][0] == "cancel"
     assert {k: columns[k][0] for k in ("space", "alt+up", "alt+down", "less_than_sign", "greater_than_sign")} == {
         "space": "toggle", "alt+up": "move(-1)", "alt+down": "move(1)", "less_than_sign": "width(-1)",
@@ -433,19 +433,20 @@ def header(app) -> list[str]:
 
 
 @pytest.mark.feature(Feature.LIST_COLUMNS, front="tui")
+@pytest.mark.feature(Feature.SETTINGS_COLUMNS, front="tui")
 def test_columns_are_hidden_moved_and_resized_and_kept(monkeypatch):
     use_catalog(monkeypatch)
 
     async def test(app, pilot):
         main = app.main
-        app.action_menu()
+        main.open_preferences(preferences.APPEARANCE)  # Settings → Preferences…, Appearance
         await pilot.pause()
-        app.screen.dismiss(main.open_columns)  # Settings → Columns…
-        await pilot.pause()
-        dialog = app.screen
-        assert isinstance(dialog, ColumnsDialog)
+        screen = app.screen
+        dialog = screen.query_one(ColumnsEditor)
         table = dialog.query_one("#column-list")
-        assert table.keys[:3] == [COL_NAME, COL_INSTALLED, *table.keys[2:3]] and dialog.focused is table
+        table.focus()
+        await pilot.pause()
+        assert table.keys[:3] == [COL_NAME, COL_INSTALLED, *table.keys[2:3]] and screen.focused is table
         dialog.action_toggle()  # space: Package is always shown
         assert COL_NAME in header(app)
         table.action_move(1)
@@ -467,7 +468,7 @@ def test_columns_are_hidden_moved_and_resized_and_kept(monkeypatch):
         dialog.action_width(-1)  # from the width it had
         await pilot.pause()
         assert dict(main.list.columns)[COL_NAME] == name - 1 and dialog._cell(COL_NAME, "width").plain == str(name - 1)
-        dialog.action_close()
+        screen.action_close()
         await pilot.pause()
         saved = json.loads(preferences.value(preferences.TUI_COLUMNS))
         assert saved["hidden"] == sorted({*Columns().hidden, COL_INSTALLED})

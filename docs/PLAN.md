@@ -784,7 +784,9 @@ tidies up what is already installed. Names: an *update source* (plugin), not a *
   the parity entries (`kram/app/parity.py`, split per visible part: source list, sidebar section, Apply sections,
   tray breakdown, Cleanup steps, settings forms), then code.
 
-**Settings window** (designed 2026-12-03, not built; the first step of the update sources). One window, Settings →
+**Settings window** (designed 2026-12-03, built 2026-12-03 on its own branch; the first step of the update sources).
+Decided while building: no search field in any front end (five short pages); GTK reorders the columns with drag
+handles (Alt+↑ ↓ from the keyboard), Qt with Move Up / Move Down; the terminal opens the window with `,`. One window, Settings →
 Preferences… (Ctrl+,), in all three front ends, replaces the preferences in the Settings menu and the Update
 Notifications dialog. Changes apply at once (no OK/Cancel, only Close), as the menu's toggles do today.
 - **Inventory it is built from** (2026-12-03): the registry's preferences (status click, Watch Fedora Releases;

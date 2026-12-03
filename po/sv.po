@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kram\n"
 "Report-Msgid-Bugs-To: https://github.com/elmodos/kram/issues\n"
-"POT-Creation-Date: 2026-12-02 17:38+0200\n"
+"POT-Creation-Date: 2026-12-03 11:28+0200\n"
 "PO-Revision-Date: 2026-11-05 18:05+0200\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -151,18 +151,19 @@ msgid "Clean the package caches and remove leftover configuration files"
 msgstr "Rensa paketcacharna och ta bort kvarlämnade konfigurationsfiler"
 
 #: kram/app/actions.py:85
-msgid "Update Notifications…"
-msgstr "Uppdateringsaviseringar…"
+msgid "Preferences…"
+msgstr "Inställningar…"
 
 #: kram/app/actions.py:86
-msgid "An icon in the system tray when updates are available"
-msgstr "En ikon i systemfältet när uppdateringar finns"
+msgid "Kram's settings: the look, update checks, update sources"
+msgstr ""
+"Krams inställningar: utseende, uppdateringskontroll, uppdateringskällor"
 
 #: kram/app/actions.py:87
 msgid "Find"
 msgstr "Sök"
 
-#: kram/app/actions.py:88 kram/tui/menu.py:234
+#: kram/app/actions.py:88 kram/tui/menu.py:175
 msgid "Back"
 msgstr "Tillbaka"
 
@@ -213,7 +214,7 @@ msgid "Install a downloaded .rpm file (you can also drop it on the window)"
 msgstr "Installera en nedladdad .rpm-fil (du kan också släppa den på fönstret)"
 
 #: kram/app/actions.py:100 kram/gtk/dialogs/wait.py:22
-#: kram/qt/wait_dialog.py:33 kram/tui/app.py:313 kram/tui/app.py:671
+#: kram/qt/wait_dialog.py:33 kram/tui/app.py:314 kram/tui/app.py:675
 #: kram/tui/dialogs/wait.py:43
 msgid "Quit"
 msgstr "Avsluta"
@@ -231,7 +232,7 @@ msgstr "Kopiera namn"
 msgid "Copy name-version-release.arch"
 msgstr "Kopiera namn-version-utgåva.arkitektur"
 
-#: kram/app/actions.py:106
+#: kram/app/actions.py:106 kram/qt/settings_dialog.py:407
 msgid "Mark for Installation"
 msgstr "Markera för installation"
 
@@ -302,39 +303,39 @@ msgstr "Avmarkera"
 msgid "Unmark the selected packages"
 msgstr "Avmarkera de valda paketen"
 
-#: kram/app/actions.py:167
+#: kram/app/actions.py:166
 msgid "Mark Upgrades"
 msgstr "Markera uppgraderingar"
 
-#: kram/app/actions.py:173
+#: kram/app/actions.py:172
 msgid "Downgrade to Version"
 msgstr "Nedgradera till version"
 
-#: kram/app/actions.py:183 kram/app/actions.py:199
+#: kram/app/actions.py:182 kram/app/actions.py:198
 msgid "&Package"
 msgstr "&Paket"
 
-#: kram/app/actions.py:195
+#: kram/app/actions.py:194
 msgid "&File"
 msgstr "&Arkiv"
 
-#: kram/app/actions.py:197
+#: kram/app/actions.py:196
 msgid "&Edit"
 msgstr "&Redigera"
 
-#: kram/app/actions.py:200
+#: kram/app/actions.py:199
 msgid "&Settings"
 msgstr "&Inställningar"
 
-#: kram/app/actions.py:202
+#: kram/app/actions.py:201
 msgid "&Help"
 msgstr "&Hjälp"
 
-#: kram/app/actions.py:230
+#: kram/app/actions.py:229
 msgid "(loading…)"
 msgstr "(läser in…)"
 
-#: kram/app/actions.py:232 kram/app/actions.py:237
+#: kram/app/actions.py:231 kram/app/actions.py:236
 msgid "No older versions in the repositories"
 msgstr "Inga äldre versioner i förråden"
 
@@ -382,20 +383,20 @@ msgstr "Äldsta kärnorna tas bort för att hålla gränsen för sparade version
 msgid "Install reason changes"
 msgstr "Ändrade installationsorsaker"
 
-#: kram/app/apply_review.py:42 kram/app/columns.py:71
+#: kram/app/apply_review.py:42 kram/app/columns.py:114
 msgid "dependency"
 msgstr "beroende"
 
-#: kram/app/apply_review.py:42 kram/app/columns.py:69 kram/app/history.py:256
+#: kram/app/apply_review.py:42 kram/app/columns.py:112 kram/app/history.py:256
 #: kram/app/install.py:51
 msgid "group"
 msgstr "grupp"
 
-#: kram/app/apply_review.py:42 kram/app/columns.py:68
+#: kram/app/apply_review.py:42 kram/app/columns.py:111
 msgid "user"
 msgstr "användare"
 
-#: kram/app/apply_review.py:42 kram/app/columns.py:72
+#: kram/app/apply_review.py:42 kram/app/columns.py:115
 msgid "weak dependency"
 msgstr "svagt beroende"
 
@@ -496,12 +497,12 @@ msgstr[1] "{n} paket kommer att tas bort."
 msgid "Make sure this is what you want."
 msgstr "Se till att det är detta du vill."
 
-#: kram/app/apply_review.py:186 kram/app/install.py:508
+#: kram/app/apply_review.py:186 kram/app/install.py:509
 #, python-brace-format
 msgid "To download: {size}."
 msgstr "Att hämta: {size}."
 
-#: kram/app/apply_review.py:187 kram/app/install.py:509
+#: kram/app/apply_review.py:187 kram/app/install.py:510
 #, python-brace-format
 msgid "Disk space change: {size}."
 msgstr "Ändring av diskutrymme: {size}."
@@ -558,16 +559,16 @@ msgstr[0] "+{size}, {n} paket"
 msgstr[1] "+{size}, {n} paket"
 
 #: kram/app/apply_review.py:339 kram/app/browser.py:715 kram/app/browser.py:722
-#: kram/app/install.py:303 kram/app/install.py:337 kram/app/install.py:397
+#: kram/app/install.py:304 kram/app/install.py:338 kram/app/install.py:398
 msgid "Resolving dependencies…"
 msgstr "Löser beroenden…"
 
-#: kram/app/apply_review.py:348 kram/app/install.py:411
+#: kram/app/apply_review.py:348 kram/app/install.py:412
 msgid "These choices cannot be carried out:"
 msgstr "Dessa val går inte att genomföra:"
 
-#: kram/app/apply_review.py:352 kram/app/browser.py:729 kram/app/install.py:384
-#: kram/app/install.py:418
+#: kram/app/apply_review.py:352 kram/app/browser.py:729 kram/app/install.py:385
+#: kram/app/install.py:419
 #, python-brace-format
 msgid ""
 "Could not resolve the changes:\n"
@@ -593,11 +594,11 @@ msgid_plural "{n} marked changes have not been applied. Quit anyway?"
 msgstr[0] "{n} markerad ändring har inte verkställts. Avsluta ändå?"
 msgstr[1] "{n} markerade ändringar har inte verkställts. Avsluta ändå?"
 
-#: kram/app/browser.py:277 kram/app/install.py:300
+#: kram/app/browser.py:277 kram/app/install.py:301
 msgid "Loading metadata…"
 msgstr "Läser in metadata…"
 
-#: kram/app/browser.py:283 kram/app/empty_list.py:58 kram/tui/window.py:588
+#: kram/app/browser.py:283 kram/app/empty_list.py:58 kram/tui/window.py:581
 msgid "Loading the package catalog…"
 msgstr "Läser in paketkatalogen…"
 
@@ -605,7 +606,7 @@ msgstr "Läser in paketkatalogen…"
 msgid "Waiting for another package manager to finish…"
 msgstr "Väntar på att en annan pakethanterare ska bli klar…"
 
-#: kram/app/browser.py:337 kram/app/install.py:345
+#: kram/app/browser.py:337 kram/app/install.py:346
 #, python-brace-format
 msgid ""
 "Could not load the package catalog:\n"
@@ -1149,7 +1150,7 @@ msgstr "Orsak"
 #: kram/app/columns.py:25 kram/core/custom_filters.py:54
 #: kram/gtk/details.py:167 kram/gtk/dialogs/apply.py:72
 #: kram/gtk/dialogs/history.py:90 kram/qt/apply_dialog.py:52
-#: kram/qt/details.py:58 kram/qt/history_dialog.py:65 kram/tui/details.py:76
+#: kram/qt/details.py:58 kram/qt/history_dialog.py:65 kram/tui/details.py:77
 #: kram/tui/dialogs/history.py:51 kram/tui/dialogs/repos.py:57
 msgid "Repository"
 msgstr "Förråd"
@@ -1185,62 +1186,62 @@ msgstr "Ursprung"
 msgid "Status"
 msgstr "Status"
 
-#: kram/app/columns.py:35
+#: kram/app/columns.py:78
 msgid "Security: critical"
 msgstr "Säkerhet: kritisk"
 
-#: kram/app/columns.py:36
+#: kram/app/columns.py:79
 msgid "Security: important"
 msgstr "Säkerhet: viktig"
 
-#: kram/app/columns.py:37
+#: kram/app/columns.py:80
 msgid "Security: moderate"
 msgstr "Säkerhet: måttlig"
 
-#: kram/app/columns.py:38
+#: kram/app/columns.py:81
 msgid "Security: low"
 msgstr "Säkerhet: låg"
 
-#: kram/app/columns.py:39 kram/core/custom_filters.py:88
+#: kram/app/columns.py:82 kram/core/custom_filters.py:88
 msgid "Security"
 msgstr "Säkerhet"
 
-#: kram/app/columns.py:40 kram/core/custom_filters.py:90
+#: kram/app/columns.py:83 kram/core/custom_filters.py:90
 msgid "Bug fix"
 msgstr "Felrättning"
 
-#: kram/app/columns.py:41 kram/core/custom_filters.py:91
+#: kram/app/columns.py:84 kram/core/custom_filters.py:91
 msgid "Enhancement"
 msgstr "Förbättring"
 
-#: kram/app/columns.py:42
+#: kram/app/columns.py:85
 msgctxt "update type"
 msgid "Other"
 msgstr "Övrigt"
 
-#: kram/app/columns.py:59
+#: kram/app/columns.py:102
 #, python-brace-format
 msgid "Version {version} is held back by the version lock"
 msgstr "Version {version} hålls tillbaka av versionslåset"
 
-#: kram/app/columns.py:64
+#: kram/app/columns.py:107
 #, python-brace-format
 msgid "Version locked: {conditions}"
 msgstr "Version låst: {conditions}"
 
-#: kram/app/columns.py:70
+#: kram/app/columns.py:113
 msgid "not recorded"
 msgstr "inte registrerat"
 
-#: kram/app/columns.py:75
+#: kram/app/columns.py:118
 msgid "Installed by the user: autoremove keeps it"
 msgstr "Installerat av användaren: autoremove behåller det"
 
-#: kram/app/columns.py:76
+#: kram/app/columns.py:119
 msgid "Installed with a package group: autoremove keeps it"
 msgstr "Installerat med en paketgrupp: autoremove behåller det"
 
-#: kram/app/columns.py:77
+#: kram/app/columns.py:120
 msgid ""
 "Installed outside dnf, or dnf lost the record: treated as installed by the "
 "user,\n"
@@ -1252,13 +1253,13 @@ msgstr ""
 "så autoremove behåller det. Markera det som beroende om ett annat paket drog "
 "in det."
 
-#: kram/app/columns.py:79
+#: kram/app/columns.py:122
 msgid "Installed as a dependency: autoremove removes it once nothing needs it"
 msgstr ""
 "Installerat som beroende: autoremove tar bort det när inget längre behöver "
 "det"
 
-#: kram/app/columns.py:80
+#: kram/app/columns.py:123
 msgid ""
 "Installed as a weak dependency (recommended by another package):\n"
 "autoremove removes it once nothing needs it"
@@ -1266,55 +1267,55 @@ msgstr ""
 "Installerat som svagt beroende (rekommenderat av ett annat paket):\n"
 "autoremove tar bort det när inget längre behöver det"
 
-#: kram/app/columns.py:86
+#: kram/app/columns.py:129
 msgctxt "package status"
 msgid "Not installed"
 msgstr "Inte installerat"
 
-#: kram/app/columns.py:87
+#: kram/app/columns.py:130
 msgctxt "package status"
 msgid "Installed"
 msgstr "Installerat"
 
-#: kram/app/columns.py:88
+#: kram/app/columns.py:131
 msgid "Installed, upgrade available"
 msgstr "Installerat, uppgradering tillgänglig"
 
-#: kram/app/columns.py:89
+#: kram/app/columns.py:132
 msgid "Installed version is newer than the repository"
 msgstr "Den installerade versionen är nyare än förrådets"
 
-#: kram/app/columns.py:90
+#: kram/app/columns.py:133
 msgid "Installed, no repository provides it"
 msgstr "Installerat, inget förråd tillhandahåller det"
 
-#: kram/app/columns.py:91
+#: kram/app/columns.py:134
 msgid "Installed as a dependency, no longer needed"
 msgstr "Installerat som beroende, behövs inte längre"
 
-#: kram/app/columns.py:104 kram/app/columns.py:220
+#: kram/app/columns.py:147 kram/app/columns.py:263
 msgid "The upgrade cannot be installed now"
 msgstr "Uppdateringen kan inte installeras just nu"
 
-#: kram/app/columns.py:206
+#: kram/app/columns.py:249
 msgid ""
 "Optional in this group: installing the group brings it only with optional "
 "packages"
 msgstr ""
 "Valfritt i den här gruppen: gruppen installerar det bara med valfria paket"
 
-#: kram/app/columns.py:210
+#: kram/app/columns.py:253
 #, python-brace-format
 msgid "Installed from {installed}; the latest version comes from {latest}"
 msgstr ""
 "Installerat från {installed}; den senaste versionen kommer från {latest}"
 
-#: kram/app/columns.py:223
+#: kram/app/columns.py:266
 #, python-brace-format
 msgid "Marked: {action}"
 msgstr "Markerat: {action}"
 
-#: kram/app/columns.py:224
+#: kram/app/columns.py:267
 msgid "Click for actions"
 msgstr "Klicka för åtgärder"
 
@@ -1432,24 +1433,24 @@ msgid "Advisories"
 msgstr "Meddelanden"
 
 #: kram/app/details.py:30 kram/gtk/dialogs/copr.py:92
-#: kram/gtk/dialogs/install.py:93 kram/qt/copr_dialog.py:96
-#: kram/qt/install_dialog.py:114 kram/tui/dialogs/copr.py:58
-#: kram/tui/dialogs/install.py:157
+#: kram/gtk/dialogs/install.py:105 kram/qt/copr_dialog.py:96
+#: kram/qt/install_dialog.py:125 kram/tui/dialogs/copr.py:58
+#: kram/tui/dialogs/install.py:169
 msgid "Description"
 msgstr "Beskrivning"
 
-#: kram/app/details.py:30
+#: kram/app/details.py:30 kram/app/preferences.py:105
 msgid "General"
 msgstr "Allmänt"
 
-#: kram/app/details.py:31 kram/gtk/dialogs/install.py:95
-#: kram/qt/install_dialog.py:115 kram/tui/dialogs/install.py:159
+#: kram/app/details.py:31 kram/gtk/dialogs/install.py:107
+#: kram/qt/install_dialog.py:126 kram/tui/dialogs/install.py:171
 msgid "Dependencies"
 msgstr "Beroenden"
 
-#: kram/app/details.py:31 kram/gtk/dialogs/install.py:96
-#: kram/qt/install_dialog.py:115 kram/tui/dialogs/cache.py:45
-#: kram/tui/dialogs/install.py:161
+#: kram/app/details.py:31 kram/gtk/dialogs/install.py:108
+#: kram/qt/install_dialog.py:126 kram/tui/dialogs/cache.py:45
+#: kram/tui/dialogs/install.py:173
 msgid "Files"
 msgstr "Filer"
 
@@ -1457,8 +1458,8 @@ msgstr "Filer"
 msgid "Versions"
 msgstr "Versioner"
 
-#: kram/app/details.py:32 kram/gtk/dialogs/install.py:97
-#: kram/qt/install_dialog.py:116 kram/tui/dialogs/install.py:163
+#: kram/app/details.py:32 kram/gtk/dialogs/install.py:109
+#: kram/qt/install_dialog.py:127 kram/tui/dialogs/install.py:175
 msgid "Changelog"
 msgstr "Ändringslogg"
 
@@ -1886,9 +1887,9 @@ msgstr "Ursprung: lokalt"
 msgid "Unknown origin"
 msgstr "Okänt ursprung"
 
-#: kram/app/install.py:44 kram/gtk/dialogs/install.py:54
-#: kram/qt/install_dialog.py:152 kram/tui/dialogs/install.py:124
-#: kram/tui/dialogs/install.py:172
+#: kram/app/install.py:44 kram/gtk/dialogs/install.py:55
+#: kram/qt/install_dialog.py:163 kram/tui/dialogs/install.py:134
+#: kram/tui/dialogs/install.py:184
 msgid "Install"
 msgstr "Installera"
 
@@ -2115,52 +2116,52 @@ msgstr "en konfigurationsfil"
 msgid "Could not check: {path}"
 msgstr "Kunde inte kontrollera: {path}"
 
-#: kram/app/install.py:297
+#: kram/app/install.py:298
 #, python-brace-format
 msgid "Reading {file}…"
 msgstr "Läser {file}…"
 
-#: kram/app/install.py:354
+#: kram/app/install.py:355
 msgid ""
 "This is a source package: it can be used to build the program, not installed."
 msgstr ""
 "Det här är ett källkodspaket: det kan användas för att bygga programmet, "
 "inte installeras."
 
-#: kram/app/install.py:356
+#: kram/app/install.py:357
 msgid "The file is damaged: its checksums do not match."
 msgstr "Filen är skadad: kontrollsummorna stämmer inte."
 
-#: kram/app/install.py:368
+#: kram/app/install.py:369
 #, python-brace-format
 msgid "Could not read the file: {error}"
 msgstr "Kunde inte läsa filen: {error}"
 
-#: kram/app/install.py:430
+#: kram/app/install.py:431
 #, python-brace-format
 msgid "Checking the installed files of {name}…"
 msgstr "Kontrollerar de installerade filerna för {name}…"
 
-#: kram/app/install.py:451
+#: kram/app/install.py:452
 #, python-brace-format
 msgid "Installing {name}"
 msgstr "Installerar {name}"
 
-#: kram/app/install.py:473
+#: kram/app/install.py:474
 msgid "Cannot be installed."
 msgstr "Kan inte installeras."
 
-#: kram/app/install.py:476
+#: kram/app/install.py:477
 msgid "(the full text is in the Dependencies tab)"
 msgstr "(hela texten finns under fliken Beroenden)"
 
-#: kram/app/install.py:485
+#: kram/app/install.py:486
 msgid ""
 "Runs scripts as root when it is installed or removed (see the Scripts tab)."
 msgstr ""
 "Kör skript som root när det installeras eller tas bort (se fliken Skript)."
 
-#: kram/app/install.py:491
+#: kram/app/install.py:492
 #, python-brace-format
 msgid ""
 "{n} change marked in the main window is not part of this and stays marked."
@@ -2172,7 +2173,7 @@ msgstr[1] ""
 "{n} ändringar markerade i huvudfönstret ingår inte i detta och förblir "
 "markerade."
 
-#: kram/app/install.py:505
+#: kram/app/install.py:506
 #, python-brace-format
 msgid "Also changes {n} more package, see the Dependencies tab."
 msgid_plural "Also changes {n} more packages, see the Dependencies tab."
@@ -2506,16 +2507,52 @@ msgstr ""
 "Av: dnf-makecache.timer är inaktiverad, så Kram ser nya uppdateringar först "
 "efter ”Läs in igen”."
 
-#: kram/app/notifier.py:100 kram/gtk/dialogs/notifier.py:71
-#: kram/qt/notifier_dialog.py:123
-msgid "Update Notifications"
-msgstr "Uppdateringsaviseringar"
+#: kram/app/notifier.py:100 kram/app/preferences.py:108
+msgid "Update Checks"
+msgstr "Uppdateringskontroll"
 
-#: kram/app/preferences.py:65
+#: kram/app/preferences.py:106
+msgid "Appearance"
+msgstr "Utseende"
+
+#: kram/app/preferences.py:107
+msgid "The look, the package list's columns, the Files tab"
+msgstr "Utseendet, paketlistans kolumner, fliken Filer"
+
+#: kram/app/preferences.py:109
+msgid "The tray icon stays as it is: turn it off there"
+msgstr "Ikonen i systemfältet lämnas som den är: stäng av den där"
+
+#: kram/app/preferences.py:110
+msgid "Update Sources"
+msgstr "Uppdateringskällor"
+
+#: kram/app/preferences.py:111
+msgid "Every source's own settings"
+msgstr "Varje källas egna inställningar"
+
+#: kram/app/preferences.py:112
+msgid "Settings File"
+msgstr "Inställningsfil"
+
+#: kram/app/preferences.py:118
+msgid "Fedora"
+msgstr "Fedora"
+
+#: kram/app/preferences.py:118 kram/gtk/dialogs/copr.py:52
+#: kram/gtk/dialogs/repos.py:158 kram/qt/copr_dialog.py:53
+#: kram/qt/repos_dialog.py:70 kram/tui/app.py:373 kram/tui/app.py:612
+#: kram/tui/dialogs/copr.py:49 kram/tui/dialogs/copr.py:120
+#: kram/tui/dialogs/repos.py:59 kram/tui/dialogs/repos.py:126
+#: kram/tui/window.py:320
+msgid "Packages"
+msgstr "Paket"
+
+#: kram/app/preferences.py:121
 msgid "Clicking the status icon marks the likely action"
 msgstr "Klick på statusikonen markerar den troliga åtgärden"
 
-#: kram/app/preferences.py:66
+#: kram/app/preferences.py:122
 msgid ""
 "A click on the status icon unmarks a marked package, marks one that is not "
 "installed for installation and one with an upgrade for upgrade. Otherwise it "
@@ -2525,120 +2562,152 @@ msgstr ""
 "inte är installerat för installation och ett med en uppgradering för "
 "uppgradering. Annars öppnas åtgärdsmenyn, som med högerklick."
 
-#: kram/app/preferences.py:69
+#: kram/app/preferences.py:125
+msgid "Close the progress window when finished successfully"
+msgstr "Stäng förloppsfönstret när det har slutförts"
+
+#: kram/app/preferences.py:127
 msgid "Watch Fedora Releases"
 msgstr "Bevaka Fedora-utgåvor"
 
-#: kram/app/preferences.py:70
+#: kram/app/preferences.py:128
 msgid "On Reload, ask Fedora's Bodhi service whether a new release is out"
 msgstr "Fråga Fedoras tjänst Bodhi vid omläsning om en ny utgåva har kommit"
 
-#: kram/app/preferences.py:72
-msgid "Toolbar"
-msgstr "Verktygsfält"
-
-#: kram/app/preferences.py:73
-msgid "Follow System Settings"
-msgstr "Följ systeminställningarna"
-
-#: kram/app/preferences.py:74
-msgid "Text Under Icons"
-msgstr "Text under ikoner"
-
-#: kram/app/preferences.py:75
-msgid "Compact: Text Beside Icons"
-msgstr "Kompakt: text bredvid ikoner"
-
-#: kram/app/preferences.py:76
-msgid "Icons Only"
-msgstr "Endast ikoner"
-
-#: kram/app/preferences.py:78
-msgid "Show Menu Bar"
-msgstr "Visa menyraden"
-
-#: kram/app/preferences.py:79
-msgid "Warn when the package information is older than:"
-msgstr "Varna när paketinformationen är äldre än:"
-
-#: kram/app/preferences.py:88
-msgid "Colour scheme"
-msgstr "Färgschema"
-
-#: kram/app/preferences.py:89
-msgid "Terminal: 16 colours, follows the terminal"
-msgstr "Terminal: 16 färger, följer terminalen"
-
-#: kram/app/preferences.py:90
-msgid "Turbo: 16 colours, blue"
-msgstr "Turbo: 16 färger, blått"
-
-#: kram/app/preferences.py:91
-msgid "Console: 16 colours, black"
-msgstr "Konsol: 16 färger, svart"
-
-#: kram/app/preferences.py:106
-msgid "Centre the cursor when scrolling"
-msgstr "Håll markören i mitten vid rullning"
-
-#: kram/app/preferences.py:107
-msgid "Status glyphs"
-msgstr "Statussymboler"
-
-#: kram/app/preferences.py:108
-msgid "Symbols, or letters when the terminal is not UTF-8"
-msgstr "Symboler, eller bokstäver när terminalen inte är UTF-8"
-
-#: kram/app/preferences.py:109
-msgid "Letters"
-msgstr "Bokstäver"
-
-#: kram/app/preferences.py:111
+#: kram/app/preferences.py:130
 msgid "Ask before quitting with changes not applied"
 msgstr "Fråga innan avslut när ändringar inte har verkställts"
 
-#: kram/app/preferences.py:112
+#: kram/app/preferences.py:131
+msgid "Quitting"
+msgstr "Avslutning"
+
+#: kram/app/preferences.py:132
+msgid "Toolbar"
+msgstr "Verktygsfält"
+
+#: kram/app/preferences.py:133
+msgid "Follow System Settings"
+msgstr "Följ systeminställningarna"
+
+#: kram/app/preferences.py:134
+msgid "Text Under Icons"
+msgstr "Text under ikoner"
+
+#: kram/app/preferences.py:135
+msgid "Compact: Text Beside Icons"
+msgstr "Kompakt: text bredvid ikoner"
+
+#: kram/app/preferences.py:136
+msgid "Icons Only"
+msgstr "Endast ikoner"
+
+#: kram/app/preferences.py:138
+msgid "Show Menu Bar"
+msgstr "Visa menyraden"
+
+#: kram/app/preferences.py:138
+msgid "The menu bar instead of the menu button in the header"
+msgstr "Menyraden i stället för menyknappen i rubriken"
+
+#: kram/app/preferences.py:141
+msgid "Columns"
+msgstr "Kolumner"
+
+#: kram/app/preferences.py:142
+msgid "Package list"
+msgstr "Paketlista"
+
+#: kram/app/preferences.py:144
+msgid "Show the files as"
+msgstr "Visa filerna som"
+
+#: kram/app/preferences.py:145
+msgid "Files tab"
+msgstr "Fliken Filer"
+
+#: kram/app/preferences.py:145
+msgid "Folder tree"
+msgstr "Mappträd"
+
+#: kram/app/preferences.py:145
+msgid "List of paths"
+msgstr "Lista över sökvägar"
+
+#: kram/app/preferences.py:146
+msgid "Warn when the package information is older than:"
+msgstr "Varna när paketinformationen är äldre än:"
+
+#: kram/app/preferences.py:147
+msgid "day"
+msgid_plural "days"
+msgstr[0] "dag"
+msgstr[1] "dagar"
+
+#: kram/app/preferences.py:155
+msgid "Colour scheme"
+msgstr "Färgschema"
+
+#: kram/app/preferences.py:156
+msgid "Terminal: 16 colours, follows the terminal"
+msgstr "Terminal: 16 färger, följer terminalen"
+
+#: kram/app/preferences.py:157
+msgid "Turbo: 16 colours, blue"
+msgstr "Turbo: 16 färger, blått"
+
+#: kram/app/preferences.py:158
+msgid "Console: 16 colours, black"
+msgstr "Konsol: 16 färger, svart"
+
+#: kram/app/preferences.py:173
+msgid "Status glyphs"
+msgstr "Statussymboler"
+
+#: kram/app/preferences.py:174
+msgid "Symbols, or letters when the terminal is not UTF-8"
+msgstr "Symboler, eller bokstäver när terminalen inte är UTF-8"
+
+#: kram/app/preferences.py:175
+msgid "Letters"
+msgstr "Bokstäver"
+
+#: kram/app/preferences.py:177
+msgid "Centre the cursor when scrolling"
+msgstr "Håll markören i mitten vid rullning"
+
+#: kram/app/preferences.py:184
 msgid "Sidebar width"
 msgstr "Sidopanelens bredd"
 
-#: kram/app/preferences.py:113
+#: kram/app/preferences.py:185
 msgid "Details height"
 msgstr "Detaljernas höjd"
 
-#: kram/app/preferences.py:115
+#: kram/app/preferences.py:187
 msgid "Pinned panels"
 msgstr "Fästa paneler"
 
-#: kram/app/preferences.py:116
+#: kram/app/preferences.py:188
 msgid "Sidebar and details"
 msgstr "Sidopanel och detaljer"
 
-#: kram/app/preferences.py:117 kram/tui/app.py:301
+#: kram/app/preferences.py:189 kram/tui/app.py:302
 msgid "Sidebar"
 msgstr "Sidopanel"
 
-#: kram/app/preferences.py:118 kram/gtk/dialogs/install.py:94
-#: kram/gtk/dialogs/progress.py:61 kram/gtk/ui_port.py:32
-#: kram/qt/install_dialog.py:114 kram/qt/progress_dialog.py:58
-#: kram/tui/app.py:302 kram/tui/app.py:372 kram/tui/dialogs/install.py:167
+#: kram/app/preferences.py:190 kram/gtk/dialogs/install.py:106
+#: kram/gtk/dialogs/progress.py:62 kram/gtk/ui_port.py:32
+#: kram/qt/install_dialog.py:125 kram/qt/progress_dialog.py:59
+#: kram/tui/app.py:303 kram/tui/app.py:374 kram/tui/dialogs/install.py:179
 #: kram/tui/dialogs/progress.py:156 kram/tui/dialogs/progress.py:294
 #: kram/tui/package_list.py:355
 msgid "Details"
 msgstr "Detaljer"
 
-#: kram/app/preferences.py:119
+#: kram/app/preferences.py:191
 msgid "Neither"
 msgstr "Ingen"
-
-#: kram/app/preferences.py:122 kram/tui/dialogs/columns.py:61
-msgid "Columns"
-msgstr "Kolumner"
-
-#: kram/app/preferences.py:159
-msgid "day"
-msgid_plural "days"
-msgstr[0] "dag"
-msgstr[1] "dagar"
 
 #: kram/app/progress.py:13
 #, python-brace-format
@@ -2900,7 +2969,7 @@ msgstr "En annan paketåtgärd pågår: {process}. Försök igen när den är kl
 msgid "Error:"
 msgstr "Fel:"
 
-#: kram/app/release_watch.py:48 kram/tui/app.py:315
+#: kram/app/release_watch.py:48 kram/tui/app.py:316
 msgid "A new Fedora release"
 msgstr "En ny Fedora-utgåva"
 
@@ -3019,6 +3088,110 @@ msgstr "Sökresultat: {query}"
 #, python-brace-format
 msgid "Search results: {query} in {filter}"
 msgstr "Sökresultat: {query} i ”{filter}”"
+
+#: kram/app/settings_window.py:52
+msgid "System packages (dnf)"
+msgstr "Systempaket (dnf)"
+
+#: kram/app/settings_window.py:53
+msgid "Built in · always on"
+msgstr "Inbyggd · alltid på"
+
+#: kram/app/settings_window.py:54
+msgid ""
+"The packages of the system's dnf repositories: the list, the marks and "
+"Apply. Repositories are set in Settings → Repositories…"
+msgstr ""
+"Paketen i systemets dnf-förråd: listan, markeringarna och Verkställ. "
+"Förråden ställs in under Inställningar → Förråd…"
+
+#: kram/app/settings_window.py:63
+msgid "Check for updates"
+msgstr "Sök efter uppdateringar"
+
+#: kram/app/settings_window.py:65
+msgid "Count its updates in the tray icon"
+msgstr "Räkna dess uppdateringar i ikonen i systemfältet"
+
+#: kram/app/settings_window.py:70
+msgid ""
+"Kram checks and applies updates from these sources. Each runs as you, never "
+"with the root helper."
+msgstr ""
+"Kram kontrollerar och verkställer uppdateringar från de här källorna. Var "
+"och en körs som du, aldrig med root-hjälparen."
+
+#: kram/app/settings_window.py:77
+msgid "Built in: always checked, always counted."
+msgstr "Inbyggd: kontrolleras alltid, räknas alltid."
+
+#: kram/app/settings_window.py:77
+msgid "Built in: always checked."
+msgstr "Inbyggd: kontrolleras alltid."
+
+#: kram/app/settings_window.py:101
+msgid "Kram's settings, shared by the Qt, GTK and terminal front ends."
+msgstr ""
+"Krams inställningar, gemensamma för Qt-, GTK- och terminalgränssnitten."
+
+#: kram/app/settings_window.py:105
+msgid "not created yet: no source has settings"
+msgstr "inte skapad än: ingen källa har inställningar"
+
+#: kram/app/settings_window.py:105
+msgid "one file per update source"
+msgstr "en fil per uppdateringskälla"
+
+#: kram/app/settings_window.py:109
+msgid ""
+"Sets a page's settings back to how Kram comes. Window sizes and the search "
+"history are kept."
+msgstr ""
+"Återställer en sidas inställningar till hur Kram levereras. Fönsterstorlekar "
+"och sökhistoriken behålls."
+
+#: kram/app/settings_window.py:117
+msgid "Restore All Defaults?"
+msgstr "Återställa alla standardvärden?"
+
+#: kram/app/settings_window.py:118
+msgid ""
+"Every setting of every page goes back to how Kram comes. Window sizes, the "
+"search history and the tray icon are kept."
+msgstr ""
+"Varje inställning på varje sida återgår till hur Kram levereras. "
+"Fönsterstorlekar, sökhistoriken och ikonen i systemfältet behålls."
+
+#: kram/app/settings_window.py:120
+msgid ""
+"Every setting of every page goes back to how Kram comes. Panel sizes and the "
+"search history are kept."
+msgstr "Varje inställning på varje sida återgår till hur Kram levereras. Panelstorlekar och sökhistoriken behålls."
+
+#: kram/app/settings_window.py:122
+msgid "Restore All"
+msgstr "Återställ alla"
+
+#: kram/app/settings_window.py:126
+msgid "Restore All Defaults…"
+msgstr "Återställ alla standardvärden…"
+
+#: kram/app/settings_window.py:130
+msgid "Restore"
+msgstr "Återställ"
+
+#: kram/app/settings_window.py:138
+#, python-brace-format
+msgid ""
+"These are root's settings: Kram runs with sudo. {user}'s own are not changed "
+"here."
+msgstr ""
+"Det här är roots inställningar: Kram körs med sudo. {user}s egna ändras inte "
+"här."
+
+#: kram/app/settings_window.py:142
+msgid "Preferences"
+msgstr "Inställningar"
 
 #: kram/app/sidebar.py:32
 msgid "Groups"
@@ -3541,12 +3714,12 @@ msgstr "Beskrivning"
 
 #: kram/gtk/details.py:166 kram/gtk/dialogs/apply.py:70
 #: kram/gtk/dialogs/history.py:89 kram/qt/apply_dialog.py:52
-#: kram/qt/details.py:58 kram/qt/history_dialog.py:65 kram/tui/details.py:76
+#: kram/qt/details.py:58 kram/qt/history_dialog.py:65 kram/tui/details.py:77
 #: kram/tui/dialogs/history.py:50
 msgid "Version"
 msgstr "Version"
 
-#: kram/gtk/details.py:168 kram/qt/details.py:58 kram/tui/details.py:76
+#: kram/gtk/details.py:168 kram/qt/details.py:58 kram/tui/details.py:77
 msgid "State"
 msgstr "Tillstånd"
 
@@ -3598,9 +3771,9 @@ msgstr "Följande ändringar kommer att göras."
 msgid "Review the list before applying."
 msgstr "Granska listan innan du verkställer."
 
-#: kram/gtk/dialogs/apply.py:216 kram/gtk/dialogs/install.py:121
-#: kram/qt/apply_dialog.py:214 kram/qt/install_dialog.py:143
-#: kram/tui/dialogs/apply.py:304 kram/tui/dialogs/install.py:155
+#: kram/gtk/dialogs/apply.py:216 kram/gtk/dialogs/install.py:133
+#: kram/qt/apply_dialog.py:214 kram/qt/install_dialog.py:154
+#: kram/tui/dialogs/apply.py:304 kram/tui/dialogs/install.py:167
 msgid "Equivalent command"
 msgstr "Motsvarande kommando"
 
@@ -3641,11 +3814,11 @@ msgstr "Ta bort oanvända…"
 msgid "Delete the copies of files that no longer exist"
 msgstr "Ta bort kopior av filer som inte längre finns"
 
-#: kram/gtk/dialogs/cache.py:116 kram/gtk/dialogs/notifier.py:57
-#: kram/gtk/dialogs/repos.py:220 kram/gtk/files.py:133
-#: kram/qt/cache_dialog.py:260 kram/qt/file_list.py:333
-#: kram/qt/notifier_dialog.py:104 kram/qt/repos_dialog.py:213
-#: kram/tui/details.py:363
+#: kram/gtk/dialogs/cache.py:116 kram/gtk/dialogs/repos.py:220
+#: kram/gtk/dialogs/update_checks.py:58 kram/gtk/files.py:137
+#: kram/qt/cache_dialog.py:260 kram/qt/file_list.py:347
+#: kram/qt/repos_dialog.py:213 kram/qt/update_checks.py:104
+#: kram/tui/details.py:364
 msgid "Show in File Manager"
 msgstr "Visa i filhanteraren"
 
@@ -3696,14 +3869,6 @@ msgstr "Projekt"
 #: kram/gtk/dialogs/copr.py:51 kram/qt/copr_dialog.py:53
 msgid "Hub"
 msgstr "Hubb"
-
-#: kram/gtk/dialogs/copr.py:52 kram/gtk/dialogs/repos.py:158
-#: kram/qt/copr_dialog.py:53 kram/qt/repos_dialog.py:70 kram/tui/app.py:371
-#: kram/tui/app.py:603 kram/tui/dialogs/copr.py:49 kram/tui/dialogs/copr.py:120
-#: kram/tui/dialogs/repos.py:59 kram/tui/dialogs/repos.py:126
-#: kram/tui/window.py:322
-msgid "Packages"
-msgstr "Paket"
 
 #: kram/gtk/dialogs/copr.py:59 kram/qt/copr_dialog.py:66
 #: kram/tui/dialogs/copr.py:209
@@ -3827,18 +3992,18 @@ msgstr ""
 msgid "Action"
 msgstr "Åtgärd"
 
-#: kram/gtk/dialogs/install.py:49 kram/gtk/dialogs/install.py:245
-#: kram/gtk/dialogs/install.py:266 kram/qt/install_dialog.py:63
+#: kram/gtk/dialogs/install.py:50 kram/gtk/dialogs/install.py:259
+#: kram/gtk/dialogs/install.py:280 kram/qt/install_dialog.py:64
 msgid "Install Package File"
 msgstr "Installera paketfil"
 
-#: kram/gtk/dialogs/install.py:83 kram/qt/install_dialog.py:105
-#: kram/tui/dialogs/install.py:147
+#: kram/gtk/dialogs/install.py:84 kram/qt/install_dialog.py:106
+#: kram/tui/dialogs/install.py:159
 msgid "What installing it changes"
 msgstr "Vad installationen ändrar"
 
-#: kram/gtk/dialogs/install.py:98 kram/qt/install_dialog.py:116
-#: kram/tui/dialogs/install.py:165
+#: kram/gtk/dialogs/install.py:110 kram/qt/install_dialog.py:127
+#: kram/tui/dialogs/install.py:177
 msgid "Scripts"
 msgstr "Skript"
 
@@ -3886,55 +4051,17 @@ msgstr "Använd vald spegel"
 msgid "Stop Test"
 msgstr "Stoppa test"
 
-#: kram/gtk/dialogs/notifier.py:78 kram/qt/notifier_dialog.py:131
-msgid ""
-"The icon is there only while updates are available. Kram downloads nothing "
-"in the background: Fedora's own service refreshes the package information, "
-"Kram only reads it, at login, hourly and after every installation."
-msgstr ""
-"Ikonen visas bara när det finns uppdateringar. Kram hämtar ingenting i "
-"bakgrunden: Fedoras egen tjänst uppdaterar paketinformationen, Kram läser "
-"den bara – vid inloggning, varje timme och efter varje installation."
-
-#: kram/gtk/dialogs/notifier.py:82 kram/qt/notifier_dialog.py:128
-msgid "Show an icon in the system tray when updates are available"
-msgstr "Visa en ikon i systemfältet när uppdateringar finns"
-
-#: kram/gtk/dialogs/notifier.py:89 kram/qt/notifier_dialog.py:136
-msgid ""
-"This session has no system tray for such icons (GNOME without the "
-"AppIndicator extension, LXDE), so the icon cannot appear."
-msgstr ""
-"Den här sessionen har inget systemfält för sådana ikoner (GNOME utan "
-"tillägget AppIndicator, LXDE), så ikonen kan inte visas."
-
-#: kram/gtk/dialogs/notifier.py:102 kram/qt/notifier_dialog.py:159
-msgid "Fedora's update check"
-msgstr "Fedoras uppdateringskontroll"
-
-#: kram/gtk/dialogs/notifier.py:109 kram/qt/notifier_dialog.py:169
-msgid "Turn On Fedora's Update Check…"
-msgstr "Slå på Fedoras uppdateringskontroll…"
-
-#: kram/gtk/dialogs/notifier.py:110 kram/qt/notifier_dialog.py:170
-msgid "Asks for your password"
-msgstr "Frågar efter ditt lösenord"
-
-#: kram/gtk/dialogs/notifier.py:117 kram/qt/notifier_dialog.py:179
-msgid "Other update notifiers"
-msgstr "Andra uppdateringsaviserare"
-
-#: kram/gtk/dialogs/progress.py:46 kram/qt/progress_dialog.py:44
-#: kram/tui/dialogs/progress.py:90
+#: kram/gtk/dialogs/progress.py:47 kram/qt/progress_dialog.py:45
+#: kram/tui/dialogs/progress.py:91
 msgid "Download"
 msgstr "Hämtning"
 
-#: kram/gtk/dialogs/progress.py:48 kram/qt/progress_dialog.py:46
-#: kram/tui/dialogs/progress.py:91
+#: kram/gtk/dialogs/progress.py:49 kram/qt/progress_dialog.py:47
+#: kram/tui/dialogs/progress.py:92
 msgid "Installation"
 msgstr "Installation"
 
-#: kram/gtk/dialogs/progress.py:69 kram/qt/progress_dialog.py:73
+#: kram/gtk/dialogs/progress.py:70 kram/qt/progress_dialog.py:74
 #: kram/tui/dialogs/progress.py:159
 msgid "Close when finished successfully"
 msgstr "Stäng när det har slutförts"
@@ -3967,10 +4094,78 @@ msgstr "Visa paket"
 msgid "Remove Repository…"
 msgstr "Ta bort förråd…"
 
-#: kram/gtk/dialogs/repos.py:219 kram/gtk/files.py:132 kram/qt/file_list.py:249
+#: kram/gtk/dialogs/repos.py:219 kram/gtk/files.py:136 kram/qt/file_list.py:253
 #: kram/qt/repos_dialog.py:212
 msgid "Copy Path"
 msgstr "Kopiera sökväg"
+
+#: kram/gtk/dialogs/settings.py:121
+msgid ""
+"Status, Origin and Package are always shown. Drag a column by its handle, or "
+"move it with Alt+↑ and Alt+↓."
+msgstr ""
+"Status, Ursprung och Paket visas alltid. Dra en kolumn i handtaget eller "
+"flytta den med Alt+↑ och Alt+↓."
+
+#: kram/gtk/dialogs/settings.py:150
+msgid "Drag to move"
+msgstr "Dra för att flytta"
+
+#: kram/gtk/dialogs/settings.py:237
+msgid "All Sources"
+msgstr "Alla källor"
+
+#: kram/gtk/dialogs/settings.py:370 kram/qt/settings_dialog.py:422
+#: kram/tui/dialogs/settings.py:249
+msgid "Settings file"
+msgstr "Inställningsfil"
+
+#: kram/gtk/dialogs/settings.py:373 kram/qt/settings_dialog.py:436
+msgid "Open Folder"
+msgstr "Öppna mappen"
+
+#: kram/gtk/dialogs/settings.py:379 kram/qt/settings_dialog.py:443
+#: kram/tui/dialogs/settings.py:257
+msgid "Restore defaults"
+msgstr "Återställ standardvärden"
+
+#: kram/gtk/dialogs/update_checks.py:82 kram/qt/update_checks.py:134
+msgid ""
+"The icon is there only while updates are available. Kram downloads nothing "
+"in the background: Fedora's own service refreshes the package information, "
+"Kram only reads it, at login, hourly and after every installation."
+msgstr ""
+"Ikonen visas bara när det finns uppdateringar. Kram hämtar ingenting i "
+"bakgrunden: Fedoras egen tjänst uppdaterar paketinformationen, Kram läser "
+"den bara – vid inloggning, varje timme och efter varje installation."
+
+#: kram/gtk/dialogs/update_checks.py:86 kram/qt/update_checks.py:131
+msgid "Show an icon in the system tray when updates are available"
+msgstr "Visa en ikon i systemfältet när uppdateringar finns"
+
+#: kram/gtk/dialogs/update_checks.py:93 kram/qt/update_checks.py:139
+msgid ""
+"This session has no system tray for such icons (GNOME without the "
+"AppIndicator extension, LXDE), so the icon cannot appear."
+msgstr ""
+"Den här sessionen har inget systemfält för sådana ikoner (GNOME utan "
+"tillägget AppIndicator, LXDE), så ikonen kan inte visas."
+
+#: kram/gtk/dialogs/update_checks.py:106 kram/qt/update_checks.py:162
+msgid "Fedora's update check"
+msgstr "Fedoras uppdateringskontroll"
+
+#: kram/gtk/dialogs/update_checks.py:113 kram/qt/update_checks.py:172
+msgid "Turn On Fedora's Update Check…"
+msgstr "Slå på Fedoras uppdateringskontroll…"
+
+#: kram/gtk/dialogs/update_checks.py:114 kram/qt/update_checks.py:173
+msgid "Asks for your password"
+msgstr "Frågar efter ditt lösenord"
+
+#: kram/gtk/dialogs/update_checks.py:121 kram/qt/update_checks.py:182
+msgid "Other update notifiers"
+msgstr "Andra uppdateringsaviserare"
 
 #: kram/gtk/dialogs/upgrade.py:29 kram/qt/upgrade_dialog.py:72
 #: kram/tui/dialogs/upgrade.py:50
@@ -4004,19 +4199,19 @@ msgstr "Uppgraderingsguide"
 msgid "Open {program}"
 msgstr "Öppna {program}"
 
-#: kram/gtk/files.py:93 kram/qt/file_list.py:219
+#: kram/gtk/files.py:94 kram/qt/file_list.py:221
 msgid "Show the files in their folders"
 msgstr "Visa filerna i sina mappar"
 
-#: kram/gtk/files.py:94 kram/qt/file_list.py:216
+#: kram/gtk/files.py:95 kram/qt/file_list.py:218
 msgid "Tree"
 msgstr "Träd"
 
-#: kram/gtk/files.py:97 kram/qt/file_list.py:223
+#: kram/gtk/files.py:98 kram/qt/file_list.py:225
 msgid "Show the full path of every file, one per line"
 msgstr "Visa den fullständiga sökvägen för varje fil, en per rad"
 
-#: kram/gtk/files.py:98 kram/qt/file_list.py:220
+#: kram/gtk/files.py:99 kram/qt/file_list.py:222
 msgid "List"
 msgstr "Lista"
 
@@ -4046,23 +4241,33 @@ msgstr "Sök (Ctrl+F)"
 msgid "The list is filtered by the search text"
 msgstr "Listan filtreras med söktexten"
 
-#: kram/gtk/window.py:123 kram/qt/main_window.py:76
+#. TRANSLATORS: the badge in the header of the GTK window when Kram runs as root
+#. TRANSLATORS: the badge on the top line of the terminal front end when it runs as root
+#: kram/gtk/window.py:132 kram/tui/app.py:205
+msgid "ROOT"
+msgstr "ROOT"
+
+#: kram/gtk/window.py:133 kram/tui/app.py:206
+msgid "changes need no password"
+msgstr "ändringar utan lösenord"
+
+#: kram/gtk/window.py:136 kram/qt/main_window.py:75
 msgid "Package Manager"
 msgstr "Pakethanterare"
 
-#: kram/gtk/window.py:173 kram/qt/search_banner.py:27
+#: kram/gtk/window.py:188 kram/qt/search_banner.py:27
 msgid "Clear Search"
 msgstr "Rensa sökningen"
 
-#: kram/gtk/window.py:544 kram/qt/main_window.py:616
+#: kram/gtk/window.py:559 kram/qt/main_window.py:624
 msgid "Open Package File"
 msgstr "Öppna paketfil"
 
-#: kram/gtk/window.py:545 kram/qt/main_window.py:617 kram/tui/window.py:482
+#: kram/gtk/window.py:560 kram/qt/main_window.py:625 kram/tui/window.py:480
 msgid "RPM packages (*.rpm)"
 msgstr "RPM-paket (*.rpm)"
 
-#: kram/gtk/window.py:623 kram/qt/main_window.py:504
+#: kram/gtk/window.py:644 kram/qt/main_window.py:501
 #: kram/tui/dialogs/about.py:72
 msgid "A Synaptic-style package manager for Fedora."
 msgstr "En pakethanterare för Fedora i Synaptics anda."
@@ -4098,7 +4303,7 @@ msgid_plural "{n} of them are security updates"
 msgstr[0] "varav {n} säkerhetsuppdatering"
 msgstr[1] "varav {n} säkerhetsuppdateringar"
 
-#: kram/notifier/tray.py:237 kram/tui/window.py:284
+#: kram/notifier/tray.py:237 kram/tui/window.py:282
 #, python-brace-format
 msgid "The package information is {days} day old"
 msgid_plural "The package information is {days} days old"
@@ -4110,18 +4315,34 @@ msgstr[1] "Paketinformationen är {days} dagar gammal"
 msgid "What's New"
 msgstr "Nyheter"
 
-#: kram/qt/main_window.py:506 kram/tui/dialogs/about.py:75
+#: kram/qt/main_window.py:503 kram/tui/dialogs/about.py:75
 msgid "Released under the MIT License."
 msgstr "Utgiven under MIT-licensen."
 
-#: kram/qt/progress_dialog.py:81 kram/qt/upgrade_dialog.py:56
+#: kram/qt/progress_dialog.py:83 kram/qt/upgrade_dialog.py:56
 #: kram/tui/dialogs/apply.py:310 kram/tui/dialogs/filters.py:227
 #: kram/tui/dialogs/path.py:85 kram/tui/dialogs/progress.py:162
 #: kram/tui/dialogs/question.py:22 kram/tui/dialogs/upgrade.py:134
 msgid "Cancel"
 msgstr "Avbryt"
 
-#: kram/qt/toolbar.py:25
+#: kram/qt/settings_dialog.py:187
+msgid "Move Up"
+msgstr "Flytta upp"
+
+#: kram/qt/settings_dialog.py:188
+msgid "Move Down"
+msgstr "Flytta ned"
+
+#: kram/qt/settings_dialog.py:202
+msgid ""
+"Status, Origin and Package are always shown. Widths are set by dragging the "
+"titles; right-clicking them shows and hides columns too."
+msgstr ""
+"Status, Ursprung och Paket visas alltid. Bredderna ställs in genom att dra "
+"rubrikerna; högerklick på dem visar och döljer också kolumner."
+
+#: kram/qt/toolbar.py:26
 msgid "Main toolbar"
 msgstr "Huvudverktygsfält"
 
@@ -4141,137 +4362,162 @@ msgstr "öppna med paketen som har en uppgradering"
 msgid "install a package file"
 msgstr "installera en paketfil"
 
-#. TRANSLATORS: the badge on the top line of the terminal front end when it runs as root
-#: kram/tui/app.py:204
-msgid "ROOT"
-msgstr "ROOT"
-
-#: kram/tui/app.py:205
-msgid "changes need no password"
-msgstr "ändringar utan lösenord"
-
-#: kram/tui/app.py:283
+#: kram/tui/app.py:284
 #, python-brace-format
 msgid "Make the terminal larger: Kram needs {size}"
 msgstr "Gör terminalen större: Kram behöver {size}"
 
-#: kram/tui/app.py:284 kram/tui/dialogs/wait.py:75 kram/tui/window.py:258
+#: kram/tui/app.py:285 kram/tui/dialogs/wait.py:75 kram/tui/window.py:256
 msgid "quit"
 msgstr "avsluta"
 
-#: kram/tui/app.py:303 kram/tui/search.py:158
+#: kram/tui/app.py:304 kram/tui/search.py:158
 msgid "Search"
 msgstr "Sök"
 
-#: kram/tui/app.py:304 kram/tui/menu.py:200 kram/tui/sidebar.py:336
+#: kram/tui/app.py:305 kram/tui/menu.py:141 kram/tui/sidebar.py:336
 msgid "Menu"
 msgstr "Meny"
 
-#: kram/tui/app.py:305 kram/tui/dialogs/keys.py:85
+#: kram/tui/app.py:306 kram/tui/dialogs/keys.py:85
 msgid "Keys"
 msgstr "Tangenter"
 
-#: kram/tui/app.py:306
+#: kram/tui/app.py:307
 msgid "Focus the list"
 msgstr "Gå till listan"
 
-#: kram/tui/details.py:63
+#: kram/tui/columns_editor.py:74 kram/tui/dialogs/copr.py:47
+#: kram/tui/dialogs/repos.py:56
+msgctxt "short column header"
+msgid "On"
+msgstr "På"
+
+#: kram/tui/columns_editor.py:75
+msgctxt "column of the list"
+msgid "Column"
+msgstr "Kolumn"
+
+#: kram/tui/columns_editor.py:76
+msgctxt "column width"
+msgid "Width"
+msgstr "Bredd"
+
+#: kram/tui/columns_editor.py:78 kram/tui/dialogs/settings.py:288
+#: kram/tui/menu.py:142
+msgid "move"
+msgstr "flytta"
+
+#: kram/tui/columns_editor.py:78
+msgid "show"
+msgstr "visa"
+
+#: kram/tui/columns_editor.py:78
+msgid "width"
+msgstr "bredd"
+
+#: kram/tui/columns_editor.py:112
+msgctxt "column width"
+msgid "auto"
+msgstr "auto"
+
+#: kram/tui/details.py:64
 msgctxt "details key hint"
 msgid "next"
 msgstr "nästa"
 
-#: kram/tui/details.py:63
+#: kram/tui/details.py:64
 msgctxt "details key hint"
 msgid "prev"
 msgstr "föreg."
 
-#: kram/tui/details.py:64
+#: kram/tui/details.py:65
 msgctxt "details key hint"
 msgid "links"
 msgstr "länkar"
 
-#: kram/tui/details.py:64
+#: kram/tui/details.py:65
 msgctxt "details key hint"
 msgid "tabs"
 msgstr "flikar"
 
-#: kram/tui/details.py:65
+#: kram/tui/details.py:66
 msgctxt "details key hint"
 msgid "open"
 msgstr "öppna"
 
-#: kram/tui/details.py:65
+#: kram/tui/details.py:66
 msgctxt "details key hint"
 msgid "tree"
 msgstr "träd"
 
-#: kram/tui/details.py:66
+#: kram/tui/details.py:67
 msgctxt "details key hint"
 msgid "filter"
 msgstr "filtrera"
 
-#: kram/tui/details.py:66
+#: kram/tui/details.py:67 kram/tui/dialogs/install.py:202
 msgctxt "details key hint"
 msgid "list"
 msgstr "lista"
 
-#: kram/tui/details.py:67
+#: kram/tui/details.py:68
 msgctxt "details key hint"
 msgid "copy"
 msgstr "kopiera"
 
-#: kram/tui/details.py:67
+#: kram/tui/details.py:68
 msgctxt "details key hint"
 msgid "show"
 msgstr "visa"
 
-#: kram/tui/details.py:146 kram/tui/details.py:147
+#: kram/tui/details.py:147 kram/tui/details.py:148
 msgid "Next or previous link"
 msgstr "Nästa eller föregående länk"
 
-#: kram/tui/details.py:148
+#: kram/tui/details.py:149
 msgid "Follow the link"
 msgstr "Följ länken"
 
-#: kram/tui/details.py:356 kram/tui/details.py:357
+#: kram/tui/details.py:357 kram/tui/details.py:358
 msgid "Previous or next tab"
 msgstr "Föregående eller nästa flik"
 
-#: kram/tui/details.py:358
+#: kram/tui/details.py:359
 msgid "A tab by its number"
 msgstr "En flik efter nummer"
 
-#: kram/tui/details.py:359 kram/tui/details.py:504
+#: kram/tui/details.py:360 kram/tui/details.py:505
 msgid "Tabs"
 msgstr "Flikar"
 
-#: kram/tui/details.py:360
+#: kram/tui/details.py:361
 msgid "Tree or list"
 msgstr "Träd eller lista"
 
-#: kram/tui/details.py:361
+#: kram/tui/details.py:362
 msgid "Filter the files"
 msgstr "Filtrera filerna"
 
-#: kram/tui/details.py:362
+#: kram/tui/details.py:363
 msgid "Copy the selected paths"
 msgstr "Kopiera de markerade sökvägarna"
 
-#: kram/tui/details.py:365 kram/tui/details.py:367 kram/tui/sidebar.py:341
+#: kram/tui/details.py:366 kram/tui/details.py:368 kram/tui/sidebar.py:341
 #: kram/tui/sidebar.py:343
 msgid "Make the panel smaller or larger"
 msgstr "Gör panelen mindre eller större"
 
-#: kram/tui/details.py:451
+#: kram/tui/details.py:452
 msgctxt "details tab strip"
 msgid "advisories"
 msgstr "meddelanden"
 
-#: kram/tui/details.py:556
+#: kram/tui/details.py:571
 msgid "No desktop to show it in"
 msgstr "Inget skrivbord att visa den i"
 
-#: kram/tui/details.py:558
+#: kram/tui/details.py:573
 msgid "The file is not on this system: its package is not installed"
 msgstr "Filen finns inte på det här systemet: dess paket är inte installerat"
 
@@ -4287,13 +4533,13 @@ msgstr "välj"
 
 #: kram/tui/dialogs/about.py:68 kram/tui/dialogs/about.py:120
 #: kram/tui/dialogs/cache.py:98 kram/tui/dialogs/cache.py:203
-#: kram/tui/dialogs/columns.py:63 kram/tui/dialogs/copr.py:106
-#: kram/tui/dialogs/history.py:93 kram/tui/dialogs/install.py:190
-#: kram/tui/dialogs/keys.py:87 kram/tui/dialogs/mirrors.py:80
-#: kram/tui/dialogs/progress.py:52 kram/tui/dialogs/progress.py:228
-#: kram/tui/dialogs/question.py:60 kram/tui/dialogs/repos.py:115
-#: kram/tui/dialogs/upgrade.py:210 kram/tui/menu.py:201 kram/tui/search.py:188
-#: kram/tui/widgets.py:287 kram/tui/widgets.py:493
+#: kram/tui/dialogs/copr.py:106 kram/tui/dialogs/history.py:93
+#: kram/tui/dialogs/install.py:205 kram/tui/dialogs/keys.py:87
+#: kram/tui/dialogs/mirrors.py:80 kram/tui/dialogs/progress.py:53
+#: kram/tui/dialogs/progress.py:228 kram/tui/dialogs/question.py:60
+#: kram/tui/dialogs/repos.py:115 kram/tui/dialogs/settings.py:288
+#: kram/tui/dialogs/upgrade.py:210 kram/tui/menu.py:142 kram/tui/search.py:188
+#: kram/tui/widgets.py:287 kram/tui/widgets.py:554
 msgid "close"
 msgstr "stäng"
 
@@ -4305,14 +4551,13 @@ msgstr "nästa"
 
 #: kram/tui/dialogs/about.py:78 kram/tui/dialogs/about.py:125
 #: kram/tui/dialogs/cache.py:107 kram/tui/dialogs/cache.py:188
-#: kram/tui/dialogs/columns.py:70 kram/tui/dialogs/install.py:173
-#: kram/tui/dialogs/progress.py:163 kram/tui/dialogs/question.py:22
-#: kram/tui/dialogs/upgrade.py:151
+#: kram/tui/dialogs/install.py:185 kram/tui/dialogs/progress.py:163
+#: kram/tui/dialogs/question.py:22 kram/tui/dialogs/upgrade.py:151
 msgid "Close"
 msgstr "Stäng"
 
 #: kram/tui/dialogs/about.py:120 kram/tui/dialogs/cache.py:98
-#: kram/tui/dialogs/keys.py:87 kram/tui/dialogs/progress.py:52
+#: kram/tui/dialogs/keys.py:87 kram/tui/dialogs/progress.py:53
 msgid "scroll"
 msgstr "rulla"
 
@@ -4325,12 +4570,12 @@ msgstr "{size} ledigt på {mount}."
 msgid "apply"
 msgstr "verkställ"
 
-#: kram/tui/dialogs/apply.py:288 kram/tui/dialogs/install.py:187
-#: kram/tui/dialogs/upgrade.py:209 kram/tui/window.py:327
+#: kram/tui/dialogs/apply.py:288 kram/tui/dialogs/install.py:200
+#: kram/tui/dialogs/upgrade.py:209 kram/tui/window.py:325
 msgid "copy"
 msgstr "kopiera"
 
-#: kram/tui/dialogs/apply.py:288 kram/tui/dialogs/install.py:185
+#: kram/tui/dialogs/apply.py:288 kram/tui/dialogs/install.py:198
 msgid "tick"
 msgstr "kryssa"
 
@@ -4363,43 +4608,6 @@ msgstr "Sök i alla mappar…"
 #: kram/tui/dialogs/cache.py:202
 msgid "compare"
 msgstr "jämför"
-
-#: kram/tui/dialogs/columns.py:31
-msgid "Columns…"
-msgstr "Kolumner…"
-
-#: kram/tui/dialogs/columns.py:62 kram/tui/menu.py:201
-msgid "move"
-msgstr "flytta"
-
-#: kram/tui/dialogs/columns.py:62
-msgid "show"
-msgstr "visa"
-
-#: kram/tui/dialogs/columns.py:63
-msgid "width"
-msgstr "bredd"
-
-#: kram/tui/dialogs/columns.py:65 kram/tui/dialogs/copr.py:47
-#: kram/tui/dialogs/repos.py:56
-msgctxt "short column header"
-msgid "On"
-msgstr "På"
-
-#: kram/tui/dialogs/columns.py:66
-msgctxt "column of the list"
-msgid "Column"
-msgstr "Kolumn"
-
-#: kram/tui/dialogs/columns.py:67
-msgctxt "column width"
-msgid "Width"
-msgstr "Bredd"
-
-#: kram/tui/dialogs/columns.py:95
-msgctxt "column width"
-msgid "auto"
-msgstr "auto"
 
 #: kram/tui/dialogs/copr.py:105
 msgid "enable"
@@ -4447,13 +4655,13 @@ msgstr "Inga filter än. ”Nytt” skapar ett."
 msgid "show package"
 msgstr "visa paket"
 
-#: kram/tui/dialogs/install.py:140
+#: kram/tui/dialogs/install.py:152
 msgid "Install package file"
 msgstr "Installera paketfil"
 
 #. TRANSLATORS: the terminal's Install package file dialog: the files `rpm -V` found missing or
 #. changed in the installed copy, which a reinstall puts back
-#: kram/tui/dialogs/install.py:153
+#: kram/tui/dialogs/install.py:165
 msgid "What reinstalling repairs"
 msgstr "Vad ominstallationen reparerar"
 
@@ -4616,19 +4824,36 @@ msgstr "Ändringarna av förråden är inte verkställda än."
 msgid "Close without applying"
 msgstr "Stäng utan att verkställa"
 
+#: kram/tui/dialogs/settings.py:99
+msgid "Pages"
+msgstr "Sidor"
+
+#: kram/tui/dialogs/settings.py:224
+msgid ""
+"The top line says so when the package information is older; Reload refreshes "
+"it."
+msgstr ""
+"Den översta raden säger till när paketinformationen är äldre; Läs in igen "
+"uppdaterar den."
+
+#: kram/tui/dialogs/settings.py:276
+#, python-brace-format
+msgid "Restored: {page}"
+msgstr "Återställt: {page}"
+
+#: kram/tui/dialogs/settings.py:287
+msgid "page"
+msgstr "sida"
+
+#: kram/tui/dialogs/settings.py:287
+msgid "pages"
+msgstr "sidor"
+
 #: kram/tui/dialogs/upgrade.py:144
 msgid "To upgrade, run in a terminal:"
 msgstr "Uppgradera genom att köra i en terminal:"
 
-#: kram/tui/menu.py:60
-msgid "Colours…"
-msgstr "Färger…"
-
-#: kram/tui/menu.py:122
-msgid "Which columns the package list shows, their order and their widths"
-msgstr "Vilka kolumner paketlistan visar, deras ordning och bredd"
-
-#: kram/tui/menu.py:201
+#: kram/tui/menu.py:142
 msgid "run"
 msgstr "kör"
 
@@ -4834,75 +5059,100 @@ msgstr "Inget skrivbord att visa den i: sökvägen har kopierats"
 msgid "Copied"
 msgstr "Kopierat"
 
-#: kram/tui/widgets.py:287 kram/tui/widgets.py:493
+#: kram/tui/widgets.py:287 kram/tui/widgets.py:554
 msgid "pick"
 msgstr "välj"
 
-#: kram/tui/window.py:257
+#: kram/tui/window.py:255
 msgid "Another package manager is running: waiting"
 msgstr "En annan pakethanterare körs: väntar"
 
 #. TRANSLATORS: on the top line of the terminal front end; the key that opens its dialog follows
-#: kram/tui/window.py:291
+#: kram/tui/window.py:289
 #, python-brace-format
 msgid "Fedora {version} is out"
 msgstr "Fedora {version} har släppts"
 
-#: kram/tui/window.py:306
+#: kram/tui/window.py:304
 #, python-brace-format
 msgid "“{text}” in {filter}"
 msgstr "”{text}” i {filter}"
 
-#: kram/tui/window.py:311
+#: kram/tui/window.py:309
 #, python-brace-format
 msgid "{n} change marked"
 msgid_plural "{n} changes marked"
 msgstr[0] "{n} ändring markerad"
 msgstr[1] "{n} ändringar markerade"
 
-#: kram/tui/window.py:327
+#: kram/tui/window.py:325
 msgid "sort"
 msgstr "sortera"
 
-#: kram/tui/window.py:329
+#: kram/tui/window.py:327
 msgid "clear search"
 msgstr "rensa sökning"
 
-#: kram/tui/window.py:481
+#: kram/tui/window.py:479
 msgid "Open package file"
 msgstr "Öppna paketfil"
 
-#: kram/tui/window.py:592
+#: kram/tui/window.py:585
 msgid "Nothing is marked"
 msgstr "Inget är markerat"
 
-#: kram/tui/window.py:594
+#: kram/tui/window.py:587
 msgid "No package has an upgrade"
 msgstr "Inget paket har en uppgradering"
 
-#: kram/tui/window.py:596
+#: kram/tui/window.py:589
 msgid "No upgrade of this kind"
 msgstr "Inga uppgraderingar av det här slaget"
 
-#: kram/tui/window.py:598
+#: kram/tui/window.py:591
 msgid "No unneeded dependencies"
 msgstr "Inga onödiga beroenden"
 
-#: kram/tui/window.py:600
+#: kram/tui/window.py:593
 msgid "Only for one package at a time"
 msgstr "Bara för ett paket i taget"
 
-#: kram/tui/window.py:601 kram/tui/window.py:604
+#: kram/tui/window.py:594 kram/tui/window.py:597
 msgid "Not for this package"
 msgstr "Inte för det här paketet"
 
-#: kram/tui/window.py:603
+#: kram/tui/window.py:596
 msgid "Not marked"
 msgstr "Inte markerad"
 
-#: kram/tui/window.py:688
+#: kram/tui/window.py:682
 msgid "Sort by"
 msgstr "Sortera efter"
+
+#~ msgid ""
+#~ "The tray icon and the background check are the desktop's: Kram's GUIs set "
+#~ "them up."
+#~ msgstr ""
+#~ "Ikonen i systemfältet och kontrollen i bakgrunden hör till skrivbordet: "
+#~ "Krams grafiska gränssnitt ställer in dem."
+
+#~ msgid "Update Notifications…"
+#~ msgstr "Uppdateringsaviseringar…"
+
+#~ msgid "An icon in the system tray when updates are available"
+#~ msgstr "En ikon i systemfältet när uppdateringar finns"
+
+#~ msgid "Update Notifications"
+#~ msgstr "Uppdateringsaviseringar"
+
+#~ msgid "Columns…"
+#~ msgstr "Kolumner…"
+
+#~ msgid "Colours…"
+#~ msgstr "Färger…"
+
+#~ msgid "Which columns the package list shows, their order and their widths"
+#~ msgstr "Vilka kolumner paketlistan visar, deras ordning och bredd"
 
 #~ msgid "Mark Security Upgrades"
 #~ msgstr "Markera säkerhetsuppgraderingar"

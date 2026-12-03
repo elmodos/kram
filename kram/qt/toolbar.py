@@ -1,4 +1,5 @@
-"""The main window's toolbar and its styles (Settings → Toolbar, or right-click the toolbar)."""
+"""The main window's toolbar and its styles (Settings → Preferences… → Appearance, or right-click the toolbar)."""
+import shiboken6
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QActionGroup
 from PySide6.QtWidgets import QToolBar
@@ -19,16 +20,26 @@ DEFAULT_STYLE = preferences.pref(preferences.TOOLBAR_STYLE).default
 
 class MainToolBar(QToolBar):
     """Always there: it cannot be moved or hidden, so there is no way to lose it, only restyled. `styles`: the
-    checkable style choices of the setting (each action's data is a style id)."""
+    checkable style choices of the setting for its right-click menu (each action's data is a style id)."""
 
-    def __init__(self, styles: QActionGroup, parent=None):
+    def __init__(self, parent=None):
         super().__init__(_("Main toolbar"), parent)
         self.setObjectName("main-toolbar")
         self.setMovable(False)
         self.toggleViewAction().setEnabled(False)
-        self.styles = styles
-        styles.triggered.connect(lambda a: self.set_style(a.data()))
-        self.set_style(preferences.value(preferences.TOOLBAR_STYLE))
+        pref = preferences.pref(preferences.TOOLBAR_STYLE)
+        self.styles = QActionGroup(self)
+        for choice, label in pref.choices:
+            a = self.styles.addAction(label)
+            a.setCheckable(True)
+            a.setData(choice)
+        self.styles.triggered.connect(lambda a: preferences.set_value(pref, a.data()))
+        self.set_style(preferences.value(pref))
+        preferences.watch(self._pref_changed)
+
+    def _pref_changed(self, key: str) -> None:
+        if key == preferences.TOOLBAR_STYLE and shiboken6.isValid(self):
+            self.set_style(preferences.value(key))
 
     # feature: SETTINGS_TOOLBAR_STYLE
     def set_style(self, style_id: str) -> None:

@@ -26,7 +26,9 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+from shiboken6 import isValid
 
+from ..app import preferences
 from ..app.files import (
     can_show_in_file_manager,
     count_text,
@@ -224,8 +226,10 @@ class FileList(QWidget):
         group = QButtonGroup(self)
         group.addButton(self.tree_button)
         group.addButton(self.list_button)
-        self.tree_button.setChecked(True)
-        group.buttonToggled.connect(lambda _button, on: on and self._rebuild_now())
+        # feature: SETTINGS_FILES_VIEW
+        self.tree_mode = preferences.value(preferences.FILES_VIEW) != "list"
+        group.buttonToggled.connect(self._view_toggled)
+        preferences.watch(self._pref_changed)
         self.count = QLabel()
         self.notice = QLabel(partial_notice())
         self.notice.setWordWrap(True)
@@ -273,6 +277,16 @@ class FileList(QWidget):
     @tree_mode.setter
     def tree_mode(self, on: bool) -> None:
         (self.tree_button if on else self.list_button).setChecked(True)
+
+    def _view_toggled(self, _button, on: bool) -> None:
+        if on:
+            self._rebuild_now()
+            preferences.set_value(preferences.FILES_VIEW, "tree" if self.tree_mode else "list")
+
+    def _pref_changed(self, key: str) -> None:
+        """The setting is the same for every Files tab (the window's, the installer's): they follow each other."""
+        if key == preferences.FILES_VIEW and isValid(self):
+            self.tree_mode = preferences.value(key) != "list"
 
     def set_files(self, paths: list[str], complete: bool) -> None:
         """A package's files. `complete` is False for a package that is not installed: the repository metadata list

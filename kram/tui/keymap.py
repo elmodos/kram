@@ -18,6 +18,7 @@ ACTION_KEYS: dict[str, tuple[str, ...]] = {
     "mark_upgrades": ("U", "ctrl+u"),
     "unmark_all": ("Z",),
     "history": ("ctrl+h",),
+    "preferences": ("comma",),  # the GUIs' Ctrl+, without the Ctrl, which a terminal cannot send
     "save_marks": ("ctrl+s",),
     "read_marks": ("ctrl+o",),
     "quit": ("q", "ctrl+q"),
@@ -34,14 +35,15 @@ ACTION_KEYS: dict[str, tuple[str, ...]] = {
     "copy_nevra": ("Y",),
 }
 # the window's actions bound through KramApp.action_run; find, quit and back have actions of their own
-WINDOW_RUN = ("reload", "reload_cache", "apply", "mark_upgrades", "unmark_all", "history", "save_marks", "read_marks")
+WINDOW_RUN = ("reload", "reload_cache", "apply", "mark_upgrades", "unmark_all", "history", "save_marks", "read_marks",
+              "preferences")
 MENU_KEYS = ("m", "f9")
 KEYS_KEYS = ("question_mark", "f1")
 # the Menu key arrives as f16 and Shift+F10 as f22 in xterm's encoding (§6.6)
 CONTEXT_KEYS = ("full_stop", "menu", "f16", "shift+f10", "f22")
 
 _NAMES = {
-    "slash": "/", "question_mark": "?", "plus": "+", "minus": "-", "equals_sign": "=", "full_stop": ".",
+    "slash": "/", "question_mark": "?", "plus": "+", "minus": "-", "equals_sign": "=", "full_stop": ".", "comma": ",",
     "left_square_bracket": "[", "right_square_bracket": "]", "insert": "ins", "delete": "del", "escape": "esc",
     "pageup": "pgup", "pagedown": "pgdn",
 }

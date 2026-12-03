@@ -27,10 +27,8 @@ from PySide6.QtWidgets import (
 
 from ..app.apply_review import ChangeSection, RecRow
 from ..app.doc import Doc, Span
-from ..app.files import FILES_VIEW_KEY
 from ..app.icons import ERROR, STATE_ICONS
 from ..app.install import INDENT, Install, InstallButton, Note
-from ..core.settings import store as settings
 from ..core.worker import DnfWorker
 from ..i18n import _
 from .apply_dialog import ChangesTree, RecommendationsList
@@ -120,7 +118,6 @@ class InstallDialog(QDialog):
         self.repairs.setMaximumHeight(self.repairs.fontMetrics().lineSpacing() * 7)
         self.repairs.setVisible(False)
         self.files = FileList()
-        self.files.tree_mode = settings.get(FILES_VIEW_KEY, "tree") != "list"
         files_lay.addWidget(self.repairs)
         files_lay.addWidget(self.files, 1)
         self.changelog = _browser()
@@ -189,7 +186,6 @@ class InstallDialog(QDialog):
 
     def done(self, result: int) -> None:
         self.install_logic.close()
-        settings.set(FILES_VIEW_KEY, "tree" if self.files.tree_mode else "list")
         super().done(result)
 
     # ---------------------------------------------------------------- InstallView

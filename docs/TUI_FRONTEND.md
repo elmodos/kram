@@ -251,7 +251,7 @@ scheme draws again everything that took a role (`refresh_colours`).
 bold, dim, reverse, underline. Muted text is `dim`, the list's cursor is `reverse`, the unfocused cursor
 `underline`; nothing is blended with transparency, which a 16-colour terminal cannot show.
 
-**Schemes** (Settings → Colours…, applied at once), every one a theme of Kram's own:
+**Schemes** (Settings → Preferences… → Appearance, applied at once), every one a theme of Kram's own:
 
 | Scheme | Kind | |
 |---|---|---|

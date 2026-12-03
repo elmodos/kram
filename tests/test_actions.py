@@ -180,7 +180,7 @@ def window():
 @pytest.mark.feature(Feature.SETTINGS_REGISTRY, front="qt")
 def test_the_qt_menus_are_those_of_0_11_3(window):
     """Recorded from the window of 0.11.3, before the menus were data: menu bar, context menu, the shortcuts of
-    the table and of the window."""
+    the table and of the window. The Settings menu and Preferences… (Ctrl+,) since the settings window (0.17)."""
     from PySide6.QtGui import QKeySequence
     from PySide6.QtWidgets import QMenu
 
@@ -226,10 +226,8 @@ def test_the_qt_menu_bar_is_the_data(window):
                 expected.append(defs[item.action].label)
             elif item.submenu:
                 expected.append(item.submenu.title)
-            elif item.prefs:
-                expected += [p.label for p in preferences.prefs_for(TOOLKIT, item.prefs)]
         assert texts == expected
     settings = next(a.menu() for a in bar if a.text() == "&Settings")
-    labels = {a.text() for a in settings.actions()}
-    for pref in preferences.PREFS:
-        assert (pref.label in labels) == (TOOLKIT in pref.toolkits and pref.section == "settings"), pref.key
+    labels = [a.text() for a in settings.actions() if not a.isSeparator()]
+    # the settings themselves are in the settings window only
+    assert labels[0] == "Preferences…" and not {p.label for p in preferences.prefs_for(TOOLKIT)} & set(labels)

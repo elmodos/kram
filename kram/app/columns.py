@@ -29,6 +29,49 @@ HEADER_TIPS = {COL_STATUS: _("Status"), COL_ORIGIN: _("Origin")}
 # columns the header's context menu can hide (the first three identify the row), in the order it lists them
 HIDEABLE = (COL_INSTALLED, COL_REASON, COL_CANDIDATE, COL_ADVISORY, COL_REPO, COL_SIZE, COL_DOWNLOAD, COL_SUMMARY)
 ALIGN_RIGHT = frozenset((COL_SIZE, COL_DOWNLOAD))
+# Each front end's columns as it comes: the order the list shows them in, and the hidden ones. The terminal's order
+# holds the hideable columns only (S and Package always come first there); the GUIs' holds every column. Kept in the
+# settings (kram.app.preferences.columns_key); the settings window changes `order` and `hidden` only.
+DEFAULT_COLUMNS: dict[str, tuple[tuple[int, ...], frozenset[int]]] = {
+    "qt": ((COL_STATUS, COL_ORIGIN, COL_NAME, COL_INSTALLED, COL_REASON, COL_CANDIDATE, COL_ADVISORY, COL_REPO,
+            COL_SIZE, COL_DOWNLOAD, COL_SUMMARY), frozenset({COL_DOWNLOAD})),
+    "gtk": (tuple(range(11)), frozenset({COL_DOWNLOAD})),
+    "tui": ((COL_INSTALLED, COL_REASON, COL_CANDIDATE, COL_ADVISORY, COL_REPO, COL_SIZE, COL_DOWNLOAD, COL_SUMMARY),
+            frozenset({COL_REASON, COL_ADVISORY, COL_DOWNLOAD})),
+}
+
+
+def column_title(col: int) -> str:
+    """The column's full name, as the settings and the header's menu list it: its header, or its tooltip where the
+    header shows no title."""
+    return HEADERS[col] or HEADER_TIPS.get(col, "")
+
+
+def editable_columns(state: dict, toolkit: str) -> tuple[list[int], set[int]]:
+    """The hideable columns of a front end's saved `state` ({"order", "hidden", …}) in the order the list shows them,
+    and the hidden ones among them. What does not fit this version (a column added since, a hand-edited file) falls
+    back to the default."""
+    default_order, default_hidden = DEFAULT_COLUMNS[toolkit]
+    order = state.get("order") if isinstance(state, dict) else None
+    order = [c for c in order if c in HIDEABLE] if isinstance(order, list) else []
+    order = list(dict.fromkeys(order)) + [c for c in default_order if c in HIDEABLE and c not in order]
+    hidden = state.get("hidden") if isinstance(state, dict) else None
+    hidden = {c for c in hidden if c in HIDEABLE} if isinstance(hidden, list) else set(default_hidden)
+    return order, hidden
+
+
+def with_editable_columns(state: dict, toolkit: str, order: list[int], hidden: set[int]) -> dict:
+    """`state` with the hideable columns in `order` and `hidden` as given; the other columns keep their places and
+    whatever else it holds (widths) stays."""
+    state = dict(state) if isinstance(state, dict) else {}
+    default_order, _hidden = DEFAULT_COLUMNS[toolkit]
+    full = state.get("order")
+    if not (isinstance(full, list) and sorted(full) == sorted(default_order)):
+        full = list(default_order)
+    slots = iter(order)
+    state["order"] = [next(slots) if c in HIDEABLE else c for c in full]
+    state["hidden"] = sorted(c for c in hidden if c in HIDEABLE)
+    return state
 
 # kram.core.model.ADVISORY_LEVELS
 ADVISORY_LABEL = {

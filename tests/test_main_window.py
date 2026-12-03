@@ -15,6 +15,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtWidgets import QApplication, QDialog, QMessageBox
 
+from kram.app import preferences
 from kram.app.browser import Wait
 from kram.app.marking import group_menu
 from kram.core import net
@@ -118,7 +119,7 @@ BODHI = {"releases": [{"version": "44", "state": "current", "id_prefix": "FEDORA
 @pytest.fixture
 def fedora(window, monkeypatch):
     window.releases.running = 44
-    window.acts.watch_releases.setChecked(True)
+    preferences.set_value(preferences.WATCH_RELEASES, True)
     return window
 
 
@@ -148,9 +149,9 @@ def test_button_goes_when_the_system_gets_there_or_watching_stops(fedora):
     fedora.releases._on_reply(BODHI)
     fedora.show()
     assert fedora.releases.act_upgrade.isVisible()
-    fedora.acts.watch_releases.setChecked(False)
+    preferences.set_value(preferences.WATCH_RELEASES, False)
     assert not fedora.releases.act_upgrade.isVisible()
-    fedora.acts.watch_releases.setChecked(True)
+    preferences.set_value(preferences.WATCH_RELEASES, True)
     assert fedora.releases.act_upgrade.isVisible()
     fedora.releases.running = 45
     fedora.releases.update_button()
@@ -164,7 +165,7 @@ def test_only_reload_asks_and_only_when_watching(fedora, monkeypatch):
     monkeypatch.setattr(fedora.browser, "run_helper", lambda request, title, done=None: done and done({"ok": True}))
     fedora.browser.refresh_metadata()
     assert asked == ["bodhi.fedoraproject.org"]
-    fedora.acts.watch_releases.setChecked(False)
+    preferences.set_value(preferences.WATCH_RELEASES, False)
     fedora.browser.refresh_metadata()
     assert len(asked) == 1
 
@@ -260,11 +261,11 @@ def test_status_icon_click_marks_the_likely_action_only_when_chosen(window, monk
     status = [window.model.index(i, COL_STATUS) for i in range(3)]
     marks = window.model.marks
 
-    window.acts.status_click.setChecked(False)
+    preferences.set_value(preferences.STATUS_CLICK, False)
     window._on_table_click(status[0])  # Synaptic's default: the menu
     assert len(menus) == 1 and len(marks) == 0
 
-    window.acts.status_click.setChecked(True)
+    preferences.set_value(preferences.STATUS_CLICK, True)
     window._on_table_click(status[0])
     window._on_table_click(status[1])
     assert [marks.get(r.key).action for r in rows[:2]] == [Action.INSTALL, Action.UPGRADE] and len(menus) == 1

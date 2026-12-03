@@ -13,7 +13,7 @@ from kram.app.parity import Feature  # noqa: E402  (the feature marks of the par
 
 test_gtk = pytest.importorskip("test_gtk")  # opens the display, or skips this module as it skips its own
 
-from gi.repository import Adw, Gio, Gtk  # noqa: E402
+from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 from test_free_space import GB, disks  # noqa: E402, F401  (the made-up filesystems of the free space test)
 from test_gtk import _texts, _walk, spin  # noqa: E402
 
@@ -756,12 +756,12 @@ def test_the_copr_dialog_asks_before_a_removal_and_before_a_project_without_a_bu
     host.destroy()
 
 
-@pytest.mark.feature(Feature.DIALOG_NOTIFICATIONS_STALE_DAYS, front="gtk")
-@pytest.mark.feature(Feature.DIALOG_NOTIFICATIONS_FEDORA_TIMER, front="gtk")
-def test_the_notifier_dialog_sets_the_stale_days_and_turns_fedora_s_check_on(monkeypatch, tmp_path):
+@pytest.mark.feature(Feature.SETTINGS_UPDATE_CHECKS_STALE_DAYS, front="gtk")
+@pytest.mark.feature(Feature.SETTINGS_UPDATE_CHECKS_FEDORA_TIMER, front="gtk")
+def test_the_update_checks_page_sets_the_stale_days_and_turns_fedora_s_check_on(monkeypatch, tmp_path):
     from kram.app import notifier as app_notifier
     from kram.app.ports import FakeBus
-    from kram.gtk.dialogs import notifier as notifier_dialog
+    from kram.gtk.dialogs import update_checks as notifier_dialog
     from kram.notifier import control
     monkeypatch.setattr(control, "SYSTEM_AUTOSTART", tmp_path)
     state = ["disabled"]
@@ -776,7 +776,7 @@ def test_the_notifier_dialog_sets_the_stale_days_and_turns_fedora_s_check_on(mon
         done(0, "", "")
         return object()
     monkeypatch.setattr(app_notifier.proc, "run", systemctl)
-    dialog = notifier_dialog.NotifierDialog()
+    dialog = notifier_dialog.UpdateChecksPage()
     dialog.stale_days.set_value(14)
     assert preferences.value(preferences.STALE_DAYS) == 14 and dialog.stale_days.get_subtitle() == "days"
     dialog.stale_days.set_value(1)
@@ -887,3 +887,162 @@ def test_the_file_s_recommendations_can_be_left_out(monkeypatch):
     spin(lambda: calls[-1] == ["helper"], 2)
     assert calls[-1] == ["helper"] and "exclude_from_weak=helper" in page.cmd.get_text()
     host.destroy()
+
+
+# ---------------------------------------------------------------- the settings window (Settings → Preferences…)
+
+def sidebar_titles(listbox) -> list[str]:
+    out, row = [], listbox.get_first_child()
+    while row is not None:
+        out.append(row.title)
+        row = row.get_next_sibling()
+    return out
+
+
+def page_rows(dialog, page_id, kind):
+    return [w for w in _walk(dialog.pages[page_id]) if isinstance(w, kind)]
+
+
+@pytest.mark.feature(Feature.SETTINGS_WINDOW, front="gtk")
+def test_preferences_opens_the_settings_window_with_its_pages(make_window):
+    win = make_window()
+    win.acts.by_id["preferences"].activate(None)
+    spin(lambda: win.get_visible_dialog() is not None, 2)
+    dialog = win.get_visible_dialog()
+    assert dialog.get_title() == "Preferences"
+    assert sidebar_titles(dialog.main_list) == ["General", "Appearance", "Update Checks", "Update Sources"]
+    assert sidebar_titles(dialog.file_list) == ["Settings File"]  # set apart at the bottom
+    assert dialog.current_page() == preferences.GENERAL
+    dialog.main_list.select_row(dialog.main_rows[preferences.UPDATE_SOURCES])  # the second level
+    assert dialog.side.get_visible_page() is dialog.sources_side
+    assert sidebar_titles(dialog.sources_list) == ["All Sources", "System packages (dnf)"]
+    assert dialog.current_page() == preferences.UPDATE_SOURCES
+    dialog.show_page(preferences.SETTINGS_FILE)
+    assert dialog.side.get_visible_page() is not dialog.sources_side
+    assert dialog.current_page() == preferences.SETTINGS_FILE
+    dialog.close()
+
+
+@pytest.mark.feature(Feature.SETTINGS_REGISTRY, front="gtk")
+@pytest.mark.feature(Feature.SETTINGS_PAGE_GENERAL, front="gtk")
+@pytest.mark.feature(Feature.SETTINGS_PAGE_APPEARANCE, front="gtk")
+def test_the_pages_are_the_registry_and_apply_at_once(make_window):
+    from kram.gtk.dialogs.settings import SettingsDialog
+    win = make_window()
+    dialog = SettingsDialog()
+    switches = {r.get_title(): r for r in page_rows(dialog, preferences.GENERAL, Adw.SwitchRow)}
+    assert set(switches) == {p.label for p in preferences.prefs_for("gtk", preferences.GENERAL) if p.visible()}
+    switches["Clicking the status icon marks the likely action"].set_active(True)
+    assert preferences.value(preferences.STATUS_CLICK) is True
+    preferences.set_value(preferences.PROGRESS_AUTO_CLOSE, True)  # the progress window's own checkbox
+    assert switches["Close the progress window when finished successfully"].get_active()
+    [menu_bar] = [r for r in page_rows(dialog, preferences.APPEARANCE, Adw.SwitchRow)
+                  if r.get_title() == "Show Menu Bar"]
+    menu_bar.set_active(True)
+    assert win.menu_bar.get_visible()
+    preferences.set_value(preferences.MENU_BAR, False)
+    assert not menu_bar.get_active()
+
+
+@pytest.mark.feature(Feature.SETTINGS_FILES_VIEW, front="gtk")
+def test_the_files_view_follows_the_setting_both_ways(make_window):
+    from kram.gtk.dialogs.settings import SettingsDialog
+    win = make_window()
+    dialog = SettingsDialog()
+    radios = {r.get_title(): r.get_activatable_widget()
+              for r in page_rows(dialog, preferences.APPEARANCE, Adw.ActionRow)
+              if isinstance(r.get_activatable_widget(), Gtk.CheckButton)}
+    files = win.details.files
+    assert files.tree_mode and radios["Folder tree"].get_active()
+    radios["List of paths"].set_active(True)
+    assert not files.tree_mode and preferences.value(preferences.FILES_VIEW) == "list"
+    files.tree_button.set_active(True)  # the switch in the tab itself
+    assert radios["Folder tree"].get_active() and preferences.value(preferences.FILES_VIEW) == "tree"
+
+
+@pytest.mark.feature(Feature.SETTINGS_COLUMNS, front="gtk")
+def test_the_columns_editor_and_the_list_follow_each_other(make_window):
+    from kram.app.columns import COL_DOWNLOAD, COL_INSTALLED, COL_REASON
+    from kram.gtk.dialogs.settings import ColumnsEditor, SettingsDialog
+    win = make_window()
+    dialog = SettingsDialog()
+    [editor] = page_rows(dialog, preferences.APPEARANCE, ColumnsEditor)
+    columns = win.list
+    assert editor.order()[:2] == [COL_INSTALLED, COL_REASON] and editor.hidden() == {COL_DOWNLOAD}
+    editor.rows[COL_REASON].set_active(False)
+    assert not columns.columns[COL_REASON].get_visible()
+    assert editor.move_to(COL_REASON, COL_INSTALLED)  # Reason dropped on Installed version's row
+    order = columns.column_state()["order"]
+    assert order.index(COL_REASON) < order.index(COL_INSTALLED) and editor.order()[:2] == [COL_REASON, COL_INSTALLED]
+    editor.move(COL_REASON, 1)  # Alt+↓
+    order = columns.column_state()["order"]
+    assert order.index(COL_INSTALLED) < order.index(COL_REASON) and editor.order()[:2] == [COL_INSTALLED, COL_REASON]
+    columns._column_actions.lookup_action(f"show-{COL_DOWNLOAD}").change_state(GLib.Variant.new_boolean(True))
+    assert editor.rows[COL_DOWNLOAD].get_active()  # the header's own menu
+
+
+@pytest.mark.feature(Feature.SETTINGS_PAGE_UPDATE_SOURCES, front="gtk")
+@pytest.mark.feature(Feature.SETTINGS_SOURCE_FORM, front="gtk")
+def test_the_update_sources_list_the_system_packages_built_in(make_window):
+    from kram.gtk.dialogs.settings import SettingsDialog
+    make_window()
+    dialog = SettingsDialog()
+    [row] = [r for r in page_rows(dialog, preferences.UPDATE_SOURCES, Adw.ActionRow)]
+    assert (row.get_title(), row.get_subtitle()) == ("System packages (dnf)", "Built in · always on")
+    row.emit("activated")
+    assert dialog.current_page() == "source:dnf"
+    assert [(r.get_title(), r.get_active(), r.get_sensitive()) for r in page_rows(dialog, "source:dnf", Adw.SwitchRow)] == [
+        ("Check for updates", True, False), ("Count its updates in the tray icon", True, False)]
+
+
+@pytest.mark.feature(Feature.SETTINGS_PAGE_FILE, front="gtk")
+@pytest.mark.feature(Feature.SETTINGS_RESTORE_DEFAULTS, front="gtk")
+def test_the_settings_file_page_restores_defaults(make_window, monkeypatch):
+    from kram.app.columns import COL_REASON
+    from kram.gtk.dialogs.settings import SettingsDialog
+    from kram.notifier import control
+    win = make_window()
+    dialog = SettingsDialog()
+    titles = [r.get_title() for r in page_rows(dialog, preferences.SETTINGS_FILE, Adw.ActionRow)]
+    assert any(t.endswith("kram/kram.conf") for t in titles) and any(t.endswith("kram/sources/") for t in titles)
+    monkeypatch.setattr(control, "set_checker_enabled", lambda on: pytest.fail("the tray icon is kept"))
+    preferences.set_value(preferences.STATUS_CLICK, True)
+    preferences.set_value(preferences.MENU_BAR, True)
+    preferences.set_shown_columns("gtk", *(lambda o, h: (o, h | {COL_REASON}))(*preferences.shown_columns("gtk")))
+    assert not win.list.columns[COL_REASON].get_visible()
+    dialog.restore_buttons[preferences.GENERAL].emit("clicked")
+    assert preferences.value(preferences.STATUS_CLICK) is False and preferences.value(preferences.MENU_BAR) is True
+    asked = answer_alerts(monkeypatch, "cancel", "restore")
+    dialog.restore_all.emit("clicked")
+    assert preferences.value(preferences.MENU_BAR) is True and asked[0]["heading"] == "Restore All Defaults?"
+    dialog.restore_all.emit("clicked")
+    assert preferences.value(preferences.MENU_BAR) is False and not win.menu_bar.get_visible()
+    assert win.list.columns[COL_REASON].get_visible()
+
+
+def test_the_settings_window_shows_files_in_the_file_manager_over_the_main_window(make_window, monkeypatch, tmp_path):
+    """The launcher wants a Gtk.Window as its parent: a page of the settings window gave itself and raised."""
+    from kram.app.ports import FakeBus
+    from kram.gtk.dialogs import update_checks
+    from kram.notifier import control
+    (tmp_path / "org.kde.discover.notifier.desktop").write_text("[Desktop Entry]\nExec=DiscoverNotifier\n")
+    monkeypatch.setattr(control, "SYSTEM_AUTOSTART", tmp_path)
+    monkeypatch.setattr(control, "checker_enabled", lambda: True)
+    monkeypatch.setattr(control, "fedora_timer_state", lambda: "enabled")
+    monkeypatch.setattr(update_checks, "bus", FakeBus())
+    opened = []
+    monkeypatch.setattr(Gtk.FileLauncher, "open_containing_folder",
+                        lambda launcher, parent, *a: opened.append((launcher.get_file().get_path(), parent)))
+    win = make_window()
+    dialog = win.open_preferences(preferences.UPDATE_CHECKS)
+    spin(seconds=0.2)
+    [row] = dialog.update_checks.rows
+    show = next(w for w in _walk(row) if isinstance(w, Gtk.Button) and w.get_tooltip_text() == "Show in File Manager")
+    show.emit("clicked")
+    dialog.show_page(preferences.SETTINGS_FILE)
+    [folder] = [w for w in _walk(dialog.pages[preferences.SETTINGS_FILE])
+                if isinstance(w, Gtk.Button) and w.get_label() == "Open Folder" and w.get_sensitive()]
+    folder.emit("clicked")
+    assert [parent for _path, parent in opened] == [win, win]
+    assert opened[0][0].endswith("org.kde.discover.notifier.desktop") and opened[1][0].endswith("kram.conf")
+    dialog.close()

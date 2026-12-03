@@ -37,9 +37,9 @@ from .dialogs.filters import FiltersDialog
 from .dialogs.history import HistoryWindow
 from .dialogs.install import InstallDialog
 from .dialogs.mirrors import MirrorsDialog
-from .dialogs.notifier import NotifierDialog
 from .dialogs.progress import ProgressDialog
 from .dialogs.repos import ReposDialog
+from .dialogs.settings import SettingsDialog
 from .dialogs.upgrade import UpgradeDialog
 from .dialogs.wait import WaitDialog
 from .doc_view import DocView, release_notes
@@ -71,7 +71,7 @@ def header_icon(key: str) -> str:
 
 WINDOW_KEY = "gtk/window"             # {"width", "height", "maximized"}
 PANES_KEY = "gtk/panes"               # {"sidebar", "details"}: the two dividers' positions
-COLUMNS_KEY = "gtk/columns"           # the package list's {"order", "widths", "hidden"}
+COLUMNS_KEY = preferences.GTK_COLUMNS  # the package list's {"order", "widths", "hidden"}
 WAIT_PAINT_MS = 100   # from showing the wait dialog to work that keeps the interface from drawing
 # the actions whose dialogs the GTK front end does not have yet (phase 2, §7.4 steps 4–5); not translated yet
 
@@ -234,7 +234,7 @@ class MainWindow(Adw.ApplicationWindow):
             ("lock", lambda: b.set_version_lock(True)), ("unlock", lambda: b.set_version_lock(False)),
             ("filters", lambda: self.custom_filters.edit()), ("new_filter", self.new_filter_from_view),
             ("open_file", lambda: self.open_package_file()), ("history", self.open_history), ("show_in_history", self.show_in_history),
-            ("repos", b.open_repos), ("copr", self.open_copr), ("cache", self.open_cache), ("notifications", self.open_notifications),
+            ("repos", b.open_repos), ("copr", self.open_copr), ("cache", self.open_cache), ("preferences", self.open_preferences),
             # feature: MARKINGS_FILE, MARKINGS_CSV_EXPORT
             ("save_marks", b.save_marks), ("read_marks", b.read_marks), ("export_csv", b.export_csv),
         ]:
@@ -277,7 +277,7 @@ class MainWindow(Adw.ApplicationWindow):
         except (TypeError, ValueError):
             panes = {}
         try:
-            self.list.restore_columns(json.loads(settings.get(COLUMNS_KEY, "{}")))
+            self.list.restore_columns(preferences.columns_state("gtk"))
         except (TypeError, ValueError):
             pass
         self.hpaned.set_position(panes.get("sidebar", 270))
@@ -291,7 +291,7 @@ class MainWindow(Adw.ApplicationWindow):
         settings.set(DETAILS_TAB_KEY, self.details.current_name())
         width, height = self.get_default_size()
         settings.set(WINDOW_KEY, json.dumps({"width": width, "height": height, "maximized": self.is_maximized()}))
-        settings.set(COLUMNS_KEY, json.dumps(self.list.column_state()))
+        preferences.set_columns_state("gtk", self.list.column_state())
         settings.set(PANES_KEY, json.dumps({"sidebar": self.hpaned.get_position(),
                                             "details": self.vpaned.get_position()}))
 
@@ -592,8 +592,14 @@ class MainWindow(Adw.ApplicationWindow):
             return
         CacheDialog(self.dnf, b.clean_cache, helper=b.run_helper).present(self)
 
-    def open_notifications(self) -> None:
-        NotifierDialog().present(self)
+    # feature: SETTINGS_WINDOW
+    def open_preferences(self, page: str = "") -> SettingsDialog:
+        """Settings → Preferences… (Ctrl+,), over the dialog open now, if any."""
+        dialog = SettingsDialog()
+        if page:
+            dialog.show_page(page)
+        dialog.present(self)  # libadwaita stacks it over a dialog that is open
+        return dialog
 
     # ---------------------------------------------------------------- menus and clicks
 

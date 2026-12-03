@@ -211,7 +211,7 @@ def test_a_header_state_saved_before_the_download_size_keeps_it_hidden(app, tmp_
     assert header.visualIndex(3) == 1
     assert (header.sortIndicatorSection(), header.sortIndicatorOrder()) == (COL_SIZE, Qt.SortOrder.DescendingOrder)
 
-    header.setSectionHidden(COL_DOWNLOAD, False)  # shown by the user: stays shown
+    view._show_column(COL_DOWNLOAD, True)  # shown by the user, in the header's menu: stays shown
     view.save_columns(settings)
     again, _model = view_with(1)
     again.restore_columns(settings)  # Qt takes the state saved after the move back

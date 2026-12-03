@@ -185,12 +185,14 @@ def test_the_toolbar_has_reload_mark_upgrades_apply_repositories_and_copr(window
 
 @pytest.mark.feature(Feature.SETTINGS_TOOLBAR_STYLE, front="qt")
 def test_the_toolbar_style_is_chosen_and_saved(window):
-    chosen = next(a for a in window.acts.toolbar_styles.actions() if a.data() == "icons")
+    menu = window.createPopupMenu()  # the toolbar's right-click menu
+    chosen = next(a for a in menu.actions() if a.data() == "icons")
     chosen.trigger()
     assert window.toolbar.toolButtonStyle() is Qt.ToolButtonStyle.ToolButtonIconOnly
     assert preferences.value(preferences.TOOLBAR_STYLE) == "icons" and window.toolbar.style_id() == "icons"
-    menu = window.createPopupMenu()  # the toolbar's right-click menu: the same choices
-    assert [a.data() for a in menu.actions()] == [a.data() for a in window.acts.toolbar_styles.actions()]
+    preferences.set_value(preferences.TOOLBAR_STYLE, "beside")  # the settings window: the toolbar follows
+    assert window.toolbar.toolButtonStyle() is Qt.ToolButtonStyle.ToolButtonTextBesideIcon
+    assert window.toolbar.style_id() == "beside"
 
 
 # ---------------------------------------------------------------- menus
@@ -743,3 +745,138 @@ def test_tab_leaves_the_package_table_for_the_next_widget(app):
     press(Qt.KeyboardModifier.ShiftModifier)
     assert QApplication.focusWidget() is before
     host.close()
+
+
+# ---------------------------------------------------------------- the settings window (Settings → Preferences…)
+
+def settings_dialog(window):
+    from kram.qt.settings_dialog import SettingsDialog
+    return SettingsDialog(window)
+
+
+def nav_titles(dlg) -> list[str]:
+    nav = dlg.nav
+    out = []
+    for i in range(nav.topLevelItemCount()):
+        item = nav.topLevelItem(i)
+        out.append(item.text(0))
+        out += ["  " + item.child(j).text(0) for j in range(item.childCount())]
+    return out
+
+
+def page_widgets(dlg, page, kind):
+    return dlg.pages[page].findChildren(kind)
+
+
+@pytest.mark.feature(Feature.SETTINGS_WINDOW, front="qt")
+def test_preferences_opens_the_settings_window_with_its_pages(window, monkeypatch):
+    from kram.qt import settings_dialog
+    opened = []
+    monkeypatch.setattr(settings_dialog.SettingsDialog, "exec", lambda self: opened.append(self) or 0)
+    assert window.acts.preferences.shortcut().toString() == "Ctrl+,"
+    window.acts.preferences.trigger()
+    [dlg] = opened
+    assert nav_titles(dlg) == ["General", "Appearance", "Update Checks", "Update Sources",
+                               "  System packages (dnf)", "Settings File"]
+    assert [b.text() for b in dlg.findChildren(QToolButton)] == [] and dlg.windowTitle() == "Preferences"
+    dlg.show_page(preferences.APPEARANCE)
+    assert dlg.stack.currentWidget() is dlg.pages[preferences.APPEARANCE]
+
+
+@pytest.mark.feature(Feature.SETTINGS_REGISTRY, front="qt")
+@pytest.mark.feature(Feature.SETTINGS_PAGE_GENERAL, front="qt")
+def test_the_general_page_is_the_registry_and_applies_at_once(window):
+    from PySide6.QtWidgets import QCheckBox
+    dlg = settings_dialog(window)
+    boxes = {b.text(): b for b in page_widgets(dlg, preferences.GENERAL, QCheckBox)}
+    shown = {p.label for p in preferences.prefs_for("qt", preferences.GENERAL) if p.visible()}
+    assert set(boxes) == shown and "Ask before quitting with changes not applied" not in boxes  # the terminal's
+    boxes["Clicking the status icon marks the likely action"].setChecked(True)
+    assert preferences.value(preferences.STATUS_CLICK) is True
+    preferences.set_value(preferences.PROGRESS_AUTO_CLOSE, True)  # the progress window's own checkbox
+    assert boxes["Close the progress window when finished successfully"].isChecked()
+
+
+@pytest.mark.feature(Feature.SETTINGS_PAGE_APPEARANCE, front="qt")
+def test_the_appearance_page_restyles_the_toolbar(window):
+    from PySide6.QtWidgets import QComboBox
+    dlg = settings_dialog(window)
+    combo = dlg.pages[preferences.APPEARANCE].findChild(QComboBox, preferences.TOOLBAR_STYLE)
+    combo.setCurrentIndex(combo.findData("icons"))
+    assert window.toolbar.toolButtonStyle() is Qt.ToolButtonStyle.ToolButtonIconOnly
+    next(a for a in window.createPopupMenu().actions() if a.data() == "under").trigger()
+    assert combo.currentData() == "under"
+
+
+@pytest.mark.feature(Feature.SETTINGS_FILES_VIEW, front="qt")
+def test_the_files_view_follows_the_setting_both_ways(window):
+    from PySide6.QtWidgets import QRadioButton
+    dlg = settings_dialog(window)
+    radios = {b.text(): b for b in page_widgets(dlg, preferences.APPEARANCE, QRadioButton)}
+    files = window.details.files
+    assert files.tree_mode and radios["Folder tree"].isChecked()
+    radios["List of paths"].setChecked(True)
+    assert not files.tree_mode and preferences.value(preferences.FILES_VIEW) == "list"
+    files.tree_button.click()  # the switch in the tab itself
+    assert radios["Folder tree"].isChecked() and preferences.value(preferences.FILES_VIEW) == "tree"
+
+
+@pytest.mark.feature(Feature.SETTINGS_COLUMNS, front="qt")
+def test_the_columns_editor_and_the_list_follow_each_other(window):
+    from kram.app.columns import COL_DOWNLOAD, COL_INSTALLED, COL_REASON
+    from kram.qt.settings_dialog import ColumnsEditor
+    dlg = settings_dialog(window)
+    [editor] = page_widgets(dlg, preferences.APPEARANCE, ColumnsEditor)
+    header = window.table.header()
+    assert editor.order()[:2] == [COL_INSTALLED, COL_REASON] and editor.hidden() == {COL_DOWNLOAD}
+    editor.list.item(1).setCheckState(Qt.CheckState.Unchecked)  # Reason
+    assert header.isSectionHidden(COL_REASON)
+    editor.list.setCurrentRow(0)
+    editor.down.click()  # Installed version after Reason
+    assert header.visualIndex(COL_INSTALLED) > header.visualIndex(COL_REASON)
+    assert editor.order()[:2] == [COL_REASON, COL_INSTALLED] and editor.list.currentRow() == 1
+    window.table._show_column(COL_DOWNLOAD, True)  # the header's own menu
+    assert COL_DOWNLOAD not in editor.hidden()
+    header.moveSection(header.visualIndex(COL_INSTALLED), header.visualIndex(COL_REASON))  # dragged back
+    assert editor.order()[:2] == [COL_INSTALLED, COL_REASON]
+
+
+@pytest.mark.feature(Feature.SETTINGS_PAGE_UPDATE_SOURCES, front="qt")
+@pytest.mark.feature(Feature.SETTINGS_SOURCE_FORM, front="qt")
+def test_the_update_sources_list_the_system_packages_built_in(window):
+    from PySide6.QtWidgets import QCheckBox
+    dlg = settings_dialog(window)
+    [item] = [dlg.source_list.topLevelItem(i) for i in range(dlg.source_list.topLevelItemCount())]
+    assert item.text(0) == "System packages (dnf)\nBuilt in · always on"
+    dlg.source_list.itemActivated.emit(item, 0)
+    assert dlg.current_page() == "source:dnf"
+    boxes = page_widgets(dlg, "source:dnf", QCheckBox)
+    assert [(b.text(), b.isChecked(), b.isEnabled()) for b in boxes] == [
+        ("Check for updates", True, False), ("Count its updates in the tray icon", True, False)]
+
+
+@pytest.mark.feature(Feature.SETTINGS_PAGE_FILE, front="qt")
+@pytest.mark.feature(Feature.SETTINGS_RESTORE_DEFAULTS, front="qt")
+def test_the_settings_file_page_restores_defaults(window, monkeypatch):
+    from PySide6.QtWidgets import QLabel, QMessageBox
+
+    from kram.app.columns import COL_REASON
+    from kram.notifier import control
+    from kram.qt import settings_dialog as module
+    dlg = settings_dialog(window)
+    texts = [label.text() for label in page_widgets(dlg, preferences.SETTINGS_FILE, QLabel)]
+    assert "~/.config/kram/kram.conf" in texts or any(t.endswith("kram/kram.conf") for t in texts)
+    monkeypatch.setattr(control, "set_checker_enabled", lambda on: pytest.fail("the tray icon is kept"))
+    preferences.set_value(preferences.STATUS_CLICK, True)
+    preferences.set_value(preferences.TOOLBAR_STYLE, "icons")
+    window.table._show_column(COL_REASON, False)
+    dlg.restore_buttons[preferences.GENERAL].click()
+    assert preferences.value(preferences.STATUS_CLICK) is False
+    assert preferences.value(preferences.TOOLBAR_STYLE) == "icons"  # another page
+    answers = [QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.RestoreDefaults]
+    monkeypatch.setattr(module.QMessageBox, "question", lambda *args: answers.pop(0))
+    dlg.restore_all.click()  # asked, and cancelled
+    assert preferences.value(preferences.TOOLBAR_STYLE) == "icons"
+    dlg.restore_all.click()
+    assert preferences.value(preferences.TOOLBAR_STYLE) == "system"
+    assert window.toolbar.style_id() == "system" and not window.table.header().isSectionHidden(COL_REASON)

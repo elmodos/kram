@@ -1,27 +1,27 @@
 text:
 | Kram TUI v1.23.4  All  60                                                    Metadata: unknown age |
-|╔═ Menu ══════════════════════════════════════════════════════════════╗────────────────────────────┐|
-|║ File     │ Mark for Installation                                 +  ║         Repository         │|
-|║ Edit     │ Mark for Upgrade                                      +  ║         fedora             │|
-|║ Package  │ Mark for Reinstallation                                  ║         fedora          10▁│|
-|║ Settings │ Mark for Removal                                      -  ║         fedora          2. │|
-|║ Help     │ Mark as Installed by User                                ║         fedora          2. │|
-|║            Mark as Dependency                                       ║         fedora          3. │|
-|║            Downgrade to Version                                  →  ║         fedora          4. │|
-|║            ──────────────────────────────────────────────────────── ║         fedora          5. │|
-|║            Lock Version                                          =  ║         fedora          6. │|
-|║            Unlock Version                                        =  ║         fedora          7. │|
-|║            ──────────────────────────────────────────────────────── ║         fedora          8. │|
-|║            Unmark                                                z  ║         fedora          9. │|
-|║            ──────────────────────────────────────────────────────── ║         fedora         10. │|
-|║            Show in History                                          ║        ▏                   │|
-|║            ──────────────────────────────────────────────────────── ║─────────── s sort  y copy ─┘|
-|║            Properties                                               ║────────────────────────────┐|
-|║            Back                                              alt+←  ║                            │|
-|║─────────────────────────────────────────────────────────────────────║                            │|
-|║ Not for this package                                                ║                            │|
-|║                                                                     ║                            │|
-|╚════════════════════════════════════ enter run  ← → move  esc close ═╝                            │|
+|╔═ Menu ══════════════════════════════════════════════════════╗────────────────────────────────────┐|
+|║ File     │ Mark for Installation                         +  ║Latest           Repository         │|
+|║ Edit     │ Mark for Upgrade                              +  ║1.0-1            fedora             │|
+|║ Package  │ Mark for Reinstallation                          ║1.0-1            fedora          10▁│|
+|║ Settings │ Mark for Removal                              -  ║1.0-1            fedora          2. │|
+|║ Help     │ Mark as Installed by User                        ║1.0-1            fedora          2. │|
+|║            Mark as Dependency                               ║1.0-1            fedora          3. │|
+|║            Downgrade to Version                          →  ║1.0-1            fedora          4. │|
+|║            ──────────────────────────────────────────────── ║1.0-1            fedora          5. │|
+|║            Lock Version                                  =  ║1.0-1            fedora          6. │|
+|║            Unlock Version                                =  ║1.0-1            fedora          7. │|
+|║            ──────────────────────────────────────────────── ║1.0-1            fedora          8. │|
+|║            Unmark                                        z  ║1.0-1            fedora          9. │|
+|║            ──────────────────────────────────────────────── ║1.0-1            fedora         10. │|
+|║            Show in History                                  ║                ▏                   │|
+|║            ──────────────────────────────────────────────── ║─────────────────── s sort  y copy ─┘|
+|║            Properties                                       ║────────────────────────────────────┐|
+|║            Back                                      alt+←  ║                                    │|
+|║─────────────────────────────────────────────────────────────║                                    │|
+|║ Not for this package                                        ║                                    │|
+|║                                                             ║                                    │|
+|╚════════════════════════════ enter run  ← → move  esc close ═╝                                    │|
 |│                          ││                                                                      │|
 |│                          ││                                                                      │|
 |│                          ││                                                                      │|
@@ -32,27 +32,27 @@ text:
 styles:
 |abbbbbbbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
 |dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|deffffffffegehhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiedjjjjjjjjjjjjjjjjjjjjjjjjjjjkd|
-|deffffffffegelllllllllllllllllllllllllllllllllllllllllllllllllllllllfedmmmmmmmmmmmmmmmmmmmmmmmmmmmkd|
-|dennnnnnnnegeffffffffffffffffffffffffffffffffffffffffffffffffffffffffedfffffffffffffffffffffffffffkd|
-|deffffffffegefffffffffffffffffffffffffffffffffffffffffffffffffffffflfedffffffffffffffffffffffffffffd|
-|deffffffffegeffffffffffffffffffffffffffffffffffffffffffffffffffffffffedffffffffffffffffffffffffffffd|
-|deeeeeeeeeeeellllllllllllllllllffffffffffffffffffffffffffffffffffffffedffffffffffffffffffffffffffffd|
-|deeeeeeeeeeeefffffffffffffffffffffffffffffffffffffffffffffffffffffflfedffffffffffffffffffffffffffffd|
-|deeeeeeeeeeeeggggggggggggggggggggggggggggggggggggggggggggggggggggggggedffffffffffffffffffffffffffffd|
-|deeeeeeeeeeeefffffffffffffffffffffffffffffffffffffffffffffffffffffflfedffffffffffffffffffffffffffffd|
-|deeeeeeeeeeeelllllllllllllllllllllllllllllllllllllllllllllllllllllllfedffffffffffffffffffffffffffffd|
-|deeeeeeeeeeeeggggggggggggggggggggggggggggggggggggggggggggggggggggggggedffffffffffffffffffffffffffffd|
-|deeeeeeeeeeeelllllllllllllllllllllllllllllllllllllllllllllllllllllllfedffffffffffffffffffffffffffffd|
-|deeeeeeeeeeeeggggggggggggggggggggggggggggggggggggggggggggggggggggggggedffffffffffffffffffffffffffffd|
-|deeeeeeeeeeeeffffffffffffffffffffffffffffffffffffffffffffffffffffffffedkkkkkkkkgfffffffffffffffffffd|
-|deeeeeeeeeeeeggggggggggggggggggggggggggggggggggggggggggggggggggggggggedddddddddddddodddddddodddddddd|
-|deeeeeeeeeeeeffffffffffffffffffffffffffffffffffffffffffffffffffffffffedggggggggggggggggggggggggggggg|
-|deeeeeeeeeeeefffffffffffffffffffffffffffffffffffffffffffffffffflllllfedffffffffffffffffffffffffffffg|
-|dgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggdffffffffffffffffffffffffffffg|
-|delllllllllllllllllllleeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedffffffffffffffffffffffffffffg|
-|dellllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllledffffffffffffffffffffffffffffg|
-|ddddddddddddddddddddddddddddddddddddddoooooddddddooodddddddooodddddddddffffffffffffffffffffffffffffg|
+|deffffffffegehhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiedjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjkd|
+|deffffffffegelllllllllllllllllllllllllllllllllllllllllllllllfedmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkd|
+|dennnnnnnnegeffffffffffffffffffffffffffffffffffffffffffffffffedfffffffffffffffffffffffffffffffffffkd|
+|deffffffffegefffffffffffffffffffffffffffffffffffffffffffffflfedffffffffffffffffffffffffffffffffffffd|
+|deffffffffegeffffffffffffffffffffffffffffffffffffffffffffffffedffffffffffffffffffffffffffffffffffffd|
+|deeeeeeeeeeeellllllllllllllllllffffffffffffffffffffffffffffffedffffffffffffffffffffffffffffffffffffd|
+|deeeeeeeeeeeefffffffffffffffffffffffffffffffffffffffffffffflfedffffffffffffffffffffffffffffffffffffd|
+|deeeeeeeeeeeeggggggggggggggggggggggggggggggggggggggggggggggggedffffffffffffffffffffffffffffffffffffd|
+|deeeeeeeeeeeefffffffffffffffffffffffffffffffffffffffffffffflfedffffffffffffffffffffffffffffffffffffd|
+|deeeeeeeeeeeelllllllllllllllllllllllllllllllllllllllllllllllfedffffffffffffffffffffffffffffffffffffd|
+|deeeeeeeeeeeeggggggggggggggggggggggggggggggggggggggggggggggggedffffffffffffffffffffffffffffffffffffd|
+|deeeeeeeeeeeelllllllllllllllllllllllllllllllllllllllllllllllfedffffffffffffffffffffffffffffffffffffd|
+|deeeeeeeeeeeeggggggggggggggggggggggggggggggggggggggggggggggggedffffffffffffffffffffffffffffffffffffd|
+|deeeeeeeeeeeeffffffffffffffffffffffffffffffffffffffffffffffffedkkkkkkkkkkkkkkkkgfffffffffffffffffffd|
+|deeeeeeeeeeeeggggggggggggggggggggggggggggggggggggggggggggggggedddddddddddddddddddddodddddddodddddddd|
+|deeeeeeeeeeeeffffffffffffffffffffffffffffffffffffffffffffffffedggggggggggggggggggggggggggggggggggggg|
+|deeeeeeeeeeeefffffffffffffffffffffffffffffffffffffffffflllllfedffffffffffffffffffffffffffffffffffffg|
+|dgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggdffffffffffffffffffffffffffffffffffffg|
+|delllllllllllllllllllleeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedffffffffffffffffffffffffffffffffffffg|
+|dellllllllllllllllllllllllllllllllllllllllllllllllllllllllllledffffffffffffffffffffffffffffffffffffg|
+|ddddddddddddddddddddddddddddddoooooddddddooodddddddooodddddddddffffffffffffffffffffffffffffffffffffg|
 |gffffffffffffffffffffffffffggffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffg|
 |gffffffffffffffffffffffffffggffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffg|
 |gffffffffffffffffffffffffffggffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffg|

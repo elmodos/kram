@@ -33,17 +33,26 @@ def _details_child(details: str) -> Gtk.Widget:
 
 
 class GtkUi:
-    """Dialogs belong to `window` (held weakly, as QtUi holds its parent); `status(text, ms)` shows a status line
-    message, if given."""
+    """Dialogs belong to `window` (held weakly, as QtUi holds its parent): a window, or a widget inside one (a
+    dialog, a page of the settings window); `status(text, ms)` shows a status line message, if given."""
 
-    def __init__(self, window: Gtk.Window | None, status: Callable[[str, int], None] | None = None):
+    def __init__(self, window: Gtk.Widget | None, status: Callable[[str, int], None] | None = None):
         self._window_ref = weakref.ref(window) if window is not None else None
         self._status = status
         self._open = 0  # dialogs of this port on screen
 
     @property
-    def _window(self) -> Gtk.Window | None:
+    def _window(self) -> Gtk.Widget | None:
+        """What an alert is presented on: the window or the widget given."""
         return self._window_ref() if self._window_ref is not None else None
+
+    @property
+    def _toplevel(self) -> Gtk.Window | None:
+        """The window the widget given is in: file choosers and launchers want a Gtk.Window as their parent, and a
+        dialog or a page is none."""
+        widget = self._window
+        root = widget.get_root() if widget is not None else None
+        return root if isinstance(root, Gtk.Window) else None
 
     # ---------------------------------------------------------------- messages and questions
 
@@ -124,7 +133,7 @@ class GtkUi:
         if start_dir and Path(start_dir).is_dir():
             dialog.set_initial_folder(Gio.File.new_for_path(start_dir))
         self._open += 1
-        dialog.open(self._window, None, self._finish(Gtk.FileDialog.open_finish, done))
+        dialog.open(self._toplevel, None, self._finish(Gtk.FileDialog.open_finish, done))
 
     def choose_save_file(self, title: str, start_path: str, filters: str,
                          done: Callable[[str | None], None]) -> None:
@@ -137,7 +146,7 @@ class GtkUi:
             if not path.is_dir():
                 dialog.set_initial_name(path.name)
         self._open += 1
-        dialog.save(self._window, None, self._finish(Gtk.FileDialog.save_finish, done))
+        dialog.save(self._toplevel, None, self._finish(Gtk.FileDialog.save_finish, done))
 
     # ---------------------------------------------------------------- the desktop
 
@@ -145,13 +154,13 @@ class GtkUi:
     def open_web_link(self, url: str) -> bool:
         if not is_web_link(url):
             return False
-        Gtk.UriLauncher(uri=url).launch(self._window, None, None)
+        Gtk.UriLauncher(uri=url).launch(self._toplevel, None, None)
         return True
 
     # feature: SYSTEM_FILE_MANAGER
     def show_in_file_manager(self, path: str) -> None:
         # GTK asks the FileManager1 interface itself (through the portal when sandboxed)
-        Gtk.FileLauncher(file=Gio.File.new_for_path(path)).open_containing_folder(self._window, None, None)
+        Gtk.FileLauncher(file=Gio.File.new_for_path(path)).open_containing_folder(self._toplevel, None, None)
 
     def copy_text(self, text: str) -> None:
         display = Gdk.Display.get_default()

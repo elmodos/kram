@@ -1,4 +1,5 @@
-"""Settings → Update Notifications for GTK (kram.app.notifier): a preferences dialog of rows."""
+"""The settings window's Update Checks page for GTK (kram.app.notifier): Kram's tray icon, the stale-data warning,
+Fedora's update check and other programs' notifiers, as preference rows."""
 from pathlib import Path
 
 from gi.repository import Adw, Gdk, Gtk
@@ -65,14 +66,17 @@ class _NotifierRow(Adw.ActionRow):
         self.toggle.set_tooltip_text(line.toggle_tip)
 
 
-# feature: DIALOG_NOTIFICATIONS
-class NotifierDialog(Adw.PreferencesDialog):
+# feature: SETTINGS_PAGE_UPDATE_CHECKS
+class UpdateChecksPage(Adw.PreferencesPage):
+    """Everything here can change outside Kram while the window is open (the user deletes the autostart file in the
+    file manager it showed, turns a timer on in a terminal, a tray host or a notifier starts): the settings window
+    calls `refresh` whenever it gets the focus and whenever the page is shown."""
+
     def __init__(self):
-        super().__init__(title=_("Update Notifications"), content_width=620, search_enabled=False)
+        super().__init__()
         self.ui = GtkUi(self)
         self.notifications = Notifications(self, self.ui, bus, post)
-        page = Adw.PreferencesPage()
-        self.add(page)
+        page = self
 
         tray = Adw.PreferencesGroup(description=_(
             "The icon is there only while updates are available. Kram downloads nothing in the background: Fedora's "
@@ -101,7 +105,7 @@ class NotifierDialog(Adw.PreferencesDialog):
 
         self.fedora = Adw.PreferencesGroup(title=_("Fedora's update check"))
         page.add(self.fedora)
-        # feature: DIALOG_NOTIFICATIONS_FEDORA_TIMER
+        # feature: SETTINGS_UPDATE_CHECKS_FEDORA_TIMER
         self.fedora_state = Adw.ActionRow(subtitle_lines=0)
         self.fedora_state.add_prefix(_image(FEDORA_ICONS, 32))
         self.fedora_state_icon = Gtk.Image(pixel_size=16)
@@ -119,18 +123,24 @@ class NotifierDialog(Adw.PreferencesDialog):
             for row in self.rows:
                 others.add(row)
 
-        # everything here can change outside Kram while the dialog is open: the user deletes the autostart file in
-        # the file manager it showed, turns a timer on in a terminal, a tray host or a notifier starts
-        self._focus = Gtk.EventControllerFocus()
-        self._focus.connect("enter", lambda _c: self.notifications.refresh())
-        self.add_controller(self._focus)
-        self.connect("closed", lambda _d: self.notifications.close())
+        self.notifications.refresh()
+        preferences.watch(self._pref_changed)
+
+    def refresh(self) -> None:
         self.notifications.refresh()
 
-    # feature: DIALOG_NOTIFICATIONS_STALE_DAYS
+    def close_page(self) -> None:
+        """The window closes: a password still asked for goes too."""
+        self.notifications.close()
+
+    # feature: SETTINGS_UPDATE_CHECKS_STALE_DAYS
     def _set_stale_days(self, days: int) -> None:
         self.stale_days.set_subtitle(preferences.days_suffix(days).strip())
         self.notifications.set_stale_days(days)
+
+    def _pref_changed(self, key: str) -> None:
+        if key == preferences.STALE_DAYS and int(self.stale_days.get_value()) != preferences.value(key):  # restored
+            self.stale_days.set_value(preferences.value(key))
 
     # ---------------------------------------------------------------- NotificationsView
 

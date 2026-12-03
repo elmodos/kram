@@ -13,7 +13,6 @@ import pytest
 pytest.importorskip("textual")
 
 import textual  # noqa: E402
-from rich.style import Style  # noqa: E402
 from test_tui_window import WIDE, loaded, snapshot, use_catalog  # noqa: E402
 from textual.widgets import OptionList  # noqa: E402
 from tui_kit import cells, plain, scheme_fixture, styles_at  # noqa: E402, F401 - a fixture
@@ -29,6 +28,7 @@ from kram.tui.dialogs.about import AboutDialog, WhatsNewDialog  # noqa: E402
 from kram.tui.dialogs.colours import ColoursDialog  # noqa: E402
 from kram.tui.dialogs.keys import KeysDialog  # noqa: E402
 from kram.tui.dialogs.question import QuestionDialog  # noqa: E402
+from kram.tui.dialogs.settings import SettingsScreen  # noqa: E402
 from kram.tui.glyphs import UNICODE  # noqa: E402
 from kram.tui.menu import Entry, MenuPopup, entry_line, menu_entries, menu_title, tui_menu_bar  # noqa: E402
 from kram.tui.palette import role  # noqa: E402
@@ -138,15 +138,6 @@ def test_an_entry_line_fits_its_width(scheme):
     assert cells(line)[-1] == ("U", role("muted"))
     sub = entry_line(Entry("submenu", "Status glyphs", UNICODE.right), 30, UNICODE)
     assert plain(sub).rstrip().endswith(UNICODE.right)
-
-
-def test_a_ticked_setting_shows_its_tick_in_the_marked_role(scheme):
-    pref = preferences.pref(preferences.TUI_CENTRE_SCROLLING)
-    line = entry_line(Entry("bool", pref.label, pref=pref), 50, UNICODE)
-    assert plain(line).startswith("[x] Centre") and styles_at(line, "[x]") == {role("marked")}
-    preferences.set_value(pref, False)
-    line = entry_line(Entry("bool", pref.label, pref=pref), 50, UNICODE)
-    assert plain(line).startswith("[ ] Centre") and styles_at(line, "[ ]") == {Style()}
 
 
 # ---------------------------------------------------------------- the popup (§7.7.1)
@@ -274,42 +265,30 @@ def test_the_menu_opens_at_the_top_left_under_the_top_line(monkeypatch):
         run(test, size)
 
 
-# ---------------------------------------------------------------- settings (§7.7.3, §13)
+# ---------------------------------------------------------------- settings (the settings window)
 
-@pytest.mark.feature(Feature.SETTINGS_REGISTRY, front="tui")
-def test_the_settings_menu_holds_the_registry_s_settings_for_the_terminal(monkeypatch):
+def test_the_settings_menu_holds_no_settings_and_opens_the_window(monkeypatch):
+    """The settings left the Settings menu altogether (decided 2026-12-03): Preferences… opens the window."""
     use_catalog(monkeypatch)
-    # the GUIs' settings menus are unchanged: the shared ones are theirs as before
-    assert [p.key for p in preferences.prefs_for("qt")] == [preferences.STATUS_CLICK, preferences.WATCH_RELEASES,
-                                                             preferences.TOOLBAR_STYLE]
-    assert [p.key for p in preferences.prefs_for("gtk")] == [preferences.STATUS_CLICK, preferences.WATCH_RELEASES,
-                                                              preferences.MENU_BAR]
-    monkeypatch.setattr(preferences.distro, "running_release", lambda: 44)  # on Fedora: Watch Fedora Releases
 
     async def test(app, pilot):
         popup = await open_menu(app, pilot, "Settings")
         lines = [" ".join(line.split()) for line in shown(popup)]
-        assert lines[lines.index("New Filter from Current View…") + 1:] == [
-            "[ ] Clicking the status icon marks the likely action", "[x] Watch Fedora Releases",
-            "[x] Centre the cursor when scrolling", f"Status glyphs {app.glyphs.right}",
-            "[x] Ask before quitting with changes not applied", "Colours…", "Columns…"]
-        centre = popup.entry("Centre")
-        assert centre.note == ""  # it has no tooltip
-        popup.choose(centre)  # ticked in place; the menu stays
-        assert preferences.value(preferences.TUI_CENTRE_SCROLLING) is False and not app.main.list.centre
-        assert "[ ] Centre the cursor when scrolling" in [" ".join(line.split()) for line in shown(popup)]
-        glyph_choice = popup.entry("Status glyphs")
-        assert glyph_choice.note == "Symbols, or letters when the terminal is not UTF-8"  # the choice made
-        popup.choose(glyph_choice)
-        g = app.glyphs
-        assert shown(popup) == [f"{g.left} Status glyphs",
-                                f"({g.item}) Symbols, or letters when the terminal is not UTF-8", "( ) Letters"]
-        popup.choose(popup.entry("Letters"))
+        assert lines[0] == "Preferences… ," and "Colours…" not in lines and "Columns…" not in lines
+        assert not any(line.startswith(("[x]", "[ ]")) for line in lines)
+        popup.choose(popup.entry("Preferences…"))
         await pilot.pause()
-        assert preferences.value(preferences.TUI_STATUS_GLYPHS) == "letters"
-        assert highlighted(popup).startswith("Status glyphs")
-        assert app.main.list.symbols.status[next(iter(app.main.list.symbols.status))].isalpha()
+        assert isinstance(app.screen, SettingsScreen)
     run(test)
+
+
+async def open_colours(app, pilot):
+    """The colour scheme's list on the settings window's Appearance page."""
+    app.main.open_preferences(preferences.APPEARANCE)
+    await pilot.pause()
+    app.screen.query_one("#pref-tui-scheme").action_open()
+    await pilot.pause()
+    return app.screen
 
 
 def test_colours_previews_the_scheme_and_esc_puts_it_back(monkeypatch):
@@ -317,10 +296,7 @@ def test_colours_previews_the_scheme_and_esc_puts_it_back(monkeypatch):
 
     async def test(app, pilot):
         assert app.theme == "kram-terminal"
-        popup = await open_menu(app, pilot, "Settings")
-        popup.choose(popup.entry("Colours…"))
-        await pilot.pause()
-        dialog = app.screen
+        dialog = await open_colours(app, pilot)
         assert isinstance(dialog, ColoursDialog)
         listing = dialog.query_one(OptionList)
         listing.highlighted = dialog.values.index("kram-turbo")
@@ -331,16 +307,17 @@ def test_colours_previews_the_scheme_and_esc_puts_it_back(monkeypatch):
         assert app.theme == "kram-ayu-dark" and not app.ansi_color
         dialog.action_close()
         await pilot.pause()
-        assert len(app.screen_stack) == 1 and app.theme == "kram-terminal" and app.ansi_color
+        assert isinstance(app.screen, SettingsScreen) and app.theme == "kram-terminal" and app.ansi_color
         assert preferences.value(preferences.TUI_SCHEME) == "kram-terminal"
-        app.open_colours()
+        app.screen.query_one("#pref-tui-scheme").action_open()
         await pilot.pause()
         listing = app.screen.query_one(OptionList)
         listing.highlighted = app.screen.values.index("kram-turbo")
         listing.action_select()
         await pilot.pause()
-        assert len(app.screen_stack) == 1 and app.theme == "kram-turbo"
+        assert isinstance(app.screen, SettingsScreen) and app.theme == "kram-turbo"
         assert preferences.value(preferences.TUI_SCHEME) == "kram-turbo"
+        assert app.screen.query_one("#pref-tui-scheme").value == "kram-turbo"
     run(test)
 
 
@@ -353,9 +330,7 @@ def test_colours_opens_and_walks_from_any_scheme(monkeypatch, start):
     async def test(app, pilot):
         app.set_scheme(start)
         await pilot.pause()
-        app.open_colours()
-        await pilot.pause()
-        dialog = app.screen
+        dialog = await open_colours(app, pilot)
         assert isinstance(dialog, ColoursDialog) and app.theme == app.scheme == start
         listing = dialog.query_one(OptionList)
         for index in range(len(dialog.values)):

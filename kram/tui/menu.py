@@ -6,19 +6,14 @@ The menu popup (`m`, `f9`) has the menus of `tui_menu_bar()` on the left and the
 each with its key in the terminal (kram.tui.keymap, not the GUIs' shortcuts, §6.6). A submenu opens in place with a
 "← back" line above its entries; Downgrade to Version is filled when it opens, from the details of the package. An
 entry that is off is dim and can still get the cursor, so that the status line under the entries can say why it is
-off; for one that is on it shows the action's tooltip. The Settings menu's preferences come from the registry for
-the toolkit "tui" (kram.app.preferences): a bool is a `[x]` entry ticked in place, a choice a submenu of `(•)`
-entries; Colours… and Columns… follow them (§7.7.3).
+off; for one that is on it shows the action's tooltip. The settings are in no menu: Settings → Preferences… opens
+the settings window (kram.tui.dialogs.settings), where the colours and the columns are too.
 
 An entry that runs something closes the popup first and runs from its dismissal callback (the screen's result is
 what to run), so that a dialog it opens is pushed once the popup is gone (§11.3.8).
-
-Settings → Update Notifications… is not here (NOT_IN_THE_TERMINAL): a tray icon and the desktop's notifiers mean
-nothing over SSH or on a machine without a desktop.
 """
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any
 
 from rich.cells import cell_len, set_cell_size
 from rich.style import Style
@@ -30,25 +25,20 @@ from textual.screen import ModalScreen
 from textual.widgets import OptionList, Static
 from textual.widgets.option_list import Option
 
-from ..app import preferences
 from ..app.actions import DynamicItem, Menu, MenuItem, menu_bar, table_menu
-from ..app.preferences import Pref
 from ..i18n import _
-from .dialogs.columns import columns_label
 from .keymap import action_key
 from .palette import role
 from .widgets import PopupMenu, hint
 
-TOOLKIT = "tui"
-NOT_IN_THE_TERMINAL = frozenset({"notifications"})  # the GUIs' actions the terminal does not have
 ENTRIES_MAX = 64  # the entries' column at most, in cells; less when the terminal is narrower
 STATUS_LINES = 3  # the status line under the columns: its rule and two lines of text (the app's CSS)
 
 
 # feature-partial: MENU_BAR -- a popup, not a permanent bar
 def tui_menu_bar() -> tuple[Menu, ...]:
-    """The GUIs' menu bar without what the terminal does not have."""
-    return menu_bar(NOT_IN_THE_TERMINAL)
+    """The GUIs' menu bar."""
+    return menu_bar()
 
 
 def menu_title(menu: Menu) -> str:
@@ -56,14 +46,9 @@ def menu_title(menu: Menu) -> str:
     return menu.title.replace("&&", "\0").replace("&", "").replace("\0", "&")
 
 
-def colours_label() -> str:
-    return _("Colours…")
-
-
 @dataclass
 class Entry:
-    """A line of the entries' column. `kind`: "action", "submenu", "dynamic" (a DynamicItem), "bool" and "choice"
-    (preferences), "value" (one choice of a choice preference), "colours", "columns", "back"."""
+    """A line of the entries' column. `kind`: "action", "submenu", "dynamic" (a DynamicItem), "back"."""
     kind: str
     label: str
     key: str = ""
@@ -72,8 +57,6 @@ class Entry:
     action: str | None = None
     submenu: Menu | None = None
     item: DynamicItem | None = None
-    pref: Pref | None = None
-    value: Any = None
 
 
 # ---------------------------------------------------------------- the entries: built and drawn without the screen
@@ -98,33 +81,7 @@ def menu_entries(main, items: tuple[MenuItem, ...], g, scheme: str, fill: bool =
             on = main.action_enabled(state_id) if fill and state_id else True
             out.append(Entry("submenu", menu_title(sub), g.right, on, "" if on else main.disabled_reason(state_id),
                              submenu=sub))
-        elif item.prefs is not None:
-            out += pref_entries(item.prefs, g, scheme, fill)
     return out
-
-
-# feature: SETTINGS_REGISTRY
-def pref_entries(section: str, g, scheme: str, fill: bool = True) -> list[Entry | None]:
-    """The registry's preferences for the terminal in `section`; Settings also has Colours… and Columns…."""
-    out: list[Entry | None] = []
-    for pref in preferences.prefs_for(TOOLKIT, section):
-        if pref.key == preferences.TUI_SCHEME or (fill and not pref.visible()):
-            continue  # the scheme has its own dialog, Colours…
-        if pref.kind == "bool":
-            out.append(Entry("bool", pref.label, note=pref.tip, pref=pref))
-        elif pref.kind == "choice":
-            label = dict(pref.choices).get(preferences.value(pref), "") if fill else ""
-            out.append(Entry("choice", pref.label, g.right, note=label or pref.tip, pref=pref))
-    if section == "settings":
-        schemes = preferences.pref(preferences.TUI_SCHEME)
-        out.append(Entry("colours", colours_label(), note=dict(schemes.choices).get(scheme, schemes.label)))
-        out.append(Entry("columns", columns_label(),
-                         note=_("Which columns the package list shows, their order and their widths")))
-    return out
-
-
-def choice_entries(pref: Pref) -> list[Entry | None]:
-    return [Entry("value", label, pref=pref, value=value) for value, label in pref.choices]
 
 
 # feature: MENU_DOWNGRADE_SUBMENU
@@ -132,43 +89,27 @@ def dynamic_entries(items: list[DynamicItem]) -> list[Entry | None]:
     return [Entry("dynamic", i.label, enabled=i.enabled and i.run is not None, note=i.tip, item=i) for i in items]
 
 
-def _prefix_len(e: Entry) -> int:
-    return 4 if e.kind in ("bool", "value") else 0
-
-
 def entries_width(main, items: tuple[MenuItem, ...], g, scheme: str) -> int:
     """The cells the widest entry of `items` asks for, its submenus' entries included."""
     widest = 0
     for e in menu_entries(main, items, g, scheme, fill=False):
         if e is not None:
-            widest = max(widest, _prefix_len(e) + cell_len(e.label) + (cell_len(e.key) + 2 if e.key else 0))
+            widest = max(widest, cell_len(e.label) + (cell_len(e.key) + 2 if e.key else 0))
         if e is not None and e.submenu is not None:
             widest = max(widest, entries_width(main, e.submenu.items, g, scheme))
-        if e is not None and e.kind == "choice":
-            widest = max(widest, *(4 + cell_len(label) for _value, label in e.pref.choices))
     return widest + 1
 
 
 def entry_line(e: Entry, width: int, g) -> Text:
-    """An entry as one line `width` cells wide: the tick of a preference, the label cut with "…", the key or the
+    """An entry as one line `width` cells wide: the label cut with "…", the key or the
     submenu's arrow at the right; dim when it is off."""
-    prefix, ticked = "", False
-    if e.kind == "bool":
-        ticked = bool(preferences.value(e.pref))
-        prefix = "[x] " if ticked else "[ ] "
-    elif e.kind == "value":
-        ticked = preferences.value(e.pref) == e.value
-        prefix = f"({g.item}) " if ticked else "( ) "
     right = e.key
-    room = width - cell_len(prefix) - (cell_len(right) + 2 if right else 0)
+    room = width - (cell_len(right) + 2 if right else 0)
     label = e.label
     if cell_len(label) > room:
         label = set_cell_size(label, max(0, room - cell_len(g.ellipsis))) + g.ellipsis
     line = Text(no_wrap=True, overflow="crop")
     base = Style(dim=True) if not e.enabled else Style()
-    if prefix:
-        line.append(prefix[:3], role("marked") if ticked else base)
-        line.append(" ", base)
     line.append(label, base + Style(bold=True) if e.kind == "back" else base)
     if right:
         line.append(" " * (width - line.cell_len - cell_len(right)), base)
@@ -299,17 +240,7 @@ class MenuPopup(ModalScreen):
             self.dismiss(lambda action=e.action: main.run_action(action))
         elif e.kind == "dynamic":
             self.dismiss(e.item.run)
-        elif e.kind == "colours":
-            self.dismiss(self.app.open_colours)
-        elif e.kind == "columns":
-            self.dismiss(main.open_columns)
-        elif e.kind == "bool":
-            preferences.set_value(e.pref, not preferences.value(e.pref))
-            self._redraw(e)
-        elif e.kind == "value":
-            preferences.set_value(e.pref, e.value)
-            self.back()
-        elif e.kind in ("submenu", "choice"):
+        elif e.kind == "submenu":
             self.open(e)
         elif e.kind == "back":
             self.back()
@@ -334,17 +265,10 @@ class MenuPopup(ModalScreen):
 
     def _show_top(self) -> None:
         e = self.stack[-1]
-        if e.kind == "choice":
-            self.show(choice_entries(e.pref), back=e.label)
-        elif e.submenu.id == "downgrade":  # filled now, for the package under the cursor
+        if e.submenu.id == "downgrade":  # filled now, for the package under the cursor
             self.show(dynamic_entries(self.main.browser.downgrade_items()), back=e.label)
         else:
             self.show(e.submenu.items, back=e.label)
-
-    def _redraw(self, e: Entry) -> None:
-        column = self.query_one("#menu-entries", OptionList)
-        index = next(i for i, line in enumerate(self.entries) if line is e)
-        column.replace_option_prompt(str(index), entry_line(e, self.width, self.app.glyphs))
 
     def action_left(self) -> None:
         """← in the entries: out of a submenu, else to the menus."""
@@ -360,7 +284,7 @@ class MenuPopup(ModalScreen):
             entries.focus()
             return
         e = self.current()
-        if e is not None and e.kind in ("submenu", "choice"):
+        if e is not None and e.kind == "submenu":
             self.choose(e)
 
     def action_close(self) -> None:

@@ -12,6 +12,7 @@ from collections.abc import Callable
 
 from gi.repository import Gdk, Gio, GLib, GObject, Graphene, Gtk, Pango
 
+from ..app import preferences
 from ..app.columns import (
     ALIGN_RIGHT,
     COL_CANDIDATE,
@@ -150,6 +151,8 @@ class PackageListView(Gtk.ScrolledWindow):
         for column in self.columns:
             column.set_header_menu(header_menu)
         self._header_drag: tuple[Gtk.ColumnViewColumn, float] | None = None
+        self._applying_columns = False
+        preferences.watch(self._pref_changed)
         header_drag = self._header_gesture = Gtk.GestureDrag(button=Gdk.BUTTON_PRIMARY,
                                                              propagation_phase=Gtk.PropagationPhase.CAPTURE)
         header_drag.connect("drag-begin", self._header_drag_begin)
@@ -198,6 +201,7 @@ class PackageListView(Gtk.ScrolledWindow):
     def _column_toggled(self, act: Gio.SimpleAction, value: GLib.Variant, col: int) -> None:
         act.set_state(value)
         self.columns[col].set_visible(value.get_boolean())
+        self._columns_changed()
 
     # feature: LIST_COLUMNS
     def column_state(self) -> dict:
@@ -270,6 +274,22 @@ class PackageListView(Gtk.ScrolledWindow):
         index = next(i for i in range(model.get_n_items()) if model.get_item(i) is target)
         if target is not column:
             self.view.insert_column(index, column)
+            self._columns_changed()
+
+    # feature: SETTINGS_COLUMNS
+    def _columns_changed(self) -> None:
+        """Into the setting at once, so that the settings window shows it (`gtk/columns`)."""
+        if not self._applying_columns:
+            preferences.set_columns_state("gtk", self.column_state())
+
+    def _pref_changed(self, key: str) -> None:
+        """The settings window changed the columns, or restored them; the widths stay as they are."""
+        if key != preferences.GTK_COLUMNS:
+            return
+        state = preferences.columns_state("gtk")
+        mine = self.column_state()
+        if [state.get(k) for k in ("order", "hidden")] != [mine[k] for k in ("order", "hidden")]:
+            self.restore_columns({k: v for k, v in state.items() if k != "widths"})
 
     def restore_columns(self, state: dict) -> None:
         """Back as `column_state` gave them; a state of another version may lack columns: they keep their place."""
@@ -279,12 +299,19 @@ class PackageListView(Gtk.ScrolledWindow):
             hidden = {int(c) for c in state.get("hidden", [])}
         except (TypeError, ValueError, AttributeError):
             return
+        self._applying_columns = True
+        try:
+            self._restore_columns(order, widths, hidden, "hidden" in state)
+        finally:
+            self._applying_columns = False
+
+    def _restore_columns(self, order: list[int], widths: dict[int, int], hidden: set[int], has_hidden: bool) -> None:
         for target, col in enumerate(c for c in order if 0 <= c < len(self.columns)):
             self.view.insert_column(target, self.columns[col])
         for col, width in widths.items():
             if 0 <= col < len(self.columns) and col != COL_SUMMARY and width > 0:
                 self.columns[col].set_fixed_width(width)
-        if "hidden" in state:
+        if has_hidden:
             for col in HIDEABLE:
                 on = col not in hidden
                 self.columns[col].set_visible(on)

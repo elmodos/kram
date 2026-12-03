@@ -1,6 +1,6 @@
-"""Settings → Update Notifications: Kram's tray update checker (kram.notifier), Fedora's metadata timer it relies on,
-and other programs' update notifiers that would show a second icon. `Notifications` reads all of it again on
-`refresh` (the dialog does that whenever it is activated: everything here can change outside Kram) and tells its
+"""The settings window's Update Checks page: Kram's tray update checker (kram.notifier), Fedora's metadata timer it
+relies on, and other programs' update notifiers that would show a second icon. `Notifications` reads all of it again
+on `refresh` (the window does that whenever it is activated: everything here can change outside Kram) and tells its
 `NotificationsView`; it turns them on and off."""
 import os
 import signal
@@ -97,7 +97,7 @@ class Notifications:
         self._view.show_state(self.state())
 
     def _warn(self, text: str) -> None:
-        self._ui.warn(_("Update Notifications"), text)
+        self._ui.warn(_("Update Checks"), text)
 
     def set_enabled(self, on: bool) -> None:
         if error := control.set_checker_enabled(on):

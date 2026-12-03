@@ -218,35 +218,49 @@ both front ends and the tray share one file and existing users keep their settin
 
 ### 4.1a The preferences registry: `kram/app/preferences.py` (D11)
 
-The user-facing settings are declared once. Both front ends build their Settings menu (and any settings dialog) from
-the registry, so a new setting appears in both with no front-end code; the store (§4.1) holds the values.
+The user-facing settings are declared once. Every front end builds its settings window (Settings → Preferences…,
+docs/PLAN.md §10 "Settings window") from the registry, so a new setting appears in all of them with no front-end
+code; the store (§4.1) holds the values. (Until 0.16 the settings were entries of the Settings menu.)
 
 ```python
 @dataclass(frozen=True)
+class Page:                           # PAGES: General, Appearance, Update Checks, Update Sources, Settings File
+    id: str
+    title: str
+    icon: str                         # Qt's; GTK takes `symbolic`
+    symbolic: str
+    restore_note: str = ""            # on the Settings File page, next to its Restore button
+    restorable: bool = True
+    toolkits: frozenset[str] = ALL
+
+@dataclass(frozen=True)
 class Pref:
     key: str                          # the settings key, e.g. "table/status_click"
-    kind: Literal["bool", "choice", "int"]
+    kind: Literal["bool", "choice", "int", "text", "columns"]
     default: object
-    label: str                        # translated, as shown in the menu
-    tip: str = ""
+    label: str                        # translated, as the window shows it
+    tip: str = ""                     # shown under it
     choices: tuple[tuple[str, str], ...] = ()   # (value, label) for "choice"
+    range: tuple[int, int] = (0, 0)   # for "int"
     toolkits: frozenset[str] = frozenset({"qt", "gtk"})   # a front end not listed ignores the setting entirely
     visible: Callable[[], bool] = lambda: True  # e.g. "Watch Fedora Releases" only on Fedora (distro.running_release())
-    section: str = "settings"         # where in the Settings menu it goes (a separator between sections)
+    page: str = GENERAL               # LAYOUT ("") for the panel sizes and pins a window keeps: in no page
+    group: str = ""                   # a heading on the page
+    store: str = "kram.conf"          # an update source's own sources/<id>.toml later
+    suffix: Callable[[int], str] | None = None  # "7 days"
 
-PREFS: tuple[Pref, ...]               # in menu order
+PREFS: tuple[Pref, ...]               # in the pages' order
 def value(pref) / set_value(pref, v)  # through core.settings; set_value emits `changed(key)` (a core Signal)
+def watch(slot)                       # changed(key) to a bound method held weakly: widgets that follow a setting
+def restore_page(toolkit, page) / restore_all(toolkit)   # the Settings File page
 ```
 
-- Entries at the start: `table/status_click` (bool, false, both), `distro/watch` (bool, true, both, visible on Fedora
-  only), `toolbar/style` (choice, "system", **qt only**: the four `TOOLBAR_STYLES`), `gtk/menubar` (bool, false,
-  **gtk only**, label "Show Menu Bar"). `update_checker/stale_days` lives in the Update Notifications dialog, not the
-  menu: give `Pref` a `section="notifications"` and let that dialog read it from the registry too.
-- Qt: `WindowActions` builds a checkable `QAction` per bool pref (a `QActionGroup` per choice pref) from `PREFS` where
-  `"qt" in toolkits`, wired to `set_value`; the Toolbar submenu becomes the choice pref's group. GTK: a stateful
-  `Gio.SimpleAction` per pref (`win.pref-<key>`), menu items from the same list.
-- A test walks `PREFS` and checks that both front ends' menus contain exactly the prefs of their toolkit (Qt test now,
-  GTK test in phase 2), so a new pref cannot be forgotten in one of them.
+- A bool is a checkbox (Qt, the terminal) or a SwitchRow (GTK), a choice of up to three values radio buttons, a longer
+  one a list (QComboBox, ComboRow, a popup list), an int a number field. The columns (`kind="columns"`: `qt/columns`,
+  `gtk/columns`, `tui/columns`) have an editor of each front end's own; the list and the editor follow each other
+  through the setting.
+- The windows follow the settings live: the toolbar style, the menu bar, the columns, the Files tab's view, the
+  progress window's auto-close, Watch Fedora Releases.
 - Unknown keys in `kram.conf` (a GTK-only key in a Qt session and the other way round) are left alone, never deleted.
 
 ### 4.2 Scheduler port

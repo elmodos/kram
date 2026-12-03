@@ -1,12 +1,11 @@
-"""Settings → Update Notifications (kram.app.notifier)."""
+"""The settings window's Update Checks page (kram.app.notifier): Kram's tray icon, the stale-data warning, Fedora's
+update check and other programs' notifiers."""
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, QSize, Qt
+from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QIcon, QPalette
 from PySide6.QtWidgets import (
     QCheckBox,
-    QDialog,
-    QDialogButtonBox,
     QHBoxLayout,
     QLabel,
     QPushButton,
@@ -14,6 +13,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+from shiboken6 import isValid
 
 from .. import APP_ID
 from ..app import preferences
@@ -115,14 +115,17 @@ class _NotifierRow(QWidget):
         self.toggle.setToolTip(line.toggle_tip)
 
 
-# feature: DIALOG_NOTIFICATIONS
-class NotifierDialog(QDialog):
+# feature: SETTINGS_PAGE_UPDATE_CHECKS
+class UpdateChecksPage(QWidget):
+    """Everything here can change outside Kram while the window is open (the user deletes the autostart file in the
+    file manager it showed, turns a timer on in a terminal, a tray host or a notifier starts): the settings window
+    calls `refresh` whenever it is activated and whenever the page is shown."""
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.notifications = Notifications(self, QtUi(self), bus, post)
-        self.setWindowTitle(_("Update Notifications"))
-        self.setMinimumWidth(560)
         lay = QVBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(10)
 
         self.enabled = QCheckBox(_("Show an icon in the system tray when updates are available"))
@@ -141,7 +144,7 @@ class NotifierDialog(QDialog):
         stale = QHBoxLayout()
         stale_pref = preferences.pref(preferences.STALE_DAYS)
         stale.addWidget(QLabel(stale_pref.label))
-        # feature: DIALOG_NOTIFICATIONS_STALE_DAYS
+        # feature: SETTINGS_UPDATE_CHECKS_STALE_DAYS
         self.stale_days = QSpinBox()
         self.stale_days.setRange(*stale_pref.range)
         self.stale_days.valueChanged.connect(self._set_stale_days)
@@ -165,7 +168,7 @@ class NotifierDialog(QDialog):
         self.fedora_state_row.setLayout(_beside(self.fedora_state_icon, self.fedora_state, top=True))
         self.fedora_state_row.layout().setContentsMargins(0, 0, 0, 0)
         lay.addWidget(self.fedora_state_row)
-        # feature: DIALOG_NOTIFICATIONS_FEDORA_TIMER
+        # feature: SETTINGS_UPDATE_CHECKS_FEDORA_TIMER
         self.fedora_button = QPushButton(_icon(TURN_ON_ICONS), _("Turn On Fedora's Update Check…"))
         self.fedora_button.setToolTip(_("Asks for your password"))
         self.fedora_button.clicked.connect(self.notifications.enable_fedora_timer)
@@ -180,26 +183,23 @@ class NotifierDialog(QDialog):
             for notifier_row in self.rows:
                 lay.addWidget(notifier_row)
 
-        lay.addStretch(1)
-        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
-        buttons.rejected.connect(self.reject)
-        lay.addWidget(buttons)
         self.notifications.refresh()
+        preferences.watch(self._pref_changed)
 
-    def event(self, event: QEvent) -> bool:
-        # everything here can change outside Kram while the dialog is open: the user deletes the autostart file in
-        # the file manager it showed, turns a timer on in a terminal, a tray host or a notifier starts
-        if event.type() == QEvent.Type.WindowActivate:
-            self.notifications.refresh()
-        return super().event(event)
+    def refresh(self) -> None:
+        self.notifications.refresh()
 
     def _set_stale_days(self, days: int) -> None:
         self.stale_days.setSuffix(preferences.days_suffix(days))
         self.notifications.set_stale_days(days)
 
-    def done(self, result: int) -> None:
+    def _pref_changed(self, key: str) -> None:
+        if key == preferences.STALE_DAYS and isValid(self) and self.stale_days.value() != preferences.value(key):
+            self.stale_days.setValue(preferences.value(key))
+
+    def close_page(self) -> None:
+        """The window closes: a password still asked for goes too."""
         self.notifications.close()
-        super().done(result)
 
     # ---------------------------------------------------------------- NotificationsView
 

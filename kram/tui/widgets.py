@@ -15,7 +15,7 @@
 They draw with the styles of a 16-colour terminal only (reverse, bold, dim) and take colours from roles, so they read
 the same in every scheme.
 """
-from collections.abc import Hashable, Sequence
+from collections.abc import Callable, Hashable, Sequence
 
 from rich.cells import cell_len, set_cell_size
 from rich.style import Style
@@ -305,7 +305,7 @@ class ChoiceList(ModalScreen):
 
 class Choice(Widget, can_focus=True):
     """A value of `options` ((value, label) pairs) in one line: the label, cut with the ellipsis, and an arrow after
-    it. Enter, space or a click lists the values (ChoiceList, `title` in its frame); ← → step through them in
+    it, on a field of its own colour so that it shows as something to change (underlined in 16 colours). Enter, space or a click lists the values (ChoiceList, `title` in its frame); ← → step through them in
     place. `Changed` after the user changed it."""
 
     class Changed(Message):
@@ -323,7 +323,7 @@ class Choice(Widget, can_focus=True):
         Binding("right", "step(1)", show=False),
     ]
     DEFAULT_CSS = """
-    Choice { width: auto; height: 1; background: transparent; color: $foreground; }
+    Choice { width: auto; height: 1; background: $panel; color: $foreground; }
     Choice:focus { text-style: reverse; }
     """
 
@@ -377,6 +377,67 @@ class Choice(Widget, can_focus=True):
 
     def on_click(self) -> None:
         self.action_open()
+
+
+class Stepper(Widget, can_focus=True):
+    """A number in a range, changed in place: `< 7 days >`. `<` `>` or ← → step by one, page up / page down by ten,
+    a click on the left or right half steps down or up. `label(n)` writes the number with its unit. `Changed` after
+    the user changed it."""
+
+    class Changed(Message):
+        def __init__(self, stepper: "Stepper", value: int):
+            super().__init__()
+            self.stepper, self.value = stepper, value
+
+        @property
+        def control(self) -> "Stepper":
+            return self.stepper
+
+    BINDINGS = [
+        Binding("less_than_sign,left", "step(-1)", show=False),
+        Binding("greater_than_sign,right", "step(1)", show=False),
+        Binding("pageup", "step(-10)", show=False),
+        Binding("pagedown", "step(10)", show=False),
+    ]
+    DEFAULT_CSS = """
+    Stepper { width: auto; height: 1; background: $panel; color: $foreground; }
+    Stepper:focus { text-style: reverse; }
+    """
+
+    def __init__(self, value: int, low: int, high: int, label: Callable[[int], str] = str, id: str | None = None,
+                 classes: str = ""):
+        super().__init__(id=id, classes=classes)
+        self.low, self.high, self.label_of = low, high, label
+        self.value = max(low, min(high, value))
+
+    @property
+    def label(self) -> str:
+        return self.label_of(self.value)
+
+    def get_content_width(self, container, viewport) -> int:
+        return max(cell_len(self.label_of(n)) for n in (self.low, self.high, self.value)) + 4
+
+    def render(self) -> Text:
+        text = Text(no_wrap=True)
+        text.append("<", role("muted") if self.value > self.low else Style(dim=True))
+        text.append(f" {self.label} ")
+        text.append(">", role("muted") if self.value < self.high else Style(dim=True))
+        return text
+
+    def set_value(self, value: int, tell: bool = False) -> None:
+        value = max(self.low, min(self.high, value))
+        if value == self.value:
+            return
+        self.value = value
+        self.refresh(layout=True)
+        if tell:
+            self.post_message(self.Changed(self, value))
+
+    def action_step(self, d: int) -> None:
+        self.set_value(self.value + d, tell=True)
+
+    def on_click(self, event) -> None:
+        self.action_step(-1 if event.x < self.size.width // 2 else 1)
 
 
 class Radio(Widget, can_focus=True):

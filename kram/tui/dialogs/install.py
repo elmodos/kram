@@ -27,13 +27,12 @@ from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen
 from textual.widget import Widget
 
+from ...app import preferences
 from ...app.apply_review import ChangeSection, RecRow
 from ...app.doc import Doc, Span
-from ...app.files import FILES_VIEW_KEY
 from ...app.icons import ERROR, INFO, OK, WARN
 from ...app.install import INDENT, Install, InstallButton, Note
 from ...core.file_tree import build_tree
-from ...core.settings import store as settings
 from ...core.worker import DnfWorker
 from ...i18n import _, pgettext
 from .. import loop
@@ -140,7 +139,7 @@ class InstallDialog(ModalScreen):
         self._button_focused = False  # the default button gets the focus once, when it first can be pressed
         self.installing = False
         self.file_paths: list[str] = []
-        self.files_tree = settings.get(FILES_VIEW_KEY, "tree") != "list"
+        self.files_tree = preferences.value(preferences.FILES_VIEW) != "list"
 
     @property
     def changed_system(self) -> bool:
@@ -190,6 +189,7 @@ class InstallDialog(ModalScreen):
         return Lines(lambda: Text(text, role("header")), id=id, classes="head")
 
     def on_mount(self) -> None:
+        preferences.watch(self._pref_changed)
         self.query_one("#install-scroll").focus()
         self._hint()
         self.logic.start()
@@ -283,6 +283,7 @@ class InstallDialog(ModalScreen):
             self._close()
 
     def on_unmount(self) -> None:
+        preferences.unwatch(self._pref_changed)
         self.logic.close()
 
     # ---------------------------------------------------------------- InstallView
@@ -345,10 +346,16 @@ class InstallDialog(ModalScreen):
         """`f`: the files as a tree or as a list, kept as the Files tab keeps it."""
         if not self.file_paths:
             return
-        self.files_tree = not self.files_tree
-        settings.set(FILES_VIEW_KEY, "tree" if self.files_tree else "list")
-        self._show_file_list()
-        self._hint()
+        preferences.set_value(preferences.FILES_VIEW, "list" if self.files_tree else "tree")  # _pref_changed shows it
+
+    def _pref_changed(self, key: str) -> None:
+        tree = preferences.value(preferences.FILES_VIEW) != "list"
+        if key != preferences.FILES_VIEW or tree == self.files_tree:
+            return
+        self.files_tree = tree
+        if self.is_mounted:
+            self._show_file_list()
+            self._hint()
 
     def show_changes(self, sections: list[ChangeSection], problems: list[str]) -> None:
         self.query_one(ChangeList).show(sections)

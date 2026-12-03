@@ -1,15 +1,13 @@
-"""The main window's actions and menus for GTK, built from kram.app.actions and kram.app.preferences: a
-Gio.SimpleAction per ActionDef ("win.<name>"), a stateful one per bool setting, Gio.Menus from the menu structures.
-What the actions do, the window connects.
+"""The main window's actions and menus for GTK, built from kram.app.actions: a Gio.SimpleAction per ActionDef
+("win.<name>"), Gio.Menus from the menu structures. What the actions do, the window connects.
 
 Shortcuts: window-wide ones are the application's accelerators; the table-scoped ones (Ctrl+C, Ins, Del, Ctrl+Z…)
 live in a Gtk.ShortcutController on the package list, so the search field keeps them (§6).
 """
 from collections.abc import Callable
 
-from gi.repository import Gio, GLib, Gtk
+from gi.repository import Gio, Gtk
 
-from ..app import preferences
 from ..app.actions import (
     ActionDef,
     ActionState,
@@ -22,10 +20,9 @@ from ..app.actions import (
     package_menu_items,
     table_menu,
 )
-from ..app.preferences import Pref
 
 TOOLKIT = "gtk"
-_KEYS = {"Ins": "Insert", "Del": "Delete", "Esc": "Escape", "PgUp": "Page_Up", "PgDown": "Page_Down"}
+_KEYS = {"Ins": "Insert", "Del": "Delete", "Esc": "Escape", "PgUp": "Page_Up", "PgDown": "Page_Down", ",": "comma"}
 _MODIFIERS = {"Ctrl": "<Control>", "Shift": "<Shift>", "Alt": "<Alt>", "Meta": "<Meta>"}
 
 
@@ -41,10 +38,6 @@ def accel(shortcut: str) -> str:
 def action_name(action_id: str) -> str:
     """Gio action names allow letters, digits, "-" and "."."""
     return action_id.replace("_", "-")
-
-
-def pref_action_name(pref: Pref) -> str:
-    return "pref-" + pref.key.replace("/", "-").replace("_", "-")
 
 
 def mnemonic(title: str) -> str:
@@ -65,15 +58,6 @@ class WindowActions:
                 # feature: MENU_ACCELERATORS
                 app.set_accels_for_action(f"win.{act.get_name()}", [accel(s) for s in d.shortcuts])
         self.visible: dict[str, bool] = {d.id: d.visible for d in self.defs.values()}
-        self.prefs: dict[str, Gio.SimpleAction] = {}
-        # feature: SETTINGS_REGISTRY
-        for pref in preferences.prefs_for(TOOLKIT):
-            if pref.kind == "bool":
-                act = Gio.SimpleAction.new_stateful(pref_action_name(pref), None,
-                                                    GLib.Variant.new_boolean(bool(preferences.value(pref))))
-                act.connect("change-state", self._pref_changed, pref)
-                window.add_action(act)
-                self.prefs[pref.key] = act
         self._dynamic: list[Gio.SimpleAction] = []
         self.downgrade_menu = Gio.Menu()
         self._downgrade_source: Callable[[], list[DynamicItem]] = lambda: []
@@ -83,10 +67,6 @@ class WindowActions:
 
     def connect(self, action_id: str, fn: Callable[[], None]) -> None:
         self.by_id[action_id].connect("activate", lambda _a, _p: fn())
-
-    def _pref_changed(self, act: Gio.SimpleAction, value: GLib.Variant, pref: Pref) -> None:
-        act.set_state(value)
-        preferences.set_value(pref, value.get_boolean())
 
     def table_shortcuts(self) -> Gtk.ShortcutController:
         """The table-scoped shortcuts, for the package list to add: they work only while it has the focus."""
@@ -195,10 +175,6 @@ class WindowActions:
                     section.append(self.defs[item.action].label, f"win.{action_name(item.action)}")
             elif item.submenu is not None:
                 section.append_submenu(mnemonic(item.submenu.title), self.menu(item.submenu))
-            elif item.prefs is not None:
-                for pref in preferences.prefs_for(TOOLKIT, item.prefs):
-                    if pref.kind == "bool" and pref.visible():
-                        section.append(pref.label, f"win.{pref_action_name(pref)}")
 
     def _refill_sections(self) -> None:
         for section, items in self._sections:

@@ -3,18 +3,15 @@ tests/parity_scan.py, not imported."""
 from ..app.parity import Feature
 
 NOT_INTENDED = {
-    Feature.DIALOG_NOTIFICATIONS:
-        "not for a terminal: a tray icon and the desktop's notifiers mean nothing over SSH or on a machine "
-        "without a desktop",
-    Feature.DIALOG_NOTIFICATIONS_FEDORA_TIMER: "with Update Notifications",
-    Feature.DIALOG_NOTIFICATIONS_STALE_DAYS:
-        "with Update Notifications; the top line still warns after the days set in a GUI",
     Feature.ICON_NON_PIXELATED: "a terminal draws no painted icons",
     Feature.INSTANCE_ACTIVATION_TOKEN: "a terminal cannot raise another one: every kram-tui runs on its own",
     Feature.MENU_HAMBURGER: "the hamburger is a GTK header bar button",
     Feature.MENU_ICONS: "a terminal menu has no icons",
     Feature.SETTINGS_MENU_BAR: "the menu bar setting is GTK's",
     Feature.SETTINGS_TOOLBAR_STYLE: "Qt's toolbar style",
+    Feature.SETTINGS_UPDATE_CHECKS_FEDORA_TIMER:
+        "not for a terminal: the timer feeds the tray icon, and a tray means nothing over SSH or on a machine "
+        "without a desktop (Update Checks holds the stale days only)",
     Feature.SIDEBAR_SECTION_ICONS: "a terminal draws no icons on its section buttons",
     Feature.SYSTEM_THEME_FOLLOWS_DESKTOP: "a terminal takes its colours from the terminal emulator",
     Feature.WINDOW_FRACTIONAL_SCALE: "a terminal has no screen scale",

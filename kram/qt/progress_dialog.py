@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from ..app import preferences
 from ..app.progress import BUSY, LOG_SHOWN_KEY, WAITING, Bar, Progress, Stage, can_cancel, shows_download, shows_rpm
 from ..core.settings import store as settings
 from ..i18n import _
@@ -71,7 +72,8 @@ class ProgressDialog(QDialog):
 
         # feature: DIALOG_PROGRESS_AUTO_CLOSE
         self.auto_close = QCheckBox(_("Close when finished successfully"))
-        self.auto_close.setChecked(settings.get("progress/auto_close", False))
+        self.auto_close.setChecked(preferences.value(preferences.PROGRESS_AUTO_CLOSE))
+        self.auto_close.toggled.connect(lambda on: preferences.set_value(preferences.PROGRESS_AUTO_CLOSE, on))
         lay.addWidget(self.auto_close)
         self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         self.buttons.rejected.connect(self.reject)
@@ -99,7 +101,6 @@ class ProgressDialog(QDialog):
     def done(self, result: int) -> None:
         if self.progress.running:  # no closing mid-transaction (Esc, window close)
             return
-        settings.set("progress/auto_close", self.auto_close.isChecked())
         self.progress.stop()
         super().done(result)
 

@@ -74,6 +74,9 @@ App:ansi OptionList > .option-list--option-disabled { color: $foreground; text-s
    "$background 0%" stays opaque in ANSI mode */
 App:ansi ModalScreen { background: transparent; }
 App:ansi Input { background: $background; color: $foreground; }
+/* a choice's and a number's field: its own background in high colour (widgets.py), underlined in 16 colours */
+App:ansi Choice, App:ansi Stepper { background: transparent; text-style: underline; }
+App:ansi Choice:focus, App:ansi Stepper:focus { text-style: reverse; }
 
 /* quiet scrollbars: a thin track in the panel's colour, the thumb as an inactive border */
 * { scrollbar-background: $surface; scrollbar-background-hover: $surface; scrollbar-background-active: $surface;
@@ -369,6 +372,7 @@ class KramApp(App, inherit_bindings=False):
         loop.attach(self)
         self.theme_changed_signal.subscribe(self, self._theme_changed)
         self.set_scheme(self._scheme, save=False)
+        preferences.watch(self._pref_changed)
         self.window.query_one("#packages").border_title = _("Packages")
         self.window.query_one("#details").border_title = _("Details")
         self.refresh_colours()
@@ -377,8 +381,15 @@ class KramApp(App, inherit_bindings=False):
         self.main.start()
 
     def on_unmount(self) -> None:
+        preferences.unwatch(self._pref_changed)
         if self.main is not None:
             self.main.detach()
+
+    def _pref_changed(self, key: str) -> None:
+        """The scheme restored to its default (Settings File): shown at once. NO_COLOR keeps the Terminal scheme."""
+        if key == preferences.TUI_SCHEME and os.environ.get("NO_COLOR") is None:
+            if preferences.value(key) != self._scheme:
+                self.set_scheme(preferences.value(key), save=False)
 
     @property
     def window(self) -> Screen:
@@ -603,11 +614,6 @@ class KramApp(App, inherit_bindings=False):
         # the Packages panel's title says what is searched meanwhile
         scope = (_("Packages") if panel.id == "packages" else str(panel.border_title or "")) if panel is not None else ""
         self.push_screen(KeysDialog(key_sections(self.window, scope, self.glyphs)))
-
-    def open_colours(self) -> None:
-        """Settings → Colours… (§10.17)."""
-        from .dialogs.colours import ColoursDialog
-        self.push_screen(ColoursDialog(self._scheme))
 
     def list_focused(self) -> None:
         """Focus moved to the list (Esc, Tab, a click): a slide-over closes, a pinned panel stays."""

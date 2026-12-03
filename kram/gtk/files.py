@@ -2,6 +2,7 @@
 as kram.qt.file_list."""
 from gi.repository import Gdk, Gio, GLib, GObject, Gtk, Pango
 
+from ..app import preferences
 from ..app.files import (
     can_show_in_file_manager,
     count_text,
@@ -96,8 +97,11 @@ class FileList(Gtk.Box):
         self.list_button = Gtk.ToggleButton(group=self.tree_button, tooltip_text=_(
             "Show the full path of every file, one per line"))
         self.list_button.set_child(self._button_content(_("List"), "format-justify-left-symbolic"))
-        self.tree_button.connect("toggled", lambda b: b.get_active() and self._rebuild())
-        self.list_button.connect("toggled", lambda b: b.get_active() and self._rebuild())
+        # feature: SETTINGS_FILES_VIEW
+        self.tree_mode = preferences.value(preferences.FILES_VIEW) != "list"
+        self.tree_button.connect("toggled", self._view_toggled)
+        self.list_button.connect("toggled", self._view_toggled)
+        preferences.watch(self._pref_changed)
         modes.append(self.tree_button)
         modes.append(self.list_button)
         bar.append(modes)
@@ -152,6 +156,16 @@ class FileList(Gtk.Box):
     @tree_mode.setter
     def tree_mode(self, on: bool) -> None:
         (self.tree_button if on else self.list_button).set_active(True)
+
+    def _view_toggled(self, button: Gtk.ToggleButton) -> None:
+        if button.get_active():
+            preferences.set_value(preferences.FILES_VIEW, "tree" if self.tree_mode else "list")
+            self._rebuild()
+
+    def _pref_changed(self, key: str) -> None:
+        """The setting is the same for every Files tab (the window's, the installer's): they follow each other."""
+        if key == preferences.FILES_VIEW:
+            self.tree_mode = preferences.value(key) != "list"
 
     def set_files(self, paths: list[str], complete: bool) -> None:
         """A package's files. `complete` is False for a package that is not installed: the repository metadata list

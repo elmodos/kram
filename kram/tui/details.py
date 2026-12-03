@@ -25,6 +25,7 @@ from textual.timer import Timer
 from textual.widget import Widget
 from textual.widgets import Input
 
+from ..app import preferences
 from ..app.details import (
     DETAILS_TAB_KEY,
     TABS,
@@ -40,7 +41,7 @@ from ..app.details import (
     version_rows,
 )
 from ..app.doc import Doc, Link
-from ..app.files import FILES_VIEW_KEY, can_show_in_file_manager, filter_placeholder
+from ..app.files import can_show_in_file_manager, filter_placeholder
 from ..core.model import PkgDetails, PkgRow
 from ..core.settings import store as settings
 from ..i18n import _, pgettext
@@ -381,7 +382,7 @@ class Details(Vertical):
         self.has_advisories = False
         self.versions: list[VersionRow] = []
         self.files = FileState(glyphs)
-        self.files.tree = settings.get(FILES_VIEW_KEY, "tree") != "list"
+        self.files.tree = preferences.value(preferences.FILES_VIEW) != "list"
         self.generation = 0  # bumped when what a tab says changes: the laid-out lines are drawn again
         self.stale = False   # the documents are the last package's, the next one's are on their way
         self.shown_key: tuple[str, str] | None = None
@@ -507,10 +508,24 @@ class Details(Vertical):
 
     def action_files_mode(self) -> None:
         """`f`: the tree or the flat list, kept as the GUIs keep it."""
-        self.files.set_tree(not self.files.tree)
-        settings.set(FILES_VIEW_KEY, "tree" if self.files.tree else "list")
-        self.body.content_changed(to_top=True)
-        self.show_hints()
+        preferences.set_value(preferences.FILES_VIEW, "list" if self.files.tree else "tree")  # _pref_changed shows it
+
+    def on_mount(self) -> None:
+        preferences.watch(self._pref_changed)
+
+    def on_unmount(self) -> None:
+        preferences.unwatch(self._pref_changed)
+
+    # feature: SETTINGS_FILES_VIEW
+    def _pref_changed(self, key: str) -> None:
+        """The setting is the same for the Files tab and the installer's, and the settings window changes it too."""
+        tree = preferences.value(preferences.FILES_VIEW) != "list"
+        if key != preferences.FILES_VIEW or tree == self.files.tree:
+            return
+        self.files.set_tree(tree)
+        if self.is_mounted:
+            self.body.content_changed(to_top=True)
+            self.show_hints()
 
     def action_filter(self) -> None:
         self.filter.remove_class("hidden")

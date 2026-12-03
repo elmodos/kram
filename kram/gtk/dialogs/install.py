@@ -10,11 +10,9 @@ from gi.repository import Adw, GLib, Gtk
 
 from ...app.apply_review import ChangeSection, RecRow
 from ...app.doc import Doc, Span
-from ...app.files import FILES_VIEW_KEY
 from ...app.icons import STATE_ICONS
 from ...app.install import INDENT, Install, InstallButton, Note
 from ...app.progress import BUSY
-from ...core.settings import store as settings
 from ...core.worker import DnfWorker
 from ...i18n import _
 from .. import icons
@@ -99,7 +97,6 @@ class InstallPage(Gtk.Box):
         self.repairs_box.set_margin_top(6)
         self.repairs_box.set_visible(False)
         self.files = FileList(self.ui)
-        self.files.tree_mode = settings.get(FILES_VIEW_KEY, "tree") != "list"
         files_page.append(self.repairs_box)
         files_page.append(self.files)
         changelog_page, self.changelog = _doc_page()
@@ -172,7 +169,6 @@ class InstallPage(Gtk.Box):
 
     def closed(self) -> None:
         self.install_logic.close()
-        settings.set(FILES_VIEW_KEY, "tree" if self.files.tree_mode else "list")
 
     # ---------------------------------------------------------------- InstallView
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kram\n"
 "Report-Msgid-Bugs-To: https://github.com/elmodos/kram/issues\n"
-"POT-Creation-Date: 2026-12-02 17:38+0200\n"
+"POT-Creation-Date: 2026-12-03 11:28+0200\n"
 "PO-Revision-Date: 2026-11-04 14:07+0200\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -150,18 +150,18 @@ msgid "Clean the package caches and remove leftover configuration files"
 msgstr "パッケージのキャッシュを消去し、残った設定ファイルを削除します"
 
 #: kram/app/actions.py:85
-msgid "Update Notifications…"
-msgstr "更新の通知…"
+msgid "Preferences…"
+msgstr "設定…"
 
 #: kram/app/actions.py:86
-msgid "An icon in the system tray when updates are available"
-msgstr "更新があるときにシステムトレイにアイコンを表示します"
+msgid "Kram's settings: the look, update checks, update sources"
+msgstr "Kram の設定：外観、更新の確認、更新元"
 
 #: kram/app/actions.py:87
 msgid "Find"
 msgstr "検索"
 
-#: kram/app/actions.py:88 kram/tui/menu.py:234
+#: kram/app/actions.py:88 kram/tui/menu.py:175
 msgid "Back"
 msgstr "戻る"
 
@@ -215,7 +215,7 @@ msgstr ""
 "こともできます)"
 
 #: kram/app/actions.py:100 kram/gtk/dialogs/wait.py:22
-#: kram/qt/wait_dialog.py:33 kram/tui/app.py:313 kram/tui/app.py:671
+#: kram/qt/wait_dialog.py:33 kram/tui/app.py:314 kram/tui/app.py:675
 #: kram/tui/dialogs/wait.py:43
 msgid "Quit"
 msgstr "終了"
@@ -233,7 +233,7 @@ msgstr "名前をコピー"
 msgid "Copy name-version-release.arch"
 msgstr "名前-バージョン-リリース.アーキテクチャ をコピー"
 
-#: kram/app/actions.py:106
+#: kram/app/actions.py:106 kram/qt/settings_dialog.py:407
 msgid "Mark for Installation"
 msgstr "インストール指定"
 
@@ -306,39 +306,39 @@ msgstr "指定解除"
 msgid "Unmark the selected packages"
 msgstr "選択したパッケージの指定を解除"
 
-#: kram/app/actions.py:167
+#: kram/app/actions.py:166
 msgid "Mark Upgrades"
 msgstr "アップグレードを指定"
 
-#: kram/app/actions.py:173
+#: kram/app/actions.py:172
 msgid "Downgrade to Version"
 msgstr "バージョンをダウングレード"
 
-#: kram/app/actions.py:183 kram/app/actions.py:199
+#: kram/app/actions.py:182 kram/app/actions.py:198
 msgid "&Package"
 msgstr "パッケージ(&P)"
 
-#: kram/app/actions.py:195
+#: kram/app/actions.py:194
 msgid "&File"
 msgstr "ファイル(&F)"
 
-#: kram/app/actions.py:197
+#: kram/app/actions.py:196
 msgid "&Edit"
 msgstr "編集(&E)"
 
-#: kram/app/actions.py:200
+#: kram/app/actions.py:199
 msgid "&Settings"
 msgstr "設定(&S)"
 
-#: kram/app/actions.py:202
+#: kram/app/actions.py:201
 msgid "&Help"
 msgstr "ヘルプ(&H)"
 
-#: kram/app/actions.py:230
+#: kram/app/actions.py:229
 msgid "(loading…)"
 msgstr "(読み込み中…)"
 
-#: kram/app/actions.py:232 kram/app/actions.py:237
+#: kram/app/actions.py:231 kram/app/actions.py:236
 msgid "No older versions in the repositories"
 msgstr "リポジトリに古いバージョンはありません"
 
@@ -386,20 +386,20 @@ msgstr "保持するバージョン数の上限に収めるため、最も古い
 msgid "Install reason changes"
 msgstr "インストール理由の変更"
 
-#: kram/app/apply_review.py:42 kram/app/columns.py:71
+#: kram/app/apply_review.py:42 kram/app/columns.py:114
 msgid "dependency"
 msgstr "依存関係"
 
-#: kram/app/apply_review.py:42 kram/app/columns.py:69 kram/app/history.py:256
+#: kram/app/apply_review.py:42 kram/app/columns.py:112 kram/app/history.py:256
 #: kram/app/install.py:51
 msgid "group"
 msgstr "グループ"
 
-#: kram/app/apply_review.py:42 kram/app/columns.py:68
+#: kram/app/apply_review.py:42 kram/app/columns.py:111
 msgid "user"
 msgstr "ユーザー"
 
-#: kram/app/apply_review.py:42 kram/app/columns.py:72
+#: kram/app/apply_review.py:42 kram/app/columns.py:115
 msgid "weak dependency"
 msgstr "弱い依存関係"
 
@@ -491,12 +491,12 @@ msgstr[0] "{n} 個のパッケージが削除されます。"
 msgid "Make sure this is what you want."
 msgstr "本当にこれでよいか確認してください。"
 
-#: kram/app/apply_review.py:186 kram/app/install.py:508
+#: kram/app/apply_review.py:186 kram/app/install.py:509
 #, python-brace-format
 msgid "To download: {size}."
 msgstr "ダウンロード: {size}。"
 
-#: kram/app/apply_review.py:187 kram/app/install.py:509
+#: kram/app/apply_review.py:187 kram/app/install.py:510
 #, python-brace-format
 msgid "Disk space change: {size}."
 msgstr "ディスク使用量の変化: {size}。"
@@ -552,16 +552,16 @@ msgid_plural "+{size}, {n} packages"
 msgstr[0] "+{size}、{n} 個のパッケージ"
 
 #: kram/app/apply_review.py:339 kram/app/browser.py:715 kram/app/browser.py:722
-#: kram/app/install.py:303 kram/app/install.py:337 kram/app/install.py:397
+#: kram/app/install.py:304 kram/app/install.py:338 kram/app/install.py:398
 msgid "Resolving dependencies…"
 msgstr "依存関係を解決しています…"
 
-#: kram/app/apply_review.py:348 kram/app/install.py:411
+#: kram/app/apply_review.py:348 kram/app/install.py:412
 msgid "These choices cannot be carried out:"
 msgstr "この選択は実行できません:"
 
-#: kram/app/apply_review.py:352 kram/app/browser.py:729 kram/app/install.py:384
-#: kram/app/install.py:418
+#: kram/app/apply_review.py:352 kram/app/browser.py:729 kram/app/install.py:385
+#: kram/app/install.py:419
 #, python-brace-format
 msgid ""
 "Could not resolve the changes:\n"
@@ -587,11 +587,11 @@ msgid "{n} marked change has not been applied. Quit anyway?"
 msgid_plural "{n} marked changes have not been applied. Quit anyway?"
 msgstr[0] "指定した変更 {n} 件がまだ適用されていません。終了しますか？"
 
-#: kram/app/browser.py:277 kram/app/install.py:300
+#: kram/app/browser.py:277 kram/app/install.py:301
 msgid "Loading metadata…"
 msgstr "メタデータを読み込んでいます…"
 
-#: kram/app/browser.py:283 kram/app/empty_list.py:58 kram/tui/window.py:588
+#: kram/app/browser.py:283 kram/app/empty_list.py:58 kram/tui/window.py:581
 msgid "Loading the package catalog…"
 msgstr "パッケージカタログを読み込んでいます…"
 
@@ -599,7 +599,7 @@ msgstr "パッケージカタログを読み込んでいます…"
 msgid "Waiting for another package manager to finish…"
 msgstr "別のパッケージマネージャーの終了を待っています…"
 
-#: kram/app/browser.py:337 kram/app/install.py:345
+#: kram/app/browser.py:337 kram/app/install.py:346
 #, python-brace-format
 msgid ""
 "Could not load the package catalog:\n"
@@ -1124,7 +1124,7 @@ msgstr "理由"
 #: kram/app/columns.py:25 kram/core/custom_filters.py:54
 #: kram/gtk/details.py:167 kram/gtk/dialogs/apply.py:72
 #: kram/gtk/dialogs/history.py:90 kram/qt/apply_dialog.py:52
-#: kram/qt/details.py:58 kram/qt/history_dialog.py:65 kram/tui/details.py:76
+#: kram/qt/details.py:58 kram/qt/history_dialog.py:65 kram/tui/details.py:77
 #: kram/tui/dialogs/history.py:51 kram/tui/dialogs/repos.py:57
 msgid "Repository"
 msgstr "リポジトリ"
@@ -1160,62 +1160,62 @@ msgstr "提供元"
 msgid "Status"
 msgstr "状態"
 
-#: kram/app/columns.py:35
+#: kram/app/columns.py:78
 msgid "Security: critical"
 msgstr "セキュリティ: 緊急"
 
-#: kram/app/columns.py:36
+#: kram/app/columns.py:79
 msgid "Security: important"
 msgstr "セキュリティ: 重要"
 
-#: kram/app/columns.py:37
+#: kram/app/columns.py:80
 msgid "Security: moderate"
 msgstr "セキュリティ: 中程度"
 
-#: kram/app/columns.py:38
+#: kram/app/columns.py:81
 msgid "Security: low"
 msgstr "セキュリティ: 低"
 
-#: kram/app/columns.py:39 kram/core/custom_filters.py:88
+#: kram/app/columns.py:82 kram/core/custom_filters.py:88
 msgid "Security"
 msgstr "セキュリティ"
 
-#: kram/app/columns.py:40 kram/core/custom_filters.py:90
+#: kram/app/columns.py:83 kram/core/custom_filters.py:90
 msgid "Bug fix"
 msgstr "バグ修正"
 
-#: kram/app/columns.py:41 kram/core/custom_filters.py:91
+#: kram/app/columns.py:84 kram/core/custom_filters.py:91
 msgid "Enhancement"
 msgstr "機能強化"
 
-#: kram/app/columns.py:42
+#: kram/app/columns.py:85
 msgctxt "update type"
 msgid "Other"
 msgstr "その他"
 
-#: kram/app/columns.py:59
+#: kram/app/columns.py:102
 #, python-brace-format
 msgid "Version {version} is held back by the version lock"
 msgstr "バージョン {version} はバージョンロックで保留されています"
 
-#: kram/app/columns.py:64
+#: kram/app/columns.py:107
 #, python-brace-format
 msgid "Version locked: {conditions}"
 msgstr "バージョンをロック済み: {conditions}"
 
-#: kram/app/columns.py:70
+#: kram/app/columns.py:113
 msgid "not recorded"
 msgstr "記録なし"
 
-#: kram/app/columns.py:75
+#: kram/app/columns.py:118
 msgid "Installed by the user: autoremove keeps it"
 msgstr "ユーザーがインストール: autoremove は残します"
 
-#: kram/app/columns.py:76
+#: kram/app/columns.py:119
 msgid "Installed with a package group: autoremove keeps it"
 msgstr "パッケージグループと一緒にインストール: autoremove は残します"
 
-#: kram/app/columns.py:77
+#: kram/app/columns.py:120
 msgid ""
 "Installed outside dnf, or dnf lost the record: treated as installed by the "
 "user,\n"
@@ -1227,11 +1227,11 @@ msgstr ""
 "autoremove は残します。他のパッケージに引き込まれた場合は依存関係としてマーク"
 "してください。"
 
-#: kram/app/columns.py:79
+#: kram/app/columns.py:122
 msgid "Installed as a dependency: autoremove removes it once nothing needs it"
 msgstr "依存関係としてインストール: 不要になると autoremove が削除します"
 
-#: kram/app/columns.py:80
+#: kram/app/columns.py:123
 msgid ""
 "Installed as a weak dependency (recommended by another package):\n"
 "autoremove removes it once nothing needs it"
@@ -1239,37 +1239,37 @@ msgstr ""
 "弱い依存関係としてインストール (他のパッケージが推奨):\n"
 "不要になると autoremove が削除します"
 
-#: kram/app/columns.py:86
+#: kram/app/columns.py:129
 msgctxt "package status"
 msgid "Not installed"
 msgstr "未インストール"
 
-#: kram/app/columns.py:87
+#: kram/app/columns.py:130
 msgctxt "package status"
 msgid "Installed"
 msgstr "インストール済み"
 
-#: kram/app/columns.py:88
+#: kram/app/columns.py:131
 msgid "Installed, upgrade available"
 msgstr "インストール済み、アップグレードあり"
 
-#: kram/app/columns.py:89
+#: kram/app/columns.py:132
 msgid "Installed version is newer than the repository"
 msgstr "インストール済みのバージョンはリポジトリより新しい"
 
-#: kram/app/columns.py:90
+#: kram/app/columns.py:133
 msgid "Installed, no repository provides it"
 msgstr "インストール済み、提供するリポジトリなし"
 
-#: kram/app/columns.py:91
+#: kram/app/columns.py:134
 msgid "Installed as a dependency, no longer needed"
 msgstr "依存関係としてインストール、もう不要"
 
-#: kram/app/columns.py:104 kram/app/columns.py:220
+#: kram/app/columns.py:147 kram/app/columns.py:263
 msgid "The upgrade cannot be installed now"
 msgstr "この更新は現在インストールできません"
 
-#: kram/app/columns.py:206
+#: kram/app/columns.py:249
 msgid ""
 "Optional in this group: installing the group brings it only with optional "
 "packages"
@@ -1277,18 +1277,18 @@ msgstr ""
 "このグループではオプション: グループをインストールしても、オプションパッケー"
 "ジ付きのときだけ入ります"
 
-#: kram/app/columns.py:210
+#: kram/app/columns.py:253
 #, python-brace-format
 msgid "Installed from {installed}; the latest version comes from {latest}"
 msgstr ""
 "{installed} からインストール済み。最新バージョンは {latest} から提供されます"
 
-#: kram/app/columns.py:223
+#: kram/app/columns.py:266
 #, python-brace-format
 msgid "Marked: {action}"
 msgstr "指定: {action}"
 
-#: kram/app/columns.py:224
+#: kram/app/columns.py:267
 msgid "Click for actions"
 msgstr "クリックして操作を表示"
 
@@ -1403,24 +1403,24 @@ msgid "Advisories"
 msgstr "アドバイザリー"
 
 #: kram/app/details.py:30 kram/gtk/dialogs/copr.py:92
-#: kram/gtk/dialogs/install.py:93 kram/qt/copr_dialog.py:96
-#: kram/qt/install_dialog.py:114 kram/tui/dialogs/copr.py:58
-#: kram/tui/dialogs/install.py:157
+#: kram/gtk/dialogs/install.py:105 kram/qt/copr_dialog.py:96
+#: kram/qt/install_dialog.py:125 kram/tui/dialogs/copr.py:58
+#: kram/tui/dialogs/install.py:169
 msgid "Description"
 msgstr "説明"
 
-#: kram/app/details.py:30
+#: kram/app/details.py:30 kram/app/preferences.py:105
 msgid "General"
 msgstr "一般"
 
-#: kram/app/details.py:31 kram/gtk/dialogs/install.py:95
-#: kram/qt/install_dialog.py:115 kram/tui/dialogs/install.py:159
+#: kram/app/details.py:31 kram/gtk/dialogs/install.py:107
+#: kram/qt/install_dialog.py:126 kram/tui/dialogs/install.py:171
 msgid "Dependencies"
 msgstr "依存関係"
 
-#: kram/app/details.py:31 kram/gtk/dialogs/install.py:96
-#: kram/qt/install_dialog.py:115 kram/tui/dialogs/cache.py:45
-#: kram/tui/dialogs/install.py:161
+#: kram/app/details.py:31 kram/gtk/dialogs/install.py:108
+#: kram/qt/install_dialog.py:126 kram/tui/dialogs/cache.py:45
+#: kram/tui/dialogs/install.py:173
 msgid "Files"
 msgstr "ファイル"
 
@@ -1428,8 +1428,8 @@ msgstr "ファイル"
 msgid "Versions"
 msgstr "バージョン"
 
-#: kram/app/details.py:32 kram/gtk/dialogs/install.py:97
-#: kram/qt/install_dialog.py:116 kram/tui/dialogs/install.py:163
+#: kram/app/details.py:32 kram/gtk/dialogs/install.py:109
+#: kram/qt/install_dialog.py:127 kram/tui/dialogs/install.py:175
 msgid "Changelog"
 msgstr "変更履歴"
 
@@ -1843,9 +1843,9 @@ msgstr "提供元: ローカル"
 msgid "Unknown origin"
 msgstr "提供元不明"
 
-#: kram/app/install.py:44 kram/gtk/dialogs/install.py:54
-#: kram/qt/install_dialog.py:152 kram/tui/dialogs/install.py:124
-#: kram/tui/dialogs/install.py:172
+#: kram/app/install.py:44 kram/gtk/dialogs/install.py:55
+#: kram/qt/install_dialog.py:163 kram/tui/dialogs/install.py:134
+#: kram/tui/dialogs/install.py:184
 msgid "Install"
 msgstr "インストール"
 
@@ -2074,53 +2074,53 @@ msgstr "設定ファイル"
 msgid "Could not check: {path}"
 msgstr "確認できません: {path}"
 
-#: kram/app/install.py:297
+#: kram/app/install.py:298
 #, python-brace-format
 msgid "Reading {file}…"
 msgstr "{file} を読み込み中…"
 
-#: kram/app/install.py:354
+#: kram/app/install.py:355
 msgid ""
 "This is a source package: it can be used to build the program, not installed."
 msgstr ""
 "これはソースパッケージです。プログラムのビルドには使えますが、インストールは"
 "できません。"
 
-#: kram/app/install.py:356
+#: kram/app/install.py:357
 msgid "The file is damaged: its checksums do not match."
 msgstr "ファイルが破損しています。チェックサムが一致しません。"
 
-#: kram/app/install.py:368
+#: kram/app/install.py:369
 #, python-brace-format
 msgid "Could not read the file: {error}"
 msgstr "ファイルを読み込めませんでした: {error}"
 
-#: kram/app/install.py:430
+#: kram/app/install.py:431
 #, python-brace-format
 msgid "Checking the installed files of {name}…"
 msgstr "{name} のインストール済みファイルを確認中…"
 
-#: kram/app/install.py:451
+#: kram/app/install.py:452
 #, python-brace-format
 msgid "Installing {name}"
 msgstr "{name} をインストール中"
 
-#: kram/app/install.py:473
+#: kram/app/install.py:474
 msgid "Cannot be installed."
 msgstr "インストールできません。"
 
-#: kram/app/install.py:476
+#: kram/app/install.py:477
 msgid "(the full text is in the Dependencies tab)"
 msgstr "(全文は「依存関係」タブにあります)"
 
-#: kram/app/install.py:485
+#: kram/app/install.py:486
 msgid ""
 "Runs scripts as root when it is installed or removed (see the Scripts tab)."
 msgstr ""
 "インストールや削除の際に root としてスクリプトを実行します (「スクリプト」タ"
 "ブを参照)。"
 
-#: kram/app/install.py:491
+#: kram/app/install.py:492
 #, python-brace-format
 msgid ""
 "{n} change marked in the main window is not part of this and stays marked."
@@ -2130,7 +2130,7 @@ msgstr[0] ""
 "メインウィンドウでマークした {n} 件の変更はこれに含まれず、マークされたままで"
 "す。"
 
-#: kram/app/install.py:505
+#: kram/app/install.py:506
 #, python-brace-format
 msgid "Also changes {n} more package, see the Dependencies tab."
 msgid_plural "Also changes {n} more packages, see the Dependencies tab."
@@ -2454,16 +2454,52 @@ msgstr ""
 "オフ: dnf-makecache.timer が無効なので、Kram は再読み込みの後にしか新しい更新"
 "を検出しません。"
 
-#: kram/app/notifier.py:100 kram/gtk/dialogs/notifier.py:71
-#: kram/qt/notifier_dialog.py:123
-msgid "Update Notifications"
-msgstr "更新の通知"
+#: kram/app/notifier.py:100 kram/app/preferences.py:108
+msgid "Update Checks"
+msgstr "更新の確認"
 
-#: kram/app/preferences.py:65
+#: kram/app/preferences.py:106
+msgid "Appearance"
+msgstr "外観"
+
+#: kram/app/preferences.py:107
+msgid "The look, the package list's columns, the Files tab"
+msgstr "外観、パッケージ一覧の列、「ファイル」タブ"
+
+#: kram/app/preferences.py:109
+msgid "The tray icon stays as it is: turn it off there"
+msgstr "トレイのアイコンはそのままです：そこでオフにしてください"
+
+#: kram/app/preferences.py:110
+msgid "Update Sources"
+msgstr "更新元"
+
+#: kram/app/preferences.py:111
+msgid "Every source's own settings"
+msgstr "各更新元の設定"
+
+#: kram/app/preferences.py:112
+msgid "Settings File"
+msgstr "設定ファイル"
+
+#: kram/app/preferences.py:118
+msgid "Fedora"
+msgstr "Fedora"
+
+#: kram/app/preferences.py:118 kram/gtk/dialogs/copr.py:52
+#: kram/gtk/dialogs/repos.py:158 kram/qt/copr_dialog.py:53
+#: kram/qt/repos_dialog.py:70 kram/tui/app.py:373 kram/tui/app.py:612
+#: kram/tui/dialogs/copr.py:49 kram/tui/dialogs/copr.py:120
+#: kram/tui/dialogs/repos.py:59 kram/tui/dialogs/repos.py:126
+#: kram/tui/window.py:320
+msgid "Packages"
+msgstr "パッケージ"
+
+#: kram/app/preferences.py:121
 msgid "Clicking the status icon marks the likely action"
 msgstr "ステータスアイコンのクリックで最も可能性の高い操作をマーク"
 
-#: kram/app/preferences.py:66
+#: kram/app/preferences.py:122
 msgid ""
 "A click on the status icon unmarks a marked package, marks one that is not "
 "installed for installation and one with an upgrade for upgrade. Otherwise it "
@@ -2473,120 +2509,152 @@ msgstr ""
 "未インストールのものはインストール、更新があるものはアップグレードとしてマー"
 "クします。それ以外の場合は、右クリックと同じく操作メニューを開きます。"
 
-#: kram/app/preferences.py:69
+#: kram/app/preferences.py:125
+msgid "Close the progress window when finished successfully"
+msgstr "正常に終了したら進行状況ウィンドウを閉じる"
+
+#: kram/app/preferences.py:127
 msgid "Watch Fedora Releases"
 msgstr "Fedora のリリースを監視"
 
-#: kram/app/preferences.py:70
+#: kram/app/preferences.py:128
 msgid "On Reload, ask Fedora's Bodhi service whether a new release is out"
 msgstr ""
 "再読み込み時に Fedora の Bodhi サービスに新しいリリースの有無を問い合わせます"
 
-#: kram/app/preferences.py:72
-msgid "Toolbar"
-msgstr "ツールバー"
-
-#: kram/app/preferences.py:73
-msgid "Follow System Settings"
-msgstr "システム設定に従う"
-
-#: kram/app/preferences.py:74
-msgid "Text Under Icons"
-msgstr "アイコンの下にテキスト"
-
-#: kram/app/preferences.py:75
-msgid "Compact: Text Beside Icons"
-msgstr "コンパクト: アイコンの横にテキスト"
-
-#: kram/app/preferences.py:76
-msgid "Icons Only"
-msgstr "アイコンのみ"
-
-#: kram/app/preferences.py:78
-msgid "Show Menu Bar"
-msgstr "メニューバーを表示"
-
-#: kram/app/preferences.py:79
-msgid "Warn when the package information is older than:"
-msgstr "パッケージ情報がこれより古いときに警告:"
-
-#: kram/app/preferences.py:88
-msgid "Colour scheme"
-msgstr "配色"
-
-#: kram/app/preferences.py:89
-msgid "Terminal: 16 colours, follows the terminal"
-msgstr "ターミナル: 16 色、ターミナルに従う"
-
-#: kram/app/preferences.py:90
-msgid "Turbo: 16 colours, blue"
-msgstr "Turbo: 16 色、青"
-
-#: kram/app/preferences.py:91
-msgid "Console: 16 colours, black"
-msgstr "コンソール: 16 色、黒"
-
-#: kram/app/preferences.py:106
-msgid "Centre the cursor when scrolling"
-msgstr "スクロール時にカーソルを中央に保つ"
-
-#: kram/app/preferences.py:107
-msgid "Status glyphs"
-msgstr "状態記号"
-
-#: kram/app/preferences.py:108
-msgid "Symbols, or letters when the terminal is not UTF-8"
-msgstr "記号 (ターミナルが UTF-8 でなければ文字)"
-
-#: kram/app/preferences.py:109
-msgid "Letters"
-msgstr "文字"
-
-#: kram/app/preferences.py:111
+#: kram/app/preferences.py:130
 msgid "Ask before quitting with changes not applied"
 msgstr "未適用の変更があるときは終了前に確認する"
 
-#: kram/app/preferences.py:112
+#: kram/app/preferences.py:131
+msgid "Quitting"
+msgstr "終了"
+
+#: kram/app/preferences.py:132
+msgid "Toolbar"
+msgstr "ツールバー"
+
+#: kram/app/preferences.py:133
+msgid "Follow System Settings"
+msgstr "システム設定に従う"
+
+#: kram/app/preferences.py:134
+msgid "Text Under Icons"
+msgstr "アイコンの下にテキスト"
+
+#: kram/app/preferences.py:135
+msgid "Compact: Text Beside Icons"
+msgstr "コンパクト: アイコンの横にテキスト"
+
+#: kram/app/preferences.py:136
+msgid "Icons Only"
+msgstr "アイコンのみ"
+
+#: kram/app/preferences.py:138
+msgid "Show Menu Bar"
+msgstr "メニューバーを表示"
+
+#: kram/app/preferences.py:138
+msgid "The menu bar instead of the menu button in the header"
+msgstr "ヘッダーのメニューボタンの代わりにメニューバー"
+
+#: kram/app/preferences.py:141
+msgid "Columns"
+msgstr "列"
+
+#: kram/app/preferences.py:142
+msgid "Package list"
+msgstr "パッケージ一覧"
+
+#: kram/app/preferences.py:144
+msgid "Show the files as"
+msgstr "ファイルの表示"
+
+#: kram/app/preferences.py:145
+msgid "Files tab"
+msgstr "「ファイル」タブ"
+
+#: kram/app/preferences.py:145
+msgid "Folder tree"
+msgstr "フォルダーのツリー"
+
+#: kram/app/preferences.py:145
+msgid "List of paths"
+msgstr "パスの一覧"
+
+#: kram/app/preferences.py:146
+msgid "Warn when the package information is older than:"
+msgstr "パッケージ情報がこれより古いときに警告:"
+
+#: kram/app/preferences.py:147
+msgid "day"
+msgid_plural "days"
+msgstr[0] "日"
+
+#: kram/app/preferences.py:155
+msgid "Colour scheme"
+msgstr "配色"
+
+#: kram/app/preferences.py:156
+msgid "Terminal: 16 colours, follows the terminal"
+msgstr "ターミナル: 16 色、ターミナルに従う"
+
+#: kram/app/preferences.py:157
+msgid "Turbo: 16 colours, blue"
+msgstr "Turbo: 16 色、青"
+
+#: kram/app/preferences.py:158
+msgid "Console: 16 colours, black"
+msgstr "コンソール: 16 色、黒"
+
+#: kram/app/preferences.py:173
+msgid "Status glyphs"
+msgstr "状態記号"
+
+#: kram/app/preferences.py:174
+msgid "Symbols, or letters when the terminal is not UTF-8"
+msgstr "記号 (ターミナルが UTF-8 でなければ文字)"
+
+#: kram/app/preferences.py:175
+msgid "Letters"
+msgstr "文字"
+
+#: kram/app/preferences.py:177
+msgid "Centre the cursor when scrolling"
+msgstr "スクロール時にカーソルを中央に保つ"
+
+#: kram/app/preferences.py:184
 msgid "Sidebar width"
 msgstr "サイドバーの幅"
 
-#: kram/app/preferences.py:113
+#: kram/app/preferences.py:185
 msgid "Details height"
 msgstr "詳細の高さ"
 
-#: kram/app/preferences.py:115
+#: kram/app/preferences.py:187
 msgid "Pinned panels"
 msgstr "固定するパネル"
 
-#: kram/app/preferences.py:116
+#: kram/app/preferences.py:188
 msgid "Sidebar and details"
 msgstr "サイドバーと詳細"
 
-#: kram/app/preferences.py:117 kram/tui/app.py:301
+#: kram/app/preferences.py:189 kram/tui/app.py:302
 msgid "Sidebar"
 msgstr "サイドバー"
 
-#: kram/app/preferences.py:118 kram/gtk/dialogs/install.py:94
-#: kram/gtk/dialogs/progress.py:61 kram/gtk/ui_port.py:32
-#: kram/qt/install_dialog.py:114 kram/qt/progress_dialog.py:58
-#: kram/tui/app.py:302 kram/tui/app.py:372 kram/tui/dialogs/install.py:167
+#: kram/app/preferences.py:190 kram/gtk/dialogs/install.py:106
+#: kram/gtk/dialogs/progress.py:62 kram/gtk/ui_port.py:32
+#: kram/qt/install_dialog.py:125 kram/qt/progress_dialog.py:59
+#: kram/tui/app.py:303 kram/tui/app.py:374 kram/tui/dialogs/install.py:179
 #: kram/tui/dialogs/progress.py:156 kram/tui/dialogs/progress.py:294
 #: kram/tui/package_list.py:355
 msgid "Details"
 msgstr "詳細"
 
-#: kram/app/preferences.py:119
+#: kram/app/preferences.py:191
 msgid "Neither"
 msgstr "なし"
-
-#: kram/app/preferences.py:122 kram/tui/dialogs/columns.py:61
-msgid "Columns"
-msgstr "列"
-
-#: kram/app/preferences.py:159
-msgid "day"
-msgid_plural "days"
-msgstr[0] "日"
 
 #: kram/app/progress.py:13
 #, python-brace-format
@@ -2851,7 +2919,7 @@ msgstr ""
 msgid "Error:"
 msgstr "エラー:"
 
-#: kram/app/release_watch.py:48 kram/tui/app.py:315
+#: kram/app/release_watch.py:48 kram/tui/app.py:316
 msgid "A new Fedora release"
 msgstr "新しい Fedora リリース"
 
@@ -2966,6 +3034,109 @@ msgstr "検索結果: {query}"
 #, python-brace-format
 msgid "Search results: {query} in {filter}"
 msgstr "検索結果: 「{filter}」内の {query}"
+
+#: kram/app/settings_window.py:52
+msgid "System packages (dnf)"
+msgstr "システムのパッケージ (dnf)"
+
+#: kram/app/settings_window.py:53
+msgid "Built in · always on"
+msgstr "組み込み · 常にオン"
+
+#: kram/app/settings_window.py:54
+msgid ""
+"The packages of the system's dnf repositories: the list, the marks and "
+"Apply. Repositories are set in Settings → Repositories…"
+msgstr ""
+"システムの dnf リポジトリのパッケージ：一覧、マーク、適用。リポジトリは「設"
+"定 → リポジトリ…」で設定します"
+
+#: kram/app/settings_window.py:63
+msgid "Check for updates"
+msgstr "更新を確認する"
+
+#: kram/app/settings_window.py:65
+msgid "Count its updates in the tray icon"
+msgstr "その更新をトレイのアイコンで数える"
+
+#: kram/app/settings_window.py:70
+msgid ""
+"Kram checks and applies updates from these sources. Each runs as you, never "
+"with the root helper."
+msgstr ""
+"Kram はこれらの更新元から更新を確認して適用します。どれもあなたの権限で動き、"
+"root ヘルパーは使いません。"
+
+#: kram/app/settings_window.py:77
+msgid "Built in: always checked, always counted."
+msgstr "組み込み：常に確認し、常に数えます。"
+
+#: kram/app/settings_window.py:77
+msgid "Built in: always checked."
+msgstr "組み込み：常に確認します。"
+
+#: kram/app/settings_window.py:101
+msgid "Kram's settings, shared by the Qt, GTK and terminal front ends."
+msgstr "Kram の設定。Qt、GTK、端末のフロントエンドで共通です。"
+
+#: kram/app/settings_window.py:105
+msgid "not created yet: no source has settings"
+msgstr "まだ作成されていません：設定を持つ更新元はありません"
+
+#: kram/app/settings_window.py:105
+msgid "one file per update source"
+msgstr "更新元ごとに 1 ファイル"
+
+#: kram/app/settings_window.py:109
+msgid ""
+"Sets a page's settings back to how Kram comes. Window sizes and the search "
+"history are kept."
+msgstr ""
+"ページの設定を Kram の初期状態に戻します。ウィンドウのサイズと検索履歴はその"
+"ままです。"
+
+#: kram/app/settings_window.py:117
+msgid "Restore All Defaults?"
+msgstr "すべての設定を初期状態に戻しますか？"
+
+#: kram/app/settings_window.py:118
+msgid ""
+"Every setting of every page goes back to how Kram comes. Window sizes, the "
+"search history and the tray icon are kept."
+msgstr ""
+"すべてのページのすべての設定が Kram の初期状態に戻ります。ウィンドウのサイ"
+"ズ、検索履歴、トレイのアイコンはそのままです。"
+
+#: kram/app/settings_window.py:120
+msgid ""
+"Every setting of every page goes back to how Kram comes. Panel sizes and the "
+"search history are kept."
+msgstr "すべてのページのすべての設定が Kram の初期状態に戻ります。パネルのサイズと検索履歴はそのままです。"
+
+#: kram/app/settings_window.py:122
+msgid "Restore All"
+msgstr "すべて戻す"
+
+#: kram/app/settings_window.py:126
+msgid "Restore All Defaults…"
+msgstr "すべて初期状態に戻す…"
+
+#: kram/app/settings_window.py:130
+msgid "Restore"
+msgstr "元に戻す"
+
+#: kram/app/settings_window.py:138
+#, python-brace-format
+msgid ""
+"These are root's settings: Kram runs with sudo. {user}'s own are not changed "
+"here."
+msgstr ""
+"これは root の設定です：Kram は sudo で動いています。{user} の設定はここでは"
+"変わりません。"
+
+#: kram/app/settings_window.py:142
+msgid "Preferences"
+msgstr "設定"
 
 #: kram/app/sidebar.py:32
 msgid "Groups"
@@ -3492,12 +3663,12 @@ msgstr "説明"
 
 #: kram/gtk/details.py:166 kram/gtk/dialogs/apply.py:70
 #: kram/gtk/dialogs/history.py:89 kram/qt/apply_dialog.py:52
-#: kram/qt/details.py:58 kram/qt/history_dialog.py:65 kram/tui/details.py:76
+#: kram/qt/details.py:58 kram/qt/history_dialog.py:65 kram/tui/details.py:77
 #: kram/tui/dialogs/history.py:50
 msgid "Version"
 msgstr "バージョン"
 
-#: kram/gtk/details.py:168 kram/qt/details.py:58 kram/tui/details.py:76
+#: kram/gtk/details.py:168 kram/qt/details.py:58 kram/tui/details.py:77
 msgid "State"
 msgstr "状態"
 
@@ -3549,9 +3720,9 @@ msgstr "次の変更が行われます。"
 msgid "Review the list before applying."
 msgstr "適用する前に一覧を確認してください。"
 
-#: kram/gtk/dialogs/apply.py:216 kram/gtk/dialogs/install.py:121
-#: kram/qt/apply_dialog.py:214 kram/qt/install_dialog.py:143
-#: kram/tui/dialogs/apply.py:304 kram/tui/dialogs/install.py:155
+#: kram/gtk/dialogs/apply.py:216 kram/gtk/dialogs/install.py:133
+#: kram/qt/apply_dialog.py:214 kram/qt/install_dialog.py:154
+#: kram/tui/dialogs/apply.py:304 kram/tui/dialogs/install.py:167
 msgid "Equivalent command"
 msgstr "同等のコマンド"
 
@@ -3592,11 +3763,11 @@ msgstr "未使用のものを削除…"
 msgid "Delete the copies of files that no longer exist"
 msgstr "存在しなくなったファイルのコピーを削除します"
 
-#: kram/gtk/dialogs/cache.py:116 kram/gtk/dialogs/notifier.py:57
-#: kram/gtk/dialogs/repos.py:220 kram/gtk/files.py:133
-#: kram/qt/cache_dialog.py:260 kram/qt/file_list.py:333
-#: kram/qt/notifier_dialog.py:104 kram/qt/repos_dialog.py:213
-#: kram/tui/details.py:363
+#: kram/gtk/dialogs/cache.py:116 kram/gtk/dialogs/repos.py:220
+#: kram/gtk/dialogs/update_checks.py:58 kram/gtk/files.py:137
+#: kram/qt/cache_dialog.py:260 kram/qt/file_list.py:347
+#: kram/qt/repos_dialog.py:213 kram/qt/update_checks.py:104
+#: kram/tui/details.py:364
 msgid "Show in File Manager"
 msgstr "ファイルマネージャーで表示"
 
@@ -3647,14 +3818,6 @@ msgstr "プロジェクト"
 #: kram/gtk/dialogs/copr.py:51 kram/qt/copr_dialog.py:53
 msgid "Hub"
 msgstr "ハブ"
-
-#: kram/gtk/dialogs/copr.py:52 kram/gtk/dialogs/repos.py:158
-#: kram/qt/copr_dialog.py:53 kram/qt/repos_dialog.py:70 kram/tui/app.py:371
-#: kram/tui/app.py:603 kram/tui/dialogs/copr.py:49 kram/tui/dialogs/copr.py:120
-#: kram/tui/dialogs/repos.py:59 kram/tui/dialogs/repos.py:126
-#: kram/tui/window.py:322
-msgid "Packages"
-msgstr "パッケージ"
 
 #: kram/gtk/dialogs/copr.py:59 kram/qt/copr_dialog.py:66
 #: kram/tui/dialogs/copr.py:209
@@ -3779,18 +3942,18 @@ msgstr ""
 msgid "Action"
 msgstr "操作"
 
-#: kram/gtk/dialogs/install.py:49 kram/gtk/dialogs/install.py:245
-#: kram/gtk/dialogs/install.py:266 kram/qt/install_dialog.py:63
+#: kram/gtk/dialogs/install.py:50 kram/gtk/dialogs/install.py:259
+#: kram/gtk/dialogs/install.py:280 kram/qt/install_dialog.py:64
 msgid "Install Package File"
 msgstr "パッケージファイルのインストール"
 
-#: kram/gtk/dialogs/install.py:83 kram/qt/install_dialog.py:105
-#: kram/tui/dialogs/install.py:147
+#: kram/gtk/dialogs/install.py:84 kram/qt/install_dialog.py:106
+#: kram/tui/dialogs/install.py:159
 msgid "What installing it changes"
 msgstr "インストールによる変更"
 
-#: kram/gtk/dialogs/install.py:98 kram/qt/install_dialog.py:116
-#: kram/tui/dialogs/install.py:165
+#: kram/gtk/dialogs/install.py:110 kram/qt/install_dialog.py:127
+#: kram/tui/dialogs/install.py:177
 msgid "Scripts"
 msgstr "スクリプト"
 
@@ -3838,56 +4001,17 @@ msgstr "選択したミラーを使用"
 msgid "Stop Test"
 msgstr "テストを停止"
 
-#: kram/gtk/dialogs/notifier.py:78 kram/qt/notifier_dialog.py:131
-msgid ""
-"The icon is there only while updates are available. Kram downloads nothing "
-"in the background: Fedora's own service refreshes the package information, "
-"Kram only reads it, at login, hourly and after every installation."
-msgstr ""
-"アイコンは更新があるときだけ表示されます。Kram はバックグラウンドで何もダウン"
-"ロードしません。パッケージ情報は Fedora 自身のサービスが更新し、Kram はログイ"
-"ン時、1 時間ごと、インストールのたびにそれを読むだけです。"
-
-#: kram/gtk/dialogs/notifier.py:82 kram/qt/notifier_dialog.py:128
-msgid "Show an icon in the system tray when updates are available"
-msgstr "更新があるときにシステムトレイにアイコンを表示する"
-
-#: kram/gtk/dialogs/notifier.py:89 kram/qt/notifier_dialog.py:136
-msgid ""
-"This session has no system tray for such icons (GNOME without the "
-"AppIndicator extension, LXDE), so the icon cannot appear."
-msgstr ""
-"このセッションにはこの種のアイコン用のシステムトレイがありません"
-"（AppIndicator 拡張機能のない GNOME、LXDE）。そのためアイコンは表示されませ"
-"ん。"
-
-#: kram/gtk/dialogs/notifier.py:102 kram/qt/notifier_dialog.py:159
-msgid "Fedora's update check"
-msgstr "Fedora の更新確認"
-
-#: kram/gtk/dialogs/notifier.py:109 kram/qt/notifier_dialog.py:169
-msgid "Turn On Fedora's Update Check…"
-msgstr "Fedora の更新確認をオンにする…"
-
-#: kram/gtk/dialogs/notifier.py:110 kram/qt/notifier_dialog.py:170
-msgid "Asks for your password"
-msgstr "パスワードを求めます"
-
-#: kram/gtk/dialogs/notifier.py:117 kram/qt/notifier_dialog.py:179
-msgid "Other update notifiers"
-msgstr "ほかの更新通知"
-
-#: kram/gtk/dialogs/progress.py:46 kram/qt/progress_dialog.py:44
-#: kram/tui/dialogs/progress.py:90
+#: kram/gtk/dialogs/progress.py:47 kram/qt/progress_dialog.py:45
+#: kram/tui/dialogs/progress.py:91
 msgid "Download"
 msgstr "ダウンロード"
 
-#: kram/gtk/dialogs/progress.py:48 kram/qt/progress_dialog.py:46
-#: kram/tui/dialogs/progress.py:91
+#: kram/gtk/dialogs/progress.py:49 kram/qt/progress_dialog.py:47
+#: kram/tui/dialogs/progress.py:92
 msgid "Installation"
 msgstr "インストール"
 
-#: kram/gtk/dialogs/progress.py:69 kram/qt/progress_dialog.py:73
+#: kram/gtk/dialogs/progress.py:70 kram/qt/progress_dialog.py:74
 #: kram/tui/dialogs/progress.py:159
 msgid "Close when finished successfully"
 msgstr "正常に終了したら閉じる"
@@ -3920,10 +4044,79 @@ msgstr "パッケージを表示"
 msgid "Remove Repository…"
 msgstr "リポジトリを削除…"
 
-#: kram/gtk/dialogs/repos.py:219 kram/gtk/files.py:132 kram/qt/file_list.py:249
+#: kram/gtk/dialogs/repos.py:219 kram/gtk/files.py:136 kram/qt/file_list.py:253
 #: kram/qt/repos_dialog.py:212
 msgid "Copy Path"
 msgstr "パスをコピー"
+
+#: kram/gtk/dialogs/settings.py:121
+msgid ""
+"Status, Origin and Package are always shown. Drag a column by its handle, or "
+"move it with Alt+↑ and Alt+↓."
+msgstr ""
+"状態、提供元、パッケージは常に表示されます。列はハンドルでドラッグするか、"
+"Alt+↑ と Alt+↓ で移動します。"
+
+#: kram/gtk/dialogs/settings.py:150
+msgid "Drag to move"
+msgstr "ドラッグして移動"
+
+#: kram/gtk/dialogs/settings.py:237
+msgid "All Sources"
+msgstr "すべての更新元"
+
+#: kram/gtk/dialogs/settings.py:370 kram/qt/settings_dialog.py:422
+#: kram/tui/dialogs/settings.py:249
+msgid "Settings file"
+msgstr "設定ファイル"
+
+#: kram/gtk/dialogs/settings.py:373 kram/qt/settings_dialog.py:436
+msgid "Open Folder"
+msgstr "フォルダーを開く"
+
+#: kram/gtk/dialogs/settings.py:379 kram/qt/settings_dialog.py:443
+#: kram/tui/dialogs/settings.py:257
+msgid "Restore defaults"
+msgstr "初期状態に戻す"
+
+#: kram/gtk/dialogs/update_checks.py:82 kram/qt/update_checks.py:134
+msgid ""
+"The icon is there only while updates are available. Kram downloads nothing "
+"in the background: Fedora's own service refreshes the package information, "
+"Kram only reads it, at login, hourly and after every installation."
+msgstr ""
+"アイコンは更新があるときだけ表示されます。Kram はバックグラウンドで何もダウン"
+"ロードしません。パッケージ情報は Fedora 自身のサービスが更新し、Kram はログイ"
+"ン時、1 時間ごと、インストールのたびにそれを読むだけです。"
+
+#: kram/gtk/dialogs/update_checks.py:86 kram/qt/update_checks.py:131
+msgid "Show an icon in the system tray when updates are available"
+msgstr "更新があるときにシステムトレイにアイコンを表示する"
+
+#: kram/gtk/dialogs/update_checks.py:93 kram/qt/update_checks.py:139
+msgid ""
+"This session has no system tray for such icons (GNOME without the "
+"AppIndicator extension, LXDE), so the icon cannot appear."
+msgstr ""
+"このセッションにはこの種のアイコン用のシステムトレイがありません"
+"（AppIndicator 拡張機能のない GNOME、LXDE）。そのためアイコンは表示されませ"
+"ん。"
+
+#: kram/gtk/dialogs/update_checks.py:106 kram/qt/update_checks.py:162
+msgid "Fedora's update check"
+msgstr "Fedora の更新確認"
+
+#: kram/gtk/dialogs/update_checks.py:113 kram/qt/update_checks.py:172
+msgid "Turn On Fedora's Update Check…"
+msgstr "Fedora の更新確認をオンにする…"
+
+#: kram/gtk/dialogs/update_checks.py:114 kram/qt/update_checks.py:173
+msgid "Asks for your password"
+msgstr "パスワードを求めます"
+
+#: kram/gtk/dialogs/update_checks.py:121 kram/qt/update_checks.py:182
+msgid "Other update notifiers"
+msgstr "ほかの更新通知"
 
 #: kram/gtk/dialogs/upgrade.py:29 kram/qt/upgrade_dialog.py:72
 #: kram/tui/dialogs/upgrade.py:50
@@ -3957,19 +4150,19 @@ msgstr "アップグレードガイド"
 msgid "Open {program}"
 msgstr "{program} を開く"
 
-#: kram/gtk/files.py:93 kram/qt/file_list.py:219
+#: kram/gtk/files.py:94 kram/qt/file_list.py:221
 msgid "Show the files in their folders"
 msgstr "ファイルをフォルダーごとに表示"
 
-#: kram/gtk/files.py:94 kram/qt/file_list.py:216
+#: kram/gtk/files.py:95 kram/qt/file_list.py:218
 msgid "Tree"
 msgstr "ツリー"
 
-#: kram/gtk/files.py:97 kram/qt/file_list.py:223
+#: kram/gtk/files.py:98 kram/qt/file_list.py:225
 msgid "Show the full path of every file, one per line"
 msgstr "各ファイルのフルパスを 1 行に 1 つずつ表示"
 
-#: kram/gtk/files.py:98 kram/qt/file_list.py:220
+#: kram/gtk/files.py:99 kram/qt/file_list.py:222
 msgid "List"
 msgstr "リスト"
 
@@ -4000,23 +4193,33 @@ msgstr "検索 (Ctrl+F)"
 msgid "The list is filtered by the search text"
 msgstr "一覧は検索テキストで絞り込まれています"
 
-#: kram/gtk/window.py:123 kram/qt/main_window.py:76
+#. TRANSLATORS: the badge in the header of the GTK window when Kram runs as root
+#. TRANSLATORS: the badge on the top line of the terminal front end when it runs as root
+#: kram/gtk/window.py:132 kram/tui/app.py:205
+msgid "ROOT"
+msgstr "ROOT"
+
+#: kram/gtk/window.py:133 kram/tui/app.py:206
+msgid "changes need no password"
+msgstr "変更にパスワード不要"
+
+#: kram/gtk/window.py:136 kram/qt/main_window.py:75
 msgid "Package Manager"
 msgstr "パッケージマネージャー"
 
-#: kram/gtk/window.py:173 kram/qt/search_banner.py:27
+#: kram/gtk/window.py:188 kram/qt/search_banner.py:27
 msgid "Clear Search"
 msgstr "検索を消去"
 
-#: kram/gtk/window.py:544 kram/qt/main_window.py:616
+#: kram/gtk/window.py:559 kram/qt/main_window.py:624
 msgid "Open Package File"
 msgstr "パッケージファイルを開く"
 
-#: kram/gtk/window.py:545 kram/qt/main_window.py:617 kram/tui/window.py:482
+#: kram/gtk/window.py:560 kram/qt/main_window.py:625 kram/tui/window.py:480
 msgid "RPM packages (*.rpm)"
 msgstr "RPM パッケージ (*.rpm)"
 
-#: kram/gtk/window.py:623 kram/qt/main_window.py:504
+#: kram/gtk/window.py:644 kram/qt/main_window.py:501
 #: kram/tui/dialogs/about.py:72
 msgid "A Synaptic-style package manager for Fedora."
 msgstr "Synaptic スタイルの Fedora 向けパッケージマネージャー。"
@@ -4050,7 +4253,7 @@ msgid "{n} of them is a security update"
 msgid_plural "{n} of them are security updates"
 msgstr[0] "うち {n} 件はセキュリティ更新です"
 
-#: kram/notifier/tray.py:237 kram/tui/window.py:284
+#: kram/notifier/tray.py:237 kram/tui/window.py:282
 #, python-brace-format
 msgid "The package information is {days} day old"
 msgid_plural "The package information is {days} days old"
@@ -4061,18 +4264,34 @@ msgstr[0] "パッケージ情報は {days} 日前のものです"
 msgid "What's New"
 msgstr "新機能"
 
-#: kram/qt/main_window.py:506 kram/tui/dialogs/about.py:75
+#: kram/qt/main_window.py:503 kram/tui/dialogs/about.py:75
 msgid "Released under the MIT License."
 msgstr "MIT ライセンスの下で公開されています。"
 
-#: kram/qt/progress_dialog.py:81 kram/qt/upgrade_dialog.py:56
+#: kram/qt/progress_dialog.py:83 kram/qt/upgrade_dialog.py:56
 #: kram/tui/dialogs/apply.py:310 kram/tui/dialogs/filters.py:227
 #: kram/tui/dialogs/path.py:85 kram/tui/dialogs/progress.py:162
 #: kram/tui/dialogs/question.py:22 kram/tui/dialogs/upgrade.py:134
 msgid "Cancel"
 msgstr "キャンセル"
 
-#: kram/qt/toolbar.py:25
+#: kram/qt/settings_dialog.py:187
+msgid "Move Up"
+msgstr "上へ移動"
+
+#: kram/qt/settings_dialog.py:188
+msgid "Move Down"
+msgstr "下へ移動"
+
+#: kram/qt/settings_dialog.py:202
+msgid ""
+"Status, Origin and Package are always shown. Widths are set by dragging the "
+"titles; right-clicking them shows and hides columns too."
+msgstr ""
+"状態、提供元、パッケージは常に表示されます。幅は見出しをドラッグして設定しま"
+"す。見出しを右クリックしても列の表示を切り替えられます。"
+
+#: kram/qt/toolbar.py:26
 msgid "Main toolbar"
 msgstr "メインツールバー"
 
@@ -4092,137 +4311,162 @@ msgstr "更新のあるパッケージを表示して開く"
 msgid "install a package file"
 msgstr "パッケージファイルをインストール"
 
-#. TRANSLATORS: the badge on the top line of the terminal front end when it runs as root
-#: kram/tui/app.py:204
-msgid "ROOT"
-msgstr "ROOT"
-
-#: kram/tui/app.py:205
-msgid "changes need no password"
-msgstr "変更にパスワード不要"
-
-#: kram/tui/app.py:283
+#: kram/tui/app.py:284
 #, python-brace-format
 msgid "Make the terminal larger: Kram needs {size}"
 msgstr "ターミナルを大きくしてください: Kram には {size} が必要です"
 
-#: kram/tui/app.py:284 kram/tui/dialogs/wait.py:75 kram/tui/window.py:258
+#: kram/tui/app.py:285 kram/tui/dialogs/wait.py:75 kram/tui/window.py:256
 msgid "quit"
 msgstr "終了"
 
-#: kram/tui/app.py:303 kram/tui/search.py:158
+#: kram/tui/app.py:304 kram/tui/search.py:158
 msgid "Search"
 msgstr "検索"
 
-#: kram/tui/app.py:304 kram/tui/menu.py:200 kram/tui/sidebar.py:336
+#: kram/tui/app.py:305 kram/tui/menu.py:141 kram/tui/sidebar.py:336
 msgid "Menu"
 msgstr "メニュー"
 
-#: kram/tui/app.py:305 kram/tui/dialogs/keys.py:85
+#: kram/tui/app.py:306 kram/tui/dialogs/keys.py:85
 msgid "Keys"
 msgstr "キー"
 
-#: kram/tui/app.py:306
+#: kram/tui/app.py:307
 msgid "Focus the list"
 msgstr "一覧へ移動"
 
-#: kram/tui/details.py:63
+#: kram/tui/columns_editor.py:74 kram/tui/dialogs/copr.py:47
+#: kram/tui/dialogs/repos.py:56
+msgctxt "short column header"
+msgid "On"
+msgstr "有効"
+
+#: kram/tui/columns_editor.py:75
+msgctxt "column of the list"
+msgid "Column"
+msgstr "列"
+
+#: kram/tui/columns_editor.py:76
+msgctxt "column width"
+msgid "Width"
+msgstr "幅"
+
+#: kram/tui/columns_editor.py:78 kram/tui/dialogs/settings.py:288
+#: kram/tui/menu.py:142
+msgid "move"
+msgstr "移動"
+
+#: kram/tui/columns_editor.py:78
+msgid "show"
+msgstr "表示"
+
+#: kram/tui/columns_editor.py:78
+msgid "width"
+msgstr "幅"
+
+#: kram/tui/columns_editor.py:112
+msgctxt "column width"
+msgid "auto"
+msgstr "自動"
+
+#: kram/tui/details.py:64
 msgctxt "details key hint"
 msgid "next"
 msgstr "次"
 
-#: kram/tui/details.py:63
+#: kram/tui/details.py:64
 msgctxt "details key hint"
 msgid "prev"
 msgstr "前"
 
-#: kram/tui/details.py:64
+#: kram/tui/details.py:65
 msgctxt "details key hint"
 msgid "links"
 msgstr "リンク"
 
-#: kram/tui/details.py:64
+#: kram/tui/details.py:65
 msgctxt "details key hint"
 msgid "tabs"
 msgstr "タブ"
 
-#: kram/tui/details.py:65
+#: kram/tui/details.py:66
 msgctxt "details key hint"
 msgid "open"
 msgstr "開く"
 
-#: kram/tui/details.py:65
+#: kram/tui/details.py:66
 msgctxt "details key hint"
 msgid "tree"
 msgstr "ツリー"
 
-#: kram/tui/details.py:66
+#: kram/tui/details.py:67
 msgctxt "details key hint"
 msgid "filter"
 msgstr "絞り込み"
 
-#: kram/tui/details.py:66
+#: kram/tui/details.py:67 kram/tui/dialogs/install.py:202
 msgctxt "details key hint"
 msgid "list"
 msgstr "リスト"
 
-#: kram/tui/details.py:67
+#: kram/tui/details.py:68
 msgctxt "details key hint"
 msgid "copy"
 msgstr "コピー"
 
-#: kram/tui/details.py:67
+#: kram/tui/details.py:68
 msgctxt "details key hint"
 msgid "show"
 msgstr "表示"
 
-#: kram/tui/details.py:146 kram/tui/details.py:147
+#: kram/tui/details.py:147 kram/tui/details.py:148
 msgid "Next or previous link"
 msgstr "次または前のリンク"
 
-#: kram/tui/details.py:148
+#: kram/tui/details.py:149
 msgid "Follow the link"
 msgstr "リンクを開く"
 
-#: kram/tui/details.py:356 kram/tui/details.py:357
+#: kram/tui/details.py:357 kram/tui/details.py:358
 msgid "Previous or next tab"
 msgstr "前または次のタブ"
 
-#: kram/tui/details.py:358
+#: kram/tui/details.py:359
 msgid "A tab by its number"
 msgstr "番号でタブを選ぶ"
 
-#: kram/tui/details.py:359 kram/tui/details.py:504
+#: kram/tui/details.py:360 kram/tui/details.py:505
 msgid "Tabs"
 msgstr "タブ"
 
-#: kram/tui/details.py:360
+#: kram/tui/details.py:361
 msgid "Tree or list"
 msgstr "ツリーまたは一覧"
 
-#: kram/tui/details.py:361
+#: kram/tui/details.py:362
 msgid "Filter the files"
 msgstr "ファイルを絞り込む"
 
-#: kram/tui/details.py:362
+#: kram/tui/details.py:363
 msgid "Copy the selected paths"
 msgstr "選択したパスをコピー"
 
-#: kram/tui/details.py:365 kram/tui/details.py:367 kram/tui/sidebar.py:341
+#: kram/tui/details.py:366 kram/tui/details.py:368 kram/tui/sidebar.py:341
 #: kram/tui/sidebar.py:343
 msgid "Make the panel smaller or larger"
 msgstr "パネルを小さく／大きくする"
 
-#: kram/tui/details.py:451
+#: kram/tui/details.py:452
 msgctxt "details tab strip"
 msgid "advisories"
 msgstr "アドバイザリー"
 
-#: kram/tui/details.py:556
+#: kram/tui/details.py:571
 msgid "No desktop to show it in"
 msgstr "表示するためのデスクトップがありません"
 
-#: kram/tui/details.py:558
+#: kram/tui/details.py:573
 msgid "The file is not on this system: its package is not installed"
 msgstr ""
 "このファイルはこのシステムにありません: パッケージがインストールされていませ"
@@ -4240,13 +4484,13 @@ msgstr "選択"
 
 #: kram/tui/dialogs/about.py:68 kram/tui/dialogs/about.py:120
 #: kram/tui/dialogs/cache.py:98 kram/tui/dialogs/cache.py:203
-#: kram/tui/dialogs/columns.py:63 kram/tui/dialogs/copr.py:106
-#: kram/tui/dialogs/history.py:93 kram/tui/dialogs/install.py:190
-#: kram/tui/dialogs/keys.py:87 kram/tui/dialogs/mirrors.py:80
-#: kram/tui/dialogs/progress.py:52 kram/tui/dialogs/progress.py:228
-#: kram/tui/dialogs/question.py:60 kram/tui/dialogs/repos.py:115
-#: kram/tui/dialogs/upgrade.py:210 kram/tui/menu.py:201 kram/tui/search.py:188
-#: kram/tui/widgets.py:287 kram/tui/widgets.py:493
+#: kram/tui/dialogs/copr.py:106 kram/tui/dialogs/history.py:93
+#: kram/tui/dialogs/install.py:205 kram/tui/dialogs/keys.py:87
+#: kram/tui/dialogs/mirrors.py:80 kram/tui/dialogs/progress.py:53
+#: kram/tui/dialogs/progress.py:228 kram/tui/dialogs/question.py:60
+#: kram/tui/dialogs/repos.py:115 kram/tui/dialogs/settings.py:288
+#: kram/tui/dialogs/upgrade.py:210 kram/tui/menu.py:142 kram/tui/search.py:188
+#: kram/tui/widgets.py:287 kram/tui/widgets.py:554
 msgid "close"
 msgstr "閉じる"
 
@@ -4258,14 +4502,13 @@ msgstr "次へ"
 
 #: kram/tui/dialogs/about.py:78 kram/tui/dialogs/about.py:125
 #: kram/tui/dialogs/cache.py:107 kram/tui/dialogs/cache.py:188
-#: kram/tui/dialogs/columns.py:70 kram/tui/dialogs/install.py:173
-#: kram/tui/dialogs/progress.py:163 kram/tui/dialogs/question.py:22
-#: kram/tui/dialogs/upgrade.py:151
+#: kram/tui/dialogs/install.py:185 kram/tui/dialogs/progress.py:163
+#: kram/tui/dialogs/question.py:22 kram/tui/dialogs/upgrade.py:151
 msgid "Close"
 msgstr "閉じる"
 
 #: kram/tui/dialogs/about.py:120 kram/tui/dialogs/cache.py:98
-#: kram/tui/dialogs/keys.py:87 kram/tui/dialogs/progress.py:52
+#: kram/tui/dialogs/keys.py:87 kram/tui/dialogs/progress.py:53
 msgid "scroll"
 msgstr "スクロール"
 
@@ -4278,12 +4521,12 @@ msgstr "{mount} の空き容量 {size}。"
 msgid "apply"
 msgstr "適用"
 
-#: kram/tui/dialogs/apply.py:288 kram/tui/dialogs/install.py:187
-#: kram/tui/dialogs/upgrade.py:209 kram/tui/window.py:327
+#: kram/tui/dialogs/apply.py:288 kram/tui/dialogs/install.py:200
+#: kram/tui/dialogs/upgrade.py:209 kram/tui/window.py:325
 msgid "copy"
 msgstr "コピー"
 
-#: kram/tui/dialogs/apply.py:288 kram/tui/dialogs/install.py:185
+#: kram/tui/dialogs/apply.py:288 kram/tui/dialogs/install.py:198
 msgid "tick"
 msgstr "チェック"
 
@@ -4316,43 +4559,6 @@ msgstr "すべてのフォルダーを検索…"
 #: kram/tui/dialogs/cache.py:202
 msgid "compare"
 msgstr "比較"
-
-#: kram/tui/dialogs/columns.py:31
-msgid "Columns…"
-msgstr "列…"
-
-#: kram/tui/dialogs/columns.py:62 kram/tui/menu.py:201
-msgid "move"
-msgstr "移動"
-
-#: kram/tui/dialogs/columns.py:62
-msgid "show"
-msgstr "表示"
-
-#: kram/tui/dialogs/columns.py:63
-msgid "width"
-msgstr "幅"
-
-#: kram/tui/dialogs/columns.py:65 kram/tui/dialogs/copr.py:47
-#: kram/tui/dialogs/repos.py:56
-msgctxt "short column header"
-msgid "On"
-msgstr "有効"
-
-#: kram/tui/dialogs/columns.py:66
-msgctxt "column of the list"
-msgid "Column"
-msgstr "列"
-
-#: kram/tui/dialogs/columns.py:67
-msgctxt "column width"
-msgid "Width"
-msgstr "幅"
-
-#: kram/tui/dialogs/columns.py:95
-msgctxt "column width"
-msgid "auto"
-msgstr "自動"
 
 #: kram/tui/dialogs/copr.py:105
 msgid "enable"
@@ -4400,13 +4606,13 @@ msgstr "フィルターはまだありません。「新規」で作成します
 msgid "show package"
 msgstr "パッケージを表示"
 
-#: kram/tui/dialogs/install.py:140
+#: kram/tui/dialogs/install.py:152
 msgid "Install package file"
 msgstr "パッケージファイルのインストール"
 
 #. TRANSLATORS: the terminal's Install package file dialog: the files `rpm -V` found missing or
 #. changed in the installed copy, which a reinstall puts back
-#: kram/tui/dialogs/install.py:153
+#: kram/tui/dialogs/install.py:165
 msgid "What reinstalling repairs"
 msgstr "再インストールで修復されるもの"
 
@@ -4569,19 +4775,35 @@ msgstr "リポジトリの変更はまだ適用されていません。"
 msgid "Close without applying"
 msgstr "適用せずに閉じる"
 
+#: kram/tui/dialogs/settings.py:99
+msgid "Pages"
+msgstr "ページ"
+
+#: kram/tui/dialogs/settings.py:224
+msgid ""
+"The top line says so when the package information is older; Reload refreshes "
+"it."
+msgstr ""
+"パッケージ情報が古いときは上の行に表示されます。再読み込みで更新されます。"
+
+#: kram/tui/dialogs/settings.py:276
+#, python-brace-format
+msgid "Restored: {page}"
+msgstr "元に戻しました：{page}"
+
+#: kram/tui/dialogs/settings.py:287
+msgid "page"
+msgstr "ページ"
+
+#: kram/tui/dialogs/settings.py:287
+msgid "pages"
+msgstr "ページ"
+
 #: kram/tui/dialogs/upgrade.py:144
 msgid "To upgrade, run in a terminal:"
 msgstr "アップグレードするには、端末で次を実行します:"
 
-#: kram/tui/menu.py:60
-msgid "Colours…"
-msgstr "配色…"
-
-#: kram/tui/menu.py:122
-msgid "Which columns the package list shows, their order and their widths"
-msgstr "パッケージ一覧に表示する列、その順序と幅"
-
-#: kram/tui/menu.py:201
+#: kram/tui/menu.py:142
 msgid "run"
 msgstr "実行"
 
@@ -4787,74 +5009,99 @@ msgstr "表示するためのデスクトップがありません: パスをコ�
 msgid "Copied"
 msgstr "コピーしました"
 
-#: kram/tui/widgets.py:287 kram/tui/widgets.py:493
+#: kram/tui/widgets.py:287 kram/tui/widgets.py:554
 msgid "pick"
 msgstr "選択"
 
-#: kram/tui/window.py:257
+#: kram/tui/window.py:255
 msgid "Another package manager is running: waiting"
 msgstr "別のパッケージマネージャーが実行中です: 待機しています"
 
 #. TRANSLATORS: on the top line of the terminal front end; the key that opens its dialog follows
-#: kram/tui/window.py:291
+#: kram/tui/window.py:289
 #, python-brace-format
 msgid "Fedora {version} is out"
 msgstr "Fedora {version} がリリースされました"
 
-#: kram/tui/window.py:306
+#: kram/tui/window.py:304
 #, python-brace-format
 msgid "“{text}” in {filter}"
 msgstr "{filter} の「{text}」"
 
-#: kram/tui/window.py:311
+#: kram/tui/window.py:309
 #, python-brace-format
 msgid "{n} change marked"
 msgid_plural "{n} changes marked"
 msgstr[0] "{n} 件の変更をマーク済み"
 
-#: kram/tui/window.py:327
+#: kram/tui/window.py:325
 msgid "sort"
 msgstr "並べ替え"
 
-#: kram/tui/window.py:329
+#: kram/tui/window.py:327
 msgid "clear search"
 msgstr "検索を消去"
 
-#: kram/tui/window.py:481
+#: kram/tui/window.py:479
 msgid "Open package file"
 msgstr "パッケージファイルを開く"
 
-#: kram/tui/window.py:592
+#: kram/tui/window.py:585
 msgid "Nothing is marked"
 msgstr "何も指定されていません"
 
-#: kram/tui/window.py:594
+#: kram/tui/window.py:587
 msgid "No package has an upgrade"
 msgstr "更新のあるパッケージはありません"
 
-#: kram/tui/window.py:596
+#: kram/tui/window.py:589
 msgid "No upgrade of this kind"
 msgstr "この種類の更新はありません"
 
-#: kram/tui/window.py:598
+#: kram/tui/window.py:591
 msgid "No unneeded dependencies"
 msgstr "不要な依存パッケージはありません"
 
-#: kram/tui/window.py:600
+#: kram/tui/window.py:593
 msgid "Only for one package at a time"
 msgstr "一度に 1 つのパッケージのみ"
 
-#: kram/tui/window.py:601 kram/tui/window.py:604
+#: kram/tui/window.py:594 kram/tui/window.py:597
 msgid "Not for this package"
 msgstr "このパッケージには使えません"
 
-#: kram/tui/window.py:603
+#: kram/tui/window.py:596
 msgid "Not marked"
 msgstr "指定されていません"
 
-#: kram/tui/window.py:688
+#: kram/tui/window.py:682
 msgid "Sort by"
 msgstr "並べ替えの基準"
+
+#~ msgid ""
+#~ "The tray icon and the background check are the desktop's: Kram's GUIs set "
+#~ "them up."
+#~ msgstr ""
+#~ "トレイのアイコンとバックグラウンドの確認はデスクトップのものです：Kram の "
+#~ "GUI で設定します。"
+
+#~ msgid "Update Notifications…"
+#~ msgstr "更新の通知…"
+
+#~ msgid "An icon in the system tray when updates are available"
+#~ msgstr "更新があるときにシステムトレイにアイコンを表示します"
+
+#~ msgid "Update Notifications"
+#~ msgstr "更新の通知"
+
+#~ msgid "Columns…"
+#~ msgstr "列…"
+
+#~ msgid "Colours…"
+#~ msgstr "配色…"
+
+#~ msgid "Which columns the package list shows, their order and their widths"
+#~ msgstr "パッケージ一覧に表示する列、その順序と幅"
 
 #~ msgid "Mark Security Upgrades"
 #~ msgstr "セキュリティアップグレードを指定"
