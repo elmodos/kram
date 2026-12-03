@@ -106,7 +106,8 @@ class ProgressView(Protocol):
         ...
 
     def request_done(self, ok: bool) -> None:
-        """The request is over: the dialog may close now (and closes itself after a success, if the user wants)."""
+        """The request is over: the bars, their labels and Cancel go away (they would read as work still going on),
+        and the dialog may close now (and closes itself after a success, if the user wants)."""
         ...
 
 

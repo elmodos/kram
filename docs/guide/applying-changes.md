@@ -57,6 +57,8 @@ The log also shows each package script (scriptlet) that rpm runs while it instal
 `%post`, with what the script printed indented under it. A script that fails but lets rpm go on is a *WARNING*; one
 that stops its package is an *ERROR*.
 
+When the work is over, the progress bars go away: what is left is the outcome and the log.
+
 *Details* folds the log away when you only want the progress bars; Kram remembers the choice. A warning or an error
 unfolds it again by itself, so a problem is never hidden.
 

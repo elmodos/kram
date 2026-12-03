@@ -327,6 +327,8 @@ def test_progress_cancels_while_downloading_and_not_once_rpm_runs(app):
                        "error": "Cancelled. Nothing was changed."})
     assert "Cancelled." in dlg.stage.text() and "Nothing was changed." in dlg.stage.text()
     assert dlg.close_button.isEnabled() and not dlg.ok
+    assert all(w.isHidden() for w in (dlg.download_label, dlg.download_bar, dlg.rpm_label, dlg.rpm_bar,
+                                      dlg.cancel_button))
     assert dlg.log.toPlainText().splitlines()[-1].endswith("Cancelled. Nothing was changed.")
     dlg.progress.stop()
 

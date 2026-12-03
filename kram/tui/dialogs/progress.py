@@ -5,7 +5,7 @@ The stage line in bold, the download bar and, for a transaction, the package bar
 labels above them (T17); the log under them in a frame of its own, scrolling (arrows when it has the
 focus, `PgUp`/`PgDn` from anywhere in the dialog, the wheel), under a `- Details` line that collapses it (`d`,
 remembered; a warning or an error expands it again), `l` for the whole log; `[x] Close when finished
-successfully`, the GUIs' setting. `< Close >` only once the request is over. While the authentication runs, Esc
+successfully`, the GUIs' setting. Once the request is over the bars and their labels go away, and `< Close >` comes. While the authentication runs, Esc
 stops it. Apply changes then has `< Cancel >` (and Esc) while the helper loads the repositories and downloads: the
 helper stops the download and nothing is changed. Once rpm starts nothing stops it: Esc does nothing and the hint
 says so; other requests cannot be cancelled at all. Quitting is refused meanwhile by Browser.can_close.
@@ -211,8 +211,10 @@ class ProgressDialog(ModalScreen):
         note.display = self.waiting
         for name, (bar, label) in (("download", self.download), ("rpm", self.rpm)):
             if self.query(f"#{name}-bar"):
-                self.query_one(f"#{name}-label", Static).update(label)
+                text_line = self.query_one(f"#{name}-label", Static)
+                text_line.update(label)
                 widget = self.query_one(f"#{name}-bar", ProgressBar)
+                text_line.display = widget.display = self.finished is None  # over: nothing looks still at work
                 if bar.maximum:
                     widget.update(total=bar.maximum, progress=min(bar.value, bar.maximum))
                 else:
@@ -340,6 +342,7 @@ class ProgressDialog(ModalScreen):
         self.finished = ok
         self._paint()
         if self._ready:
+            self._fit()  # the log takes the bars' lines
             self.query_one("#close", Button).focus()
         if self._close_when_done or (ok and self.auto_close):
             self.close()

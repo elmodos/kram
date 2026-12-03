@@ -164,6 +164,11 @@ class ProgressDialog(QDialog):
         self.cancel_button.setEnabled(on)
 
     def request_done(self, ok: bool) -> None:
+        for w in (self.download_label, self.download_bar, self.rpm_label, self.rpm_bar, self.cancel_button):
+            w.hide()
+        if not self.log.isVisibleTo(self):  # collapsed: no empty area where the bars were
+            self.layout().activate()
+            self.resize(self.width(), self.minimumSizeHint().height())
         self.close_button.setEnabled(True)
         self.close_button.setDefault(True)
         self.close_button.setFocus()

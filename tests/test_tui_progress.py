@@ -108,6 +108,7 @@ def test_the_dialog_follows_the_helper_and_stays_until_it_is_done(monkeypatch):
         close = dialog.query_one("#close", Button)
         assert close.display and close.has_focus
         assert (bar(dialog, "rpm").progress, bar(dialog, "rpm").total) == (2, 2)
+        assert not any(w.display for w in dialog.query("ProgressBar, .bar-label"))  # over: no bars left
         close.action_press()  # Enter
         await until(pilot, lambda: finished)
         assert finished == [(True, {"event": "done", "ok": True})] and not client.event._slots

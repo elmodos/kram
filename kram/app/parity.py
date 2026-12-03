@@ -220,7 +220,7 @@ DESCRIPTIONS: dict[Feature, str] = {
     Feature.DIALOG_MIRRORS_OVER_REPOSITORIES: 'Mirrors opens over Repositories, which stays open behind it',
     Feature.DIALOG_MIRRORS_PIN: 'Use Selected Mirror: pin the repository to it; asks about an out-of-date or plain http mirror',
     Feature.DIALOG_MIRRORS_SPEED_TEST: 'Test Speed: how fast each mirror answers and downloads, the quickest first; Stop',
-    Feature.DIALOG_PROGRESS: 'The progress of a helper request: stage, bars, log',
+    Feature.DIALOG_PROGRESS: 'The progress of a helper request: stage, bars, log; the bars and their labels go away once it is over',
     Feature.DIALOG_PROGRESS_AUTO_CLOSE: "Checkbox 'Close when finished successfully', remembered",
     Feature.DIALOG_PROGRESS_CANCEL_DOWNLOAD: 'Cancel while Apply changes loads the repositories or downloads the packages; nothing is changed and the marks stay. Off once the rpm transaction starts',
     Feature.DIALOG_PROGRESS_CLOSE_LOCK: 'The dialog cannot be closed while the transaction runs (Esc, close button, window close)',

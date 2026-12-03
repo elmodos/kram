@@ -161,6 +161,13 @@ class ProgressDialog(Adw.Dialog):
             self._revealing = False
 
     def request_done(self, ok: bool) -> None:
+        for w in (self.download_label, self.download_bar, self.rpm_label, self.rpm_bar, self.cancel_button):
+            w.set_visible(False)
+        if not self.details.get_expanded():
+            # shown, the dialog keeps its height when its content gets shorter: only a new content height makes it
+            # take the natural one again
+            self.set_content_height(0)
+            self._fit_log()
         self.set_can_close(True)
         self.close_button.set_sensitive(True)
         self.set_default_widget(self.close_button)

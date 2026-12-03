@@ -330,6 +330,8 @@ def test_the_progress_dialog_follows_the_helper_and_stays_until_it_is_done():
     assert not finished and not dlg.close_button.get_sensitive()
     client.event.emit({"event": "done", "ok": True})
     assert dlg.close_button.get_sensitive() and "a-1-1.noarch" in dlg.log.get_buffer().props.text
+    assert not any(w.get_visible() for w in (dlg.download_label, dlg.download_bar, dlg.rpm_label, dlg.rpm_bar,
+                                             dlg.cancel_button))
     dlg.close_button.emit("clicked")
     spin(lambda: bool(finished), 2)
     assert finished == [(True, {"event": "done", "ok": True})] and not client.event._slots
@@ -372,6 +374,30 @@ def test_the_progress_dialog_cancels_while_downloading_and_not_once_rpm_runs():
     rpm.progress.stop()
     refresh = ProgressDialog(client, {"op": "refresh"}, "Refreshing metadata", lambda ok, r: None)
     assert not refresh.cancel_button.get_visible()  # only Apply changes can be cancelled
+    win.destroy()
+
+
+@pytest.mark.feature(Feature.DIALOG_PROGRESS, front="gtk")
+def test_the_collapsed_progress_dialog_shrinks_when_the_bars_go():
+    from kram.app.progress import LOG_SHOWN_KEY
+    from kram.core.mainloop import Signal
+    from kram.core.settings import store as settings
+    from kram.gtk.dialogs.progress import ProgressDialog
+    settings.set(LOG_SHOWN_KEY, False)
+    win = Adw.Window(default_width=1100, default_height=800, content=Gtk.Box())
+    win.present()
+    client = SimpleNamespace(event=Signal(), failed=Signal(), request=lambda _r: True, answer=lambda *a: None)
+    dlg = ProgressDialog(client, {"op": "transaction"}, "Applying changes", lambda ok, r: None)
+    dlg.auto_close.set_active(False)
+    dlg.start()
+    dlg.present(win)
+    height = dlg.get_child().get_height
+    spin(lambda: height() > 0, 2)
+    running = height()
+    client.event.emit({"event": "done", "ok": True})
+    spin(lambda: height() < running - 40, 3)
+    assert 0 < height() < running - 40
+    dlg.force_close()
     win.destroy()
 
 
