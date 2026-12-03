@@ -809,27 +809,39 @@ Notifications dialog. Changes apply at once (no OK/Cancel, only Close), as the m
      Kram reads itself (enabled, counted in the tray), then the form drawn from the plugin's manifest. A known
      source that is not installed (`kram-source-flatpak`, …) has "Mark for Installation", which marks its package
      in the main list.
-  - At the bottom, not a page: the path of `kram.conf`, Restore Defaults for the page shown; under `sudo` in the
-    TUI, whose settings these are.
+  5. *Settings File* (decided 2026-12-03, the same in all three front ends), the last entry of the page list (set
+     apart at the bottom in GTK and the TUI, simply the last item of the tree in Qt): the paths of `kram.conf` and of `sources/` with Open Folder (the TUI shows the paths only); Restore
+     Defaults per page (General, Appearance, Update Checks, Update Sources: every source's own settings), then
+     "Restore All Defaults…", which asks first. Window and panel sizes and the search history are kept; the tray
+     icon is not turned off by a restore. Under `sudo` in the TUI it also says whose settings these are.
 - **Stays in separate windows** (decided): Repositories, COPR, Mirrors, Package Cache/Cleanup, Custom Filters —
   tools that change the system or have their own edit-then-apply flow, as in Synaptic. The Settings menu becomes:
   Preferences…, then Repositories…, COPR…, Package Cache…, Custom Filters…, New Filter…. Update Notifications…
   goes away. dnf.conf's global options (fastestmirror, parallel downloads, installonly_limit, keepcache) are not
   in the window; a system-wide page would be a separate decision.
+- **The same shape everywhere** (mock-ups rendered 2026-12-03): the page list on the left, the page on the right,
+  Settings File last in the list. No page switcher at the top: long titles and new pages do not fit
+  there.
+- **Qt**: a dialog with a page tree (icons) on the left and a stacked widget on the right, KPageDialog-like; the
+  sources are child entries of Update Sources in the tree (decided); Settings File is the tree's last top-level item
+  (decided: no separate list just to look like GTK); only Close at the bottom.
+- **GTK**: as GNOME Settings, not `Adw.PreferencesDialog` (its tabs at the top do not scale): an `Adw.Dialog` with
+  an `Adw.NavigationSplitView`, a `navigation-sidebar` list on the left and `Adw.PreferencesPage`s with
+  `SwitchRow`/`ComboRow`/`SpinRow` on the right. Update Sources opens a second-level sidebar (decided; as GNOME
+  Settings' former "Devices"): back arrow, "All Sources" (the overview), then one entry per source with its state;
+  a source not installed shows a status page with Mark for Installation. On a narrow window the split view folds
+  into one column by itself.
 - **TUI**: the preferences leave the Settings menu altogether (decided), no quick toggles left there; Colours… and
-  Columns… become child screens of the window. A full-screen modal screen: pages on the left, the form on the
-  right, Tab between them, a popup list for a choice.
-- **Qt**: a dialog with a page list (icons) on the left and a stacked widget on the right, KPageDialog-like; the
-  sources' subpages are child entries of the list. **GTK**: `Adw.PreferencesDialog` (libadwaita ≥ 1.5), groups and
-  `SwitchRow`/`ComboRow`/`SpinRow`; a source is an `ActionRow` opening `push_subpage` (child over parent).
+  Columns… become parts of the Appearance page. A full-screen window: the page list on the left (the sources
+  indented under Update Sources, as in Qt), the page on the right, Tab between them, a popup list for a choice.
 - **Registry**: `Pref.section` becomes `page` + `group`; a `PAGES` registry (order, title, icon, toolkits); a
   `store` per preference (`kram.conf` or the source's `sources/<id>.toml`) so a manifest's settings become `Pref`s
   drawn by the same generic code. Pages with their own logic (Update Checks, the source list) are presenters in
   `kram/app`, as `Notifications` is now. Layout keys (panel sizes, pins) and state (search history, folders,
   geometry) stay out of the window.
 - **Parity first**: `SETTINGS_WINDOW`, one entry per page, `SETTINGS_COLUMNS`, `SETTINGS_FILES_VIEW`,
-  `SETTINGS_SOURCE_FORM`, `SETTINGS_RESTORE_DEFAULTS`; the `DIALOG_NOTIFICATIONS_*` entries move to the Update
-  Checks page.
+  `SETTINGS_SOURCE_FORM`, `SETTINGS_PAGE_FILE`, `SETTINGS_RESTORE_DEFAULTS`; the `DIALOG_NOTIFICATIONS_*` entries
+  move to the Update Checks page.
 
 **Reasonable, but not planned unless users ask for it** (2026-11-06): moving transactions from our helper to
 dnf5daemon, or supporting both. For: no root code of our own, standard dnf polkit actions, local .rpm and
