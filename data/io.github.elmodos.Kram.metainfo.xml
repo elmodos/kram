@@ -77,6 +77,13 @@
   <content_rating type="oars-1.1"/>
   <translation type="gettext">kram</translation>
   <releases>
+    <release version="0.17.1" date="2026-12-03">
+      <description>
+        <ul>
+          <li>The progress window hides its progress bars once the work is over; with the log collapsed it shrinks to fit.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.17.0" date="2026-12-03">
       <description>
         <ul>
