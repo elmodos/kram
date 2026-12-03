@@ -77,6 +77,16 @@
   <content_rating type="oars-1.1"/>
   <translation type="gettext">kram</translation>
   <releases>
+    <release version="0.17.0" date="2026-12-03">
+      <description>
+        <ul>
+          <li>Settings → Preferences… (Ctrl+,) opens a settings window with General, Appearance, Update Checks, Update Sources and Settings File pages; changes apply at once.</li>
+          <li>The list's columns and the Files tab's view can be set in the settings window, and every open window follows at once.</li>
+          <li>Settings File restores a page's settings, or all of them, to their defaults.</li>
+          <li>Update Notifications… is now the Update Checks page of the settings window; the settings are no longer in the Settings menu.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.16.0" date="2026-12-02">
       <description>
         <ul>

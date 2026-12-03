@@ -1,5 +1,5 @@
 %global appid io.github.elmodos.Kram
-%global base_version 0.16.0
+%global base_version 0.17.0
 # the first version that is split into kram-common + kram-qt + kram-gtk; the single kram package before it is
 # obsoleted by kram-qt
 %global split_version 0.12.0
@@ -295,6 +295,12 @@ rm -f "$state"
 %{python3_sitelib}/kram/tui/
 
 %changelog
+* Thu Dec 03 2026 Modo Ltunzher <offnormal@gmail.com> - 0.17.0-1
+- Settings → Preferences… (Ctrl+,) opens a settings window with General, Appearance, Update Checks, Update Sources and Settings File pages; changes apply at once.
+- The list's columns and the Files tab's view can be set in the settings window, and every open window follows at once.
+- Settings File restores a page's settings, or all of them, to their defaults.
+- Update Notifications… is now the Update Checks page of the settings window; the settings are no longer in the Settings menu.
+
 * Wed Dec 02 2026 Modo Ltunzher <offnormal@gmail.com> - 0.16.0-1
 - Apply changes can be cancelled while the packages download; nothing is changed and the marks stay.
 - The log of Apply changes shows each package script that runs, with what it printed; a failed one is a warning or an error.
