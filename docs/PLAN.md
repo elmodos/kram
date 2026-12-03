@@ -720,6 +720,70 @@ with the package split: `kram-common` + `kram-qt` / `kram-gtk`, conflicting with
 that `dnf upgrade` moves an installed `kram` to `kram-qt` and keeps the tray checker on; otherwise `kram` (Qt) +
 `kram-gtk`.
 
+**Update sources: Flatpak, Plasma add-ons, firmware** (discussed 2026-11-25 and 2026-12-03, not built). People who
+use Kram still open Discover to update Flatpak apps and Plasma add-ons; to keep them, Kram checks and applies those
+updates through plugins. This narrows, not reverses, the decision of 2026-11-07 (no Flatpak or other package
+systems): Kram does not become a front end for them — no search, no installing new apps — it only updates and
+tidies up what is already installed. Names: an *update source* (plugin), not a *backend*.
+- **Out-of-process, headless plugins.** A plugin is a program, not a Python module Kram imports: a manifest in
+  `/usr/share/kram/sources/<id>.toml` (id, name, icon, executable in `/usr/libexec/kram/sources/`, protocol version,
+  whether it needs the network, columns, settings, files to watch) and a program that speaks JSON lines on
+  stdin/stdout. Why: the Plasma add-on source needs KNewStuff's C++ library (no CLI for updates, no Python
+  bindings), so the protocol must not care about the language; the tray stays light because it only reads state
+  files and never loads a plugin; a crashing plugin does not take Kram down; and plugins carry no UI code, so Qt, GTK
+  and the TUI draw every source with one generic view and parity holds by construction.
+- **Protocol** (versioned, Kram accepts a range such as `1..1`; a plugin outside it shows as "incompatible" in the
+  settings and is not run): `check` (the list of updates), `apply <ids>` (progress events), `cancel`; optional
+  `cleanup-scan` / `cleanup <ids>`, later `changelog`. A conformance test (`python3 -m kram.sources.conformance
+  <exec>`) checks a plugin against the spec; the spec itself goes to `docs/SOURCES_PROTOCOL.md`.
+- **Columns come from the plugin**, since every system has other fields (Flatpak: branch, system/user
+  installation; KNewStuff: category, store page). Name, installed version and new version are mandatory; each
+  column has a fixed value type (text, version, bytes, date, enum, bool) so every front end sorts and formats
+  alike. Column titles are translated in the plugin's own gettext catalog.
+- **Settings: Kram writes them, the plugin reads and obeys them.** The manifest declares each setting (type,
+  default, limits): check interval, skip on a metered connection, and so on. Kram draws the form from it in its
+  settings window and stores the values in `~/.config/kram/sources/<id>.toml`; the plugin reads that file on every
+  run. Kram itself reads only the common ones (enabled, counted in the tray).
+- **Never through Kram's root helper.** Plugins run as the user; privileges are their own tool's business
+  (`flatpak-system-helper` + polkit — on Fedora the wheel group installs and removes system Flatpaks without a
+  password, update still to check; KNewStuff installs into `~/.local`). The helper's audited surface does not grow.
+- **Checking.** Sources that need the network are off by default, have their own interval (daily rather than
+  hourly) and skip metered connections (NetworkManager's `Metered`). The dnf checker stays offline as it is.
+  Measured 2026-11-25: `flatpak remote-ls --updates --cached` still took 22 s, so "cached" is not offline. A plugin
+  names files to watch, so a change made elsewhere is picked up without the network (Flatpak:
+  `/var/lib/flatpak/.changed`, `~/.local/share/flatpak/.changed`). Low priority as the dnf check (`Nice=19`, idle
+  I/O). Each source keeps its state in `~/.local/state/kram/sources/<id>.json`.
+- **Tray: one icon** (decided). Severity is the highest of all sources (dnf security → red; sources without
+  severity count as low); tooltip and menu break the count down ("System: 12 (3 security) · Flatpak: 4 · Plasma:
+  2"). Each source has a "count in the tray" setting.
+- **Window.** Not mixed into the dnf table (its filters, dependencies and columns mean nothing there): a sidebar
+  section "Other updates" with one entry per source ("Flatpak (4)"), each a plain list with the plugin's columns.
+  Updates are marked like packages; one Apply, its review split into sections (System packages, Flatpak, …).
+- **Applying: one after another**, dnf first, then each source in turn. Parallel is possible (no shared locks) but
+  gigabytes of Flatpak runtimes would share the line with dnf for no gain, and progress, cancel and failure handling
+  get muddled. A failing source does not stop the others; the end shows a summary per source. Parallel downloads
+  only if someone asks. **No unattended updates**: only the check runs in the background; a tray menu entry may
+  open the review, never apply.
+- **Cleanup goes to the Cleanup dialog** (decided 2026-12-03), not into package work: each source's cleanup is a
+  separate step there, atomic and independent of dnf's transactions; nothing is removed without a review list.
+  Examples found on the development machine: Flatpak — runtimes and extensions nothing uses (`flatpak uninstall
+  --unused`), data of removed apps in `~/.var/app` (17 folders, 465 MB and 327 MB among them; tiny ones may be
+  created by *other* apps, e.g. browser native messaging, so only offer a list, never "delete all"), end-of-life
+  runtimes still in use (a warning only); KNewStuff — registry entries whose files are gone (three icon themes
+  removed by hand still listed in `knsregistry`), Plasma 5 widgets Plasma 6 does not load; Snap (not installed
+  here) — disabled old revisions, `refresh.retain`; fwupd — next to nothing, so cleanup stays optional in the
+  protocol.
+- **Sources, in order**: Flatpak (CLI covers everything, no root) → fwupd (D-Bus, `fwupd-refresh.timer`, offline like
+  dnf; the timer is disabled by default) → Plasma add-ons (a small C++ program on KNSCore; store.kde.org content is
+  unreviewed code, warn as Discover does).
+- **Monorepo for now** (decided): every source lives in this repository and ships as a subpackage
+  (`kram-source-flatpak`, …) from the same spec and COPR project. Separate repositories are not planned; the
+  versioned protocol and the conformance test keep that door open.
+- **First step: settings.** Before any source, refactor the settings and build a dedicated settings window
+  (instead of the Settings menu and the separate dialogs), where the sources' settings forms are added later. Then
+  the parity entries (`kram/app/parity.py`, split per visible part: source list, sidebar section, Apply sections,
+  tray breakdown, Cleanup steps, settings forms), then code.
+
 **Reasonable, but not planned unless users ask for it** (2026-11-06): moving transactions from our helper to
 dnf5daemon, or supporting both. For: no root code of our own, standard dnf polkit actions, local .rpm and
 offline upgrades come almost for free. Against: dnf5daemon 5.4 has no `mark` (install reason) and cannot add
