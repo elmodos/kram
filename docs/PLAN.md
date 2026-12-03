@@ -784,6 +784,53 @@ tidies up what is already installed. Names: an *update source* (plugin), not a *
   the parity entries (`kram/app/parity.py`, split per visible part: source list, sidebar section, Apply sections,
   tray breakdown, Cleanup steps, settings forms), then code.
 
+**Settings window** (designed 2026-12-03, not built; the first step of the update sources). One window, Settings →
+Preferences… (Ctrl+,), in all three front ends, replaces the preferences in the Settings menu and the Update
+Notifications dialog. Changes apply at once (no OK/Cancel, only Close), as the menu's toggles do today.
+- **Inventory it is built from** (2026-12-03): the registry's preferences (status click, Watch Fedora Releases;
+  Qt's toolbar style, GTK's menu bar; the TUI's scheme, centre scrolling, status glyphs, confirm quit); the Update
+  Notifications dialog (tray checker, stale days, `dnf-makecache.timer`, Discover / GNOME Software notifiers);
+  checkboxes kept inside other views (`progress/auto_close`, `details/files-view`, the package list's columns).
+- **Pages**:
+  1. *General* — Packages: status click, close the progress window when done (also kept in the progress window
+     itself: the same key); Fedora: Watch Fedora Releases (on Fedora only); Quitting: ask before quitting with
+     changes not applied (TUI).
+  2. *Appearance* — Qt: toolbar style; GTK: menu bar; TUI: colour scheme (a list with a preview instead of the
+     separate Colours… dialog), status glyphs, centre scrolling. Package list: which columns are shown and their
+     order (all front ends; the GUIs' header context menu stays too). Files tab: folder tree or list (also kept as
+     the switch in the tab itself). Both must apply live to an open window and the install dialog: the front ends
+     read `details/files-view` and the columns once today, so they follow `preferences.changed` instead. Qt keeps
+     its columns inside the `table/header-v2` blob: the shown columns and their order move to a key both the
+     window and the settings page can read (as `gtk/columns`), widths may stay in the blob.
+  3. *Update Checks* — the Update Notifications dialog as it is. The TUI shows only the stale days there (no tray
+     in a terminal, decided 2026-11-26).
+  4. *Update Sources* — the list of sources, "System (dnf)" first, built in and always on; each with its state
+     (enabled, off, incompatible protocol and why, not installed). A source opens a subpage: the common fields
+     Kram reads itself (enabled, counted in the tray), then the form drawn from the plugin's manifest. A known
+     source that is not installed (`kram-source-flatpak`, …) has "Mark for Installation", which marks its package
+     in the main list.
+  - At the bottom, not a page: the path of `kram.conf`, Restore Defaults for the page shown; under `sudo` in the
+    TUI, whose settings these are.
+- **Stays in separate windows** (decided): Repositories, COPR, Mirrors, Package Cache/Cleanup, Custom Filters —
+  tools that change the system or have their own edit-then-apply flow, as in Synaptic. The Settings menu becomes:
+  Preferences…, then Repositories…, COPR…, Package Cache…, Custom Filters…, New Filter…. Update Notifications…
+  goes away. dnf.conf's global options (fastestmirror, parallel downloads, installonly_limit, keepcache) are not
+  in the window; a system-wide page would be a separate decision.
+- **TUI**: the preferences leave the Settings menu altogether (decided), no quick toggles left there; Colours… and
+  Columns… become child screens of the window. A full-screen modal screen: pages on the left, the form on the
+  right, Tab between them, a popup list for a choice.
+- **Qt**: a dialog with a page list (icons) on the left and a stacked widget on the right, KPageDialog-like; the
+  sources' subpages are child entries of the list. **GTK**: `Adw.PreferencesDialog` (libadwaita ≥ 1.5), groups and
+  `SwitchRow`/`ComboRow`/`SpinRow`; a source is an `ActionRow` opening `push_subpage` (child over parent).
+- **Registry**: `Pref.section` becomes `page` + `group`; a `PAGES` registry (order, title, icon, toolkits); a
+  `store` per preference (`kram.conf` or the source's `sources/<id>.toml`) so a manifest's settings become `Pref`s
+  drawn by the same generic code. Pages with their own logic (Update Checks, the source list) are presenters in
+  `kram/app`, as `Notifications` is now. Layout keys (panel sizes, pins) and state (search history, folders,
+  geometry) stay out of the window.
+- **Parity first**: `SETTINGS_WINDOW`, one entry per page, `SETTINGS_COLUMNS`, `SETTINGS_FILES_VIEW`,
+  `SETTINGS_SOURCE_FORM`, `SETTINGS_RESTORE_DEFAULTS`; the `DIALOG_NOTIFICATIONS_*` entries move to the Update
+  Checks page.
+
 **Reasonable, but not planned unless users ask for it** (2026-11-06): moving transactions from our helper to
 dnf5daemon, or supporting both. For: no root code of our own, standard dnf polkit actions, local .rpm and
 offline upgrades come almost for free. Against: dnf5daemon 5.4 has no `mark` (install reason) and cannot add
