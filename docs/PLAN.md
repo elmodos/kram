@@ -720,7 +720,7 @@ with the package split: `kram-common` + `kram-qt` / `kram-gtk`, conflicting with
 that `dnf upgrade` moves an installed `kram` to `kram-qt` and keeps the tray checker on; otherwise `kram` (Qt) +
 `kram-gtk`.
 
-**Update sources: Flatpak, Plasma add-ons, firmware** (discussed 2026-11-25 and 2026-12-03, not built). People who
+**Update sources: Flatpak, Plasma add-ons, firmware** (discussed 2026-11-25 and 2026-12-03, not built; steps in `docs/UPDATE_SOURCES.md`, contract in `docs/SOURCES_PROTOCOL.md`). People who
 use Kram still open Discover to update Flatpak apps and Plasma add-ons; to keep them, Kram checks and applies those
 updates through plugins. This narrows, not reverses, the decision of 2026-11-07 (no Flatpak or other package
 systems): Kram does not become a front end for them — no search, no installing new apps — it only updates and
@@ -779,10 +779,10 @@ tidies up what is already installed. Names: an *update source* (plugin), not a *
 - **Monorepo for now** (decided): every source lives in this repository and ships as a subpackage
   (`kram-source-flatpak`, …) from the same spec and COPR project. Separate repositories are not planned; the
   versioned protocol and the conformance test keep that door open.
-- **First step: settings.** Before any source, refactor the settings and build a dedicated settings window
-  (instead of the Settings menu and the separate dialogs), where the sources' settings forms are added later. Then
-  the parity entries (`kram/app/parity.py`, split per visible part: source list, sidebar section, Apply sections,
-  tray breakdown, Cleanup steps, settings forms), then code.
+- **First step: settings** — done: the settings window below, released in 0.17.0. Next: the steps in
+  `docs/UPDATE_SOURCES.md` (spikes, parity entries, protocol core, then Flatpak), against the draft contract in
+  `docs/SOURCES_PROTOCOL.md`. Both written 2026-12-03; UPDATE_SOURCES.md is the source of truth for the steps and
+  the open questions.
 
 **Settings window** (designed 2026-12-03, built 2026-12-03 on its own branch; the first step of the update sources).
 Decided while building: no search field in any front end (five short pages); GTK reorders the columns with drag
