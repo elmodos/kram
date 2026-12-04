@@ -160,14 +160,16 @@ def test_button_goes_when_the_system_gets_there_or_watching_stops(fedora):
 
 @pytest.mark.feature(Feature.RELEASE_WATCH, front="qt")
 def test_only_reload_asks_and_only_when_watching(fedora, monkeypatch):
-    asked = []
+    asked, reloads = [], []
     monkeypatch.setattr(net, "fetch_json", lambda url, **kw: asked.append(urlsplit(url).hostname))
     monkeypatch.setattr(fedora.browser, "run_helper", lambda request, title, done=None, **_kw: done and done({"ok": True}))
+    # a real load would outlive the test, and a garbage collection on the dnf thread then destroys Qt widgets there
+    monkeypatch.setattr(fedora.browser, "reload", lambda: reloads.append(1))
     fedora.browser.refresh_metadata()
     assert asked == ["bodhi.fedoraproject.org"]
     preferences.set_value(preferences.WATCH_RELEASES, False)
     fedora.browser.refresh_metadata()
-    assert len(asked) == 1
+    assert len(asked) == 1 and len(reloads) == 2
 
 
 def test_not_fedora_has_no_setting_and_no_check(fedora, monkeypatch):
