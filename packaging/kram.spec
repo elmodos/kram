@@ -1,5 +1,5 @@
 %global appid io.github.elmodos.Kram
-%global base_version 0.17.1
+%global base_version 0.18.0
 # the first version that is split into kram-common + kram-qt + kram-gtk; the single kram package before it is
 # obsoleted by kram-qt
 %global split_version 0.12.0
@@ -337,6 +337,17 @@ rm -f "$state"
 %{python3_sitelib}/kram/tui/
 
 %changelog
+* Fri Dec 04 2026 Modo Ltunzher <offnormal@gmail.com> - 0.18.0-1
+- Preferences: installed update sources are listed as on, off or incompatible; each is turned on and set up on its own page
+- Main window: a sidebar section Other Updates lists the update sources, each with its updates and their own columns; a source that is off is turned on from there
+- Main window: the updates of an update source are marked in its list, with the updates they require; Mark All Upgrades marks them too
+- Main window: the Other Updates button says new until it is opened, and again when another update source is installed
+- Apply: the marked updates of the update sources are reviewed after the package changes and applied after them in the same progress window, with a summary per source; Cancel stops the running source
+- Cleanup: a section per update source with what it can clean up, checked by safety, and its own Clean button
+- Tray: the icon also counts the updates of the update sources counted in the tray, with a line per source in its tooltip and menu
+- New package kram-source-flatpak: Flatpak updates of the system and your user under Other Updates, and Flatpak cleanup in the Cleanup dialog; installed with Kram where Flatpak is, off until you turn it on
+- Translations: the Flatpak update source is translated into the same 12 languages as Kram
+
 * Thu Dec 03 2026 Modo Ltunzher <offnormal@gmail.com> - 0.17.1-1
 - The progress window hides its progress bars once the work is over; with the log collapsed it shrinks to fit.
 
