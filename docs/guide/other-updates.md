@@ -1,0 +1,65 @@
+# Other updates: Flatpak
+
+Kram also updates what other package systems installed, so that you do not need a second program for them. Each
+system is an *update source*, listed in the sidebar section **Other Updates**, after Custom Filters. The first one
+is Flatpak: the apps and runtimes of the system installation and of your user.
+
+Kram only updates and tidies up what is already installed. It does not search for or install new Flatpak apps:
+GNOME Software, Discover or `flatpak install` do that.
+
+## Installing and turning it on
+
+The Flatpak source is the package `kram-source-flatpak`. Kram brings it along where Flatpak is installed (a weak
+dependency, so you can remove it); otherwise Settings → Preferences… → Update Sources offers *Mark for
+Installation*.
+
+Every source is **off** until you turn it on: before that, it does not check, the tray icon does not count it, and
+none of its programs runs. The section shows it as "Flatpak — off"; its page says what it does and has **Turn On**.
+The Other Updates button says *new* until you open it, and again when another source is installed.
+
+Its settings are in Settings → Preferences… → Update Sources → Flatpak:
+
+- **Check in the background**, and how often (**Check every** … hours, daily by default). A background check
+  skips a metered connection (**Do not check on a metered connection**); *Reload* checks anyway, because you
+  asked for it.
+- **Count its updates in the tray icon**: the [tray icon](update-notifications.md) then shows a line for
+  Flatpak in its tooltip and menu.
+
+## The list of updates
+
+Choosing Flatpak in the sidebar shows its updates with their own columns: name, installed and new version,
+branch, kind (app or runtime), installation (system or user) and remote, and the download size. Where the remote
+has no release version for an update (runtimes, mostly), the two commits are shown instead. Notes on a row say
+when a runtime has reached its end of life, and what replaces it.
+
+An update that needs a runtime you do not have yet brings it along: the runtime is listed as "New: needed by an
+update" and is marked together with the update.
+
+## Applying
+
+Updates are marked like packages, one by one or with **Mark All Upgrades**, which marks the upgradable packages
+and every turned-on source's updates. **Apply** reviews the package changes first, then each source's updates;
+they are applied in the same progress window, after the packages, one source after another. A source that fails
+does not stop the others, and the end shows a summary per source. Cancel stops the source that is running.
+
+Flatpak runs as you, never with Kram's root helper. Changes to the system installation go through Flatpak's own
+permission check (polkit): on Fedora, a member of the wheel group updates system apps without a password; a new
+runtime, or a removal, may ask for it. From an ssh session Flatpak does not let anyone without administrator
+rights change the system installation: Kram asks before downloading anything and says so, and `flatpak update` in
+a terminal of your desktop session does it.
+
+## Cleanup
+
+The [Cleanup](package-cache.md) dialog has a Flatpak section, cleaned up on its own with its *Clean* button:
+
+- **Runtimes no app uses** any more, as `flatpak uninstall --unused`.
+- **Data of removed apps** in `~/.var/app`: not checked by default, since some of it may still be wanted. Look
+  at each before cleaning it up.
+- For your information only: the old versions Flatpak keeps while an updated app may still run (removed by the
+  next update), and the runtimes installed by hand, which Flatpak never counts as unused.
+
+## In the terminal
+
+`kram-tui` has the same section, marking, applying and cleanup.
+
+Back to the [README](../../README.md#user-guide).

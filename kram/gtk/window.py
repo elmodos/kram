@@ -47,6 +47,7 @@ from .loop import GtkScheduler, post
 from .package_list import PackageListView
 from .search import SearchBox
 from .sidebar import Sidebar
+from .source_page import SourcePage
 from .status_bar import StatusBar
 from .ui_port import GtkUi
 
@@ -190,11 +191,19 @@ class MainWindow(Adw.ApplicationWindow):
         list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         list_box.append(self.banner)
         list_box.append(overlay)
+        # an update source's page in place of the package list (Other Updates)
+        self.source_page = SourcePage()
+        self.source_page.on_turn_on = b.other.turn_on
+        self.source_page.on_toggle = b.other.toggle
+        self.source_page.on_settings = lambda source_id: self.open_preferences(preferences.SOURCE_PAGE + source_id)
+        self.list_stack = Gtk.Stack(vexpand=True)
+        self.list_stack.add_named(list_box, "packages")
+        self.list_stack.add_named(self.source_page, "source")
 
         self.details.on_link = b.follow_link
         self.details.on_web = self.ui.open_web_link
         self.details.set_size_request(-1, 120)  # the details can shrink to their tabs, not vanish
-        self.vpaned = Gtk.Paned(orientation=Gtk.Orientation.VERTICAL, start_child=list_box, end_child=self.details,
+        self.vpaned = Gtk.Paned(orientation=Gtk.Orientation.VERTICAL, start_child=self.list_stack, end_child=self.details,
                                 shrink_end_child=False, resize_end_child=False, position=520)
         self.sidebar = Sidebar(b.sidebar)
         self.sidebar.on_context_menu = self._sidebar_menu
@@ -222,9 +231,9 @@ class MainWindow(Adw.ApplicationWindow):
         for action_id, slot in [
             ("reload", b.refresh_metadata), ("reload_cache", b.reload),
             # feature: MARK_UPGRADE_ALL, MARK_UNNEEDED
-            ("mark_upgrades", self.marker.mark_all_upgrades), ("mark_unneeded", self.marker.mark_unneeded),
+            ("mark_upgrades", b.mark_all_upgrades), ("mark_unneeded", self.marker.mark_unneeded),
             # feature: MARK_APPLY_BUTTON, MARK_UNMARK_ALL
-            ("apply", b.apply), ("unmark_all", self.marker.unmark_all),
+            ("apply", b.apply), ("unmark_all", b.unmark_all),
             ("properties", lambda: self.details.select_name("general")),
             ("why_blocked", lambda: self.details.select_name("dependencies")),
             ("find", self.search.focus), ("back", b.go_back), ("quit", self.close), ("about", self.about),
@@ -392,6 +401,16 @@ class MainWindow(Adw.ApplicationWindow):
 
     # ---------------------------------------------------------------- BrowserView: status and actions
 
+    def show_source(self, page) -> None:
+        """An update source's page in place of the package list and its details; None: the package list again."""
+        if page is None:
+            self.list_stack.set_visible_child_name("packages")
+            self.details.set_visible(True)
+            return
+        self.source_page.show_page(page, self.browser.other.off_text(page.source_id))
+        self.list_stack.set_visible_child_name("source")
+        self.details.set_visible(False)  # a source's rows have no details of a package
+
     def set_status(self, text: str) -> None:
         self.status.set_text(text)
 
@@ -447,13 +466,14 @@ class MainWindow(Adw.ApplicationWindow):
     # ---------------------------------------------------------------- BrowserView: dialogs
 
     def review_changes(self, preview: TransactionPreview, request: dict, basearch: str, resolve,
-                       done: Callable[[dict | None], None]) -> None:
+                       done: Callable[[dict | None], None], sources=()) -> None:
         # with the recommendations the user unchecked, and download only if chosen; None when cancelled
-        ApplyDialog(preview, request, basearch, done, resolve=resolve).present(self)
+        ApplyDialog(preview, request, basearch, done, resolve=resolve, sources=sources).present(self)
 
     # feature: SYSTEM_POLKIT
-    def run_helper(self, request: dict, title: str, done: Callable[[dict | None], None]) -> None:
-        dlg = ProgressDialog(self.helper, request, title, lambda ok, result: done(result if ok else None))
+    def run_helper(self, request: dict | None, title: str, done: Callable[[dict | None], None], sources=None) -> None:
+        dlg = ProgressDialog(self.helper, request, title, lambda ok, result: done(result if ok else None),
+                             sources=sources)
         if not dlg.start():
             self.ui.warn(title, _(BUSY))
             done(None)
@@ -590,7 +610,7 @@ class MainWindow(Adw.ApplicationWindow):
         b = self.browser
         if not b.snapshot or b.busy():
             return
-        CacheDialog(self.dnf, b.clean_cache, helper=b.run_helper).present(self)
+        CacheDialog(self.dnf, b.clean_cache, helper=b.run_helper, other=b.other).present(self)
 
     # feature: SETTINGS_WINDOW
     def open_preferences(self, page: str = "") -> SettingsDialog:

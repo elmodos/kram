@@ -33,6 +33,7 @@ def _sidebar_row(title: str, icon: str, subtitle: str = "", arrow: bool = False)
     box.append(Gtk.Image(icon_name=icon))
     texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER)
     texts.append(Gtk.Label(label=title, xalign=0, ellipsize=3))
+    sub = None
     if subtitle:
         sub = Gtk.Label(label=subtitle, xalign=0, ellipsize=3)
         sub.add_css_class("dim-label")
@@ -43,6 +44,7 @@ def _sidebar_row(title: str, icon: str, subtitle: str = "", arrow: bool = False)
         box.append(Gtk.Image(icon_name="go-next-symbolic"))
     row = Gtk.ListBoxRow(child=box)
     row.title = title
+    row.subtitle = sub
     return row
 
 
@@ -59,8 +61,16 @@ class PrefRows:
         self.refreshers: dict[str, list] = {}
 
     def changed(self, key: str) -> None:
-        for refresh in self.refreshers.get(key, ()):
-            refresh()
+        self.loading = True  # showing a restored value does not write it back
+        try:
+            for refresh in self.refreshers.get(key, ()):
+                refresh()
+        finally:
+            self.loading = False
+
+    def _set(self, p: Pref, value) -> None:
+        if not getattr(self, "loading", False):
+            preferences.set_value(p, value)
 
     def _follow(self, p: Pref, refresh) -> None:
         self.refreshers.setdefault(p.key, []).append(refresh)
@@ -69,7 +79,7 @@ class PrefRows:
         if p.kind == "bool":
             row = Adw.SwitchRow(title=p.label, subtitle=p.tip, title_lines=0, subtitle_lines=0,
                                 active=bool(preferences.value(p)))
-            row.connect("notify::active", lambda r, _p: preferences.set_value(p, r.get_active()))
+            row.connect("notify::active", lambda r, _p: self._set(p, r.get_active()))
             self._follow(p, lambda: row.get_active() != bool(preferences.value(p))
                          and row.set_active(bool(preferences.value(p))))
             group.add(row)
@@ -82,7 +92,7 @@ class PrefRows:
                     first = check
                 else:
                     check.set_group(first)
-                check.connect("toggled", lambda c, v=value: c.get_active() and preferences.set_value(p, v))
+                check.connect("toggled", lambda c, v=value: c.get_active() and self._set(p, v))
                 row = Adw.ActionRow(title=label, activatable_widget=check)
                 row.add_prefix(check)
                 group.add(row)
@@ -98,7 +108,7 @@ class PrefRows:
             row = Adw.ComboRow(title=p.label, subtitle=p.tip,
                                model=Gtk.StringList.new([label for _value, label in p.choices]))
             row.set_selected(values.index(preferences.value(p)))
-            row.connect("notify::selected", lambda r, _p: preferences.set_value(p, values[r.get_selected()]))
+            row.connect("notify::selected", lambda r, _p: self._set(p, values[r.get_selected()]))
             self._follow(p, lambda: row.get_selected() != values.index(preferences.value(p))
                          and row.set_selected(values.index(preferences.value(p))))
             group.add(row)
@@ -112,7 +122,7 @@ class PrefRows:
             def set_int(r, _p):
                 v = int(r.get_value())
                 r.set_subtitle(preferences.suffix(p, v).strip())
-                preferences.set_value(p, v)
+                self._set(p, v)
             row.connect("notify::value", set_int)
             self._follow(p, lambda: int(row.get_value()) != preferences.value(p) and row.set_value(preferences.value(p)))
             group.add(row)
@@ -310,6 +320,17 @@ class SettingsDialog(Adw.Dialog):
 
     def _pref_changed(self, key: str) -> None:
         self.prefs.changed(key)
+        if source_id := sw.changed_source(key):
+            self._show_state(source_id)
+
+    def _show_state(self, source_id: str) -> None:
+        """A source turned on or off: its line in the sidebar and in All Sources says so."""
+        if (source := sw.source(source_id)) is None:
+            return
+        if (row := self.source_rows.get(source.page)) is not None and row.subtitle is not None:
+            row.subtitle.set_label(source.state_text)
+        if (overview := self.overview_rows.get(source.page)) is not None:
+            overview.set_subtitle(source.state_text)
 
     def _closed(self, _dialog) -> None:
         preferences.unwatch(self._pref_changed)
@@ -339,15 +360,17 @@ class SettingsDialog(Adw.Dialog):
                 self.prefs.add(group, p)
             prefs_page.add(group)
 
-    # feature: SETTINGS_PAGE_UPDATE_SOURCES
+    # feature: SETTINGS_PAGE_UPDATE_SOURCES, SOURCES_SETTINGS_STATE
     def _sources(self, prefs_page: Adw.PreferencesPage) -> None:
         group = Adw.PreferencesGroup(description=sw.pages_intro())
+        self.overview_rows: dict[str, Adw.ActionRow] = {}
         for source in sw.sources():
             row = Adw.ActionRow(title=source.name, subtitle=source.state_text, activatable=True)
             row.add_prefix(Gtk.Image(icon_name=source.icon + "-symbolic"))
             row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
             row.connect("activated", lambda _r, p=source.page: self.show_page(p))
             group.add(row)
+            self.overview_rows[source.page] = row
         prefs_page.add(group)
 
     # feature: SETTINGS_SOURCE_FORM
@@ -357,8 +380,13 @@ class SettingsDialog(Adw.Dialog):
             return status
         prefs_page = Adw.PreferencesPage()
         group = Adw.PreferencesGroup(description=source.description)
+        # the tray switch; the tray icon that sums the sources up is kram.notifier.tray, one for both
+        # feature: TRAY_SOURCES_BREAKDOWN
         for field in sw.common_fields(source):
-            group.add(Adw.SwitchRow(title=field.label, active=field.on, sensitive=field.editable))
+            row = Adw.SwitchRow(title=field.label, subtitle=field.tip, active=field.on, sensitive=field.editable)
+            if field.editable:
+                row.connect("notify::active", lambda r, _p, key=field.key: sw.set_common(source, key, r.get_active()))
+            group.add(row)
         if note := sw.source_note(source):
             group.add(Adw.ActionRow(title=note, title_lines=0))
         prefs_page.add(group)

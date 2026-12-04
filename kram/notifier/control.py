@@ -49,6 +49,37 @@ def recheck() -> None:
         pass  # no systemd user instance: no checker to tell
 
 
+def user_unit_dir() -> Path:
+    return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "systemd" / "user"
+
+
+def watches_dropin() -> Path:
+    return user_unit_dir() / f"{CHECK_UNITS[1]}.d" / "kram-sources.conf"
+
+
+def sync_watches(paths: list[Path]) -> bool:
+    """The files the update sources that are checked in the background watch (their manifests' `watch`), added to
+    kram-update-check.path through a drop-in, so that a change there starts a check. Written, and the path unit
+    restarted, only when the list changed. Returns whether it did."""
+    target = watches_dropin()
+    text = ("# written by Kram's update check: the files its update sources watch\n[Path]\n"
+            + "".join(f"PathChanged={p}\n" for p in paths)) if paths else ""
+    try:
+        old = target.read_text()
+    except OSError:
+        old = ""
+    if text == old:
+        return False
+    if text:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text)
+    else:
+        target.unlink(missing_ok=True)
+    _systemctl("--user", "daemon-reload")
+    _systemctl("--user", "restart", "--no-block", CHECK_UNITS[1])
+    return True
+
+
 def fedora_timer_state() -> str:
     """"enabled", "disabled", or "missing" (no such unit: not Fedora, or dnf5 without it)."""
     state = _systemctl("is-enabled", FEDORA_TIMER).stdout.strip()

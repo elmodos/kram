@@ -98,6 +98,7 @@ from .palette import role
 from .root import RootAccess, TuiHelperClient, is_root
 from .search import open_search
 from .sidebar import Sidebar
+from .source_page import SourcePane
 from .widgets import ChoiceList, hint
 
 FRONT_PACKAGE = "kram-tui"
@@ -164,6 +165,7 @@ class MainWindow:
         self.list.on_current = lambda _pos: b.current_changed(self.list.current_row())
         self.list.on_selection = b.update_actions
         self.list.show_sort(b.packages.sort_column)  # the sort the list starts with
+        self.source_pane = SourcePane(self, app.glyphs.ellipsis, app.glyphs.warning, id="source-pane")
         self.waiting_for_lock = False
         self._wait_dialog: WaitDialog | None = None
         self.defs: dict[str, ActionDef] = {d.id: d for d in action_defs()}
@@ -316,12 +318,37 @@ class MainWindow:
     def show_search_banner(self, banner) -> None:
         """While a search filters the list the Packages panel says so in its title, and Esc clears the search."""
         self._banner = banner
+        if self.source_pane.display:  # an update source's page has its own title
+            return
         panel = self.app.window.query_one("#packages")
         panel.border_title = Text(banner.text) if banner is not None else _("Packages")
         panel.set_class(banner is not None, "searching")
         self.show_packages_hint()
 
+    def show_source(self, page) -> None:
+        """An update source's page in the Packages panel; None: the package list again."""
+        pane, panel = self.source_pane, self.app.window.query_one("#packages")
+        had_focus = self.app.has_focus_in("packages")
+        if page is None:
+            pane.display = False
+            self.list.display = True
+            panel.border_title = _("Packages")
+            self.show_packages_hint()
+            if had_focus:
+                self.list.focus()
+            return
+        pane.show_page(page, self.browser.other.off_text(page.source_id))
+        self.list.display = False
+        pane.display = True
+        panel.border_title = page.name
+        panel.border_subtitle = (hint(("space", _("mark")), ("s", _("sort"))) if page.on
+                                 else hint(("t", _("turn on")), ("o", _("settings"))))
+        if had_focus:
+            pane.focus()
+
     def show_packages_hint(self) -> None:
+        if self.source_pane.display:
+            return
         pairs = [("s", _("sort")), ("y", _("copy"))]
         if self._banner is not None:
             pairs.append(("esc", _("clear search")))
@@ -356,17 +383,17 @@ class MainWindow:
     # ---------------------------------------------------------------- BrowserView: dialogs
 
     def review_changes(self, preview: TransactionPreview, request: dict, basearch: str, resolve,
-                       done: Callable[[dict | None], None]) -> None:
+                       done: Callable[[dict | None], None], sources=()) -> None:
         """The Apply changes dialog (§10.1); `done` from its dismissal, so that the progress dialog the transaction
         opens comes after it (kram.tui.root)."""
-        self.app.push_screen(ApplyDialog(preview, request, basearch, resolve), done)
+        self.app.push_screen(ApplyDialog(preview, request, basearch, resolve, sources=sources), done)
 
     # feature: SYSTEM_POLKIT
-    def run_helper(self, request: dict, title: str, done: Callable[[dict | None], None]) -> None:
+    def run_helper(self, request: dict | None, title: str, done: Callable[[dict | None], None], sources=None) -> None:
         """The request with its progress dialog, shown by the root flow: at once, or when the authentication has
         something to say (kram.tui.root)."""
         dialog = ProgressDialog(self.browser.helper, request, title, lambda ok, result: done(result if ok else None),
-                                self.ui, self.root)
+                                self.ui, self.root, sources=sources)
         if not dialog.start():
             self.ui.warn(title, _(BUSY))
             done(None)
@@ -531,7 +558,7 @@ class MainWindow:
         b = self.browser
         if not b.snapshot or b.busy():
             return
-        self.app.push_screen(CacheDialog(b.dnf, b.clean_cache, self.ui, run_helper=b.run_helper))
+        self.app.push_screen(CacheDialog(b.dnf, b.clean_cache, self.ui, run_helper=b.run_helper, other=b.other))
 
     def _edit_filters(self, filters, snap, select, new, resolve_provides, done) -> None:
         """Settings → Custom Filters…, New Filter from Current View, `e` on a custom filter in the sidebar (§10.10):
@@ -609,7 +636,7 @@ class MainWindow:
         b, marker = self.browser, self.browser.marker
         return {
             # feature: MARK_UPGRADE_ALL
-            "reload": b.refresh_metadata, "reload_cache": b.reload, "mark_upgrades": marker.mark_all_upgrades,
+            "reload": b.refresh_metadata, "reload_cache": b.reload, "mark_upgrades": b.mark_all_upgrades,
             # feature: MARK_APPLY_BUTTON
             "apply": b.apply, "repos": b.open_repos, "copr": self.open_copr, "history": self.open_history,
             "open_file": self.open_package_file, "cache": self.open_cache,
@@ -618,7 +645,7 @@ class MainWindow:
             # feature: LIST_VERSION_LOCK
             "lock": lambda: b.set_version_lock(True), "unlock": lambda: b.set_version_lock(False),
             # feature: MARK_UNNEEDED, MARK_UNMARK_ALL
-            "mark_unneeded": marker.mark_unneeded, "unmark_all": marker.unmark_all,
+            "mark_unneeded": marker.mark_unneeded, "unmark_all": b.unmark_all,
             "properties": lambda: self.show_tab("general"), "why_blocked": lambda: self.show_tab("dependencies"),
             "find": self.find, "back": b.go_back, "quit": self.app.request_quit, "about": self.about,
             # feature: MARK_UNMARK_ONE

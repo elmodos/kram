@@ -1,5 +1,6 @@
 """A helper request's progress, from the helper's events: the line above the bars, the two bars, the log and the
-OpenPGP key question. The front end's dialog shows what `Progress` tells its `ProgressView`."""
+OpenPGP key question; then, for Apply, the updates of the update sources, each source in turn (kram.app.source_apply,
+UPDATE_SOURCES.md S8). The front end's dialog shows what `Progress` tells its `ProgressView`."""
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
@@ -9,6 +10,7 @@ from ..core.cache import PACKAGEKIT_BLOCKED
 from ..i18n import N_, _, ngettext
 from .columns import human_size
 from .ports import Question, Ui, view_ref
+from .source_apply import SourceJob, SourceRun
 
 STEP_TEXT = {"install": N_("Installing {nevra}"), "remove": N_("Removing {nevra}"),
              "cleanup": N_("Cleaning up the old copy of {nevra}"),
@@ -101,8 +103,9 @@ class ProgressView(Protocol):
         ...
 
     def allow_cancel(self, on: bool) -> None:
-        """The Cancel button, which a dialog shows only where `can_cancel` says, is usable while `on`. Turned off for
-        good when the user cancels, when the rpm transaction starts and when the request is over."""
+        """The Cancel button, which a dialog shows only where `Progress.shows_cancel` says, is usable while `on`. Off
+        when the user cancels, when the rpm transaction starts and when the request is over; on again when the
+        update sources start after dnf."""
         ...
 
     def request_done(self, ok: bool) -> None:
@@ -112,10 +115,15 @@ class ProgressView(Protocol):
 
 
 class Progress:
-    def __init__(self, client, request: dict, view: ProgressView, ui: Ui, now: Callable[[], datetime] = datetime.now):
-        """`client`: kram.ipc.client.HelperClient. `ui` asks the key question."""
-        self.client, self.request, self._view, self._ui, self._now = client, request, view_ref(view), ui, now
-        self.ok = False
+    def __init__(self, client, request: dict | None, view: ProgressView, ui: Ui,
+                 now: Callable[[], datetime] = datetime.now, sources: SourceRun | None = None):
+        """`client`: kram.ipc.client.HelperClient. `ui` asks the key question. `sources`: the update sources to
+        apply after the request went well; `request` None: those alone, without the helper."""
+        self.client, self.request, self._view, self._ui, self._now = client, request or {}, view_ref(view), ui, now
+        self.sources = sources if sources is not None and sources.jobs else None
+        self.helper = request is not None
+        self.ok = False  # the helper's request went well (no request: True once the sources ran)
+        self.sources_ok = True  # every update of the sources was applied
         self.result: dict = {}  # the helper's final "done" event
         self.running = True
         self._downloads: dict[int, tuple[float, float]] = {}  # id -> (done, total)
@@ -127,12 +135,22 @@ class Progress:
         self._started: set[tuple[str, str]] = set()
         self._last_logged: tuple[str, str] | None = None  # (step, nevra) of the last rpm line in the log
         self._connected = False  # the helper's signals reach this only while it is running the request
-        self.cancellable = can_cancel(request)  # the Cancel button works now
+        self.cancellable = can_cancel(self.request) if self.helper else self.sources is not None  # Cancel works now
         self.cancelling = False  # the user cancelled; the helper has not said yet whether it stopped in time
+        self._in_sources = False
+        self._done_count = 0  # the updates of the running source that have ended
+        # what the dialog shows
+        self.shows_rpm = shows_rpm(self.request) or self.sources is not None
+        self.shows_download = (shows_download(self.request) if self.helper else False) or self.sources is not None
+        self.shows_cancel = (can_cancel(self.request) if self.helper else False) or self.sources is not None
 
     def start(self) -> bool:
         """Send the request. False when the helper is busy with another one: nothing is connected then, since a
-        progress left connected to the helper would answer its questions for the rest of the session."""
+        progress left connected to the helper would answer its questions for the rest of the session. Without a
+        request: the update sources start."""
+        if not self.helper:
+            self._start_sources()
+            return True
         if not self.client.request(self.request):
             return False
         self.client.event.connect(self.on_event)
@@ -147,7 +165,10 @@ class Progress:
             return
         self._no_cancel()
         self.cancelling = True
-        self.client.cancel()
+        if self._in_sources:
+            self.sources.cancel()
+        else:
+            self.client.cancel()
         self._view.show_stage(Stage(_("Cancelling…")))
         self._append(_("Cancelling…"))
 
@@ -306,13 +327,113 @@ class Progress:
             elif ev.get("stage") == "packagekit" and ev.get("reason") in PACKAGEKIT_BLOCKED:
                 error = _(PACKAGEKIT_BLOCKED[ev["reason"]])
             self._show_error(error, ev.get("details") or [])
+        if self.sources is not None:
+            if self.ok and not ev.get("download_only"):
+                self._start_sources()
+                return
+            self._skip_sources(_("The updates of other sources are not applied: the package changes did not go "
+                                 "through.") if not self.ok else
+                               _("The updates of other sources are not applied when the packages are only "
+                                 "downloaded."))
         self._view.request_done(self.ok)
 
     def on_failed(self, message: str) -> None:
         self.running = False
         self._no_cancel()
         self._show_error(message, [])
+        if self.sources is not None:
+            self._skip_sources(_("The updates of other sources are not applied: the package changes did not go "
+                                 "through."))
         self._view.request_done(False)
+
+    # ---------------------------------------------------------------- the update sources (S8)
+
+    def _skip_sources(self, why: str) -> None:
+        self.sources_ok = False
+        self._append(why)
+
+    def _start_sources(self) -> None:
+        self.running = True
+        self._in_sources = True
+        self.cancellable = True
+        self._view.allow_cancel(True)
+        # at once: without the helper, the dialog would still say it waits for the authentication
+        self._view.show_stage(Stage(self.sources.jobs[0].started_text()))
+        self.sources.start(self)
+
+    def source_started(self, job: SourceJob, index: int) -> None:
+        self._done_count = 0
+        if not self.cancelling:
+            self._view.show_stage(Stage(job.started_text()))
+        self._append(job.started_text())
+        self._view.show_download(BUSY_BAR, _("Download"))
+        self._set_items(job)
+
+    def _set_items(self, job: SourceJob) -> None:
+        count = len(job.names)
+        self._view.show_rpm(Bar(min(self._done_count, count), max(count, 1)),
+                            job.position_text(min(self._done_count + 1, count), count))
+
+    def source_event(self, job: SourceJob, ev: dict) -> None:
+        kind = ev.get("type")
+        if kind == "log":
+            self._append(str(ev.get("text", "")))
+        elif kind == "progress":
+            name = job.item_name(str(ev.get("id", "")))
+            stage = ev.get("stage")
+            text = job.stage_text(stage, name)
+            if not self.cancelling:
+                self._view.show_stage(Stage(f"{job.name}: {text}"))
+            done, total = ev.get("done"), ev.get("total")
+            if stage == "download" and type(total) is int and total > 0 and type(done) is int:
+                self._view.show_download(Bar(int(1000 * min(done, total) / total), 0 if done >= total else 1000),
+                                         _("Downloaded {done} of {total}").format(done=human_size(done),
+                                                                                  total=human_size(total)))
+            elif stage != "download":
+                self._view.show_download(Bar(1, 1), None)
+        elif kind == "item":
+            name = job.item_name(str(ev.get("id", "")))
+            self._done_count += 1
+            if ev.get("ok") is True:
+                self._append(job.item_text(name))
+            else:
+                message = str(ev.get("message") or "") or _("unknown error")
+                self._append(_("ERROR: {message}").format(message=f"{name}: {message}"))
+                self._view.reveal_log()
+            self._set_items(job)
+
+    def source_ended(self, job: SourceJob) -> None:
+        out = job.outcome
+        if out is not None and not out.ok:
+            self._append(_("ERROR: {message}").format(message=job.summary()))
+            if out.detail:
+                self._append("  " + out.detail)
+            for line in out.stderr.splitlines()[-10:]:
+                if line.strip():
+                    self._append("  " + line.rstrip())
+            self._view.reveal_log()
+
+    def sources_done(self, cancelled: bool) -> None:
+        self.running = False
+        self._in_sources = False
+        self._no_cancel()
+        self.cancelling = False
+        jobs = self.sources.jobs
+        self.sources_ok = all(j.ok for j in jobs)
+        if not self.helper:
+            self.ok = True
+        for job in jobs:
+            self._append(job.summary())
+        summary = "; ".join(j.summary() for j in jobs) + "."
+        self._view.show_download(Bar(1, 1) if self.sources_ok else Bar(0, 1), None)
+        if cancelled:
+            self._view.show_stage(Stage(_("Cancelled."), "done", summary))
+        elif self.sources_ok:
+            self._view.show_stage(Stage(_("Done."), "done", summary))
+        else:
+            self._view.show_stage(Stage(_("Error:"), "error", summary))
+            self._view.reveal_log()
+        self._view.request_done(self.ok and self.sources_ok)
 
     def _show_error(self, message: str, details: list[str]) -> None:
         self._view.show_download(Bar(0, 1), None)  # stops the busy animation

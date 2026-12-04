@@ -165,9 +165,10 @@ class Marker:
         self.changed.emit([row.key])
         return True
 
-    def mark_all_upgrades(self) -> None:
+    def mark_all_upgrades(self, more: str = "") -> None:
+        """`more`: what else was marked (the update sources' updates), said after the packages."""
         if self.snapshot:
-            self._mark_for_upgrade([r for r in self.snapshot.rows if r.status is Status.UPGRADABLE])
+            self._mark_for_upgrade([r for r in self.snapshot.rows if r.status is Status.UPGRADABLE], more)
 
     def mark_upgrades(self, kind: str) -> None:
         """Mark the upgrades of one kind: UPGRADES_SECURITY, UPGRADES_SECURITY_HIGH or UPGRADES_FIXES."""
@@ -178,7 +179,7 @@ class Marker:
         if self.snapshot:
             self._mark_for_upgrade([r for r in self.snapshot.rows if r.status is Status.UPGRADABLE and predicate(r)])
 
-    def _mark_for_upgrade(self, rows: list[PkgRow]) -> None:
+    def _mark_for_upgrade(self, rows: list[PkgRow], more: str = "") -> None:
         """Upgrades that cannot be installed now are left out (see PackageList.blocked): marked one by one, the Apply
         dialog says why they cannot be carried out."""
         blocked = self.packages.blocked
@@ -191,6 +192,8 @@ class Marker:
             text += "; " + ngettext("{n} upgrade left out: it cannot be installed now",
                                     "{n} upgrades left out: they cannot be installed now", left_out).format(n=left_out)
             text += ". " + _("Status → Cannot be upgraded now lists them with the reason.")
+        if more:
+            text += "; " + more
         self.message.emit(text, MESSAGE_MS)
 
     def mark_unneeded(self) -> None:

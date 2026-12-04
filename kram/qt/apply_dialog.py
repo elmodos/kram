@@ -152,11 +152,13 @@ class RecommendationsList(QWidget):
 # feature: DIALOG_APPLY
 class ApplyDialog(QDialog):
     def __init__(self, preview: TransactionPreview, request: dict, basearch: str = "x86_64", parent=None,
-                 resolve: Resolver | None = None):
+                 resolve: Resolver | None = None, sources: list[ChangeSection] | tuple = ()):
+        """`sources`: the update sources' sections, after the packages'; `request` empty: those alone."""
         super().__init__(parent)
         self.setWindowTitle(_("Apply changes"))
         self.resize(820, 680)
-        self.review = ApplyReview(preview, request, basearch, self, resolve)
+        # feature: SOURCES_APPLY_REVIEW
+        self.review = ApplyReview(preview, request, basearch, self, resolve, sources)
 
         lay = QVBoxLayout(self)
         lay.addWidget(QLabel("<b>{}</b> {}".format(_("The following changes will be made."), _("Review the list before applying."))))
@@ -214,12 +216,13 @@ class ApplyDialog(QDialog):
         box = QGroupBox(_("Equivalent command"))
         QVBoxLayout(box).addWidget(self.cmd)
         lay.addWidget(box)
+        self.command_box = box
 
         # feature: DIALOG_APPLY_DOWNLOAD_ONLY
         self.download_only = QCheckBox(_("Download packages only"))
         self.download_only.toggled.connect(self.review.set_download_only)
         lay.addWidget(self.download_only)
-
+        self.download_only.setVisible(bool(request))  # the update sources alone: nothing to download
         buttons = QDialogButtonBox()
         self.ok = buttons.addButton(_("Apply"), QDialogButtonBox.ButtonRole.AcceptRole)
         self.ok.setIcon(QIcon.fromTheme("dialog-ok-apply"))
@@ -249,6 +252,7 @@ class ApplyDialog(QDialog):
 
     def show_texts(self, sizes: list[Span], note: str, warning: str, skipped_title: str, skipped: str) -> None:
         self.sizes.setText(spans_html(sizes))
+        self.sizes.setVisible(bool(sizes))
         self.note.setText(note)
         self.note.setVisible(bool(note))
         self.warning.setText(warning)
@@ -264,6 +268,7 @@ class ApplyDialog(QDialog):
 
     def show_command(self, text: str) -> None:
         self.cmd.setPlainText(text)
+        self.command_box.setVisible(bool(text))
 
     def set_can_apply(self, on: bool) -> None:
         self.ok.setEnabled(on)
@@ -272,3 +277,4 @@ class ApplyDialog(QDialog):
         self.recs.setEnabled(not busy)
         if text is not None:
             self.sizes.setText(text)
+            self.sizes.setVisible(True)

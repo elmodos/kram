@@ -293,7 +293,7 @@ def test_every_menu_entry_has_its_icon(app, tmp_path):
 @pytest.mark.feature(Feature.LIST_VERSION_LOCK, front="qt")
 def test_lock_and_unlock_run_dnf_versionlock_from_the_package_menu(window, monkeypatch):
     requests = []
-    monkeypatch.setattr(window, "run_helper", lambda request, title, done: requests.append(request) or done(None))
+    monkeypatch.setattr(window, "run_helper", lambda request, title, done, **_kw: requests.append(request) or done(None))
     load(window)
     select(window, "bash")
     assert window.acts.lock.isEnabled() and not window.acts.unlock.isEnabled()
@@ -855,6 +855,31 @@ def test_the_update_sources_list_the_system_packages_built_in(window):
         ("Check for updates", True, False), ("Count its updates in the tray icon", True, False)]
 
 
+@pytest.mark.feature(Feature.SOURCES_SETTINGS_STATE, front="qt")
+@pytest.mark.feature(Feature.SETTINGS_SOURCE_FORM, front="qt")
+def test_an_installed_source_is_turned_on_and_its_form_is_its_manifest(window, sources_dir):
+    import tomllib
+
+    from PySide6.QtWidgets import QCheckBox, QSpinBox
+
+    from kram.sources import config
+    dlg = settings_dialog(window)
+    items = [dlg.source_list.topLevelItem(i) for i in range(dlg.source_list.topLevelItemCount())]
+    assert [i.text(0) for i in items] == ["System packages (dnf)\nBuilt in · always on", "Fake\nOff",
+                                          "future\nCannot be used"]
+    boxes = page_widgets(dlg, "source:fake", QCheckBox)
+    assert [(b.text(), b.isChecked(), b.isEnabled()) for b in boxes] == [
+        ("Check for updates", False, True), ("Check in the background", True, True),
+        ("Count its updates in the tray icon", True, True), ("Do not check on a metered connection", True, True)]
+    boxes[0].setChecked(True)
+    assert items[1].text(0) == "Fake\nOn"
+    [spin] = page_widgets(dlg, "source:fake", QSpinBox)
+    assert (spin.value(), spin.maximum(), spin.suffix()) == (24, 168, " hours")
+    spin.setValue(6)
+    assert tomllib.loads(config.path("fake").read_text()) == {"enabled": True, "interval_hours": 6}
+    assert not any(b.isEnabled() for b in page_widgets(dlg, "source:future", QCheckBox))
+
+
 @pytest.mark.feature(Feature.SETTINGS_PAGE_FILE, front="qt")
 @pytest.mark.feature(Feature.SETTINGS_RESTORE_DEFAULTS, front="qt")
 def test_the_settings_file_page_restores_defaults(window, monkeypatch):
@@ -880,3 +905,128 @@ def test_the_settings_file_page_restores_defaults(window, monkeypatch):
     dlg.restore_all.click()
     assert preferences.value(preferences.TOOLBAR_STYLE) == "system"
     assert window.toolbar.style_id() == "system" and not window.table.header().isSectionHidden(COL_REASON)
+
+
+def checks(window, started) -> list[str]:
+    return [source_id for other, source_id in started if other is window.browser.other]
+
+
+@pytest.mark.feature(Feature.SOURCES_SIDEBAR, front="qt")
+@pytest.mark.feature(Feature.SOURCES_LIST, front="qt")
+@pytest.mark.feature(Feature.SOURCES_SHADOWS_WARNING, front="qt")
+def test_other_updates_shows_a_source_s_list_in_place_of_the_packages(window, source_checks):
+    other = [b for b in window.sidebar._buttons.buttons() if b.text() == "Other Updates"]
+    load(window, ROWS + [row("bash", Status.INSTALLED)])
+    assert other[0].isVisibleTo(window)
+    window.sidebar.select("other", "source:fake")
+    assert window.list_stack.currentWidget() is window.source_page and not window.details.isVisibleTo(window)
+    assert checks(window, source_checks) == ["fake"]  # opened: checked once in this run
+    assert window.sidebar.list.topLevelItem(0).text(0) == "Fake   (2)"
+    page = window.source_page
+    table = page.table
+    assert [table.headerItem().text(i) for i in range(table.columnCount())] == [
+        "Name", "Installed", "Available", "Branch", "Installation", "Download"]
+    assert page.row_ids() == ["one", "platform"]
+    one = table.topLevelItem(0)
+    assert [one.text(i) for i in range(6)] == ["One", "1.0", "1.10", "stable", "User", "2.0 kB"]
+    assert one.child(0).text(0).startswith("⚠ Takes precedence over the system package bash:")
+    assert table.topLevelItem(1).child(0).text(0) == "Needed by One 1.10."
+    assert page.notice.text() == "A remote has no cached data."
+    table.sortByColumn(2, Qt.SortOrder.DescendingOrder)  # versions by rpm's rules: 1.10 after 1.9
+    assert page.row_ids() == ["one", "platform"]
+    table.sortByColumn(5, Qt.SortOrder.AscendingOrder)  # sizes as numbers
+    assert page.row_ids() == ["platform", "one"]
+    assert window.status_text() == "Checking Fake for updates…"
+    window.browser.other._done("fake")
+    assert window.status_text() == "2 updates · checked 2026-12-03 " + window.status_text()[-5:]
+    window.sidebar.select("status", "status:all")
+    assert window.list_stack.currentIndex() == 0 and window.details.isVisibleTo(window)
+
+
+@pytest.mark.feature(Feature.SOURCES_SIDEBAR, front="qt")
+def test_a_source_that_is_off_offers_turn_on(window, source_checks):
+    from kram.sources import config
+    config.set_value("fake", config.ENABLED, False)
+    load(window)
+    window.sidebar.select("other", "source:fake")
+    assert window.sidebar.list.topLevelItem(0).text(0) == "Fake — off" and checks(window, source_checks) == []
+    page = window.source_page
+    assert page.currentIndex() == 1 and page.off_title.text() == "Fake"
+    assert page.off_text.text().startswith("Nothing of it runs before you turn it on")
+    page.turn_on.click()
+    assert config.read("fake")["enabled"] is True and checks(window, source_checks) == ["fake"]
+    assert page.currentIndex() == 0 and window.sidebar.list.topLevelItem(0).text(0) == "Fake   (2)"
+
+
+def test_other_updates_is_not_there_without_a_source(window):
+    load(window)
+    other = [b for b in window.sidebar._buttons.buttons() if b.text() == "Other Updates"]
+    assert not other[0].isVisibleTo(window)
+
+
+@pytest.mark.feature(Feature.SOURCES_MARK, front="qt")
+def test_a_source_s_updates_are_marked_with_what_they_require(window, source_checks):
+    load(window)
+    window.sidebar.select("other", "source:fake")
+    window.browser.other._done("fake")  # the check its opening started
+    table = window.source_page.table
+    one, platform = table.topLevelItem(0), table.topLevelItem(1)
+    one.setCheckState(0, Qt.CheckState.Checked)  # a click on its box
+    assert platform.checkState(0) == Qt.CheckState.Checked and table.topLevelItem(0) is one  # updated in place
+    assert window.browser.other.marked_count() == 2 and window.acts.unmark_all.isEnabled()
+    window.acts.unmark_all.trigger()
+    assert one.checkState(0) == Qt.CheckState.Unchecked and window.browser.other.marked_count() == 0
+    window.acts.mark_upgrades.trigger()  # Mark All Upgrades marks them too (D14)
+    assert window.browser.other.marked_count() == 2 and platform.checkState(0) == Qt.CheckState.Checked
+    assert window.status_text().endswith("· 2 marked")
+
+
+@pytest.mark.feature(Feature.SOURCES_SIDEBAR_INDICATOR, front="qt")
+def test_other_updates_says_new_until_it_is_opened(window, source_checks):
+    load(window)
+    [button] = [b for b in window.sidebar._buttons.buttons() if b.text() == "Other Updates"]
+    assert button.accessibleName() == "Other Updates, new" and button.toolTip()
+    button.click()
+    assert window.sidebar.current_view == "other" and button.accessibleName() == "" and not button.toolTip()
+
+
+@pytest.mark.feature(Feature.SOURCES_APPLY_REVIEW, front="qt")
+def test_apply_reviews_the_sources_updates_alone(window, source_checks, monkeypatch):
+    load(window)
+    window.browser.other.toggle("fake", "platform")
+    assert window.acts.apply.isEnabled()  # no package is marked
+    seen = {}
+
+    def exec_(dlg):
+        top = dlg.tree.topLevelItem(0)
+        seen.update(titles=[dlg.tree.topLevelItem(i).text(0) for i in range(dlg.tree.topLevelItemCount())],
+                    row=[top.child(0).text(i) for i in range(3)], command=dlg.command_box.isVisibleTo(dlg),
+                    download=dlg.download_only.isVisibleTo(dlg), sizes=dlg.sizes.isVisibleTo(dlg),
+                    ok=dlg.ok.isEnabled())
+        return QDialog.DialogCode.Rejected
+    monkeypatch.setattr(main_window.ApplyDialog, "exec", exec_)
+    window.acts.apply.trigger()
+    assert seen == {"titles": ["Fake: to be updated (1)"], "row": ["Platform", "1.9", "Fake"], "command": False,
+                    "download": False, "sizes": False, "ok": True}
+
+
+@pytest.mark.feature(Feature.SOURCES_APPLY_RUN, front="qt")
+def test_the_progress_runs_the_sources_and_sums_them_up(window, source_checks, monkeypatch):
+    from pathlib import Path
+
+    from kram.qt.progress_dialog import ProgressDialog
+    monkeypatch.setenv("PYTHONPATH", str(Path(__file__).parent.parent))
+    load(window)
+    other = window.browser.other
+    other.toggle("fake", "one")
+    run = other.apply_run(other.apply_jobs())
+    dlg = ProgressDialog(window.helper, None, "Applying changes", window, sources=run)
+    assert dlg.cancel_button.isVisibleTo(dlg) and dlg.rpm_bar.isVisibleTo(dlg)
+    assert dlg.progress.start() and dlg.stage.text() == "Updating Fake…"
+    deadline = time.monotonic() + 10
+    while dlg.running and time.monotonic() < deadline:
+        QApplication.processEvents()
+    assert "Fake: 2 updates applied" in dlg.stage.text() and "Updated Platform" in dlg.log.toPlainText()
+    assert dlg.close_button.isEnabled() and not dlg.cancel_button.isVisibleTo(dlg) and not dlg.running
+    assert other.marked_count() == 0
+    dlg.deleteLater()

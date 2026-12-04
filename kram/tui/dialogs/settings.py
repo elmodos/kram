@@ -86,6 +86,7 @@ class SettingsScreen(ModalScreen):
         self.page_ids: list[str | None] = []     # the page list's lines, None for its rule
         self.page_id = page
         self.fields: dict[str, tuple[Pref, Widget]] = {}  # field id → its setting and widget
+        self.common: dict[str, tuple[sw.Source, str]] = {}  # a source's common field: checkbox id → (source, key)
 
     def compose(self) -> ComposeResult:
         box = Vertical(classes="window", id="settings-box")
@@ -139,6 +140,7 @@ class SettingsScreen(ModalScreen):
     def _draw(self, page_id: str) -> None:
         self.page_id = page_id
         self.fields = {}
+        self.common = {}
         page = self.query_one("#page", VerticalScroll)
         page.remove_children()
         if page_id.startswith(preferences.SOURCE_PAGE):
@@ -200,6 +202,10 @@ class SettingsScreen(ModalScreen):
                 widget.set_value(bool(preferences.value(p)) if p.kind == "bool" else preferences.value(p))
 
     def on_check_box_changed(self, event: CheckBox.Changed) -> None:
+        if (common := self.common.get(event.control.id or "")) is not None:
+            event.stop()
+            sw.set_common(*common, event.value)
+            return
         self._set(event, event.value)
 
     def on_choice_changed(self, event: Choice.Changed) -> None:
@@ -224,7 +230,7 @@ class SettingsScreen(ModalScreen):
                 Static(_("The top line says so when the package information is older; Reload refreshes it."),
                        classes="text gap")]
 
-    # feature: SETTINGS_PAGE_UPDATE_SOURCES
+    # feature: SETTINGS_PAGE_UPDATE_SOURCES, SOURCES_SETTINGS_STATE
     def _sources(self) -> list[Widget]:
         out: list[Widget] = [Static(sw.pages_intro(), classes="text")]
         for source in sw.sources():
@@ -239,6 +245,9 @@ class SettingsScreen(ModalScreen):
             box = CheckBox(field.label, field.on, id=f"common-{i}", classes="gap" if i == 0 else "")
             box.set_enabled(field.editable)
             out.append(box)
+            self.common[box.id] = (source, field.key)
+            if field.tip:
+                out.append(Static(field.tip, classes="note"))
         if note := sw.source_note(source, tray=False):
             out.append(Static(note, classes="note"))
         out += self._prefs(source.page)

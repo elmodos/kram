@@ -14,6 +14,7 @@ NOT_INTENDED = {
         "without a desktop (Update Checks holds the stale days only)",
     Feature.SIDEBAR_SECTION_ICONS: "a terminal draws no icons on its section buttons",
     Feature.SYSTEM_THEME_FOLLOWS_DESKTOP: "a terminal takes its colours from the terminal emulator",
+    Feature.TRAY_SOURCES_BREAKDOWN: "no tray in a terminal (decided 2026-11-26)",
     Feature.WINDOW_FRACTIONAL_SCALE: "a terminal has no screen scale",
 }
 
@@ -23,3 +24,6 @@ NO_SINGLE_PLACE = {
 }
 
 UNTESTED: dict = {}
+
+PLANNED = {
+}

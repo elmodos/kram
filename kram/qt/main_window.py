@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QMenu,
     QSplitter,
+    QStackedWidget,
     QToolButton,
     QVBoxLayout,
     QWidget,
@@ -50,6 +51,7 @@ from .search_banner import SearchResultsBanner
 from .search_bar import SearchBar
 from .settings_dialog import SettingsDialog
 from .sidebar import Sidebar
+from .source_page import SourcePage
 from .status_bar import MainStatusBar
 from .toolbar import MainToolBar
 from .upgrade_dialog import UpgradeDialog
@@ -115,9 +117,9 @@ class MainWindow(QMainWindow):
         for action, slot in [
             (acts.reload, b.refresh_metadata), (acts.reload_cache, self.reload),
             # feature: MARK_UPGRADE_ALL, MARK_UNNEEDED
-            (acts.mark_upgrades, self.marker.mark_all_upgrades), (acts.mark_unneeded, self.marker.mark_unneeded),
+            (acts.mark_upgrades, b.mark_all_upgrades), (acts.mark_unneeded, self.marker.mark_unneeded),
             # feature: MARK_APPLY_BUTTON, MARK_UNMARK_ALL
-            (acts.apply, b.apply), (acts.unmark_all, self.marker.unmark_all),
+            (acts.apply, b.apply), (acts.unmark_all, b.unmark_all),
             (acts.properties, lambda: self.details.select_name("general")),
             (acts.repos, b.open_repos), (acts.copr, self.open_copr), (acts.cache, self.open_cache),
             (acts.preferences, self.open_preferences), (acts.history, lambda: self.open_history()),
@@ -198,8 +200,17 @@ class MainWindow(QMainWindow):
         column.setSpacing(0)
         column.addWidget(self.banner)
         column.addWidget(self.table)
+        # an update source's page in place of the package list (Other Updates)
+        self.source_page = SourcePage()
+        self.source_page.turnOn.connect(b.other.turn_on)
+        self.source_page.toggled.connect(b.other.toggle)
+        self.source_page.openSettings.connect(lambda source_id: self.open_preferences(preferences.SOURCE_PAGE
+                                                                                      + source_id))
+        self.list_stack = QStackedWidget()
+        self.list_stack.addWidget(list_box)
+        self.list_stack.addWidget(self.source_page)
         self.vsplit = QSplitter(Qt.Orientation.Vertical)
-        self.vsplit.addWidget(list_box)
+        self.vsplit.addWidget(self.list_stack)
         self.vsplit.addWidget(self.details)
         self.vsplit.setSizes([540, 260])
         self.vsplit.setCollapsible(1, False)  # the details can shrink to their tab bar, not vanish
@@ -321,6 +332,16 @@ class MainWindow(QMainWindow):
         self.activateWindow()
         self.table.setFocus()
 
+    def show_source(self, page) -> None:
+        """An update source's page in place of the package list and its details; None: the package list again."""
+        if page is None:
+            self.list_stack.setCurrentIndex(0)
+            self.details.setVisible(True)
+            return
+        self.source_page.show_page(page, self.browser.other.off_text(page.source_id))
+        self.list_stack.setCurrentIndex(1)
+        self.details.setVisible(False)  # a source's rows have no details of a package
+
     # ---------------------------------------------------------------- BrowserView: status and actions
 
     def set_status(self, text: str) -> None:
@@ -389,17 +410,17 @@ class MainWindow(QMainWindow):
     # ---------------------------------------------------------------- BrowserView: dialogs
 
     def review_changes(self, preview: TransactionPreview, request: dict, basearch: str, resolve,
-                       done: Callable[[dict | None], None]) -> None:
-        dlg = ApplyDialog(preview, request, basearch, self, resolve=resolve)
+                       done: Callable[[dict | None], None], sources=()) -> None:
+        dlg = ApplyDialog(preview, request, basearch, self, resolve=resolve, sources=sources)
         accepted = dlg.exec() == ApplyDialog.Accepted
         result = dlg.review.result()  # with the recommendations the user unchecked, and download only if chosen
         dlg.deleteLater()  # every dialog is deleted after use: as a child of the window it would live until exit
         done(result if accepted else None)
 
     # feature: SYSTEM_POLKIT
-    def run_helper(self, request: dict, title: str, done: Callable[[dict | None], None]) -> None:
+    def run_helper(self, request: dict | None, title: str, done: Callable[[dict | None], None], sources=None) -> None:
         # a child of the dialog that started it (COPR, Package Cache): as a sibling, that one could be raised over it
-        dlg = ProgressDialog(self.helper, request, title, QApplication.activeModalWidget() or self)
+        dlg = ProgressDialog(self.helper, request, title, QApplication.activeModalWidget() or self, sources=sources)
         dlg.exec()
         result = dlg.result if dlg.ok else None
         dlg.deleteLater()  # with its whole log
@@ -531,7 +552,7 @@ class MainWindow(QMainWindow):
         b = self.browser
         if not b.snapshot or b.busy():
             return
-        dlg = CacheDialog(self.dnf, b.clean_cache, self, helper=b.run_helper)
+        dlg = CacheDialog(self.dnf, b.clean_cache, self, helper=b.run_helper, other=b.other)
         dlg.exec()
         dlg.deleteLater()
 

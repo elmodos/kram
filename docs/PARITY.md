@@ -14,8 +14,8 @@ each are declared and checked.
 
 - Every feature is one name in `Feature`, sorted, and prefixed by its scope: `DIALOG_` for a dialog or window,
   `DETAILS_` for the detail tabs, `LIST_` for the package list, `MARK_` for marking, `MENU_` for menus, `SETTINGS_`
-  for preferences, `SIDEBAR_` for the sidebar, `SYSTEM_` for the desktop and the helper, `WINDOW_` for the main
-  window. A new feature takes the prefix of its scope; a feature that fits nowhere gets a new scope, not `MISC_`.
+  for preferences, `SIDEBAR_` for the sidebar, `SOURCES_` for update sources, `SYSTEM_` for the desktop and the helper,
+  `TRAY_` for the tray icon, `WINDOW_` for the main window. A new feature takes the prefix of its scope; a feature that fits nowhere gets a new scope, not `MISC_`.
 - Every feature has a description in `DESCRIPTIONS`.
 - Every action of the main window and every setting names its feature in `ACTION_FEATURES` and `SETTING_FEATURES`.
 
@@ -88,7 +88,8 @@ The file is the state of the last release, not of the working tree: do not edit 
 
 ## Released and in development
 
-`FRONTS_RELEASED` names the released front ends: nothing may be `PLANNED` in them. `qt`, `gtk` and `tui` are released (`gtk`
+`FRONTS_RELEASED` names the released front ends: nothing may be `PLANNED` in them, except a feature in
+`IN_DEVELOPMENT`. `qt`, `gtk` and `tui` are released (`gtk`
 since 0.12.0, as the `kram-gtk` package; `tui` since 0.15.0, as `kram-tui`). To release a front end, empty its `PLANNED` and add its name
 to `FRONTS_RELEASED` in the same commit.
 
@@ -101,8 +102,17 @@ Do this first, before the code: the list is the plan. Give every separately visi
    If it is an action of the main window or a setting, name it in `ACTION_FEATURES` or `SETTING_FEATURES`: a test fails
    for an action or a setting that has no feature.
 2. The check now fails for every front end. List the feature in `PLANNED` of a front end in development, or in
-   `NOT_INTENDED` where it does not fit. For a released front end it stays failing until the feature is built.
+   `NOT_INTENDED` where it does not fit. For a released front end it stays failing until the feature is built, unless
+   the feature is in `IN_DEVELOPMENT` (see above) and `PLANNED` there.
 3. Build it, put the markers next to the code and mark the tests.
+
+## A feature built on a branch
+
+A feature that starts in the catalog while every front end is released goes into `IN_DEVELOPMENT` (`kram/app/parity.py`)
+too: it may then be `PLANNED` in a released front end. `scripts/parity_report.py --release`, and so
+`scripts/release.sh`, fails while `IN_DEVELOPMENT` is not empty, so no release ships half a feature. The check also
+fails for a feature in `IN_DEVELOPMENT` that is `PLANNED` nowhere: drop it from there once it is built. Empty the list
+before the branch is merged.
 
 ## Adding a front end
 

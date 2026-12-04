@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kram\n"
 "Report-Msgid-Bugs-To: https://github.com/elmodos/kram/issues\n"
-"POT-Creation-Date: 2026-12-03 11:28+0200\n"
+"POT-Creation-Date: 2026-12-04 13:14+0200\n"
 "PO-Revision-Date: 2026-11-04 14:07+0200\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -79,8 +79,8 @@ msgstr ""
 "dnf autoremove처럼, 더 이상 아무것도 필요로 하지 않는 의존성을 제거로 표시합"
 "니다"
 
-#: kram/app/actions.py:70 kram/gtk/dialogs/apply.py:173
-#: kram/qt/apply_dialog.py:224 kram/tui/dialogs/apply.py:309
+#: kram/app/actions.py:70 kram/gtk/dialogs/apply.py:176
+#: kram/qt/apply_dialog.py:227 kram/tui/dialogs/apply.py:312
 #: kram/tui/dialogs/repos.py:132 kram/tui/dialogs/repos.py:273
 msgid "Apply"
 msgstr "적용"
@@ -204,7 +204,7 @@ msgid "Install a downloaded .rpm file (you can also drop it on the window)"
 msgstr "내려받은 .rpm 파일을 설치합니다 (창에 끌어다 놓아도 됩니다)"
 
 #: kram/app/actions.py:100 kram/gtk/dialogs/wait.py:22
-#: kram/qt/wait_dialog.py:33 kram/tui/app.py:314 kram/tui/app.py:675
+#: kram/qt/wait_dialog.py:33 kram/tui/app.py:317 kram/tui/app.py:681
 #: kram/tui/dialogs/wait.py:43
 msgid "Quit"
 msgstr "끝내기"
@@ -222,7 +222,7 @@ msgstr "이름 복사"
 msgid "Copy name-version-release.arch"
 msgstr "이름-버전-릴리스.아키텍처 복사"
 
-#: kram/app/actions.py:106 kram/qt/settings_dialog.py:407
+#: kram/app/actions.py:106 kram/qt/settings_dialog.py:428
 msgid "Mark for Installation"
 msgstr "설치 표시"
 
@@ -234,7 +234,7 @@ msgstr "업그레이드 표시"
 msgid "Mark for Reinstallation"
 msgstr "재설치 표시"
 
-#: kram/app/actions.py:109 kram/app/browser.py:806
+#: kram/app/actions.py:109 kram/app/browser.py:907
 msgid "Mark for Removal"
 msgstr "제거 표시"
 
@@ -283,7 +283,7 @@ msgid ""
 "Show on the Dependencies tab why the new version cannot be installed now"
 msgstr "새 버전을 지금 설치할 수 없는 이유를 의존성 탭에 표시합니다"
 
-#: kram/app/actions.py:126
+#: kram/app/actions.py:126 kram/gtk/source_page.py:49
 msgid "Unmark"
 msgstr "표시 해제"
 
@@ -327,84 +327,89 @@ msgstr "(불러오는 중…)"
 msgid "No older versions in the repositories"
 msgstr "저장소에 이전 버전이 없습니다"
 
-#: kram/app/apply_review.py:29
+#: kram/app/apply_review.py:31
 msgid "To be installed"
 msgstr "설치 예정"
 
-#: kram/app/apply_review.py:30
+#: kram/app/apply_review.py:32
 msgid "To be installed with groups"
 msgstr "그룹과 함께 설치 예정"
 
-#: kram/app/apply_review.py:31
+#: kram/app/apply_review.py:33
 msgid "To be installed as dependencies"
 msgstr "의존성으로 설치 예정"
 
-#: kram/app/apply_review.py:32
+#: kram/app/apply_review.py:34
 msgid "To be upgraded"
 msgstr "업그레이드 예정"
 
-#: kram/app/apply_review.py:33
+#: kram/app/apply_review.py:35
 msgid "To be downgraded"
 msgstr "다운그레이드 예정"
 
-#: kram/app/apply_review.py:34
+#: kram/app/apply_review.py:36
 msgid "To be reinstalled"
 msgstr "재설치 예정"
 
-#: kram/app/apply_review.py:35
+#: kram/app/apply_review.py:37
 msgid "To be removed"
 msgstr "제거 예정"
 
-#: kram/app/apply_review.py:36
+#: kram/app/apply_review.py:38
 msgid "To be removed with groups"
 msgstr "그룹과 함께 제거 예정"
 
-#: kram/app/apply_review.py:37
+#: kram/app/apply_review.py:39
 msgid "To be removed as dependent or no longer needed"
 msgstr "의존하거나 더 이상 필요 없어 제거 예정"
 
-#: kram/app/apply_review.py:39
+#: kram/app/apply_review.py:41
 msgid "Oldest kernels removed to stay within the limit of kept versions"
 msgstr "보관 버전 수 제한을 지키기 위해 가장 오래된 커널을 삭제"
 
-#: kram/app/apply_review.py:40
+#: kram/app/apply_review.py:42
 msgid "Install reason changes"
 msgstr "설치 이유 변경"
 
-#: kram/app/apply_review.py:42 kram/app/columns.py:114
+#: kram/app/apply_review.py:44 kram/app/columns.py:114
 msgid "dependency"
 msgstr "의존성"
 
-#: kram/app/apply_review.py:42 kram/app/columns.py:112 kram/app/history.py:256
+#: kram/app/apply_review.py:44 kram/app/columns.py:112 kram/app/history.py:256
 #: kram/app/install.py:51
 msgid "group"
 msgstr "그룹"
 
-#: kram/app/apply_review.py:42 kram/app/columns.py:111
+#: kram/app/apply_review.py:44 kram/app/columns.py:111
 msgid "user"
 msgstr "사용자"
 
-#: kram/app/apply_review.py:42 kram/app/columns.py:115
+#: kram/app/apply_review.py:44 kram/app/columns.py:115
 msgid "weak dependency"
 msgstr "약한 의존성"
 
-#: kram/app/apply_review.py:43
+#: kram/app/apply_review.py:45
 msgid "unneeded"
 msgstr "필요 없음"
 
-#: kram/app/apply_review.py:46
+#: kram/app/apply_review.py:48
 msgid "Groups to be installed"
 msgstr "설치 예정 그룹"
 
-#: kram/app/apply_review.py:47
+#: kram/app/apply_review.py:49
 msgid "Groups to be upgraded"
 msgstr "업그레이드 예정 그룹"
 
-#: kram/app/apply_review.py:48
+#: kram/app/apply_review.py:50
 msgid "Groups to be removed"
 msgstr "제거 예정 그룹"
 
-#: kram/app/apply_review.py:105
+#: kram/app/apply_review.py:113
+#, python-brace-format
+msgid "{source}: to be updated ({n})"
+msgstr "{source}: 업데이트 예정 ({n})"
+
+#: kram/app/apply_review.py:125
 #, python-brace-format
 msgid ""
 "Installed before “{group}”: it was there with the system or for something "
@@ -413,7 +418,7 @@ msgstr ""
 "“{group}”보다 먼저 설치됨: 시스템과 함께 또는 다른 용도로 있던 패키지이며, 그"
 "룹을 제거하면 함께 제거됩니다."
 
-#: kram/app/apply_review.py:146
+#: kram/app/apply_review.py:166
 msgid ""
 "All packages of the group are already installed: dnf only records the group "
 "as installed."
@@ -424,7 +429,7 @@ msgstr[0] ""
 "그룹의 모든 패키지가 이미 설치되어 있습니다. dnf는 그룹을 설치됨으로 기록만 "
 "합니다."
 
-#: kram/app/apply_review.py:150
+#: kram/app/apply_review.py:170
 msgid ""
 "No package goes with the group (you installed them yourself, or something "
 "else needs them): dnf only records the group as removed."
@@ -435,11 +440,11 @@ msgstr[0] ""
 "그룹과 함께 제거되는 패키지가 없습니다(직접 설치했거나 다른 것이 필요로 함). "
 "dnf는 그룹을 제거됨으로 기록만 합니다."
 
-#: kram/app/apply_review.py:154
+#: kram/app/apply_review.py:174
 msgid "No package changes: dnf only updates its record of the groups."
 msgstr "패키지 변경이 없습니다. dnf는 그룹 기록만 갱신합니다."
 
-#: kram/app/apply_review.py:168
+#: kram/app/apply_review.py:188
 #, python-brace-format
 msgid ""
 "This removes the desktop you are using now ({desktop}: {names}): the session "
@@ -448,12 +453,12 @@ msgstr ""
 "지금 사용 중인 데스크톱({desktop}: {names})을 제거합니다. 세션이 작동을 멈추"
 "고 다시 로그인하지 못할 수 있습니다."
 
-#: kram/app/apply_review.py:172
+#: kram/app/apply_review.py:192
 #, python-brace-format
 msgid "Essential system packages will be removed: {names}."
 msgstr "필수 시스템 패키지가 제거됩니다: {names}."
 
-#: kram/app/apply_review.py:177
+#: kram/app/apply_review.py:197
 #, python-brace-format
 msgid ""
 "{n} package was installed before the group that takes it, with the system or "
@@ -465,31 +470,31 @@ msgstr[0] ""
 "{n}개 패키지가 이를 제거하는 그룹보다 먼저(시스템과 함께 또는 다른 용도로) 설"
 "치되었습니다: {names}."
 
-#: kram/app/apply_review.py:181
+#: kram/app/apply_review.py:201
 #, python-brace-format
 msgid "{n} package will be removed."
 msgid_plural "{n} packages will be removed."
 msgstr[0] "패키지 {n}개가 제거됩니다."
 
-#: kram/app/apply_review.py:182
+#: kram/app/apply_review.py:202
 msgid "Make sure this is what you want."
 msgstr "원하는 작업이 맞는지 확인하십시오."
 
-#: kram/app/apply_review.py:186 kram/app/install.py:509
+#: kram/app/apply_review.py:206 kram/app/install.py:509
 #, python-brace-format
 msgid "To download: {size}."
 msgstr "다운로드할 크기: {size}."
 
-#: kram/app/apply_review.py:187 kram/app/install.py:510
+#: kram/app/apply_review.py:207 kram/app/install.py:510
 #, python-brace-format
 msgid "Disk space change: {size}."
 msgstr "디스크 공간 변화: {size}."
 
-#: kram/app/apply_review.py:194
+#: kram/app/apply_review.py:214
 msgid "⚠ None of the marked changes can be carried out:"
 msgstr "⚠ 표시한 변경 사항을 하나도 실행할 수 없습니다:"
 
-#: kram/app/apply_review.py:195
+#: kram/app/apply_review.py:215
 msgid ""
 "⚠ Some marked changes cannot be carried out and are left out; the rest can "
 "be applied:"
@@ -497,53 +502,53 @@ msgstr ""
 "⚠ 표시한 변경 사항 중 일부는 실행할 수 없어 제외됩니다. 나머지는 적용할 수 있"
 "습니다:"
 
-#: kram/app/apply_review.py:196
+#: kram/app/apply_review.py:216
 msgid "Nothing to do: the marked changes are already in place."
 msgstr "할 일이 없습니다: 표시한 변경 사항이 이미 적용되어 있습니다."
 
-#: kram/app/apply_review.py:205
+#: kram/app/apply_review.py:225
 #, python-brace-format
 msgid "Not enough disk space on {mount}: {size} more is needed."
 msgstr "{mount}에 디스크 공간이 부족합니다: {size} 더 필요합니다."
 
-#: kram/app/apply_review.py:208
+#: kram/app/apply_review.py:228
 msgid ""
 "The download alone fits: “Download packages only” can fetch the packages now."
 msgstr ""
 "다운로드만은 가능합니다. '패키지만 다운로드'으로 지금 패키지를 받을 수 있습니"
 "다."
 
-#: kram/app/apply_review.py:246
+#: kram/app/apply_review.py:266
 msgid ""
 "Pulled in because it complements packages being installed (language support, "
 "plugins)."
 msgstr "설치할 패키지를 보완하므로 함께 설치됩니다 (언어 지원, 플러그인)."
 
-#: kram/app/apply_review.py:254
+#: kram/app/apply_review.py:274
 #, python-brace-format
 msgid "Recommended by dependencies ({n})"
 msgstr "의존성이 추천함 ({n})"
 
-#: kram/app/apply_review.py:258
+#: kram/app/apply_review.py:278
 msgid "still installed: something else requires it"
 msgstr "그래도 설치됩니다: 다른 패키지가 필요로 합니다"
 
-#: kram/app/apply_review.py:265
+#: kram/app/apply_review.py:285
 #, python-brace-format
 msgid "+{size}, {n} package"
 msgid_plural "+{size}, {n} packages"
 msgstr[0] "+{size}, 패키지 {n}개"
 
-#: kram/app/apply_review.py:339 kram/app/browser.py:715 kram/app/browser.py:722
+#: kram/app/apply_review.py:374 kram/app/browser.py:807 kram/app/browser.py:814
 #: kram/app/install.py:304 kram/app/install.py:338 kram/app/install.py:398
 msgid "Resolving dependencies…"
 msgstr "의존성을 해결하는 중…"
 
-#: kram/app/apply_review.py:348 kram/app/install.py:412
+#: kram/app/apply_review.py:383 kram/app/install.py:412
 msgid "These choices cannot be carried out:"
 msgstr "이 선택은 실행할 수 없습니다:"
 
-#: kram/app/apply_review.py:352 kram/app/browser.py:729 kram/app/install.py:385
+#: kram/app/apply_review.py:387 kram/app/browser.py:821 kram/app/install.py:385
 #: kram/app/install.py:419
 #, python-brace-format
 msgid ""
@@ -555,7 +560,7 @@ msgstr ""
 "\n"
 "{error}"
 
-#: kram/app/browser.py:52
+#: kram/app/browser.py:54
 msgid ""
 "To keep an installed package at its version, select it and choose Package → "
 "Lock Version: upgrades then leave it out until it is unlocked."
@@ -563,26 +568,26 @@ msgstr ""
 "설치된 패키지를 현재 버전으로 유지하려면 패키지를 선택하고 패키지 → 버전 잠그"
 "기를 고르세요. 잠금을 해제할 때까지 업그레이드에서 제외됩니다."
 
-#: kram/app/browser.py:264
+#: kram/app/browser.py:281
 #, python-brace-format
 msgid "{n} marked change has not been applied. Quit anyway?"
 msgid_plural "{n} marked changes have not been applied. Quit anyway?"
 msgstr[0] ""
 "표시한 변경 사항 {n}개가 아직 적용되지 않았습니다. 그래도 끝내시겠습니까?"
 
-#: kram/app/browser.py:277 kram/app/install.py:301
+#: kram/app/browser.py:294 kram/app/install.py:301
 msgid "Loading metadata…"
 msgstr "메타데이터를 불러오는 중…"
 
-#: kram/app/browser.py:283 kram/app/empty_list.py:58 kram/tui/window.py:581
+#: kram/app/browser.py:300 kram/app/empty_list.py:58 kram/tui/window.py:608
 msgid "Loading the package catalog…"
 msgstr "패키지 카탈로그를 불러오는 중…"
 
-#: kram/app/browser.py:290
+#: kram/app/browser.py:307
 msgid "Waiting for another package manager to finish…"
 msgstr "다른 패키지 관리자가 끝나기를 기다리는 중…"
 
-#: kram/app/browser.py:337 kram/app/install.py:346
+#: kram/app/browser.py:357 kram/app/install.py:346
 #, python-brace-format
 msgid ""
 "Could not load the package catalog:\n"
@@ -593,7 +598,13 @@ msgstr ""
 "\n"
 "{error}"
 
-#: kram/app/browser.py:405
+#: kram/app/browser.py:408
+#, python-brace-format
+msgid "{n} update of other sources marked"
+msgid_plural "{n} updates of other sources marked"
+msgstr[0] "다른 소스의 업데이트 {n}개를 표시함"
+
+#: kram/app/browser.py:477
 #, python-brace-format
 msgid ""
 "Searching “{text}” ({mode}); the first search also indexes what packages "
@@ -602,63 +613,63 @@ msgstr ""
 "“{text}” 검색 중 ({mode}). 첫 검색에서는 패키지가 제공하는 항목의 색인도 만듭"
 "니다…"
 
-#: kram/app/browser.py:408
+#: kram/app/browser.py:480
 #, python-brace-format
 msgid "Searching “{text}” ({mode})…"
 msgstr "“{text}” 검색 중 ({mode})…"
 
-#: kram/app/browser.py:426 kram/app/copr.py:168
+#: kram/app/browser.py:498 kram/app/copr.py:168
 #, python-brace-format
 msgid "Search failed: {error}"
 msgstr "검색 실패: {error}"
 
-#: kram/app/browser.py:533
+#: kram/app/browser.py:612
 #, python-brace-format
 msgid "Nothing provides “{what}”"
 msgstr "“{what}”을(를) 제공하는 패키지가 없습니다"
 
-#: kram/app/browser.py:535
+#: kram/app/browser.py:614
 #, python-brace-format
 msgid "Could not look up “{what}”: {error}"
 msgstr "“{what}”을(를) 찾을 수 없습니다: {error}"
 
-#: kram/app/browser.py:549
+#: kram/app/browser.py:628
 #, python-brace-format
 msgid "Package {name} not found in the catalog"
 msgstr "카탈로그에서 패키지 {name}을(를) 찾을 수 없습니다"
 
-#: kram/app/browser.py:580
+#: kram/app/browser.py:659
 msgid "Mark Bug Fix Upgrades"
 msgstr "버그 수정 업그레이드 표시"
 
-#: kram/app/browser.py:582
+#: kram/app/browser.py:661
 msgid "Mark the upgrades this entry lists, the ones with a bug fix advisory"
 msgstr ""
 "이 항목이 나열하는 업그레이드, 즉 버그 수정 권고가 있는 업그레이드를 표시"
 
-#: kram/app/browser.py:584
+#: kram/app/browser.py:663
 msgid "Refresh Metadata"
 msgstr "메타데이터 새로 고침"
 
-#: kram/app/browser.py:591
+#: kram/app/browser.py:670
 msgid "Remove from History"
 msgstr "기록에서 제거"
 
-#: kram/app/browser.py:593
+#: kram/app/browser.py:672
 msgid "Clear Search History"
 msgstr "검색 기록 지우기"
 
-#: kram/app/browser.py:640
+#: kram/app/browser.py:725
 #, python-brace-format
 msgid "{n} marking saved to {path}"
 msgid_plural "{n} markings saved to {path}"
 msgstr[0] "표시 {n}개를 {path}에 저장했습니다"
 
-#: kram/app/browser.py:648
+#: kram/app/browser.py:733
 msgid "Export List as CSV"
 msgstr "목록을 CSV로 내보내기"
 
-#: kram/app/browser.py:659 kram/app/markings.py:35
+#: kram/app/browser.py:744 kram/app/markings.py:35
 #, python-brace-format
 msgid ""
 "Could not save {path}:\n"
@@ -669,17 +680,17 @@ msgstr ""
 "\n"
 "{error}"
 
-#: kram/app/browser.py:662
+#: kram/app/browser.py:747
 #, python-brace-format
 msgid "{n} package exported to {path}"
 msgid_plural "{n} packages exported to {path}"
 msgstr[0] "패키지 {n}개를 {path}(으)로 내보냈습니다"
 
-#: kram/app/browser.py:665
+#: kram/app/browser.py:750
 msgid "CSV files (*.csv);;All files (*)"
 msgstr "CSV 파일 (*.csv);;모든 파일 (*)"
 
-#: kram/app/browser.py:684
+#: kram/app/browser.py:769
 #, python-brace-format
 msgid ""
 "{n} upgrade or downgrade unmarked: the version lock keeps the installed "
@@ -691,23 +702,23 @@ msgstr[0] ""
 "업그레이드 또는 다운그레이드 표시 {n}개를 해제했습니다: 버전 잠금이 설치된 버"
 "전을 유지합니다"
 
-#: kram/app/browser.py:687
+#: kram/app/browser.py:772
 #, python-brace-format
 msgid "Locking the version of {n} package"
 msgid_plural "Locking the versions of {n} packages"
 msgstr[0] "패키지 {n}개의 버전을 잠그는 중"
 
-#: kram/app/browser.py:689
+#: kram/app/browser.py:774
 #, python-brace-format
 msgid "Unlocking the version of {n} package"
 msgid_plural "Unlocking the versions of {n} packages"
 msgstr[0] "패키지 {n}개의 버전 잠금을 해제하는 중"
 
-#: kram/app/browser.py:775
+#: kram/app/browser.py:860 kram/app/browser.py:875
 msgid "Applying changes"
 msgstr "변경 사항 적용 중"
 
-#: kram/app/browser.py:799
+#: kram/app/browser.py:900
 #, python-brace-format
 msgid ""
 "This removes the front end of Kram you are using ({package}). Kram closes "
@@ -716,11 +727,11 @@ msgstr ""
 "사용 중인 Kram 프런트엔드({package})가 제거됩니다. 변경 사항을 적용한 후 Kram"
 "이 종료됩니다. 다시 시작하십시오."
 
-#: kram/app/browser.py:802
+#: kram/app/browser.py:903
 msgid "Conflicting packages"
 msgstr "충돌하는 패키지"
 
-#: kram/app/browser.py:803
+#: kram/app/browser.py:904
 #, python-brace-format
 msgid ""
 "{n} installed package conflicts with the marked changes and has to be "
@@ -731,7 +742,7 @@ msgid_plural ""
 msgstr[0] ""
 "설치된 패키지 {n}개가 표시한 변경 사항과 충돌하므로 제거해야 합니다:"
 
-#: kram/app/browser.py:832
+#: kram/app/browser.py:933
 #, python-brace-format
 msgid ""
 "The changes are applied. They removed the front end of Kram you are using "
@@ -740,7 +751,7 @@ msgstr ""
 "변경 사항을 적용했습니다. 사용 중인 Kram 프런트엔드({package})가 제거되어 "
 "Kram이 지금 종료됩니다. 다시 시작하십시오."
 
-#: kram/app/browser.py:841
+#: kram/app/browser.py:942
 msgid ""
 "Undoing the whole transaction needs versions the repositories no longer "
 "have. What is still possible can be undone without them."
@@ -748,11 +759,11 @@ msgstr ""
 "트랜잭션 전체를 되돌리려면 저장소에 더 이상 없는 버전이 필요합니다. 아직 가능"
 "한 부분은 그 버전 없이 되돌릴 수 있습니다."
 
-#: kram/app/browser.py:843
+#: kram/app/browser.py:944
 msgid "Undo What Is Possible…"
 msgstr "가능한 만큼 되돌리기…"
 
-#: kram/app/browser.py:845
+#: kram/app/browser.py:946
 msgid ""
 "They need a version the version lock excludes. Unlock the package (Package → "
 "Unlock Version) or unmark the change."
@@ -760,35 +771,35 @@ msgstr ""
 "버전 잠금이 제외한 버전이 필요합니다. 패키지의 잠금을 해제하거나 (패키지 → 버"
 "전 잠금 해제) 변경 표시를 해제하세요."
 
-#: kram/app/browser.py:847
+#: kram/app/browser.py:948
 msgid "Show Locked Packages"
 msgstr "잠긴 패키지 보기"
 
-#: kram/app/browser.py:848
+#: kram/app/browser.py:949
 msgid "Cannot apply changes"
 msgstr "변경 사항을 적용할 수 없습니다"
 
-#: kram/app/browser.py:849
+#: kram/app/browser.py:950
 msgid "The marked changes cannot be carried out. Unmark or change them."
 msgstr "표시한 변경 사항을 수행할 수 없습니다. 표시를 해제하거나 변경하십시오."
 
-#: kram/app/browser.py:850
+#: kram/app/browser.py:951
 msgid "This change cannot be carried out."
 msgstr "이 변경을 수행할 수 없습니다."
 
-#: kram/app/browser.py:891 kram/app/browser.py:896
+#: kram/app/browser.py:996 kram/app/browser.py:1001
 msgid "Refreshing metadata"
 msgstr "메타데이터 새로 고치는 중"
 
-#: kram/app/browser.py:902
+#: kram/app/browser.py:1007
 msgid "Downloading metadata again"
 msgstr "메타데이터를 다시 내려받는 중"
 
-#: kram/app/browser.py:904
+#: kram/app/browser.py:1009
 msgid "Cleaning the package cache"
 msgstr "패키지 캐시를 비우는 중"
 
-#: kram/app/browser.py:922
+#: kram/app/browser.py:1027
 #, python-brace-format
 msgid ""
 "Could not read the repositories:\n"
@@ -799,38 +810,38 @@ msgstr ""
 "\n"
 "{error}"
 
-#: kram/app/browser.py:931
+#: kram/app/browser.py:1036
 msgid "Changing repositories"
 msgstr "저장소 변경 중"
 
-#: kram/app/browser.py:937
+#: kram/app/browser.py:1042
 #, python-brace-format
 msgid "Removing {n} repository"
 msgid_plural "Removing {n} repositories"
 msgstr[0] "저장소 {n}개 제거 중"
 
-#: kram/app/browser.py:966
+#: kram/app/browser.py:1071
 msgid "Changing the mirror"
 msgstr "미러 변경 중"
 
-#: kram/app/browser.py:966
+#: kram/app/browser.py:1071
 msgid "Changing the mirror settings"
 msgstr "미러 설정 변경 중"
 
-#: kram/app/browser.py:983 kram/app/browser.py:1013
+#: kram/app/browser.py:1088 kram/app/browser.py:1118
 #, python-brace-format
 msgid "Undo Transaction {id}"
 msgstr "트랜잭션 {id} 되돌리기"
 
-#: kram/app/browser.py:984
+#: kram/app/browser.py:1089
 msgid "The groups this transaction changed could not be read."
 msgstr "이 트랜잭션이 변경한 그룹을 읽을 수 없습니다."
 
-#: kram/app/browser.py:998
+#: kram/app/browser.py:1103
 msgid "cannot be marked"
 msgstr "표시할 수 없음"
 
-#: kram/app/browser.py:1009
+#: kram/app/browser.py:1114
 #, python-brace-format
 msgid ""
 "Could not read what the transaction changed:\n"
@@ -841,131 +852,131 @@ msgstr ""
 "\n"
 "{error}"
 
-#: kram/app/browser.py:1009
+#: kram/app/browser.py:1114
 msgid "Undo Transaction"
 msgstr "트랜잭션 되돌리기"
 
-#: kram/app/browser.py:1014
+#: kram/app/browser.py:1119
 #, python-brace-format
 msgid "{n} change marked to undo transaction {id}."
 msgid_plural "{n} changes marked to undo transaction {id}."
 msgstr[0] "트랜잭션 {id}을(를) 되돌리기 위해 변경 사항 {n}개를 표시했습니다."
 
-#: kram/app/browser.py:1016
+#: kram/app/browser.py:1121
 #, python-brace-format
 msgid "{package}: installs {version}, {old} is no longer in the repositories"
 msgstr ""
 "{package}: {version}을(를) 설치합니다. {old}은(는) 더 이상 저장소에 없습니다"
 
-#: kram/app/browser.py:1021
+#: kram/app/browser.py:1126
 msgid "Review them, then apply."
 msgstr "검토한 다음 적용하세요."
 
-#: kram/app/browser.py:1024
+#: kram/app/browser.py:1129
 #, python-brace-format
 msgid "Nothing of transaction {id} can be undone."
 msgstr "트랜잭션 {id}에서 되돌릴 수 있는 것이 없습니다."
 
-#: kram/app/browser.py:1028
+#: kram/app/browser.py:1133
 #, python-brace-format
 msgid "{n} package cannot be undone:"
 msgid_plural "{n} packages cannot be undone:"
 msgstr[0] "패키지 {n}개는 되돌릴 수 없습니다:"
 
-#: kram/app/browser.py:1032
+#: kram/app/browser.py:1137
 #, python-brace-format
 msgid "{n} package comes back in another version:"
 msgid_plural "{n} packages come back in another version:"
 msgstr[0] "패키지 {n}개는 다른 버전으로 돌아옵니다:"
 
-#: kram/app/cache.py:23
+#: kram/app/cache.py:24
 msgid "DNF: downloaded packages"
 msgstr "DNF: 내려받은 패키지"
 
-#: kram/app/cache.py:24 kram/app/cache.py:28 kram/app/cache.py:30
-#: kram/tui/dialogs/cache.py:60 kram/tui/dialogs/cache.py:167
+#: kram/app/cache.py:25 kram/app/cache.py:29 kram/app/cache.py:31
+#: kram/tui/dialogs/cache.py:75 kram/tui/dialogs/cache.py:188
 msgid "Clean"
 msgstr "비우기"
 
-#: kram/app/cache.py:24
+#: kram/app/cache.py:25
 msgid "Left by interrupted transactions and “download only”."
 msgstr "중단된 트랜잭션과 '내려받기만'에서 남은 파일입니다."
 
-#: kram/app/cache.py:25
+#: kram/app/cache.py:26
 msgid "DNF: repository metadata"
 msgstr "DNF: 저장소 메타데이터"
 
-#: kram/app/cache.py:26
+#: kram/app/cache.py:27
 msgid "Download Again…"
 msgstr "다시 내려받기…"
 
-#: kram/app/cache.py:26
+#: kram/app/cache.py:27
 msgid "What Kram and dnf know about the available packages."
 msgstr "Kram과 dnf가 알고 있는 사용 가능한 패키지 정보입니다."
 
-#: kram/app/cache.py:27
+#: kram/app/cache.py:28
 msgid "DNF: cache of your user"
 msgstr "DNF: 현재 사용자의 캐시"
 
-#: kram/app/cache.py:28
+#: kram/app/cache.py:29
 msgid "Written by dnf when it runs without root. Kram does not use it."
 msgstr "root 없이 실행한 dnf가 기록합니다. Kram은 사용하지 않습니다."
 
-#: kram/app/cache.py:29
+#: kram/app/cache.py:30
 msgid "Discover / GNOME Software"
 msgstr "Discover / GNOME Software"
 
-#: kram/app/cache.py:30
+#: kram/app/cache.py:31
 msgid "Packages downloaded for offline updates and never removed."
 msgstr "오프라인 업데이트용으로 내려받은 뒤 삭제되지 않은 패키지입니다."
 
-#: kram/app/cache.py:85
+#: kram/app/cache.py:99
 msgid "A copy of a file that no longer exists. Nothing uses it."
 msgstr "더 이상 존재하지 않는 파일의 사본입니다. 아무것도 사용하지 않습니다."
 
-#: kram/app/cache.py:87
+#: kram/app/cache.py:101
 #, python-brace-format
 msgid ""
 "The new default of {package}, not applied because the file had been changed."
 msgstr "{package}의 새 기본값입니다. 파일이 변경되어 있어 적용되지 않았습니다."
 
-#: kram/app/cache.py:88
+#: kram/app/cache.py:102
 msgid "A package's new default, not applied because the file had been changed."
 msgstr "패키지의 새 기본값입니다. 파일이 변경되어 있어 적용되지 않았습니다."
 
-#: kram/app/cache.py:89
+#: kram/app/cache.py:103
 msgid "Compare and take over what you need, then delete it."
 msgstr "비교하여 필요한 내용을 가져온 다음 삭제하십시오."
 
-#: kram/app/cache.py:90
+#: kram/app/cache.py:104
 #, python-brace-format
 msgid "Your earlier version, put aside by {package}."
 msgstr "{package}이(가) 따로 보관한 이전 버전입니다."
 
-#: kram/app/cache.py:91
+#: kram/app/cache.py:105
 msgid "Your earlier version, put aside by a package."
 msgstr "패키지가 따로 보관한 이전 버전입니다."
 
-#: kram/app/cache.py:92
+#: kram/app/cache.py:106
 msgid "Compare and take over your changes, then delete it."
 msgstr "비교하여 변경 사항을 가져온 다음 삭제하십시오."
 
-#: kram/app/cache.py:119
+#: kram/app/cache.py:136
 #, python-brace-format
 msgid "Could not count the caches: {error}"
 msgstr "캐시를 집계할 수 없습니다: {error}"
 
-#: kram/app/cache.py:138 kram/app/files.py:28
+#: kram/app/cache.py:155 kram/app/files.py:28
 #, python-brace-format
 msgid "{n} file"
 msgid_plural "{n} files"
 msgstr[0] "파일 {n}개"
 
-#: kram/app/cache.py:153
+#: kram/app/cache.py:170
 msgid "Download metadata again"
 msgstr "메타데이터 다시 내려받기"
 
-#: kram/app/cache.py:154
+#: kram/app/cache.py:171
 msgid ""
 "Delete the repository metadata and download it again?\n"
 "\n"
@@ -977,78 +988,78 @@ msgstr ""
 "인터넷이 필요하며 몇 분 걸릴 수 있습니다. 내려받기에 실패하면 '다시 불러오"
 "기'가 성공할 때까지 사용 가능한 패키지가 Kram에서 사라집니다."
 
-#: kram/app/cache.py:162 kram/gtk/dialogs/cache.py:56
-#: kram/qt/cache_dialog.py:90 kram/tui/dialogs/cache.py:161
+#: kram/app/cache.py:179 kram/gtk/dialogs/cache.py:70
+#: kram/qt/cache_dialog.py:93 kram/tui/dialogs/cache.py:182
 msgid "Cleanup"
 msgstr "정리"
 
-#: kram/app/cache.py:162
+#: kram/app/cache.py:179
 #, python-brace-format
 msgid "Could not clean the cache: {error}"
 msgstr "캐시를 비울 수 없습니다: {error}"
 
-#: kram/app/cache.py:167
+#: kram/app/cache.py:184 kram/app/source_cleanup.py:59
 msgid "Searching…"
 msgstr "검색 중…"
 
-#: kram/app/cache.py:172
+#: kram/app/cache.py:189 kram/app/source_cleanup.py:61
 #, python-brace-format
 msgid "Could not search: {error}"
 msgstr "검색할 수 없습니다: {error}"
 
-#: kram/app/cache.py:179
+#: kram/app/cache.py:196 kram/app/source_cleanup.py:63
 msgid "Nothing found."
 msgstr "찾은 항목이 없습니다."
 
-#: kram/app/cache.py:179
+#: kram/app/cache.py:196
 #, python-brace-format
 msgid "{n} file found."
 msgid_plural "{n} files found."
 msgstr[0] "파일 {n}개를 찾았습니다."
 
-#: kram/app/cache.py:181
+#: kram/app/cache.py:198
 #, python-brace-format
 msgid "{n} folder only root can read was not searched."
 msgid_plural "{n} folders only root can read were not searched."
 msgstr[0] "root만 읽을 수 있는 폴더 {n}개는 검색하지 않았습니다."
 
-#: kram/app/cache.py:192
+#: kram/app/cache.py:209
 msgid "There is no current file to compare it with."
 msgstr "비교할 현재 파일이 없습니다."
 
-#: kram/app/cache.py:194
+#: kram/app/cache.py:211
 #, python-brace-format
 msgid "Only root can read it. In a terminal: {command}"
 msgstr "root만 읽을 수 있습니다. 터미널에서: {command}"
 
-#: kram/app/cache.py:204 kram/gtk/dialogs/cache.py:119
-#: kram/gtk/dialogs/cache.py:181 kram/qt/cache_dialog.py:270
-#: kram/qt/cache_dialog.py:357 kram/tui/dialogs/cache.py:96
-#: kram/tui/dialogs/cache.py:179
+#: kram/app/cache.py:221 kram/gtk/dialogs/cache.py:135
+#: kram/gtk/dialogs/cache.py:248 kram/qt/cache_dialog.py:344
+#: kram/qt/cache_dialog.py:454 kram/tui/dialogs/cache.py:111
+#: kram/tui/dialogs/cache.py:201
 msgid "Compare"
 msgstr "비교"
 
-#: kram/app/cache.py:204
+#: kram/app/cache.py:221
 #, python-brace-format
 msgid "Could not read the files: {error}"
 msgstr "파일을 읽을 수 없습니다: {error}"
 
-#: kram/app/cache.py:206
+#: kram/app/cache.py:223
 msgid "The files are the same."
 msgstr "파일이 같습니다."
 
-#: kram/app/cache.py:215
+#: kram/app/cache.py:232
 #, python-brace-format
 msgid "Delete {path}?"
 msgstr "{path}을(를) 삭제하시겠습니까?"
 
-#: kram/app/cache.py:217
+#: kram/app/cache.py:234
 #, python-brace-format
 msgid "Delete {n} file?"
 msgid_plural "Delete {n} files?"
 msgstr[0] "파일 {n}개를 삭제하시겠습니까?"
 
-#: kram/app/cache.py:220
+#: kram/app/cache.py:237
 msgid ""
 "The new default settings in it are lost: compare first to take over what you "
 "need."
@@ -1056,26 +1067,26 @@ msgstr ""
 "안에 있는 새 기본 설정이 사라집니다: 먼저 비교하여 필요한 내용을 가져오십시"
 "오."
 
-#: kram/app/cache.py:222
+#: kram/app/cache.py:239
 msgid "Your changes in it are lost, unless the current file has them too."
 msgstr "현재 파일에도 없다면 안에 있는 변경 사항이 사라집니다."
 
-#: kram/app/cache.py:227
+#: kram/app/cache.py:244
 #, python-brace-format
 msgid "Deleting {n} file"
 msgid_plural "Deleting {n} files"
 msgstr[0] "파일 {n}개 삭제 중"
 
-#: kram/app/cache.py:237
+#: kram/app/cache.py:254
 msgid "Delete leftover files"
 msgstr "남은 파일 삭제"
 
-#: kram/app/cache.py:238 kram/gtk/dialogs/filters.py:150
+#: kram/app/cache.py:255 kram/gtk/dialogs/filters.py:150
 #: kram/qt/filters_dialog.py:144 kram/tui/dialogs/filters.py:224
 msgid "Delete"
 msgstr "삭제"
 
-#: kram/app/cache.py:249
+#: kram/app/cache.py:266
 msgid "Searching for leftover files"
 msgstr "남은 파일 검색 중"
 
@@ -1128,13 +1139,13 @@ msgstr "요약"
 msgid "Update type"
 msgstr "업데이트 유형"
 
-#: kram/app/columns.py:28 kram/app/details.py:96 kram/app/sidebar.py:31
+#: kram/app/columns.py:28 kram/app/details.py:96 kram/app/sidebar.py:34
 #: kram/core/custom_filters.py:53 kram/gtk/dialogs/repos.py:160
 #: kram/qt/repos_dialog.py:70 kram/tui/dialogs/repos.py:61
 msgid "Origin"
 msgstr "출처"
 
-#: kram/app/columns.py:28 kram/app/sidebar.py:30 kram/core/custom_filters.py:52
+#: kram/app/columns.py:28 kram/app/sidebar.py:33 kram/core/custom_filters.py:52
 msgid "Status"
 msgstr "상태"
 
@@ -1279,7 +1290,7 @@ msgstr[0] ""
 "설치된 패키지 {n}개가 이 저장소에서 왔습니다. 설치된 상태로 남지만 더 이상 업"
 "데이트를 받지 않습니다 (고아로 표시됩니다)."
 
-#: kram/app/copr.py:127 kram/app/repos.py:206
+#: kram/app/copr.py:127 kram/app/repos.py:206 kram/app/source_cleanup.py:176
 msgid "Remove"
 msgstr "제거"
 
@@ -1365,7 +1376,7 @@ msgstr "사용자 정의 필터"
 msgid "Delete the filter “{name}”?"
 msgstr "“{name}” 필터를 삭제하시겠습니까?"
 
-#: kram/app/custom_filters.py:136 kram/tui/sidebar.py:339
+#: kram/app/custom_filters.py:136 kram/tui/sidebar.py:340
 msgid "Edit Filter…"
 msgstr "필터 편집…"
 
@@ -1384,7 +1395,7 @@ msgstr "권고문"
 msgid "Description"
 msgstr "설명"
 
-#: kram/app/details.py:30 kram/app/preferences.py:105
+#: kram/app/details.py:30 kram/app/preferences.py:110
 msgid "General"
 msgstr "일반"
 
@@ -1394,7 +1405,7 @@ msgid "Dependencies"
 msgstr "의존성"
 
 #: kram/app/details.py:31 kram/gtk/dialogs/install.py:108
-#: kram/qt/install_dialog.py:126 kram/tui/dialogs/cache.py:45
+#: kram/qt/install_dialog.py:126 kram/tui/dialogs/cache.py:52
 #: kram/tui/dialogs/install.py:173
 msgid "Files"
 msgstr "파일"
@@ -1557,7 +1568,7 @@ msgid "Show {n} result in “{all}”"
 msgid_plural "Show {n} results in “{all}”"
 msgstr[0] "“{all}”에서 결과 {n}개 보기"
 
-#: kram/app/empty_list.py:38 kram/core/filters.py:82
+#: kram/app/empty_list.py:38 kram/core/filters.py:83
 msgid "All"
 msgstr "전체"
 
@@ -1965,7 +1976,7 @@ msgid_plural "{n} files could not be checked: no permission to read them."
 msgstr[0] "파일 {n}개를 확인할 수 없습니다: 읽기 권한이 없습니다."
 
 #: kram/app/install.py:148 kram/core/search.py:36 kram/gtk/dialogs/repos.py:162
-#: kram/qt/repos_dialog.py:71 kram/tui/dialogs/cache.py:52
+#: kram/qt/repos_dialog.py:71 kram/tui/dialogs/cache.py:59
 msgid "File"
 msgstr "파일"
 
@@ -2063,7 +2074,7 @@ msgstr "파일을 읽을 수 없습니다: {error}"
 msgid "Checking the installed files of {name}…"
 msgstr "{name}의 설치된 파일을 확인하는 중…"
 
-#: kram/app/install.py:452
+#: kram/app/install.py:452 kram/app/source_apply.py:20
 #, python-brace-format
 msgid "Installing {name}"
 msgstr "{name} 설치 중"
@@ -2097,7 +2108,7 @@ msgid "Also changes {n} more package, see the Dependencies tab."
 msgid_plural "Also changes {n} more packages, see the Dependencies tab."
 msgstr[0] "다른 패키지 {n}개도 바뀝니다. 의존성 탭을 참고하세요."
 
-#: kram/app/marking.py:24 kram/tui/sidebar.py:337
+#: kram/app/marking.py:24 kram/tui/sidebar.py:338
 msgid "Install Group…"
 msgstr "그룹 설치…"
 
@@ -2109,7 +2120,7 @@ msgstr "선택 패키지와 함께 그룹 설치…"
 msgid "Upgrade Group…"
 msgstr "그룹 업그레이드…"
 
-#: kram/app/marking.py:27 kram/tui/sidebar.py:338
+#: kram/app/marking.py:27 kram/tui/sidebar.py:339
 msgid "Remove Group…"
 msgstr "그룹 제거…"
 
@@ -2144,43 +2155,43 @@ msgstr[0] ""
 msgid "Mark"
 msgstr "표시"
 
-#: kram/app/marking.py:188
+#: kram/app/marking.py:189
 #, python-brace-format
 msgid "{n} package marked for upgrade"
 msgid_plural "{n} packages marked for upgrade"
 msgstr[0] "패키지 {n}개를 업그레이드로 표시했습니다"
 
-#: kram/app/marking.py:191
+#: kram/app/marking.py:192
 #, python-brace-format
 msgid "{n} upgrade left out: it cannot be installed now"
 msgid_plural "{n} upgrades left out: they cannot be installed now"
 msgstr[0] "업데이트 {n}개 제외됨: 지금은 설치할 수 없습니다"
 
-#: kram/app/marking.py:193
+#: kram/app/marking.py:194
 msgid "Status → Cannot be upgraded now lists them with the reason."
 msgstr "상태 → 지금 업그레이드할 수 없음 에서 이유와 함께 볼 수 있습니다."
 
-#: kram/app/marking.py:201
+#: kram/app/marking.py:204
 #, python-brace-format
 msgid "{n} unneeded dependency marked for removal"
 msgid_plural "{n} unneeded dependencies marked for removal"
 msgstr[0] "필요 없는 의존성 {n}개를 제거로 표시했습니다"
 
-#: kram/app/marking.py:209
+#: kram/app/marking.py:212
 #, python-brace-format
 msgid "{n} package marked"
 msgid_plural "{n} packages marked"
 msgstr[0] "패키지 {n}개를 표시했습니다"
 
-#: kram/app/marking.py:247
+#: kram/app/marking.py:250
 msgid "Checking for upgrades…"
 msgstr "업그레이드 확인 중…"
 
-#: kram/app/marking.py:248
+#: kram/app/marking.py:251
 msgid "Nothing to upgrade: its packages are up to date and match the group"
 msgstr "업그레이드할 항목 없음: 패키지가 최신이며 그룹 구성과 일치합니다"
 
-#: kram/app/marking.py:250
+#: kram/app/marking.py:253
 msgid "It has no optional packages"
 msgstr "선택 패키지가 없습니다"
 
@@ -2409,52 +2420,159 @@ msgstr ""
 "꺼짐: dnf-makecache.timer가 비활성화되어 있어 Kram은 다시 불러온 뒤에만 새 업"
 "데이트를 봅니다."
 
-#: kram/app/notifier.py:100 kram/app/preferences.py:108
+#: kram/app/notifier.py:100 kram/app/preferences.py:113
 msgid "Update Checks"
 msgstr "업데이트 확인"
 
-#: kram/app/preferences.py:106
+#: kram/app/other_updates.py:37 kram/core/filters.py:84
+#: kram/gtk/dialogs/copr.py:53 kram/qt/copr_dialog.py:53
+#: kram/tui/dialogs/copr.py:50
+msgid "Installed"
+msgstr "설치됨"
+
+#: kram/app/other_updates.py:37 kram/core/custom_filters.py:48
+#: kram/core/search.py:32 kram/gtk/dialogs/repos.py:157
+#: kram/qt/repos_dialog.py:70 kram/tui/dialogs/filters.py:205
+#: kram/tui/dialogs/repos.py:58
+msgid "Name"
+msgstr "이름"
+
+#: kram/app/other_updates.py:38
+msgid "Available"
+msgstr "사용 가능"
+
+#: kram/app/other_updates.py:67 kram/tui/dialogs/question.py:22
+msgid "No"
+msgstr "아니요"
+
+#: kram/app/other_updates.py:67 kram/tui/dialogs/question.py:22
+msgid "Yes"
+msgstr "예"
+
+#: kram/app/other_updates.py:153
+msgid "Checking for updates…"
+msgstr "업데이트 확인 중…"
+
+#: kram/app/other_updates.py:154
+msgid "No updates"
+msgstr "업데이트 없음"
+
+#: kram/app/other_updates.py:154
+msgid "Not checked yet"
+msgstr "아직 확인하지 않음"
+
+#: kram/app/other_updates.py:160
+#, python-brace-format
+msgid "{name} is off"
+msgstr "{name}이(가) 꺼져 있습니다"
+
+#: kram/app/other_updates.py:162
+#, python-brace-format
+msgid "Checking {name} for updates…"
+msgstr "{name} 업데이트 확인 중…"
+
+#: kram/app/other_updates.py:164
+#, python-brace-format
+msgid "{n} update"
+msgid_plural "{n} updates"
+msgstr[0] "업데이트 {n}개"
+
+#: kram/app/other_updates.py:166
+#, python-brace-format
+msgid "checked {when}"
+msgstr "{when}에 확인함"
+
+#: kram/app/other_updates.py:168
+#, python-brace-format
+msgid "{n} marked"
+msgid_plural "{n} marked"
+msgstr[0] "{n}개 표시됨"
+
+#: kram/app/other_updates.py:177
+#, python-brace-format
+msgid ""
+"Takes precedence over the system package {names}: updating it may change how "
+"programs from the system's packages behave"
+msgid_plural ""
+"Takes precedence over the system packages {names}: updating it may change "
+"how programs from the system's packages behave"
+msgstr[0] ""
+"시스템 패키지 {names}보다 우선합니다: 업데이트하면 시스템 패키지 프로그램의 "
+"동작이 바뀔 수 있습니다"
+
+#: kram/app/other_updates.py:267
+#, python-brace-format
+msgid "{name} — off"
+msgstr "{name} — 꺼짐"
+
+#: kram/app/other_updates.py:268
+msgid "Turned off: nothing of it runs until you turn it on"
+msgstr "꺼짐: 켤 때까지 아무것도 실행되지 않습니다"
+
+#: kram/app/other_updates.py:271 kram/gtk/source_page.py:128
+#: kram/qt/source_page.py:119 kram/tui/source_page.py:100
+#, python-brace-format
+msgid "The last check failed: {error}"
+msgstr "마지막 확인 실패: {error}"
+
+#: kram/app/other_updates.py:411
+msgid ""
+"Nothing of it runs before you turn it on: it does not check, and the tray "
+"icon does not count it."
+msgstr ""
+"켤 때까지 아무것도 실행되지 않습니다: 업데이트를 확인하지 않으며 트레이 아이"
+"콘도 세지 않습니다."
+
+#: kram/app/other_updates.py:414
+msgid ""
+"Once on, it checks over the network in the background, not on a metered "
+"connection; its settings say how often."
+msgstr ""
+"켜면 백그라운드에서 네트워크로 확인하지만 데이터 통신 연결에서는 하지 않습니"
+"다. 빈도는 설정에서 정합니다."
+
+#: kram/app/preferences.py:111
 msgid "Appearance"
 msgstr "모양"
 
-#: kram/app/preferences.py:107
+#: kram/app/preferences.py:112
 msgid "The look, the package list's columns, the Files tab"
 msgstr "모양, 패키지 목록의 열, 파일 탭"
 
-#: kram/app/preferences.py:109
+#: kram/app/preferences.py:114
 msgid "The tray icon stays as it is: turn it off there"
 msgstr "트레이 아이콘은 그대로 둡니다: 거기에서 끄십시오"
 
-#: kram/app/preferences.py:110
+#: kram/app/preferences.py:115
 msgid "Update Sources"
 msgstr "업데이트 원본"
 
-#: kram/app/preferences.py:111
+#: kram/app/preferences.py:116
 msgid "Every source's own settings"
 msgstr "각 원본의 자체 설정"
 
-#: kram/app/preferences.py:112
+#: kram/app/preferences.py:117
 msgid "Settings File"
 msgstr "설정 파일"
 
-#: kram/app/preferences.py:118
+#: kram/app/preferences.py:123
 msgid "Fedora"
 msgstr "Fedora"
 
-#: kram/app/preferences.py:118 kram/gtk/dialogs/copr.py:52
+#: kram/app/preferences.py:123 kram/gtk/dialogs/copr.py:52
 #: kram/gtk/dialogs/repos.py:158 kram/qt/copr_dialog.py:53
-#: kram/qt/repos_dialog.py:70 kram/tui/app.py:373 kram/tui/app.py:612
+#: kram/qt/repos_dialog.py:70 kram/tui/app.py:377 kram/tui/app.py:618
 #: kram/tui/dialogs/copr.py:49 kram/tui/dialogs/copr.py:120
 #: kram/tui/dialogs/repos.py:59 kram/tui/dialogs/repos.py:126
-#: kram/tui/window.py:320
+#: kram/tui/window.py:324 kram/tui/window.py:335
 msgid "Packages"
 msgstr "패키지"
 
-#: kram/app/preferences.py:121
+#: kram/app/preferences.py:126
 msgid "Clicking the status icon marks the likely action"
 msgstr "상태 아이콘을 클릭하면 가장 가능성 높은 작업 표시"
 
-#: kram/app/preferences.py:122
+#: kram/app/preferences.py:127
 msgid ""
 "A click on the status icon unmarks a marked package, marks one that is not "
 "installed for installation and one with an upgrade for upgrade. Otherwise it "
@@ -2464,351 +2582,352 @@ msgstr ""
 "는 설치로, 업데이트가 있는 패키지는 업그레이드로 표시합니다. 그 밖의 경우에"
 "는 오른쪽 클릭처럼 작업 메뉴를 엽니다."
 
-#: kram/app/preferences.py:125
+#: kram/app/preferences.py:130
 msgid "Close the progress window when finished successfully"
 msgstr "성공적으로 끝나면 진행 창 닫기"
 
-#: kram/app/preferences.py:127
+#: kram/app/preferences.py:132
 msgid "Watch Fedora Releases"
 msgstr "Fedora 릴리스 확인"
 
-#: kram/app/preferences.py:128
+#: kram/app/preferences.py:133
 msgid "On Reload, ask Fedora's Bodhi service whether a new release is out"
 msgstr "다시 불러올 때 Fedora의 Bodhi 서비스에 새 릴리스가 나왔는지 묻습니다"
 
-#: kram/app/preferences.py:130
+#: kram/app/preferences.py:135
 msgid "Ask before quitting with changes not applied"
 msgstr "적용하지 않은 변경 사항이 있으면 끝내기 전에 묻기"
 
-#: kram/app/preferences.py:131
+#: kram/app/preferences.py:136
 msgid "Quitting"
 msgstr "끝내기"
 
-#: kram/app/preferences.py:132
+#: kram/app/preferences.py:137
 msgid "Toolbar"
 msgstr "도구 모음"
 
-#: kram/app/preferences.py:133
+#: kram/app/preferences.py:138
 msgid "Follow System Settings"
 msgstr "시스템 설정 따르기"
 
-#: kram/app/preferences.py:134
+#: kram/app/preferences.py:139
 msgid "Text Under Icons"
 msgstr "아이콘 아래에 텍스트"
 
-#: kram/app/preferences.py:135
+#: kram/app/preferences.py:140
 msgid "Compact: Text Beside Icons"
 msgstr "간결하게: 아이콘 옆에 텍스트"
 
-#: kram/app/preferences.py:136
+#: kram/app/preferences.py:141
 msgid "Icons Only"
 msgstr "아이콘만"
 
-#: kram/app/preferences.py:138
+#: kram/app/preferences.py:143
 msgid "Show Menu Bar"
 msgstr "메뉴 표시줄 표시"
 
-#: kram/app/preferences.py:138
+#: kram/app/preferences.py:143
 msgid "The menu bar instead of the menu button in the header"
 msgstr "헤더의 메뉴 단추 대신 메뉴 표시줄"
 
-#: kram/app/preferences.py:141
+#: kram/app/preferences.py:146
 msgid "Columns"
 msgstr "열"
 
-#: kram/app/preferences.py:142
+#: kram/app/preferences.py:147
 msgid "Package list"
 msgstr "패키지 목록"
 
-#: kram/app/preferences.py:144
+#: kram/app/preferences.py:149
 msgid "Show the files as"
 msgstr "파일 표시 방식"
 
-#: kram/app/preferences.py:145
+#: kram/app/preferences.py:150
 msgid "Files tab"
 msgstr "파일 탭"
 
-#: kram/app/preferences.py:145
+#: kram/app/preferences.py:150
 msgid "Folder tree"
 msgstr "폴더 트리"
 
-#: kram/app/preferences.py:145
+#: kram/app/preferences.py:150
 msgid "List of paths"
 msgstr "경로 목록"
 
-#: kram/app/preferences.py:146
+#: kram/app/preferences.py:151
 msgid "Warn when the package information is older than:"
 msgstr "패키지 정보가 다음보다 오래되면 경고:"
 
-#: kram/app/preferences.py:147
+#: kram/app/preferences.py:152
 msgid "day"
 msgid_plural "days"
 msgstr[0] "일"
 
-#: kram/app/preferences.py:155
+#: kram/app/preferences.py:160
 msgid "Colour scheme"
 msgstr "색 구성표"
 
-#: kram/app/preferences.py:156
+#: kram/app/preferences.py:161
 msgid "Terminal: 16 colours, follows the terminal"
 msgstr "터미널: 16색, 터미널을 따름"
 
-#: kram/app/preferences.py:157
+#: kram/app/preferences.py:162
 msgid "Turbo: 16 colours, blue"
 msgstr "Turbo: 16색, 파랑"
 
-#: kram/app/preferences.py:158
+#: kram/app/preferences.py:163
 msgid "Console: 16 colours, black"
 msgstr "콘솔: 16색, 검정"
 
-#: kram/app/preferences.py:173
+#: kram/app/preferences.py:178
 msgid "Status glyphs"
 msgstr "상태 기호"
 
-#: kram/app/preferences.py:174
+#: kram/app/preferences.py:179
 msgid "Symbols, or letters when the terminal is not UTF-8"
 msgstr "기호, 터미널이 UTF-8이 아니면 글자"
 
-#: kram/app/preferences.py:175
+#: kram/app/preferences.py:180
 msgid "Letters"
 msgstr "글자"
 
-#: kram/app/preferences.py:177
+#: kram/app/preferences.py:182
 msgid "Centre the cursor when scrolling"
 msgstr "스크롤할 때 커서를 가운데에 두기"
 
-#: kram/app/preferences.py:184
+#: kram/app/preferences.py:189
 msgid "Sidebar width"
 msgstr "사이드바 너비"
 
-#: kram/app/preferences.py:185
+#: kram/app/preferences.py:190
 msgid "Details height"
 msgstr "자세히 높이"
 
-#: kram/app/preferences.py:187
+#: kram/app/preferences.py:192
 msgid "Pinned panels"
 msgstr "고정된 패널"
 
-#: kram/app/preferences.py:188
+#: kram/app/preferences.py:193
 msgid "Sidebar and details"
 msgstr "사이드바와 자세히"
 
-#: kram/app/preferences.py:189 kram/tui/app.py:302
+#: kram/app/preferences.py:194 kram/tui/app.py:305
 msgid "Sidebar"
 msgstr "사이드바"
 
-#: kram/app/preferences.py:190 kram/gtk/dialogs/install.py:106
-#: kram/gtk/dialogs/progress.py:62 kram/gtk/ui_port.py:32
-#: kram/qt/install_dialog.py:125 kram/qt/progress_dialog.py:59
-#: kram/tui/app.py:303 kram/tui/app.py:374 kram/tui/dialogs/install.py:179
-#: kram/tui/dialogs/progress.py:156 kram/tui/dialogs/progress.py:294
+#: kram/app/preferences.py:195 kram/gtk/dialogs/install.py:106
+#: kram/gtk/dialogs/progress.py:67 kram/gtk/ui_port.py:32
+#: kram/qt/install_dialog.py:125 kram/qt/progress_dialog.py:63
+#: kram/tui/app.py:306 kram/tui/app.py:378 kram/tui/dialogs/install.py:179
+#: kram/tui/dialogs/progress.py:160 kram/tui/dialogs/progress.py:300
 #: kram/tui/package_list.py:355
 msgid "Details"
 msgstr "자세히"
 
-#: kram/app/preferences.py:191
+#: kram/app/preferences.py:196
 msgid "Neither"
 msgstr "없음"
 
-#: kram/app/progress.py:13
+#: kram/app/progress.py:15
 #, python-brace-format
 msgid "Installing {nevra}"
 msgstr "{nevra} 설치 중"
 
-#: kram/app/progress.py:13
+#: kram/app/progress.py:15
 #, python-brace-format
 msgid "Removing {nevra}"
 msgstr "{nevra} 제거 중"
 
-#: kram/app/progress.py:14
+#: kram/app/progress.py:16
 #, python-brace-format
 msgid "Cleaning up the old copy of {nevra}"
 msgstr "{nevra}의 이전 사본 정리 중"
 
-#: kram/app/progress.py:15
+#: kram/app/progress.py:17
 #, python-brace-format
 msgid "Running scriptlet {script} of {nevra}"
 msgstr "{nevra}의 {script} 스크립틀릿 실행 중"
 
-#: kram/app/progress.py:17 kram/core/marks.py:26
+#: kram/app/progress.py:19 kram/core/marks.py:26
 msgid "downgrade"
 msgstr "다운그레이드"
 
-#: kram/app/progress.py:17 kram/core/marks.py:22
+#: kram/app/progress.py:19 kram/core/marks.py:22
 msgid "install"
 msgstr "설치"
 
-#: kram/app/progress.py:17 kram/core/marks.py:24
+#: kram/app/progress.py:19 kram/core/marks.py:24
 msgid "upgrade"
 msgstr "업그레이드"
 
-#: kram/app/progress.py:18
+#: kram/app/progress.py:20
 msgid "old copy"
 msgstr "이전 사본"
 
-#: kram/app/progress.py:18 kram/core/marks.py:25
+#: kram/app/progress.py:20 kram/core/marks.py:25
 msgid "reinstall"
 msgstr "재설치"
 
-#: kram/app/progress.py:18 kram/core/marks.py:23
+#: kram/app/progress.py:20 kram/core/marks.py:23
 msgid "remove"
 msgstr "제거"
 
-#: kram/app/progress.py:19
+#: kram/app/progress.py:21
 msgid "reason change"
 msgstr "사유 변경"
 
-#: kram/app/progress.py:26
+#: kram/app/progress.py:28
 #, python-brace-format
 msgid "Not enough disk space on {mount}: {size} more is needed"
 msgstr "{mount}에 디스크 공간이 부족합니다: {size} 더 필요합니다"
 
-#: kram/app/progress.py:27
+#: kram/app/progress.py:29
 #, python-brace-format
 msgid "Running: {command}"
 msgstr "실행 중: {command}"
 
-#: kram/app/progress.py:28
+#: kram/app/progress.py:30
 msgid "Loading repositories…"
 msgstr "저장소를 불러오는 중…"
 
-#: kram/app/progress.py:29
+#: kram/app/progress.py:31
 msgid "Refreshing repository metadata…"
 msgstr "저장소 메타데이터를 새로 고치는 중…"
 
-#: kram/app/progress.py:30 kram/app/upgrade.py:30
+#: kram/app/progress.py:32 kram/app/upgrade.py:30
 #, python-brace-format
 msgid "Mirror unavailable: {url}: {error}"
 msgstr "미러를 사용할 수 없음: {url}: {error}"
 
-#: kram/app/progress.py:31
+#: kram/app/progress.py:33
 #, python-brace-format
 msgid "Scriptlet {script} of {nevra} failed"
 msgstr "{nevra}의 {script} 스크립틀릿이 실패했습니다"
 
-#: kram/app/progress.py:32
+#: kram/app/progress.py:34
 #, python-brace-format
 msgid "Imported key {key_id}"
 msgstr "키 {key_id}을(를) 가져왔습니다"
 
-#: kram/app/progress.py:33
+#: kram/app/progress.py:35
 #, python-brace-format
 msgid "Copying {name}…"
 msgstr "{name} 복사 중…"
 
-#: kram/app/progress.py:34
+#: kram/app/progress.py:36
 #, python-brace-format
 msgid "Files removed: {count}"
 msgstr "삭제한 파일: {count}"
 
-#: kram/app/progress.py:35
+#: kram/app/progress.py:37
 #, python-brace-format
 msgid "Removed {path}"
 msgstr "{path} 제거됨"
 
-#: kram/app/progress.py:36
+#: kram/app/progress.py:38
 #, python-brace-format
 msgid "Could not change repository {repo}"
 msgstr "저장소 {repo}을(를) 변경할 수 없습니다"
 
-#: kram/app/progress.py:37
+#: kram/app/progress.py:39
 #, python-brace-format
 msgid "Command failed: {command}"
 msgstr "명령 실패: {command}"
 
-#: kram/app/progress.py:38
+#: kram/app/progress.py:40
 #, python-brace-format
 msgid "Only installed packages can be locked: {names}"
 msgstr "설치된 패키지만 잠글 수 있습니다: {names}"
 
-#: kram/app/progress.py:39
+#: kram/app/progress.py:41
 #, python-brace-format
 msgid "Files not removed: {count}"
 msgstr "제거하지 못한 파일: {count}"
 
-#: kram/app/progress.py:40
+#: kram/app/progress.py:42
 #, python-brace-format
 msgid "{path}: the file changed after it was checked"
 msgstr "{path}: 확인 후 파일이 변경되었습니다"
 
-#: kram/app/progress.py:41
+#: kram/app/progress.py:43
 #, python-brace-format
 msgid "{path}: {error}"
 msgstr "{path}: {error}"
 
-#: kram/app/progress.py:42
+#: kram/app/progress.py:44
 msgid "The helper must run as root"
 msgstr "도우미는 root로 실행해야 합니다"
 
-#: kram/app/progress.py:43 kram/app/progress.py:290
+#: kram/app/progress.py:45 kram/app/progress.py:312
 msgid "Cancelled. Nothing was changed."
 msgstr "취소했습니다. 아무것도 변경되지 않았습니다."
 
-#: kram/app/progress.py:50
+#: kram/app/progress.py:52
 msgid "Waiting for authentication…"
 msgstr "인증을 기다리는 중…"
 
-#: kram/app/progress.py:51
+#: kram/app/progress.py:53
 msgid "Another operation is still running. Try again when it has finished."
 msgstr "다른 작업이 아직 진행 중입니다. 끝난 뒤 다시 시도하세요."
 
-#: kram/app/progress.py:150 kram/app/progress.py:151 kram/app/upgrade.py:173
+#: kram/app/progress.py:172 kram/app/progress.py:173 kram/app/upgrade.py:173
 #: kram/app/upgrade.py:174
 msgid "Cancelling…"
 msgstr "취소하는 중…"
 
-#: kram/app/progress.py:171 kram/app/progress.py:319
+#: kram/app/progress.py:193 kram/app/progress.py:401 kram/app/progress.py:408
+#: kram/app/progress.py:441
 #, python-brace-format
 msgid "ERROR: {message}"
 msgstr "오류: {message}"
 
-#: kram/app/progress.py:180
+#: kram/app/progress.py:202
 #, python-brace-format
 msgid "The transaction has {n} package. Downloading…"
 msgid_plural "The transaction has {n} packages. Downloading…"
 msgstr[0] "트랜잭션에 패키지 {n}개가 있습니다. 다운로드 중…"
 
-#: kram/app/progress.py:199 kram/app/upgrade.py:27
+#: kram/app/progress.py:221 kram/app/source_apply.py:20 kram/app/upgrade.py:27
 #, python-brace-format
 msgid "Downloading {name}"
 msgstr "{name} 다운로드 중"
 
-#: kram/app/progress.py:204 kram/app/upgrade.py:29
+#: kram/app/progress.py:226 kram/app/upgrade.py:29
 #, python-brace-format
 msgid "Download failed: {error}"
 msgstr "다운로드 실패: {error}"
 
-#: kram/app/progress.py:213
+#: kram/app/progress.py:235 kram/app/progress.py:390
 #, python-brace-format
 msgid "Downloaded {done} of {total}"
 msgstr "{total} 중 {done} 다운로드함"
 
-#: kram/app/progress.py:221
+#: kram/app/progress.py:243
 msgid "Too late to cancel: the installation has already started."
 msgstr "취소하기에는 너무 늦었습니다. 설치가 이미 시작되었습니다."
 
-#: kram/app/progress.py:224
+#: kram/app/progress.py:246
 msgid "Preparing the rpm transaction…"
 msgstr "rpm 트랜잭션 준비 중…"
 
-#: kram/app/progress.py:255
+#: kram/app/progress.py:277
 #, python-brace-format
 msgid "WARNING: {message}"
 msgstr "경고: {message}"
 
-#: kram/app/progress.py:256
+#: kram/app/progress.py:278
 #, python-brace-format
 msgid "Scriptlet {script} of {nevra} failed; rpm went on with the transaction"
 msgstr ""
 "{nevra}의 {script} 스크립틀릿이 실패했습니다. rpm은 트랜잭션을 계속 진행했습"
 "니다"
 
-#: kram/app/progress.py:263
+#: kram/app/progress.py:285
 #, python-brace-format
 msgid "Package {index} of {count}"
 msgstr "패키지 {index} / {count}"
 
-#: kram/app/progress.py:270
+#: kram/app/progress.py:292
 #, python-brace-format
 msgid ""
 "Import the OpenPGP key used to verify packages?\n"
@@ -2825,52 +2944,72 @@ msgstr ""
 "생성일: {created}\n"
 "출처: {url}"
 
-#: kram/app/progress.py:276
+#: kram/app/progress.py:298
 #, python-brace-format
 msgid "Key {key_id}: importing"
 msgstr "키 {key_id}: 가져오는 중"
 
-#: kram/app/progress.py:276
+#: kram/app/progress.py:298
 #, python-brace-format
 msgid "Key {key_id}: rejected"
 msgstr "키 {key_id}: 거부됨"
 
-#: kram/app/progress.py:279
+#: kram/app/progress.py:301
 msgid "Import key"
 msgstr "키 가져오기"
 
-#: kram/app/progress.py:289
+#: kram/app/progress.py:311 kram/app/progress.py:430 kram/sources/client.py:74
 msgid "Cancelled."
 msgstr "취소했습니다."
 
-#: kram/app/progress.py:289
+#: kram/app/progress.py:311
 msgid "Nothing was changed."
 msgstr "아무것도 변경되지 않았습니다."
 
-#: kram/app/progress.py:297 kram/app/progress.py:299 kram/app/upgrade.py:208
+#: kram/app/progress.py:319 kram/app/progress.py:321 kram/app/progress.py:432
+#: kram/app/upgrade.py:208
 msgid "Done."
 msgstr "완료."
 
-#: kram/app/progress.py:297
+#: kram/app/progress.py:319
 msgid "Packages downloaded."
 msgstr "패키지를 다운로드했습니다."
 
-#: kram/app/progress.py:301 kram/app/progress.py:318
+#: kram/app/progress.py:323 kram/app/progress.py:400 kram/app/progress.py:440
 msgid "unknown error"
 msgstr "알 수 없는 오류"
 
-#: kram/app/progress.py:303
+#: kram/app/progress.py:325
 #, python-brace-format
 msgid ""
 "Another package operation is running: {process}. Try again when it has "
 "finished."
 msgstr "다른 패키지 작업이 실행 중입니다: {process}. 끝난 뒤 다시 시도하세요."
 
-#: kram/app/progress.py:318
+#: kram/app/progress.py:334 kram/app/progress.py:345
+msgid ""
+"The updates of other sources are not applied: the package changes did not go "
+"through."
+msgstr ""
+"다른 소스의 업데이트가 적용되지 않았습니다: 패키지 변경이 완료되지 않았습니"
+"다."
+
+#: kram/app/progress.py:336
+msgid ""
+"The updates of other sources are not applied when the packages are only "
+"downloaded."
+msgstr "패키지를 다운로드만 할 때는 다른 소스의 업데이트가 적용되지 않습니다."
+
+#: kram/app/progress.py:369 kram/gtk/dialogs/progress.py:52
+#: kram/qt/progress_dialog.py:49 kram/tui/dialogs/progress.py:94
+msgid "Download"
+msgstr "다운로드"
+
+#: kram/app/progress.py:434 kram/app/progress.py:440
 msgid "Error:"
 msgstr "오류:"
 
-#: kram/app/release_watch.py:48 kram/tui/app.py:316
+#: kram/app/release_watch.py:48 kram/tui/app.py:319
 msgid "A new Fedora release"
 msgstr "새 Fedora 릴리스"
 
@@ -2984,15 +3123,15 @@ msgstr "검색 결과: {query}"
 msgid "Search results: {query} in {filter}"
 msgstr "검색 결과: “{filter}”에서 {query}"
 
-#: kram/app/settings_window.py:52
+#: kram/app/settings_window.py:64
 msgid "System packages (dnf)"
 msgstr "시스템 패키지 (dnf)"
 
-#: kram/app/settings_window.py:53
+#: kram/app/settings_window.py:65
 msgid "Built in · always on"
 msgstr "기본 제공 · 항상 켜짐"
 
-#: kram/app/settings_window.py:54
+#: kram/app/settings_window.py:66
 msgid ""
 "The packages of the system's dnf repositories: the list, the marks and "
 "Apply. Repositories are set in Settings → Repositories…"
@@ -3000,15 +3139,55 @@ msgstr ""
 "시스템 dnf 저장소의 패키지: 목록, 표시, 적용. 저장소는 설정 → 저장소…에서 설"
 "정합니다"
 
-#: kram/app/settings_window.py:63
+#: kram/app/settings_window.py:72
+msgctxt "update source"
+msgid "Not installed"
+msgstr "설치되지 않음"
+
+#: kram/app/settings_window.py:92
+msgid "Cannot be used"
+msgstr "사용할 수 없음"
+
+#: kram/app/settings_window.py:93
+#, python-brace-format
+msgid "This source cannot be used with this version of Kram: {reason}"
+msgstr "이 소스는 이 버전의 Kram에서 사용할 수 없습니다: {reason}"
+
+#: kram/app/settings_window.py:96
+msgctxt "update source"
+msgid "Off"
+msgstr "꺼짐"
+
+#: kram/app/settings_window.py:96
+msgctxt "update source"
+msgid "On"
+msgstr "켜짐"
+
+#: kram/app/settings_window.py:104 kram/app/settings_window.py:109
 msgid "Check for updates"
 msgstr "업데이트 확인"
 
-#: kram/app/settings_window.py:65
+#: kram/app/settings_window.py:106 kram/app/settings_window.py:116
 msgid "Count its updates in the tray icon"
 msgstr "트레이 아이콘에 업데이트 수 포함"
 
-#: kram/app/settings_window.py:70
+#: kram/app/settings_window.py:110
+msgid "Nothing of the source runs while it is off."
+msgstr "소스가 꺼져 있는 동안에는 소스의 어떤 것도 실행되지 않습니다."
+
+#: kram/app/settings_window.py:113
+msgid "Check in the background"
+msgstr "백그라운드에서 확인"
+
+#: kram/app/settings_window.py:114
+msgid ""
+"Otherwise only on Reload and when its list is opened; the tray icon then "
+"shows nothing of it."
+msgstr ""
+"그렇지 않으면 다시 읽기를 할 때와 목록을 열 때만 확인하며, 트레이 아이콘에는 "
+"이 소스에 대해 아무것도 표시되지 않습니다."
+
+#: kram/app/settings_window.py:130
 msgid ""
 "Kram checks and applies updates from these sources. Each runs as you, never "
 "with the root helper."
@@ -3016,38 +3195,38 @@ msgstr ""
 "Kram은 이 원본에서 업데이트를 확인하고 적용합니다. 각 원본은 사용자 권한으로 "
 "실행되며 root 도우미는 쓰지 않습니다."
 
-#: kram/app/settings_window.py:77
+#: kram/app/settings_window.py:137
 msgid "Built in: always checked, always counted."
 msgstr "기본 제공: 항상 확인하고 항상 셉니다."
 
-#: kram/app/settings_window.py:77
+#: kram/app/settings_window.py:137
 msgid "Built in: always checked."
 msgstr "기본 제공: 항상 확인합니다."
 
-#: kram/app/settings_window.py:101
+#: kram/app/settings_window.py:161
 msgid "Kram's settings, shared by the Qt, GTK and terminal front ends."
 msgstr "Qt, GTK, 터미널 프런트엔드가 함께 쓰는 Kram 설정입니다."
 
-#: kram/app/settings_window.py:105
+#: kram/app/settings_window.py:165
 msgid "not created yet: no source has settings"
 msgstr "아직 만들어지지 않음: 설정이 있는 원본이 없습니다"
 
-#: kram/app/settings_window.py:105
+#: kram/app/settings_window.py:165
 msgid "one file per update source"
 msgstr "업데이트 원본마다 파일 하나"
 
-#: kram/app/settings_window.py:109
+#: kram/app/settings_window.py:169
 msgid ""
 "Sets a page's settings back to how Kram comes. Window sizes and the search "
 "history are kept."
 msgstr ""
 "페이지의 설정을 Kram 기본값으로 되돌립니다. 창 크기와 검색 기록은 유지됩니다."
 
-#: kram/app/settings_window.py:117
+#: kram/app/settings_window.py:177
 msgid "Restore All Defaults?"
 msgstr "모든 기본값을 복원하시겠습니까?"
 
-#: kram/app/settings_window.py:118
+#: kram/app/settings_window.py:178
 msgid ""
 "Every setting of every page goes back to how Kram comes. Window sizes, the "
 "search history and the tray icon are kept."
@@ -3055,25 +3234,27 @@ msgstr ""
 "모든 페이지의 모든 설정이 Kram 기본값으로 돌아갑니다. 창 크기, 검색 기록, 트"
 "레이 아이콘은 유지됩니다."
 
-#: kram/app/settings_window.py:120
+#: kram/app/settings_window.py:180
 msgid ""
 "Every setting of every page goes back to how Kram comes. Panel sizes and the "
 "search history are kept."
-msgstr "모든 페이지의 모든 설정이 Kram 기본값으로 돌아갑니다. 패널 크기와 검색 기록은 유지됩니다."
+msgstr ""
+"모든 페이지의 모든 설정이 Kram 기본값으로 돌아갑니다. 패널 크기와 검색 기록"
+"은 유지됩니다."
 
-#: kram/app/settings_window.py:122
+#: kram/app/settings_window.py:182
 msgid "Restore All"
 msgstr "모두 복원"
 
-#: kram/app/settings_window.py:126
+#: kram/app/settings_window.py:186
 msgid "Restore All Defaults…"
 msgstr "모든 기본값 복원…"
 
-#: kram/app/settings_window.py:130
+#: kram/app/settings_window.py:190
 msgid "Restore"
 msgstr "복원"
 
-#: kram/app/settings_window.py:138
+#: kram/app/settings_window.py:198
 #, python-brace-format
 msgid ""
 "These are root's settings: Kram runs with sudo. {user}'s own are not changed "
@@ -3082,42 +3263,159 @@ msgstr ""
 "root의 설정입니다: Kram이 sudo로 실행 중입니다. {user}의 설정은 여기에서 바뀌"
 "지 않습니다."
 
-#: kram/app/settings_window.py:142
+#: kram/app/settings_window.py:202
 msgid "Preferences"
 msgstr "환경설정"
 
-#: kram/app/sidebar.py:32
-msgid "Groups"
-msgstr "그룹"
-
-#: kram/app/sidebar.py:33
-msgid "Environments"
-msgstr "환경"
-
-#: kram/app/sidebar.py:34
-msgid "Search results"
-msgstr "검색 결과"
-
-#: kram/app/sidebar.py:35
-msgid "Custom filters"
-msgstr "사용자 정의 필터"
-
-#: kram/app/sidebar.py:176 kram/tui/search.py:200
-#, python-brace-format
-msgid "“{text}” — {mode}"
-msgstr "“{text}” — {mode}"
-
-#: kram/app/sidebar.py:242
+#: kram/app/sidebar.py:26
 msgid "Search history is empty"
 msgstr "검색 기록이 비어 있습니다"
 
-#: kram/app/sidebar.py:243
+#: kram/app/sidebar.py:27
 msgid ""
 "No custom filters yet.\n"
 "Right-click to create one."
 msgstr ""
 "아직 사용자 정의 필터가 없습니다.\n"
 "마우스 오른쪽 단추를 눌러 만드십시오."
+
+#: kram/app/sidebar.py:28
+msgid "No update sources are installed"
+msgstr "설치된 업데이트 소스가 없습니다"
+
+#: kram/app/sidebar.py:35
+msgid "Groups"
+msgstr "그룹"
+
+#: kram/app/sidebar.py:36
+msgid "Environments"
+msgstr "환경"
+
+#: kram/app/sidebar.py:37
+msgid "Search results"
+msgstr "검색 결과"
+
+#: kram/app/sidebar.py:38
+msgid "Custom filters"
+msgstr "사용자 정의 필터"
+
+#: kram/app/sidebar.py:39
+msgid "Other Updates"
+msgstr "기타 업데이트"
+
+#: kram/app/sidebar.py:220 kram/tui/search.py:200
+#, python-brace-format
+msgid "“{text}” — {mode}"
+msgstr "“{text}” — {mode}"
+
+#: kram/app/source_apply.py:21
+#, python-brace-format
+msgid "Updating {name}"
+msgstr "{name} 업데이트 중"
+
+#: kram/app/source_apply.py:21
+#, python-brace-format
+msgid "Verifying {name}"
+msgstr "{name} 확인 중"
+
+#: kram/app/source_apply.py:48
+#, python-brace-format
+msgid "{source}: skipped"
+msgstr "{source}: 건너뜀"
+
+#: kram/app/source_apply.py:52
+#, python-brace-format
+msgid "{source}: {n} item removed"
+msgid_plural "{source}: {n} items removed"
+msgstr[0] "{source}: 항목 {n}개 제거됨"
+
+#: kram/app/source_apply.py:55
+#, python-brace-format
+msgid "{source}: {n} update applied"
+msgid_plural "{source}: {n} updates applied"
+msgstr[0] "{source}: 업데이트 {n}개 적용됨"
+
+#: kram/app/source_apply.py:58
+#, python-brace-format
+msgid "{n} failed"
+msgid_plural "{n} failed"
+msgstr[0] "{n}개 실패"
+
+#: kram/app/source_apply.py:60
+msgid "then cancelled"
+msgstr "이후 취소됨"
+
+#: kram/app/source_apply.py:62
+#, python-brace-format
+msgid "{source}: {error}"
+msgstr "{source}: {error}"
+
+#: kram/app/source_apply.py:65
+#, python-brace-format
+msgid "Cleaning up {source}…"
+msgstr "{source} 정리 중…"
+
+#: kram/app/source_apply.py:65
+#, python-brace-format
+msgid "Updating {source}…"
+msgstr "{source} 업데이트 중…"
+
+#: kram/app/source_apply.py:71
+#, python-brace-format
+msgid "Removing {name}"
+msgstr "{name} 제거 중"
+
+#: kram/app/source_apply.py:76
+#, python-brace-format
+msgid "Removed {name}"
+msgstr "{name} 제거됨"
+
+#: kram/app/source_apply.py:76
+#, python-brace-format
+msgid "Updated {name}"
+msgstr "{name} 업데이트됨"
+
+#: kram/app/source_apply.py:80
+#, python-brace-format
+msgid "{source}: item {index} of {count}"
+msgstr "{source}: 항목 {index}/{count}"
+
+#: kram/app/source_apply.py:81
+#, python-brace-format
+msgid "{source}: update {index} of {count}"
+msgstr "{source}: 업데이트 {index}/{count}"
+
+#: kram/app/source_cleanup.py:66
+#, python-brace-format
+msgid "{n} item found, {size}."
+msgid_plural "{n} items found, {size}."
+msgstr[0] "항목 {n}개 발견, {size}."
+
+#: kram/app/source_cleanup.py:75
+#, python-brace-format
+msgid "{n} checked, {size}"
+msgid_plural "{n} checked, {size}"
+msgstr[0] "{n}개 선택됨, {size}"
+
+#: kram/app/source_cleanup.py:173
+#, python-brace-format
+msgid "Clean up {source}"
+msgstr "{source} 정리"
+
+#: kram/app/source_cleanup.py:174
+#, python-brace-format
+msgid "Remove {n} item of {source}?"
+msgid_plural "Remove {n} items of {source}?"
+msgstr[0] "{source}의 항목 {n}개를 제거할까요?"
+
+#: kram/app/source_cleanup.py:177
+msgid "Some of them may still be wanted, such as the data of a removed app:"
+msgstr "제거된 앱의 데이터처럼 아직 필요한 것이 있을 수 있습니다:"
+
+#: kram/app/source_cleanup.py:188
+#, python-brace-format
+msgid "Cleaning up {source}"
+msgstr "{source} 정리 중"
 
 #: kram/app/status.py:8
 msgid "Metadata: unknown age"
@@ -3356,12 +3654,6 @@ msgstr "오프라인 업데이트가 준비되어 있습니다. 먼저 설치하
 msgid "PackageKit is working right now. Try again when it has finished."
 msgstr "PackageKit이 작업 중입니다. 끝난 뒤 다시 시도하세요."
 
-#: kram/core/custom_filters.py:48 kram/core/search.py:32
-#: kram/gtk/dialogs/repos.py:157 kram/qt/repos_dialog.py:70
-#: kram/tui/dialogs/filters.py:205 kram/tui/dialogs/repos.py:58
-msgid "Name"
-msgstr "이름"
-
 #: kram/core/custom_filters.py:49
 msgid "Name or summary"
 msgstr "이름 또는 요약"
@@ -3415,7 +3707,7 @@ msgstr "보다 작음"
 msgid "Installed (any)"
 msgstr "설치됨 (모든 상태)"
 
-#: kram/core/custom_filters.py:77 kram/core/filters.py:84
+#: kram/core/custom_filters.py:77 kram/core/filters.py:85
 msgid "Not installed"
 msgstr "설치 안 됨"
 
@@ -3423,15 +3715,15 @@ msgstr "설치 안 됨"
 msgid "Installed, up to date"
 msgstr "설치됨, 최신"
 
-#: kram/core/custom_filters.py:79 kram/core/filters.py:85
+#: kram/core/custom_filters.py:79 kram/core/filters.py:86
 msgid "Upgradable"
 msgstr "업그레이드 가능"
 
-#: kram/core/custom_filters.py:80 kram/core/filters.py:98
+#: kram/core/custom_filters.py:80 kram/core/filters.py:99
 msgid "Newer than repository"
 msgstr "저장소보다 최신"
 
-#: kram/core/custom_filters.py:81 kram/core/filters.py:97
+#: kram/core/custom_filters.py:81 kram/core/filters.py:98
 msgid "Orphaned (no repository)"
 msgstr "고아 (저장소 없음)"
 
@@ -3451,52 +3743,47 @@ msgstr "보안: 심각 또는 중요"
 msgid "Installed as a dependency"
 msgstr "의존성으로 설치됨"
 
-#: kram/core/custom_filters.py:93 kram/core/filters.py:94
+#: kram/core/custom_filters.py:93 kram/core/filters.py:95
 msgid "Installed by user"
 msgstr "사용자가 설치함"
 
-#: kram/core/custom_filters.py:95 kram/core/filters.py:122
+#: kram/core/custom_filters.py:95 kram/core/filters.py:123
 msgid "Fedora (official)"
 msgstr "Fedora (공식)"
 
-#: kram/core/custom_filters.py:96 kram/core/filters.py:125
+#: kram/core/custom_filters.py:96 kram/core/filters.py:126
 msgid "Local (@commandline)"
 msgstr "로컬 (@commandline)"
 
-#: kram/core/custom_filters.py:96 kram/core/filters.py:124
+#: kram/core/custom_filters.py:96 kram/core/filters.py:125
 msgid "Third-party"
 msgstr "서드파티"
 
-#: kram/core/custom_filters.py:97 kram/core/filters.py:126
+#: kram/core/custom_filters.py:97 kram/core/filters.py:127
 msgid "Unknown (not recorded)"
 msgstr "알 수 없음 (기록 없음)"
 
-#: kram/core/filters.py:83 kram/gtk/dialogs/copr.py:53
-#: kram/qt/copr_dialog.py:53 kram/tui/dialogs/copr.py:50
-msgid "Installed"
-msgstr "설치됨"
-
-#: kram/core/filters.py:86
+#: kram/core/filters.py:87
 msgid "Security updates"
 msgstr "보안 업데이트"
 
-#: kram/core/filters.py:87
+#: kram/core/filters.py:88
 msgid "Upgrades that fix a security issue, by their advisories"
 msgstr "권고문에 따라 보안 문제를 수정하는 업그레이드"
 
-#: kram/core/filters.py:88
+#: kram/core/filters.py:89
 msgid "Bug fix updates"
 msgstr "버그 수정 업데이트"
 
-#: kram/core/filters.py:89
+#: kram/core/filters.py:90
 msgid "Upgrades that fix bugs, by their advisories"
 msgstr "권고문에 따라 버그를 수정하는 업그레이드"
 
-#: kram/core/filters.py:90
+#: kram/core/filters.py:91
 msgid "Cannot be upgraded now"
 msgstr "지금 업그레이드할 수 없음"
 
-#: kram/core/filters.py:91
+#: kram/core/filters.py:92
 msgid ""
 "Upgrades dnf leaves out because the new version cannot be installed, such as "
 "one that needs a library no repository has yet. The Dependencies tab says "
@@ -3506,31 +3793,31 @@ msgstr ""
 "느 저장소에도 없는 라이브러리가 필요한 경우입니다. 이유는 의존성 탭에 표시됩"
 "니다."
 
-#: kram/core/filters.py:96
+#: kram/core/filters.py:97
 msgid "Unneeded dependencies"
 msgstr "필요 없는 의존성"
 
-#: kram/core/filters.py:100
+#: kram/core/filters.py:101
 msgid "Locked versions"
 msgstr "잠긴 버전"
 
-#: kram/core/filters.py:101
+#: kram/core/filters.py:102
 msgid "Packages dnf's version lock keeps at their version"
 msgstr "dnf 버전 잠금이 현재 버전으로 유지하는 패키지"
 
-#: kram/core/filters.py:102
+#: kram/core/filters.py:103
 msgid "Marked"
 msgstr "표시됨"
 
-#: kram/core/filters.py:120
+#: kram/core/filters.py:121
 msgid "All origins"
 msgstr "모든 출처"
 
-#: kram/core/filters.py:156
+#: kram/core/filters.py:157
 msgid "All groups"
 msgstr "모든 그룹"
 
-#: kram/core/filters.py:173
+#: kram/core/filters.py:174
 msgid ""
 "Optional: installed with the environment only when optional groups are asked "
 "for"
@@ -3612,7 +3899,8 @@ msgid "State"
 msgstr "상태"
 
 #: kram/gtk/dialogs/apply.py:73 kram/qt/apply_dialog.py:52
-#: kram/tui/dialogs/cache.py:44 kram/tui/dialogs/cache.py:54
+#: kram/tui/dialogs/cache.py:51 kram/tui/dialogs/cache.py:61
+#: kram/tui/dialogs/cache.py:69
 msgid "Size"
 msgstr "크기"
 
@@ -3645,38 +3933,38 @@ msgstr "추천한 패키지"
 msgid "Adds"
 msgstr "추가"
 
-#: kram/gtk/dialogs/apply.py:164 kram/gtk/dialogs/repos.py:39
-#: kram/qt/apply_dialog.py:157 kram/qt/repos_dialog.py:121
-#: kram/tui/dialogs/apply.py:287
+#: kram/gtk/dialogs/apply.py:166 kram/gtk/dialogs/repos.py:39
+#: kram/qt/apply_dialog.py:158 kram/qt/repos_dialog.py:121
+#: kram/tui/dialogs/apply.py:290
 msgid "Apply changes"
 msgstr "변경 사항 적용"
 
-#: kram/gtk/dialogs/apply.py:180 kram/qt/apply_dialog.py:162
+#: kram/gtk/dialogs/apply.py:183 kram/qt/apply_dialog.py:164
 msgid "The following changes will be made."
 msgstr "다음 변경 사항이 적용됩니다."
 
-#: kram/gtk/dialogs/apply.py:181 kram/qt/apply_dialog.py:162
+#: kram/gtk/dialogs/apply.py:184 kram/qt/apply_dialog.py:164
 msgid "Review the list before applying."
 msgstr "적용하기 전에 목록을 확인하십시오."
 
-#: kram/gtk/dialogs/apply.py:216 kram/gtk/dialogs/install.py:133
-#: kram/qt/apply_dialog.py:214 kram/qt/install_dialog.py:154
-#: kram/tui/dialogs/apply.py:304 kram/tui/dialogs/install.py:167
+#: kram/gtk/dialogs/apply.py:219 kram/gtk/dialogs/install.py:133
+#: kram/qt/apply_dialog.py:216 kram/qt/install_dialog.py:154
+#: kram/tui/dialogs/apply.py:307 kram/tui/dialogs/install.py:167
 msgid "Equivalent command"
 msgstr "동등한 명령"
 
-#: kram/gtk/dialogs/apply.py:224 kram/qt/apply_dialog.py:219
-#: kram/tui/dialogs/apply.py:307
+#: kram/gtk/dialogs/apply.py:228 kram/qt/apply_dialog.py:222
+#: kram/tui/dialogs/apply.py:310
 msgid "Download packages only"
 msgstr "패키지만 다운로드"
 
-#: kram/gtk/dialogs/cache.py:77 kram/qt/cache_dialog.py:219
-#: kram/tui/dialogs/cache.py:169
+#: kram/gtk/dialogs/cache.py:93 kram/qt/cache_dialog.py:293
+#: kram/tui/dialogs/cache.py:191
 msgid "Leftover configuration files"
 msgstr "남은 설정 파일"
 
-#: kram/gtk/dialogs/cache.py:78 kram/qt/cache_dialog.py:221
-#: kram/tui/dialogs/cache.py:171
+#: kram/gtk/dialogs/cache.py:94 kram/qt/cache_dialog.py:295
+#: kram/tui/dialogs/cache.py:193
 msgid ""
 "Copies rpm keeps when you had changed a package's configuration file: your "
 "earlier version (.rpmsave) or the package's new default it did not apply "
@@ -3685,41 +3973,51 @@ msgstr ""
 "패키지의 설정 파일을 변경했을 때 rpm이 남기는 사본입니다: 이전 버전"
 "(.rpmsave) 또는 적용되지 않은 패키지의 새 기본값(.rpmnew)."
 
-#: kram/gtk/dialogs/cache.py:82 kram/qt/cache_dialog.py:232
+#: kram/gtk/dialogs/cache.py:98 kram/qt/cache_dialog.py:306
 msgid "Search All Folders…"
 msgstr "모든 폴더 검색…"
 
-#: kram/gtk/dialogs/cache.py:84 kram/qt/cache_dialog.py:233
+#: kram/gtk/dialogs/cache.py:100 kram/qt/cache_dialog.py:307
 msgid "Also search the folders only root can read"
 msgstr "root만 읽을 수 있는 폴더도 검색합니다"
 
-#: kram/gtk/dialogs/cache.py:87 kram/qt/cache_dialog.py:236
+#: kram/gtk/dialogs/cache.py:103 kram/qt/cache_dialog.py:310
 msgid "Delete Unused…"
 msgstr "사용하지 않는 파일 삭제…"
 
-#: kram/gtk/dialogs/cache.py:89 kram/qt/cache_dialog.py:237
+#: kram/gtk/dialogs/cache.py:105 kram/qt/cache_dialog.py:311
 msgid "Delete the copies of files that no longer exist"
 msgstr "더 이상 존재하지 않는 파일의 사본을 삭제합니다"
 
-#: kram/gtk/dialogs/cache.py:116 kram/gtk/dialogs/repos.py:220
+#: kram/gtk/dialogs/cache.py:132 kram/gtk/dialogs/repos.py:220
 #: kram/gtk/dialogs/update_checks.py:58 kram/gtk/files.py:137
-#: kram/qt/cache_dialog.py:260 kram/qt/file_list.py:347
+#: kram/qt/cache_dialog.py:334 kram/qt/file_list.py:347
 #: kram/qt/repos_dialog.py:213 kram/qt/update_checks.py:104
 #: kram/tui/details.py:364
 msgid "Show in File Manager"
 msgstr "파일 관리자에서 보기"
 
-#: kram/gtk/dialogs/cache.py:122 kram/qt/cache_dialog.py:274
-#: kram/tui/dialogs/cache.py:180
+#: kram/gtk/dialogs/cache.py:138 kram/qt/cache_dialog.py:348
+#: kram/tui/dialogs/cache.py:202
 msgid "Delete…"
 msgstr "삭제…"
 
-#: kram/gtk/dialogs/cache.py:144 kram/qt/cache_dialog.py:164
+#: kram/gtk/dialogs/cache.py:160 kram/qt/cache_dialog.py:173
 msgid "Open in the file manager"
 msgstr "파일 관리자에서 열기"
 
-#: kram/gtk/dialogs/cache.py:188 kram/qt/cache_dialog.py:360
-#: kram/tui/dialogs/cache.py:101
+#: kram/gtk/dialogs/cache.py:202 kram/qt/cache_dialog.py:243
+#: kram/tui/dialogs/cache.py:499
+msgid "Clean…"
+msgstr "정리…"
+
+#: kram/gtk/dialogs/cache.py:222 kram/qt/cache_dialog.py:265
+#: kram/tui/dialogs/cache.py:400
+msgid "Shown for your information: it cannot be removed"
+msgstr "정보용으로 표시됨: 제거할 수 없습니다"
+
+#: kram/gtk/dialogs/cache.py:255 kram/qt/cache_dialog.py:457
+#: kram/tui/dialogs/cache.py:116
 #, python-brace-format
 msgid ""
 "Lines with “-” are in the current file {current}; lines with “+” only in "
@@ -3846,7 +4144,7 @@ msgid "ID"
 msgstr "ID"
 
 #: kram/gtk/dialogs/history.py:76 kram/qt/history_dialog.py:63
-#: kram/tui/dialogs/cache.py:53 kram/tui/dialogs/history.py:39
+#: kram/tui/dialogs/cache.py:60 kram/tui/dialogs/history.py:39
 msgid "Date"
 msgstr "날짜"
 
@@ -3934,18 +4232,13 @@ msgstr "선택한 미러 사용"
 msgid "Stop Test"
 msgstr "테스트 중지"
 
-#: kram/gtk/dialogs/progress.py:47 kram/qt/progress_dialog.py:45
-#: kram/tui/dialogs/progress.py:91
-msgid "Download"
-msgstr "다운로드"
-
-#: kram/gtk/dialogs/progress.py:49 kram/qt/progress_dialog.py:47
-#: kram/tui/dialogs/progress.py:92
+#: kram/gtk/dialogs/progress.py:54 kram/qt/progress_dialog.py:51
+#: kram/tui/dialogs/progress.py:95
 msgid "Installation"
 msgstr "설치"
 
-#: kram/gtk/dialogs/progress.py:70 kram/qt/progress_dialog.py:74
-#: kram/tui/dialogs/progress.py:159
+#: kram/gtk/dialogs/progress.py:75 kram/qt/progress_dialog.py:78
+#: kram/tui/dialogs/progress.py:163
 msgid "Close when finished successfully"
 msgstr "성공적으로 끝나면 닫기"
 
@@ -3982,7 +4275,7 @@ msgstr "저장소 제거…"
 msgid "Copy Path"
 msgstr "경로 복사"
 
-#: kram/gtk/dialogs/settings.py:121
+#: kram/gtk/dialogs/settings.py:131
 msgid ""
 "Status, Origin and Package are always shown. Drag a column by its handle, or "
 "move it with Alt+↑ and Alt+↓."
@@ -3990,25 +4283,25 @@ msgstr ""
 "상태, 출처, 패키지는 항상 표시됩니다. 손잡이로 열을 끌거나 Alt+↑, Alt+↓로 옮"
 "기십시오."
 
-#: kram/gtk/dialogs/settings.py:150
+#: kram/gtk/dialogs/settings.py:160
 msgid "Drag to move"
 msgstr "끌어서 이동"
 
-#: kram/gtk/dialogs/settings.py:237
+#: kram/gtk/dialogs/settings.py:247
 msgid "All Sources"
 msgstr "모든 원본"
 
-#: kram/gtk/dialogs/settings.py:370 kram/qt/settings_dialog.py:422
-#: kram/tui/dialogs/settings.py:249
+#: kram/gtk/dialogs/settings.py:398 kram/qt/settings_dialog.py:443
+#: kram/tui/dialogs/settings.py:258
 msgid "Settings file"
 msgstr "설정 파일"
 
-#: kram/gtk/dialogs/settings.py:373 kram/qt/settings_dialog.py:436
+#: kram/gtk/dialogs/settings.py:401 kram/qt/settings_dialog.py:457
 msgid "Open Folder"
 msgstr "폴더 열기"
 
-#: kram/gtk/dialogs/settings.py:379 kram/qt/settings_dialog.py:443
-#: kram/tui/dialogs/settings.py:257
+#: kram/gtk/dialogs/settings.py:407 kram/qt/settings_dialog.py:464
+#: kram/tui/dialogs/settings.py:266
 msgid "Restore defaults"
 msgstr "기본값 복원"
 
@@ -4124,33 +4417,55 @@ msgstr "검색 (Ctrl+F)"
 msgid "The list is filtered by the search text"
 msgstr "목록이 검색어로 필터링되어 있습니다"
 
+#: kram/gtk/sidebar.py:117 kram/tui/sidebar.py:394 kram/tui/sidebar.py:421
+msgid "new"
+msgstr "새 항목"
+
+#: kram/gtk/sidebar.py:120 kram/qt/sidebar.py:151
+msgid "New: an update source was installed"
+msgstr "새 항목: 업데이트 소스가 설치되었습니다"
+
+#: kram/gtk/source_page.py:49
+msgid "Mark for update"
+msgstr "업데이트하도록 표시"
+
+#: kram/gtk/source_page.py:107 kram/qt/source_page.py:98
+#: kram/tui/source_page.py:61
+msgid "Turn On"
+msgstr "켜기"
+
+#: kram/gtk/source_page.py:111 kram/qt/source_page.py:100
+#: kram/tui/source_page.py:62
+msgid "Settings…"
+msgstr "설정…"
+
 #. TRANSLATORS: the badge in the header of the GTK window when Kram runs as root
 #. TRANSLATORS: the badge on the top line of the terminal front end when it runs as root
-#: kram/gtk/window.py:132 kram/tui/app.py:205
+#: kram/gtk/window.py:133 kram/tui/app.py:208
 msgid "ROOT"
 msgstr "ROOT"
 
-#: kram/gtk/window.py:133 kram/tui/app.py:206
+#: kram/gtk/window.py:134 kram/tui/app.py:209
 msgid "changes need no password"
 msgstr "변경 시 암호 불필요"
 
-#: kram/gtk/window.py:136 kram/qt/main_window.py:75
+#: kram/gtk/window.py:137 kram/qt/main_window.py:77
 msgid "Package Manager"
 msgstr "패키지 관리자"
 
-#: kram/gtk/window.py:188 kram/qt/search_banner.py:27
+#: kram/gtk/window.py:189 kram/qt/search_banner.py:27
 msgid "Clear Search"
 msgstr "검색 지우기"
 
-#: kram/gtk/window.py:559 kram/qt/main_window.py:624
+#: kram/gtk/window.py:579 kram/qt/main_window.py:645
 msgid "Open Package File"
 msgstr "패키지 파일 열기"
 
-#: kram/gtk/window.py:560 kram/qt/main_window.py:625 kram/tui/window.py:480
+#: kram/gtk/window.py:580 kram/qt/main_window.py:646 kram/tui/window.py:507
 msgid "RPM packages (*.rpm)"
 msgstr "RPM 패키지 (*.rpm)"
 
-#: kram/gtk/window.py:644 kram/qt/main_window.py:501
+#: kram/gtk/window.py:664 kram/qt/main_window.py:522
 #: kram/tui/dialogs/about.py:72
 msgid "A Synaptic-style package manager for Fedora."
 msgstr "Synaptic 스타일의 Fedora용 패키지 관리자입니다."
@@ -4168,23 +4483,38 @@ msgstr "인증이 취소되었거나 허용되지 않았습니다."
 msgid "The privileged helper exited unexpectedly (code {code})."
 msgstr "권한 있는 도우미가 예기치 않게 종료되었습니다 (코드 {code})."
 
-#: kram/notifier/tray.py:168
+#: kram/notifier/tray.py:173
 msgid "Open Kram"
 msgstr "Kram 열기"
 
-#: kram/notifier/tray.py:228
+#: kram/notifier/tray.py:239
 #, python-brace-format
-msgid "{n} update available"
-msgid_plural "{n} updates available"
-msgstr[0] "업데이트 {n}개 있음"
+msgid "System packages: {n}"
+msgstr "시스템 패키지: {n}"
 
-#: kram/notifier/tray.py:230
+#: kram/notifier/tray.py:241
 #, python-brace-format
 msgid "{n} of them is a security update"
 msgid_plural "{n} of them are security updates"
 msgstr[0] "그중 {n}개는 보안 업데이트"
 
-#: kram/notifier/tray.py:237 kram/tui/window.py:282
+#: kram/notifier/tray.py:246
+#, python-brace-format
+msgid "{name}: {n}"
+msgstr "{name}: {n}"
+
+#: kram/notifier/tray.py:248
+#, python-brace-format
+msgid "{name}: the last check failed"
+msgstr "{name}: 마지막 확인에 실패했습니다"
+
+#: kram/notifier/tray.py:253
+#, python-brace-format
+msgid "{n} update available"
+msgid_plural "{n} updates available"
+msgstr[0] "업데이트 {n}개 있음"
+
+#: kram/notifier/tray.py:259 kram/tui/window.py:284
 #, python-brace-format
 msgid "The package information is {days} day old"
 msgid_plural "The package information is {days} days old"
@@ -4195,32 +4525,37 @@ msgstr[0] "패키지 정보가 {days}일 전 것입니다"
 msgid "What's New"
 msgstr "새로운 기능"
 
-#: kram/qt/main_window.py:503 kram/tui/dialogs/about.py:75
+#: kram/qt/main_window.py:524 kram/tui/dialogs/about.py:75
 msgid "Released under the MIT License."
 msgstr "MIT 라이선스로 배포됩니다."
 
-#: kram/qt/progress_dialog.py:83 kram/qt/upgrade_dialog.py:56
-#: kram/tui/dialogs/apply.py:310 kram/tui/dialogs/filters.py:227
-#: kram/tui/dialogs/path.py:85 kram/tui/dialogs/progress.py:162
+#: kram/qt/progress_dialog.py:87 kram/qt/upgrade_dialog.py:56
+#: kram/tui/dialogs/apply.py:313 kram/tui/dialogs/filters.py:227
+#: kram/tui/dialogs/path.py:85 kram/tui/dialogs/progress.py:166
 #: kram/tui/dialogs/question.py:22 kram/tui/dialogs/upgrade.py:134
 msgid "Cancel"
 msgstr "취소"
 
-#: kram/qt/settings_dialog.py:187
+#: kram/qt/settings_dialog.py:192
 msgid "Move Up"
 msgstr "위로 이동"
 
-#: kram/qt/settings_dialog.py:188
+#: kram/qt/settings_dialog.py:193
 msgid "Move Down"
 msgstr "아래로 이동"
 
-#: kram/qt/settings_dialog.py:202
+#: kram/qt/settings_dialog.py:207
 msgid ""
 "Status, Origin and Package are always shown. Widths are set by dragging the "
 "titles; right-clicking them shows and hides columns too."
 msgstr ""
 "상태, 출처, 패키지는 항상 표시됩니다. 너비는 제목을 끌어서 정하며, 제목을 마"
 "우스 오른쪽 단추로 눌러도 열을 보이거나 숨길 수 있습니다."
+
+#: kram/qt/sidebar.py:150
+#, python-brace-format
+msgid "{section}, new"
+msgstr "{section}, 새 항목"
 
 #: kram/qt/toolbar.py:26
 msgid "Main toolbar"
@@ -4229,6 +4564,34 @@ msgstr "주 도구 모음"
 #: kram/qt/whats_new.py:14
 msgid "What's New in Kram"
 msgstr "Kram의 새로운 기능"
+
+#: kram/sources/client.py:72
+msgid "The update source reported an error."
+msgstr "업데이트 원본이 오류를 보고했습니다."
+
+#: kram/sources/client.py:75
+msgid "The update source did not answer in time."
+msgstr "업데이트 원본이 제시간에 응답하지 않았습니다."
+
+#: kram/sources/client.py:76
+msgid "The update source stopped unexpectedly."
+msgstr "업데이트 원본이 예기치 않게 중지되었습니다."
+
+#: kram/sources/client.py:77
+msgid "The update source gave an answer Kram cannot read."
+msgstr "업데이트 원본이 Kram이 읽을 수 없는 응답을 보냈습니다."
+
+#: kram/sources/known.py:24
+msgid "Flatpak"
+msgstr "Flatpak"
+
+#: kram/sources/known.py:25
+msgid ""
+"Updates of the Flatpak apps and runtimes, of the system and your own, and "
+"cleaning up the unused ones."
+msgstr ""
+"시스템 및 사용자 자신의 Flatpak 앱과 런타임 업데이트, 그리고 사용하지 않는 것"
+"의 정리."
 
 #: kram/tui/__main__.py:11
 msgid "Kram, the package manager, in a terminal."
@@ -4242,28 +4605,28 @@ msgstr "업그레이드가 있는 패키지로 열기"
 msgid "install a package file"
 msgstr "패키지 파일 설치"
 
-#: kram/tui/app.py:284
+#: kram/tui/app.py:287
 #, python-brace-format
 msgid "Make the terminal larger: Kram needs {size}"
 msgstr "터미널을 키우십시오: Kram에는 {size}이(가) 필요합니다"
 
-#: kram/tui/app.py:285 kram/tui/dialogs/wait.py:75 kram/tui/window.py:256
+#: kram/tui/app.py:288 kram/tui/dialogs/wait.py:75 kram/tui/window.py:258
 msgid "quit"
 msgstr "끝내기"
 
-#: kram/tui/app.py:304 kram/tui/search.py:158
+#: kram/tui/app.py:307 kram/tui/search.py:158
 msgid "Search"
 msgstr "검색"
 
-#: kram/tui/app.py:305 kram/tui/menu.py:141 kram/tui/sidebar.py:336
+#: kram/tui/app.py:308 kram/tui/menu.py:141 kram/tui/sidebar.py:337
 msgid "Menu"
 msgstr "메뉴"
 
-#: kram/tui/app.py:306 kram/tui/dialogs/keys.py:85
+#: kram/tui/app.py:309 kram/tui/dialogs/keys.py:85
 msgid "Keys"
 msgstr "키"
 
-#: kram/tui/app.py:307
+#: kram/tui/app.py:310
 msgid "Focus the list"
 msgstr "목록으로 이동"
 
@@ -4283,7 +4646,7 @@ msgctxt "column width"
 msgid "Width"
 msgstr "너비"
 
-#: kram/tui/columns_editor.py:78 kram/tui/dialogs/settings.py:288
+#: kram/tui/columns_editor.py:78 kram/tui/dialogs/settings.py:297
 #: kram/tui/menu.py:142
 msgid "move"
 msgstr "이동"
@@ -4383,8 +4746,8 @@ msgstr "파일 거르기"
 msgid "Copy the selected paths"
 msgstr "선택한 경로 복사"
 
-#: kram/tui/details.py:366 kram/tui/details.py:368 kram/tui/sidebar.py:341
-#: kram/tui/sidebar.py:343
+#: kram/tui/details.py:366 kram/tui/details.py:368 kram/tui/sidebar.py:342
+#: kram/tui/sidebar.py:344
 msgid "Make the panel smaller or larger"
 msgstr "패널 줄이기 또는 늘리기"
 
@@ -4412,31 +4775,31 @@ msgid "choose"
 msgstr "선택"
 
 #: kram/tui/dialogs/about.py:68 kram/tui/dialogs/about.py:120
-#: kram/tui/dialogs/cache.py:98 kram/tui/dialogs/cache.py:203
+#: kram/tui/dialogs/cache.py:113 kram/tui/dialogs/cache.py:225
 #: kram/tui/dialogs/copr.py:106 kram/tui/dialogs/history.py:93
 #: kram/tui/dialogs/install.py:205 kram/tui/dialogs/keys.py:87
 #: kram/tui/dialogs/mirrors.py:80 kram/tui/dialogs/progress.py:53
-#: kram/tui/dialogs/progress.py:228 kram/tui/dialogs/question.py:60
-#: kram/tui/dialogs/repos.py:115 kram/tui/dialogs/settings.py:288
+#: kram/tui/dialogs/progress.py:234 kram/tui/dialogs/question.py:60
+#: kram/tui/dialogs/repos.py:115 kram/tui/dialogs/settings.py:297
 #: kram/tui/dialogs/upgrade.py:210 kram/tui/menu.py:142 kram/tui/search.py:188
 #: kram/tui/widgets.py:287 kram/tui/widgets.py:554
 msgid "close"
 msgstr "닫기"
 
-#: kram/tui/dialogs/about.py:68 kram/tui/dialogs/cache.py:198
+#: kram/tui/dialogs/about.py:68 kram/tui/dialogs/cache.py:220
 #: kram/tui/dialogs/filters.py:203 kram/tui/dialogs/history.py:93
 #: kram/tui/dialogs/question.py:58 kram/tui/dialogs/upgrade.py:209
 msgid "next"
 msgstr "다음"
 
 #: kram/tui/dialogs/about.py:78 kram/tui/dialogs/about.py:125
-#: kram/tui/dialogs/cache.py:107 kram/tui/dialogs/cache.py:188
-#: kram/tui/dialogs/install.py:185 kram/tui/dialogs/progress.py:163
+#: kram/tui/dialogs/cache.py:122 kram/tui/dialogs/cache.py:210
+#: kram/tui/dialogs/install.py:185 kram/tui/dialogs/progress.py:167
 #: kram/tui/dialogs/question.py:22 kram/tui/dialogs/upgrade.py:151
 msgid "Close"
 msgstr "닫기"
 
-#: kram/tui/dialogs/about.py:120 kram/tui/dialogs/cache.py:98
+#: kram/tui/dialogs/about.py:120 kram/tui/dialogs/cache.py:113
 #: kram/tui/dialogs/keys.py:87 kram/tui/dialogs/progress.py:53
 msgid "scroll"
 msgstr "스크롤"
@@ -4446,46 +4809,56 @@ msgstr "스크롤"
 msgid "{size} free on {mount}."
 msgstr "{mount}에 {size} 사용 가능."
 
-#: kram/tui/dialogs/apply.py:288 kram/tui/dialogs/repos.py:114
+#: kram/tui/dialogs/apply.py:291 kram/tui/dialogs/repos.py:114
 msgid "apply"
 msgstr "적용"
 
-#: kram/tui/dialogs/apply.py:288 kram/tui/dialogs/install.py:200
-#: kram/tui/dialogs/upgrade.py:209 kram/tui/window.py:325
+#: kram/tui/dialogs/apply.py:291 kram/tui/dialogs/install.py:200
+#: kram/tui/dialogs/upgrade.py:209 kram/tui/window.py:352
 msgid "copy"
 msgstr "복사"
 
-#: kram/tui/dialogs/apply.py:288 kram/tui/dialogs/install.py:198
+#: kram/tui/dialogs/apply.py:291 kram/tui/dialogs/install.py:198
 msgid "tick"
 msgstr "체크"
 
-#: kram/tui/dialogs/apply.py:289 kram/tui/dialogs/filters.py:203
-#: kram/tui/dialogs/path.py:79 kram/tui/dialogs/progress.py:232
+#: kram/tui/dialogs/apply.py:292 kram/tui/dialogs/filters.py:203
+#: kram/tui/dialogs/path.py:79 kram/tui/dialogs/progress.py:238
 #: kram/tui/dialogs/question.py:60
 msgid "cancel"
 msgstr "취소"
 
-#: kram/tui/dialogs/cache.py:43
+#: kram/tui/dialogs/apply.py:343
+#, python-brace-format
+msgid "{n} update of other sources"
+msgid_plural "{n} updates of other sources"
+msgstr[0] "다른 소스의 업데이트 {n}개"
+
+#: kram/tui/dialogs/cache.py:50
 msgid "Cache"
 msgstr "캐시"
 
-#: kram/tui/dialogs/cache.py:46
+#: kram/tui/dialogs/cache.py:53
 msgid "Location"
 msgstr "위치"
 
-#: kram/tui/dialogs/cache.py:60
+#: kram/tui/dialogs/cache.py:68
+msgid "Item"
+msgstr "항목"
+
+#: kram/tui/dialogs/cache.py:75
 msgid "Download again…"
 msgstr "다시 내려받기…"
 
-#: kram/tui/dialogs/cache.py:183
+#: kram/tui/dialogs/cache.py:205
 msgid "Delete unused…"
 msgstr "사용하지 않는 파일 삭제…"
 
-#: kram/tui/dialogs/cache.py:186
+#: kram/tui/dialogs/cache.py:208
 msgid "Search all folders…"
 msgstr "모든 폴더 검색…"
 
-#: kram/tui/dialogs/cache.py:202
+#: kram/tui/dialogs/cache.py:224
 msgid "compare"
 msgstr "비교"
 
@@ -4605,35 +4978,27 @@ msgstr "“{name}”이(가) 이미 있습니다. 바꾸시겠습니까?"
 msgid "Replace"
 msgstr "바꾸기"
 
-#: kram/tui/dialogs/progress.py:210
+#: kram/tui/dialogs/progress.py:214
 msgid "Your desktop asks for the password in its own window."
 msgstr "데스크톱이 자체 창에서 암호를 묻습니다."
 
-#: kram/tui/dialogs/progress.py:228 kram/tui/dialogs/progress.py:230
-#: kram/tui/dialogs/progress.py:232 kram/tui/dialogs/progress.py:234
+#: kram/tui/dialogs/progress.py:234 kram/tui/dialogs/progress.py:236
+#: kram/tui/dialogs/progress.py:238 kram/tui/dialogs/progress.py:240
 msgid "details"
 msgstr "자세히"
 
-#: kram/tui/dialogs/progress.py:228 kram/tui/dialogs/progress.py:230
-#: kram/tui/dialogs/progress.py:232 kram/tui/dialogs/progress.py:234
+#: kram/tui/dialogs/progress.py:234 kram/tui/dialogs/progress.py:236
+#: kram/tui/dialogs/progress.py:238 kram/tui/dialogs/progress.py:240
 msgid "log"
 msgstr "로그"
 
-#: kram/tui/dialogs/progress.py:230
+#: kram/tui/dialogs/progress.py:236
 msgid "stop"
 msgstr "중지"
 
-#: kram/tui/dialogs/progress.py:234 kram/tui/dialogs/upgrade.py:210
+#: kram/tui/dialogs/progress.py:240 kram/tui/dialogs/upgrade.py:210
 msgid "not while it runs"
 msgstr "실행 중에는 불가"
-
-#: kram/tui/dialogs/question.py:22
-msgid "No"
-msgstr "아니요"
-
-#: kram/tui/dialogs/question.py:22
-msgid "Yes"
-msgstr "예"
 
 #. TRANSLATORS: the age of a repository's metadata in the terminal's Repositories table
 #: kram/tui/dialogs/repos.py:46
@@ -4704,27 +5069,27 @@ msgstr "저장소 변경 사항이 아직 적용되지 않았습니다."
 msgid "Close without applying"
 msgstr "적용하지 않고 닫기"
 
-#: kram/tui/dialogs/settings.py:99
+#: kram/tui/dialogs/settings.py:100
 msgid "Pages"
 msgstr "페이지"
 
-#: kram/tui/dialogs/settings.py:224
+#: kram/tui/dialogs/settings.py:230
 msgid ""
 "The top line says so when the package information is older; Reload refreshes "
 "it."
 msgstr ""
 "패키지 정보가 오래되면 맨 위 줄에 표시됩니다. 다시 불러오기로 새로 고칩니다."
 
-#: kram/tui/dialogs/settings.py:276
+#: kram/tui/dialogs/settings.py:285
 #, python-brace-format
 msgid "Restored: {page}"
 msgstr "복원됨: {page}"
 
-#: kram/tui/dialogs/settings.py:287
+#: kram/tui/dialogs/settings.py:296
 msgid "page"
 msgstr "페이지"
 
-#: kram/tui/dialogs/settings.py:287
+#: kram/tui/dialogs/settings.py:296
 msgid "pages"
 msgstr "페이지"
 
@@ -4768,7 +5133,7 @@ msgctxt "short column header"
 msgid "Download"
 msgstr "다운로드"
 
-#: kram/tui/package_list.py:341
+#: kram/tui/package_list.py:341 kram/tui/source_page.py:63
 msgid "Sort"
 msgstr "정렬"
 
@@ -4898,28 +5263,44 @@ msgstr "접기 또는 펼치기"
 msgid "Filter the list by the entry"
 msgstr "항목으로 목록 거르기"
 
-#: kram/tui/sidebar.py:333 kram/tui/sidebar.py:334
+#: kram/tui/sidebar.py:334 kram/tui/sidebar.py:335
 msgid "Previous or next view"
 msgstr "이전 또는 다음 보기"
 
-#: kram/tui/sidebar.py:335 kram/tui/sidebar.py:413
+#: kram/tui/sidebar.py:336 kram/tui/sidebar.py:427
 msgid "Views"
 msgstr "보기"
 
-#: kram/tui/sidebar.py:386
+#: kram/tui/sidebar.py:398
 msgctxt "sidebar key hint"
 msgid "next"
 msgstr "다음"
 
-#: kram/tui/sidebar.py:386
+#: kram/tui/sidebar.py:398
 msgctxt "sidebar key hint"
 msgid "prev"
 msgstr "이전"
 
-#: kram/tui/sidebar.py:387
+#: kram/tui/sidebar.py:399
 msgctxt "sidebar key hint"
 msgid "all"
 msgstr "전체"
+
+#: kram/tui/source_page.py:64
+msgid "Mark or unmark"
+msgstr "표시 또는 표시 해제"
+
+#: kram/tui/source_page.py:97 kram/tui/window.py:345
+msgid "settings"
+msgstr "설정"
+
+#: kram/tui/source_page.py:97 kram/tui/window.py:345
+msgid "turn on"
+msgstr "켜기"
+
+#: kram/tui/source_page.py:195 kram/tui/window.py:709
+msgid "Sort by"
+msgstr "정렬 기준"
 
 #: kram/tui/ui_port.py:80
 msgid "No desktop to open it in: the address is copied"
@@ -4937,70 +5318,70 @@ msgstr "복사했습니다"
 msgid "pick"
 msgstr "선택"
 
-#: kram/tui/window.py:255
+#: kram/tui/window.py:257
 msgid "Another package manager is running: waiting"
 msgstr "다른 패키지 관리자가 실행 중입니다: 기다리는 중"
 
 #. TRANSLATORS: on the top line of the terminal front end; the key that opens its dialog follows
-#: kram/tui/window.py:289
+#: kram/tui/window.py:291
 #, python-brace-format
 msgid "Fedora {version} is out"
 msgstr "Fedora {version} 출시됨"
 
-#: kram/tui/window.py:304
+#: kram/tui/window.py:306
 #, python-brace-format
 msgid "“{text}” in {filter}"
 msgstr "{filter}의 “{text}”"
 
-#: kram/tui/window.py:309
+#: kram/tui/window.py:311
 #, python-brace-format
 msgid "{n} change marked"
 msgid_plural "{n} changes marked"
 msgstr[0] "{n}개 변경 표시됨"
 
-#: kram/tui/window.py:325
+#: kram/tui/window.py:344
+msgid "mark"
+msgstr "표시"
+
+#: kram/tui/window.py:344 kram/tui/window.py:352
 msgid "sort"
 msgstr "정렬"
 
-#: kram/tui/window.py:327
+#: kram/tui/window.py:354
 msgid "clear search"
 msgstr "검색 지우기"
 
-#: kram/tui/window.py:479
+#: kram/tui/window.py:506
 msgid "Open package file"
 msgstr "패키지 파일 열기"
 
-#: kram/tui/window.py:585
+#: kram/tui/window.py:612
 msgid "Nothing is marked"
 msgstr "표시된 항목이 없습니다"
 
-#: kram/tui/window.py:587
+#: kram/tui/window.py:614
 msgid "No package has an upgrade"
 msgstr "업그레이드가 있는 패키지가 없습니다"
 
-#: kram/tui/window.py:589
+#: kram/tui/window.py:616
 msgid "No upgrade of this kind"
 msgstr "이 종류의 업그레이드가 없습니다"
 
-#: kram/tui/window.py:591
+#: kram/tui/window.py:618
 msgid "No unneeded dependencies"
 msgstr "불필요한 의존성이 없습니다"
 
-#: kram/tui/window.py:593
+#: kram/tui/window.py:620
 msgid "Only for one package at a time"
 msgstr "한 번에 패키지 하나만"
 
-#: kram/tui/window.py:594 kram/tui/window.py:597
+#: kram/tui/window.py:621 kram/tui/window.py:624
 msgid "Not for this package"
 msgstr "이 패키지에는 해당하지 않습니다"
 
-#: kram/tui/window.py:596
+#: kram/tui/window.py:623
 msgid "Not marked"
 msgstr "표시되지 않음"
-
-#: kram/tui/window.py:682
-msgid "Sort by"
-msgstr "정렬 기준"
 
 #~ msgid ""
 #~ "The tray icon and the background check are the desktop's: Kram's GUIs set "

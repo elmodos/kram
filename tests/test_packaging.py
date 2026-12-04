@@ -84,3 +84,32 @@ def test_user_units_run_python_isolated():
         for line in unit.read_text().splitlines():
             if line.startswith("ExecStart=") and "python3" in line:
                 assert " -I " in line, f"{unit.name}: {line}"
+
+
+def test_every_source_has_a_package_with_its_manifest_and_program():
+    # data/sources/<id>.toml: its own subpackage holds the manifest, the program at the manifest's exec path (run
+    # isolated, see the user units above) and its module, which kram-common leaves out
+    from kram.sources.manifest import load
+    spec = (ROOT / "packaging/kram.spec").read_text()
+    manifests = sorted((DATA / "sources").glob("*.toml"))
+    assert manifests
+    for path in manifests:
+        manifest = load(path)
+        assert manifest.package == f"kram-source-{manifest.id}"
+        found = re.search(rf"^%files source-{manifest.id}(?: -f (\S+))?\n(.*?)(?=^%files |^%changelog)", spec,
+                          re.MULTILINE | re.DOTALL)
+        lang, files = found.groups()
+        # its own catalog (D17), built from kram/sources/<id>/po/ and found by %find_lang
+        assert manifest.gettext_domain == manifest.package
+        assert lang == f"{manifest.gettext_domain}.lang"
+        assert f"%find_lang {manifest.gettext_domain}\n" in spec
+        assert str(manifest.exec) == f"/usr/libexec/kram/sources/{manifest.id}"
+        assert f"%{{_libexecdir}}/kram/sources/{manifest.id}\n" in files
+        assert f"%{{_datadir}}/kram/sources/{manifest.id}.toml\n" in files
+        assert f"%{{python3_sitelib}}/kram/sources/{manifest.id}/\n" in files
+        assert f"%exclude %{{python3_sitelib}}/kram/sources/{manifest.id}/\n" in spec
+        assert f"%exclude %{{_datadir}}/kram/sources/{manifest.id}.toml\n" in spec
+        program = re.search(rf"^cat > %{{buildroot}}%{{_libexecdir}}/kram/sources/{manifest.id} <<'SOURCE'\n(.*?)^SOURCE$",
+                            spec, re.MULTILINE | re.DOTALL).group(1)
+        assert program.startswith("#!%{python3} -I\n") and f"kram.sources.{manifest.id}." in program
+        assert f"Recommends:     (kram-source-{manifest.id} if " in spec

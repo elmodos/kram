@@ -8,9 +8,11 @@ columns: kind "columns") is drawn by the front end where the registry puts it.
 
 Each setting has a `page` and a `group` on it (a heading; "" for none). The settings a window keeps as it is used
 (panel sizes, pins: `page` LAYOUT) are in no page. `store` says where the value lives: kram.conf
-(kram.core.settings) now, an update source's own `sources/<id>.toml` once sources come, so that a source's manifest
-becomes `Pref`s drawn by the same code. A key another front end wrote is never deleted, except by Restore Defaults.
+(kram.core.settings), or an update source's own `sources/<id>.toml` (kram.sources.config): a source's manifest
+settings become `Pref`s on its page (`source_prefs`), drawn by the same code. A key another front end wrote is never
+deleted, except by Restore Defaults.
 """
+import functools
 import json
 import weakref
 from collections.abc import Callable
@@ -22,6 +24,8 @@ from ..core.mainloop import Signal
 from ..core.settings import store
 from ..i18n import _, ngettext
 from ..notifier import STALE_DAYS_DEFAULT, STALE_DAYS_KEY
+from ..sources import config as source_config
+from ..sources.manifest import Manifest, load_all
 from .columns import DEFAULT_COLUMNS, HIDEABLE, editable_columns, with_editable_columns
 from .files import FILES_VIEW_KEY
 
@@ -56,6 +60,7 @@ TUI_ANSI_SCHEMES = frozenset({"kram-terminal", "kram-turbo", "kram-console"})
 COLUMNS_KEYS = {"qt": QT_COLUMNS, "gtk": GTK_COLUMNS, "tui": TUI_COLUMNS}
 
 KRAM_CONF = "kram.conf"  # the store of a setting in Kram's own file
+SOURCE_STORE = "sources/"  # + a source's id: the store of a setting in that source's own file
 
 # the pages, in their order
 GENERAL = "general"
@@ -221,8 +226,69 @@ def _relay(key: str) -> None:
 changed.connect(_relay)
 
 
+# ---------------------------------------------------------------- the update sources' settings
+
+
+def source_key(source_id: str, key: str) -> str:
+    """The registry's key of a source's setting `key`: "source:<id>/<key>"."""
+    return f"{SOURCE_PAGE}{source_id}/{key}"
+
+
+@functools.cache
+def source_prefs() -> tuple[Pref, ...]:
+    """The settings of every installed, compatible source, from its manifest (read once: a source installed while
+    Kram runs shows its settings on the next start)."""
+    return tuple(p for m in load_all() if isinstance(m, Manifest) for p in _manifest_prefs(m))
+
+
+def _manifest_prefs(m: Manifest) -> list[Pref]:
+    out = []
+    for s in m.settings:
+        if s.type == "text":
+            continue  # no front end draws a text field yet, and no source declares one
+        out.append(Pref(
+            source_key(m.id, s.id), "choice" if s.type == "choice" else s.type, s.default, m.translate(s.title),
+            choices=tuple((k, m.translate(v)) for k, v in s.values.items()),
+            range=(s.min if s.min is not None else 0, s.max if s.max is not None else 2**31 - 1) if s.type == "int"
+            else (0, 0),
+            toolkits=ALL, page=SOURCE_PAGE + m.id, store=SOURCE_STORE + m.id,
+            suffix=_unit(m.translate(s.suffix)) if s.suffix else None))
+    return out
+
+
+def _unit(text: str) -> Callable[[int], str]:
+    return lambda _n: text
+
+
+class _SourceStore:
+    """kram.core.settings' interface over a source's own file, keyed by the registry's keys."""
+
+    def __init__(self, source_id: str) -> None:
+        self.id = source_id
+
+    def _key(self, key: str) -> str:
+        return key.rpartition("/")[2]
+
+    def contains(self, key: str) -> bool:
+        return self._key(key) in source_config.read(self.id)
+
+    def get(self, key: str, default: Any = None) -> Any:
+        v = source_config.read(self.id).get(self._key(key), default)
+        return v if type(v) is type(default) else default
+
+    def set(self, key: str, v: Any) -> None:
+        source_config.set_value(self.id, self._key(key), v)
+
+    def remove(self, key: str) -> None:
+        source_config.remove(self.id, self._key(key))
+
+
+def all_prefs() -> tuple[Pref, ...]:
+    return PREFS + source_prefs()
+
+
 def pref(key: str) -> Pref:
-    return next(p for p in PREFS if p.key == key)
+    return next(p for p in all_prefs() if p.key == key)
 
 
 def page(page_id: str) -> Page:
@@ -235,7 +301,7 @@ def pages_for(toolkit: str) -> list[Page]:
 
 def prefs_for(toolkit: str, page_id: str | None = None) -> list[Pref]:
     """The settings a front end of `toolkit` has, in order (whether visible or not); on `page_id` only, if given."""
-    return [p for p in PREFS if toolkit in p.toolkits and (page_id is None or p.page == page_id)]
+    return [p for p in all_prefs() if toolkit in p.toolkits and (page_id is None or p.page == page_id)]
 
 
 def groups(toolkit: str, page_id: str) -> list[tuple[str, list[Pref]]]:
@@ -253,8 +319,8 @@ def groups(toolkit: str, page_id: str) -> list[tuple[str, list[Pref]]]:
 
 
 def _store_of(p: Pref):
-    if p.store != KRAM_CONF:  # a source's own file: not yet (docs/PLAN.md §10, update sources)
-        raise NotImplementedError(p.store)
+    if p.store.startswith(SOURCE_STORE):
+        return _SourceStore(p.store.removeprefix(SOURCE_STORE))
     return store
 
 
@@ -323,8 +389,8 @@ def restore_page(toolkit: str, page_id: str) -> None:
     settings. The columns get their default order and hidden ones, and keep their widths: sizes are kept."""
     pages = {page_id}
     if page_id == UPDATE_SOURCES:
-        pages |= {p.page for p in PREFS if p.page.startswith(SOURCE_PAGE)}
-    for p in PREFS:
+        pages |= {p.page for p in all_prefs() if p.page.startswith(SOURCE_PAGE)}
+    for p in all_prefs():
         if toolkit not in p.toolkits or p.page not in pages or p.page == LAYOUT:
             continue
         if p.kind == "columns":

@@ -335,3 +335,15 @@ def icon(ref: IconRef) -> QIcon:
     """The icon a kram.app.icons.IconRef names."""
     return _MAKERS[ref[0]](*ref[1:])
 
+
+
+def with_attention_dot(base: QIcon) -> QIcon:
+    """`base` with a red dot at its top right corner: the attention indicator of a sidebar section's button (D21).
+    Never the only sign: the button's accessible name says "new" too."""
+    def draw(p: QPainter) -> None:
+        base.paint(p, QRect(0, 0, _GRID, _GRID))
+        p.setPen(QPen(Qt.GlobalColor.white, 1.5))
+        p.setBrush(QColor(ADVISORY_COLOR["important"]))
+        p.drawEllipse(QPointF(_GRID - 3.5, 3.5), 3.2, 3.2)
+
+    return _painted(draw)

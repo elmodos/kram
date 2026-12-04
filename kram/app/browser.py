@@ -31,8 +31,9 @@ from ..core.worker import DnfWorker
 from ..i18n import _, ngettext
 from ..ipc.client import HelperClient
 from ..notifier import control as notifier_control
-from . import empty_list
+from . import empty_list, other_updates
 from .actions import ActionState, DynamicItem, action_state, downgrade_items, mark_upgrades_id
+from .apply_review import no_packages, source_sections
 from .columns import COL_NAME
 from .details import DetailsLoader, DetailsSink
 from .doc import Doc
@@ -45,6 +46,7 @@ from .repos import ReposData
 from .scheduler import Scheduler
 from .search import SearchBanner, SearchController, search_banner
 from .sidebar import SidebarModel
+from .source_apply import SourceRun
 
 BLOCKED_ENTRY = "status:blocked"  # Status → Cannot be upgraded now
 # the empty list of a sidebar entry that stays empty until the user does something: how to fill it
@@ -143,13 +145,16 @@ class BrowserView(Protocol):
 
     # dialogs that are flows of their own
     def review_changes(self, preview: TransactionPreview, request: dict, basearch: str,
-                       resolve: Callable, done: Callable[[dict | None], None]) -> None:
+                       resolve: Callable, done: Callable[[dict | None], None], sources: list = ()) -> None:
         """Show what `request` does; `done(request)` with the user's changes to it ("download_only", unchecked
-        recommendations) when they apply it, None when they do not."""
+        recommendations) when they apply it ({} when it has no package changes to run), None when they do not.
+        `sources`: the update sources' sections (apply_review.source_sections), after the packages'."""
         ...
 
-    def run_helper(self, request: dict, title: str, done: Callable[[dict | None], None]) -> None:
-        """Run a helper request with its progress; `done(final event)` if it succeeded, None if not."""
+    def run_helper(self, request: dict | None, title: str, done: Callable[[dict | None], None],
+                   sources: SourceRun | None = None) -> None:
+        """Run a helper request with its progress; `done(final event)` if it succeeded, None if not. `sources`
+        (Progress): run after it in the same progress; `request` None: those alone."""
         ...
 
     def show_repos(self, data: ReposData, done: Callable[[ReposChoice | None], None]) -> None:
@@ -164,6 +169,12 @@ class BrowserView(Protocol):
 
     def quit(self) -> None:
         """Close Kram: a transaction removed the front end it is running."""
+        ...
+
+    # Other Updates
+    def show_source(self, page: other_updates.Page | None) -> None:
+        """Show an update source's page in place of the package list, or draw it again; None: the package list
+        again. Its Turn On calls `Browser.other.turn_on`."""
         ...
 
 
@@ -199,6 +210,7 @@ class Browser:
         # True from the start of a resolve until its preview arrives: the helper is idle then, but the apply flow
         # is not done, and a second apply or refresh started meanwhile would run the same request twice
         self._reviewing = False
+        self._source_run: SourceRun | None = None  # the update sources' part of the last Apply
         self._loads = 0  # catalog loads submitted and not finished: the wait dialog stays until the last one
         self._restore_filter = ("status", "status:all")
         self.custom_filters = None  # set by the window: queries(), resolve_missing(done), menu_items(entry)
@@ -210,6 +222,11 @@ class Browser:
         self.sidebar.marked = self.packages.marks
         self.sidebar.blocked = self.packages.blocked  # the same dict for good: the list changes it in place
         self.sidebar.filter_changed.connect(self._on_filter)
+        self.other = other_updates.OtherUpdates(post, self._installed_names)
+        self.sidebar.other = self.other
+        self.other.changed.connect(self._other_changed)
+        self.other.marks_changed.connect(self._other_marks_changed)
+        self._installed: tuple[CatalogSnapshot, set[str]] | None = None
         self.search = SearchController(scheduler)
         self.search.changed.connect(self.apply_filter)
         self.search.submitted.connect(self._on_search_enter)
@@ -257,7 +274,7 @@ class Browser:
         if self.busy():
             done(False)
             return
-        n = len(self.packages.marks)
+        n = len(self.packages.marks) + self.other.marked_count()
         if not n or not confirm:
             done(True)
             return
@@ -317,6 +334,9 @@ class Browser:
         self.view.show_catalog(snap)
         view, entry = self._restore_filter if self.filter is None else (
             self.sidebar.filter_view, self.sidebar.current_entry_id)
+        self.other.sources = other_updates.installed()  # a transaction may have brought or removed one
+        if view not in self.sidebar.views():
+            view, entry = "status", "status:all"
         self.sidebar.set_snapshot(snap)
         self.sidebar.select(view, entry)  # emits filter_changed -> apply_filter
         if keep:
@@ -354,8 +374,60 @@ class Browser:
 
     # ---------------------------------------------------------------- filtering and searching
 
+    # ---------------------------------------------------------------- Other Updates
+
+    def shown_source(self) -> str | None:
+        """The update source whose page the main area shows, if one is."""
+        return other_updates.source_of(self.filter)
+
+    def _installed_names(self) -> set[str]:
+        """The installed packages' names, for what a source's item shadows (D24)."""
+        snap = self.snapshot
+        if snap is None:
+            return set()
+        if self._installed is None or self._installed[0] is not snap:
+            self._installed = (snap, {r.name for r in snap.rows if r.installed_evr})
+        return self._installed[1]
+
+    def _other_changed(self, source_id: str | None) -> None:
+        self.sidebar.refresh_other()
+        shown = self.shown_source()
+        if shown is not None and source_id in (None, shown):
+            page = self.other.page(shown)
+            if page is not None:
+                self.view.show_source(page)
+                self.view.set_status(page.status)
+
+    def _other_marks_changed(self, source_id: str | None) -> None:
+        self._other_changed(source_id)
+        self.update_actions()
+
+    def mark_all_upgrades(self) -> None:
+        """Mark All Upgrades: the system's upgrades and every update of the sources that are on (D14)."""
+        n = self.other.mark_all()
+        more = ngettext("{n} update of other sources marked", "{n} updates of other sources marked", n).format(n=n)
+        if self.snapshot is not None and self.snapshot.n_upgradable:
+            self.marker.mark_all_upgrades(more if n else "")
+        elif n:
+            self.ui.status(more, STATUS_MESSAGE_MS)
+
+    def unmark_all(self) -> None:
+        self.marker.unmark_all()
+        self.other.unmark_all()
+
     def _on_filter(self, entry: FilterEntry) -> None:
+        was = self.shown_source()
         self.filter = entry
+        if (source_id := other_updates.source_of(entry)) is not None:
+            page = self.other.page(source_id)
+            if page is not None:
+                self.details_loader.clear()
+                self.view.show_source(page)
+                self.view.set_status(page.status)
+                self.other.opened(source_id)
+            return
+        if was is not None:
+            self.view.show_source(None)
         self.packages.optional = entry.optional  # in italics: what installing the group leaves out
         if entry.query is not None:  # a search-history entry: re-run that search
             self.search.set_query(*entry.query)
@@ -381,8 +453,8 @@ class Browser:
 
     def apply_filter(self) -> None:
         """Sidebar filter, then search. Searches rank their results; an empty search uses the column sort."""
-        if not self.snapshot or not self.filter:
-            return
+        if not self.snapshot or not self.filter or self.shown_source() is not None:
+            return  # an update source's page is not filtered by the search
         self.search.cancel_pending()
         t0 = time.perf_counter()
         self._search_gen += 1
@@ -499,10 +571,17 @@ class Browser:
         s = self.snapshot
         if s is None:
             return
+        if (source_id := self.shown_source()) is not None:  # the source's own line (its count, its marks)
+            if (page := self.other.page(source_id)) is not None:
+                self.view.set_status(page.status)
+            return
         self.view.show_counts(s, len(self.packages) if shown is None else shown, *self.packages.marks.counts(), ms)
         self._show_banner(len(self.packages) if shown is None else shown)
 
     def _show_banner(self, count: int | None) -> None:
+        if self.shown_source() is not None:
+            self.view.show_search_banner(None)
+            return
         entry, text, mode = self.filter, self.search.text(), self.search.mode()
         history = entry is not None and entry.query == (text, int(mode))
         scope = None if history or entry is None else entry.label
@@ -605,7 +684,7 @@ class Browser:
 
     def busy(self) -> bool:
         """A helper request runs, or the marks are being resolved for review: nothing else may start meanwhile."""
-        return self.helper.busy or self._reviewing
+        return self.helper.busy or self._reviewing or (self._source_run is not None and self._source_run.running)
 
     def can_open_file(self) -> bool:
         """Not while another dialog or a transaction is running: a dropped file or a stray shortcut then does
@@ -619,6 +698,12 @@ class Browser:
             marks=self.packages.marks, blocked=self.packages.blocked, busy=self.busy(),
             upgrades_of_kind={kind: bool(self.marker.upgrades_of(kind)) for kind in UPGRADE_KINDS},
             unneeded=bool(self.marker.unneeded), can_open_file=self.can_open_file())
+        # the update sources' updates and marks (S7b): marked with Mark All Upgrades, unmarked with Unmark All
+        if snap is not None and self.other.has_updates():
+            state.enabled["mark_upgrades"] = state.enabled["mark_upgrades_menu"] = True
+        if self.other.marked_count():
+            state.enabled["unmark_all"] = True
+            state.enabled["apply"] = not self.busy()  # with the sources' marks alone too
         self.view.apply_actions(state, snap is not None, self.busy())
 
     def _marks_changed(self, keys) -> None:
@@ -694,11 +779,17 @@ class Browser:
     # ---------------------------------------------------------------- applying
 
     def apply(self) -> None:
-        if not len(self.packages.marks) or self.busy():
+        """Review the marked changes, then run them: the packages' first, then the update sources' (S8, D9)."""
+        if self.busy():
+            return
+        jobs = self.other.apply_jobs()
+        if not len(self.packages.marks):
+            if jobs and self.snapshot is not None:
+                self._on_preview(no_packages(), {}, marked=True, jobs=jobs)
             return
         rows = {r.key: r for r in self.snapshot.rows}
         self._review({"op": "transaction", **self.packages.marks.request(rows)}, marked=True,
-                     keys=frozenset(self.packages.marks.keys()))
+                     keys=frozenset(self.packages.marks.keys()), jobs=jobs)
 
     def change_group(self, group: GroupInfo, action: Action, optional: bool = False) -> None:
         """Install, upgrade or remove a comps group or environment at once, after the review. Only that: the marks
@@ -707,14 +798,15 @@ class Browser:
             return
         self._review({"op": "transaction", **group_request(group, action, optional)}, marked=False)
 
-    def _review(self, request: dict, marked: bool, keys: frozenset = frozenset()) -> None:
+    def _review(self, request: dict, marked: bool, keys: frozenset = frozenset(), jobs: list | None = None) -> None:
         """Resolve `request`, show what it does, run it if the user agrees. `marked`: it is the marked changes, which
-        are the ones with `keys` (the marks when the request was built): only those are unmarked afterwards."""
+        are the ones with `keys` (the marks when the request was built): only those are unmarked afterwards. `jobs`:
+        the update sources' marked updates (kram.app.source_apply.SourceJob), run after it."""
         self._reviewing = True
         self.update_actions()
         self.view.set_status(_("Resolving dependencies…"))
         self._resolve_waiting(lambda: self.catalog.resolve(request),
-                              lambda p: self._on_preview(p, request, marked, keys=keys),
+                              lambda p: self._on_preview(p, request, marked, keys=keys, jobs=jobs),
                               self._on_review_failed)
 
     def _resolve_waiting(self, job: Callable, done: Callable, failed: Callable) -> None:
@@ -729,9 +821,9 @@ class Browser:
         self.ui.error("Kram", _("Could not resolve the changes:\n\n{error}").format(error=e))
 
     def _on_preview(self, preview: TransactionPreview, request: dict, marked: bool = True,
-                    can_skip: bool | None = None, keys: frozenset = frozenset()) -> None:
+                    can_skip: bool | None = None, keys: frozenset = frozenset(), jobs: list | None = None) -> None:
         """`can_skip` (an undo that cannot be done whole): whether leaving out what is unavailable would work; None
-        until that has been tried."""
+        until that has been tried. `request` {}: no package changes, the update sources' `jobs` alone."""
         self.view.hide_wait()
         self._reviewing = False
         self.update_status()
@@ -756,8 +848,16 @@ class Browser:
         def resolve(req, done, failed):
             self.dnf.submit(lambda: self.catalog.resolve(req, sizes=False), done, failed)
 
+        jobs = jobs or []
+
         def reviewed(final: dict | None) -> None:
             if final is None:
+                return
+            sources = self.other.apply_run(jobs) if jobs else None
+            if not final:  # nothing for dnf to do: the update sources alone
+                if marked and keys:  # the marked changes were in place already
+                    self.marker.unmark([r for r in self.snapshot.rows if r.key in keys])
+                self.run_helper(None, _("Applying changes"), lambda _result: None, sources=sources)
                 return
 
             def ran(result: dict | None) -> None:
@@ -772,8 +872,9 @@ class Browser:
                     return
                 # even after a failure: part of the change may have happened
                 self.reload()
-            self.run_helper(final, _("Applying changes"), ran)
-        self.view.review_changes(preview, request, self.snapshot.basearch, resolve, reviewed)
+            self.run_helper(final, _("Applying changes"), ran, sources=sources)
+        self.view.review_changes(preview, request, self.snapshot.basearch, resolve, reviewed,
+                                 sources=source_sections(jobs, self.other.versions(jobs)))
 
     def _check_conflicts(self, preview: TransactionPreview, request: dict, keys: frozenset) -> None:
         """The marked changes do not resolve: if installed packages that conflict with them are all that stands in
@@ -860,8 +961,10 @@ class Browser:
 
     # ---------------------------------------------------------------- the helper
 
-    def run_helper(self, request: dict, title: str, done: Callable[[dict | None], None] | None = None) -> None:
-        """Run a helper request with its progress; `done(final event or None)` after it."""
+    def run_helper(self, request: dict | None, title: str, done: Callable[[dict | None], None] | None = None,
+                   sources: SourceRun | None = None) -> None:
+        """Run a helper request with its progress; `done(final event or None)` after it. `sources`: the update
+        sources' updates, run after it went well, in the same progress; `request` None: those alone."""
         self.view.set_apply_enabled(False)
         self.view.set_reload_enabled(False)
 
@@ -871,7 +974,8 @@ class Browser:
             notifier_control.recheck()  # even after a failure: the metadata may have been refreshed
             if done is not None:
                 done(result)
-        self.view.run_helper(request, title, finished)
+        self._source_run = sources
+        self.view.run_helper(request, title, finished, sources=sources)
 
     def run_helper_and_reload(self, request: dict, title: str,
                               done: Callable[[bool], None] | None = None) -> None:
@@ -888,6 +992,7 @@ class Browser:
         def ran(_result) -> None:
             self.refreshed.emit()
             self.reload()
+        self.other.reload()  # the update sources that are on check again, each in a thread of its own (D23)
         self.run_helper({"op": "refresh"}, _("Refreshing metadata"), ran)
 
     def refresh_repo_metadata(self, repo_id: str) -> None:

@@ -75,7 +75,7 @@ def test_progress_belongs_to_the_dialog_that_started_it(window, monkeypatch):
         ok = True
         result = {"ok": True}
 
-        def __init__(self, _client, _request, _title, parent):
+        def __init__(self, _client, _request, _title, parent, sources=None):
             parents.append(parent)
 
         def exec(self):
@@ -162,7 +162,7 @@ def test_button_goes_when_the_system_gets_there_or_watching_stops(fedora):
 def test_only_reload_asks_and_only_when_watching(fedora, monkeypatch):
     asked = []
     monkeypatch.setattr(net, "fetch_json", lambda url, **kw: asked.append(urlsplit(url).hostname))
-    monkeypatch.setattr(fedora.browser, "run_helper", lambda request, title, done=None: done and done({"ok": True}))
+    monkeypatch.setattr(fedora.browser, "run_helper", lambda request, title, done=None, **_kw: done and done({"ok": True}))
     fedora.browser.refresh_metadata()
     assert asked == ["bodhi.fedoraproject.org"]
     preferences.set_value(preferences.WATCH_RELEASES, False)
@@ -664,7 +664,7 @@ def test_sidebar_refreshes_only_an_enabled_repo(window, monkeypatch):
     assert window.browser.enabled_repo(entry("repo:old")) is None   # disabled: nothing to refresh
     assert window.browser.enabled_repo(entry("origin:copr")) is None
     sent, reloads = [], []
-    monkeypatch.setattr(window.browser, "run_helper", lambda request, _title, done=None: (sent.append(request), done({"ok": True})))
+    monkeypatch.setattr(window.browser, "run_helper", lambda request, _title, done=None, **_kw: (sent.append(request), done({"ok": True})))
     monkeypatch.setattr(window.browser, "reload", lambda: reloads.append(1))
     window.browser.refresh_repo_metadata("copr:a")
     assert sent == [{"op": "refresh", "repos": ["copr:a"]}] and reloads == [1]
@@ -708,7 +708,7 @@ def test_apply_twice_before_the_preview_resolves_once(window, monkeypatch):
 def test_no_refresh_while_the_marks_are_resolved(window, monkeypatch):
     _marked_window(window, monkeypatch)
     started = []
-    monkeypatch.setattr(window.browser, "run_helper", lambda request, title, done=None: started.append(request))
+    monkeypatch.setattr(window.browser, "run_helper", lambda request, title, done=None, **_kw: started.append(request))
     window.browser.apply()
     window.browser.refresh_metadata()
     assert started == []
@@ -732,7 +732,7 @@ def _preview_flow(window, monkeypatch, helper_ok):
     reloads, unmarked = [], []
     monkeypatch.setattr(window.browser, "reload", lambda: reloads.append(1))
     monkeypatch.setattr(window.marker, "unmark", lambda rs: unmarked.extend(r.key for r in rs))
-    monkeypatch.setattr(window.browser, "run_helper", lambda request, title, done=None: done({"ok": True} if helper_ok else None))
+    monkeypatch.setattr(window.browser, "run_helper", lambda request, title, done=None, **_kw: done({"ok": True} if helper_ok else None))
 
     class Accepting:
         Accepted = 1

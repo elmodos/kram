@@ -1,0 +1,43 @@
+# A made-up update source for the tests (tests/test_sources_*.py). Its program behaves as KRAM_FAKE_MODE says.
+id = "fake"
+name = "Fake"
+description = "A source that only exists in the tests."
+icon = "package-x-generic"
+exec = "fake.py"
+protocol = 1
+package = "kram-source-fake"
+gettext_domain = "kram-source-fake"
+network = false
+commands = ["check", "apply", "cleanup-scan", "cleanup"]
+something_newer = "an unknown key: ignored"
+
+[[columns]]
+id = "branch"
+title = "Branch"
+type = "text"
+
+[[columns]]
+id = "installation"
+title = "Installation"
+type = "enum"
+values = { system = "System", user = "User" }
+
+[[columns]]
+id = "download"
+title = "Download"
+type = "bytes"
+
+[[settings]]
+id = "interval_hours"
+title = "Check every"
+type = "int"
+default = 24
+min = 1
+max = 168
+suffix = "hours"
+
+[[settings]]
+id = "skip_metered"
+title = "Do not check on a metered connection"
+type = "bool"
+default = true

@@ -365,6 +365,7 @@ class KramApp(App, inherit_bindings=False):
             with Vertical(id="main"):
                 with Vertical(id="packages", classes="panel"):
                     yield self.main.list
+                    yield self.main.source_pane
                 yield self.main.details
         yield KeyFooter()
 
@@ -476,7 +477,9 @@ class KramApp(App, inherit_bindings=False):
 
     @property
     def list_widget(self) -> Widget:
-        return self.window.query_one("#list")
+        """The package list, or the update source's page shown in its place."""
+        pane = self.main.source_pane if self.main is not None else None
+        return pane if pane is not None and pane.display else self.window.query_one("#list")
 
     def focus_target(self, name: str) -> Widget:
         return self.window.query_one(f"#{name}-body")

@@ -20,3 +20,6 @@ UNTESTED = {
     Feature.SYSTEM_POLKIT: "the helper's requests are tested; the prompt is not",
     Feature.WINDOW_FRACTIONAL_SCALE: "checked by hand: pixelation at 125 % fixed with vector icons; the user confirms",
 }
+
+PLANNED = {
+}

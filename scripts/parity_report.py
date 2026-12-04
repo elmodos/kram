@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Prints the feature parity report read from the front ends' sources (tests/parity_scan.py), as Markdown.
-Exits with 1 and lists the problems on stderr when the parity does not hold. No toolkit is needed.
+Exits with 1 and lists the problems on stderr when the parity does not hold (with --release, also while a feature is
+in development). No toolkit is needed.
 
 Usage: scripts/parity_report.py [--release X.Y.Z]   (--release: the report scripts/release.sh commits)"""
 import argparse
@@ -19,7 +20,7 @@ def main() -> int:
     args = parser.parse_args()
     scan = parity_scan.scan_tree()
     print(parity_scan.report(scan, version=args.release), end="")
-    found = parity_scan.problems(scan)
+    found = parity_scan.problems(scan, release=bool(args.release))
     for problem in found:
         print(problem, file=sys.stderr)
     return 1 if found else 0

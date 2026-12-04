@@ -26,6 +26,7 @@ class FilterEntry:
     optional: frozenset[str] = frozenset()
     tip: str = ""
     hide_empty: bool = False   # left out of the sidebar while it matches nothing
+    icon: tuple | None = None   # a kram.app.icons.IconRef of its own (the update sources' entries)
 
 
 def _all(_r: PkgRow) -> bool:

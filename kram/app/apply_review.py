@@ -1,7 +1,8 @@
 """Reviewing a transaction before it runs ("Apply changes", and the package file dialog's Changes): what it does,
 grouped; what it costs on disk and whether that fits; warnings for removals that hurt; the recommendations the user
-may leave out, resolving again for each; and the equivalent dnf5 command. The front end draws what `ApplyReview`
-tells its `ApplyReviewView`."""
+may leave out, resolving again for each; and the equivalent dnf5 command. The marked updates of the update sources
+follow the packages, a section per source (UPDATE_SOURCES.md S8). The front end draws what `ApplyReview` tells its
+`ApplyReviewView`."""
 import os
 import re
 from collections.abc import Callable
@@ -17,6 +18,7 @@ from ..i18n import N_, _, ngettext
 from .columns import human_size
 from .doc import Span, bold, filled
 from .ports import view_ref
+from .source_apply import SourceJob
 
 # Removing any of these leaves a system that may not boot or log in; worth a loud warning even if dnf allows it.
 CRITICAL = frozenset({
@@ -92,6 +94,24 @@ def change_sections(preview: TransactionPreview, basearch: str) -> list[ChangeSe
         if items:
             sections.append(ChangeSection(f"{_(title)} ({len(items)})", color,
                                           tuple(_change_row(i, basearch) for i in items)))
+    return sections
+
+
+SOURCE_COLOR = "#1f5fa8"  # as "To be upgraded"
+
+
+def source_sections(jobs: list[SourceJob], rows: dict[str, dict[str, tuple[str, str]]]) -> list[ChangeSection]:
+    """A section per source with marked updates, after the packages: "Fake: to be updated (2)", each update with its
+    installed → available version. `rows`: source id → update id → (installed, available)."""
+    sections = []
+    for job in jobs:
+        versions = rows.get(job.source_id, {})
+        out = []
+        for item_id, name in job.names.items():
+            installed, available = versions.get(item_id, ("", ""))
+            out.append(ChangeRow(name, f"{installed} → {available}" if installed else available, job.name))
+        sections.append(ChangeSection(_("{source}: to be updated ({n})").format(source=job.name, n=len(out)),
+                                      SOURCE_COLOR, tuple(out)))
     return sections
 
 
@@ -302,10 +322,17 @@ class ApplyReviewView(Protocol):
         ...
 
 
+def no_packages() -> TransactionPreview:
+    """The preview of an Apply of the update sources alone: no package changes."""
+    return TransactionPreview([], [], 0, 0)
+
+
 class ApplyReview:
     def __init__(self, preview: TransactionPreview, request: dict, basearch: str, view: ApplyReviewView,
-                 resolve: Resolver | None = None):
+                 resolve: Resolver | None = None, sources: list[ChangeSection] | tuple = ()):
+        """`request` empty: no package changes, the update sources' `sources` alone."""
         self.request = request
+        self.sources = list(sources)
         self.preview = preview
         self.download_only = False
         self.recs = Recommendations(set(request.get("exclude_weak", ())))
@@ -319,8 +346,16 @@ class ApplyReview:
     def close(self) -> None:
         self._closed = True  # results that arrive later are for a dialog that is gone
 
+    @property
+    def packages(self) -> bool:
+        """The review has package changes to run (the sources' updates may come alone)."""
+        return bool(self.request) and bool(self.preview.items or self.preview.groups)
+
     def result(self) -> dict:
-        """The request to run: with the recommendations left out, and download only if chosen."""
+        """The request to run: with the recommendations left out, and download only if chosen; {} when there are no
+        package changes to run, only the update sources' updates."""
+        if not self.packages:
+            return {}
         return {**self.request, "download_only": True} if self.download_only else self.request
 
     def set_download_only(self, on: bool) -> None:
@@ -355,17 +390,25 @@ class ApplyReview:
 
     def _show(self, preview: TransactionPreview) -> None:
         self.preview = preview
-        self._view.show_preview(preview, change_sections(preview, self._basearch), self.recs.rows(preview))
-        note = groups_only_note(preview) if preview.groups and not preview.items else ""
-        self._view.show_texts(size_line(preview), note, removal_warning(preview), skipped_title(preview),
-                              "\n".join(preview.skipped))
+        self._view.show_preview(preview, change_sections(preview, self._basearch) + self.sources,
+                                self.recs.rows(preview))
+        if not self.request:  # the update sources alone: no sizes, nothing dnf leaves out
+            self._view.show_texts([], "", "", "", "")
+        else:
+            note = groups_only_note(preview) if preview.groups and not preview.items else ""
+            title = skipped_title(preview)
+            if self.sources and not preview.skipped and not preview.items and not preview.groups:
+                title = ""  # "Nothing to do" is not so: the sources' updates are
+            self._view.show_texts(size_line(preview), note, removal_warning(preview), title,
+                                  "\n".join(preview.skipped))
         self._show_command()
         self._check_space()
 
     def _show_command(self) -> None:
-        self._view.show_command(dnf5_command({**self.request, "download_only": self.download_only}))
+        self._view.show_command(dnf5_command({**self.request, "download_only": self.download_only})
+                                if self.request else "")
 
     def _check_space(self) -> None:
         text = space_text(self.preview, self.download_only)
         self._view.show_space(text)
-        self._view.set_can_apply(bool(self.preview.items or self.preview.groups) and not text)
+        self._view.set_can_apply(bool(self.preview.items or self.preview.groups or self.sources) and not text)

@@ -4,7 +4,7 @@ from collections.abc import Callable
 from gi.repository import Adw, GLib, Gtk
 
 from ...app import preferences
-from ...app.progress import LOG_SHOWN_KEY, WAITING, Bar, Progress, Stage, can_cancel, shows_download, shows_rpm
+from ...app.progress import LOG_SHOWN_KEY, WAITING, Bar, Progress, Stage
 from ...core.settings import store as settings
 from ...i18n import _
 from ...ipc.client import HelperClient
@@ -20,13 +20,18 @@ HEIGHT = 460  # with the log expanded; collapsed, the dialog is as tall as what 
 class ProgressDialog(Adw.Dialog):
     """`done(ok, result)` once it closes. `start()` sends the request: False when the helper is busy with another."""
 
-    def __init__(self, client: HelperClient, request: dict, title: str, done: Callable[[bool, dict], None]):
+    def __init__(self, client: HelperClient, request: dict | None, title: str, done: Callable[[bool, dict], None],
+                 sources=None):
+        """`sources` (kram.app.source_apply.SourceRun): the update sources, after the request; `request` None: those
+        alone."""
         super().__init__(title=title, content_width=720, content_height=HEIGHT, can_close=False)
         self.client, self.request = client, request
         self._done = done
         self._pulsing: dict[Gtk.ProgressBar, int] = {}
         # feature: DIALOG_PROGRESS_KEY_QUESTION
-        self.progress = Progress(client, request, self, GtkUi(self))
+        # feature: SOURCES_APPLY_RUN
+        self.progress = Progress(client, request, self, GtkUi(self), sources=sources)
+        p = self.progress
         header, body = frame(self)
         self.close_button = standard_button("_Close")
         self.close_button.set_sensitive(False)
@@ -34,7 +39,7 @@ class ProgressDialog(Adw.Dialog):
         header.pack_end(self.close_button)
         # feature: DIALOG_PROGRESS_CANCEL_DOWNLOAD
         self.cancel_button = standard_button("_Cancel")
-        self.cancel_button.set_visible(can_cancel(request))
+        self.cancel_button.set_visible(p.shows_cancel)
         self.cancel_button.connect("clicked", lambda _b: self.progress.cancel())
         header.pack_start(self.cancel_button)
 
@@ -51,9 +56,9 @@ class ProgressDialog(Adw.Dialog):
         for w in (self.download_label, self.download_bar, self.rpm_label, self.rpm_bar):
             body.append(w)
         for w in (self.rpm_label, self.rpm_bar):
-            w.set_visible(shows_rpm(request))
+            w.set_visible(p.shows_rpm)
         for w in (self.download_label, self.download_bar):
-            w.set_visible(shows_download(request))
+            w.set_visible(p.shows_download)
         self._set_busy(self.download_bar, True)  # busy until the first download reports its size
 
         log_box, self.log = text_view()

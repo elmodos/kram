@@ -48,7 +48,8 @@ current=$(sed -n 's/^%global base_version[[:space:]]*//p' packaging/kram.spec)
 [ "$(printf '%s\n%s\n' "$current" "$version" | sort -V | tail -1)" = "$version" ] && [ "$current" != "$version" ] \
     || die "$version is not newer than the current $current"
 
-python3 -I scripts/parity_report.py >/dev/null || die "the feature parity does not hold (see above)"
+python3 -I scripts/parity_report.py --release "$version" >/dev/null \
+    || die "the feature parity does not hold, or a feature is in development (see above)"
 
 range=${previous:+$previous..}HEAD
 items=$(mktemp --suffix=.kram-changelog)

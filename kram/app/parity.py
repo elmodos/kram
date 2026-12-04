@@ -148,11 +148,21 @@ class Feature(Enum):
     SIDEBAR_MARK_UPGRADES = "sidebar_mark_upgrades"
     SIDEBAR_SECTION_ICONS = "sidebar_section_icons"
     SIDEBAR_VIEWS = "sidebar_views"
+    SOURCES_APPLY_REVIEW = "sources_apply_review"
+    SOURCES_APPLY_RUN = "sources_apply_run"
+    SOURCES_CLEANUP = "sources_cleanup"
+    SOURCES_LIST = "sources_list"
+    SOURCES_MARK = "sources_mark"
+    SOURCES_SETTINGS_STATE = "sources_settings_state"
+    SOURCES_SHADOWS_WARNING = "sources_shadows_warning"
+    SOURCES_SIDEBAR = "sources_sidebar"
+    SOURCES_SIDEBAR_INDICATOR = "sources_sidebar_indicator"
     SYSTEM_FILE_MANAGER = "system_file_manager"
     SYSTEM_POLKIT = "system_polkit"
     SYSTEM_THEME_FOLLOWS_DESKTOP = "system_theme_follows_desktop"
     SYSTEM_WEB_LINKS = "system_web_links"
     TRANSLATIONS_CATALOGS = "translations_catalogs"
+    TRAY_SOURCES_BREAKDOWN = "tray_sources_breakdown"
     WINDOW_BUSY_DIALOG = "window_busy_dialog"
     WINDOW_BUSY_DIALOG_QUIT = "window_busy_dialog_quit"
     WINDOW_BUSY_DIALOG_RESOLVING = "window_busy_dialog_resolving"
@@ -299,7 +309,8 @@ DESCRIPTIONS: dict[Feature, str] = {
         "Restore Defaults per page, and Restore All Defaults… after a question; sizes, the search history and the tray "
         "icon are kept",
     Feature.SETTINGS_SOURCE_FORM:
-        "A source's own page: the common fields (checked, counted in the tray), then the form from its manifest",
+        "A source's own page: the common fields (checked, counted in the tray, checked in the background), then the "
+        "form from its manifest",
     Feature.SETTINGS_STATUS_CLICK: 'The setting: clicking the status icon marks the likely action',
     Feature.SETTINGS_TOOLBAR_STYLE: "Toolbar style (Qt's own setting)",
     Feature.SETTINGS_UPDATE_CHECKS_FEDORA_TIMER:
@@ -317,11 +328,37 @@ DESCRIPTIONS: dict[Feature, str] = {
     Feature.SIDEBAR_MARK_UPGRADES: "The menu of Upgradable, Security updates and Bug fix updates marks the upgrades they list",
     Feature.SIDEBAR_SECTION_ICONS: 'The section buttons (status, origin, groups, environments, search, custom) have icons',
     Feature.SIDEBAR_VIEWS: "The sidebar's sections: status, origin, groups, environments, search results, custom filters",
+    Feature.SOURCES_APPLY_REVIEW:
+        "The Apply review has a section per update source after the system packages; Apply works with source marks only",
+    Feature.SOURCES_APPLY_RUN:
+        "Applying runs dnf first, then each update source in turn in the same progress window; Cancel stops the running "
+        "source and skips the rest; a summary per source at the end",
+    Feature.SOURCES_CLEANUP:
+        "The Cleanup dialog has a section per update source: scanned on open, checked by safety, its own Clean button",
+    Feature.SOURCES_LIST:
+        "An update source's list: name, installed and new version, then the source's own columns, sorted by their type; "
+        "a note under a row",
+    Feature.SOURCES_MARK:
+        "Marking a source's updates as packages are marked, with the updates they require; Mark All Upgrades marks them too",
+    Feature.SOURCES_SETTINGS_STATE:
+        "The Update Sources page lists the installed sources with their real state: on, off, incompatible and why, not "
+        "installed",
+    Feature.SOURCES_SHADOWS_WARNING:
+        "A warning on an update source's row when what it installs for the user shadows installed system packages",
+    Feature.SOURCES_SIDEBAR:
+        "The sidebar's section for update sources, after the custom filters: an entry per installed source, with its "
+        "count when on, with Turn On when off",
+    Feature.SOURCES_SIDEBAR_INDICATOR:
+        "An attention indicator on the update sources' section button until it is clicked, again for a newly installed "
+        "source",
     Feature.SYSTEM_FILE_MANAGER: "Show in File Manager: reveals a file in the desktop's file manager",
     Feature.SYSTEM_POLKIT: 'Changes ask for authorization (polkit, through pkexec); the helper runs as root',
     Feature.SYSTEM_THEME_FOLLOWS_DESKTOP: 'Light and dark follow the desktop, in GNOME sessions',
     Feature.SYSTEM_WEB_LINKS: 'Web links open in the browser; only web addresses are followed',
     Feature.TRANSLATIONS_CATALOGS: 'Every string is translated in the 12 catalogs',
+    Feature.TRAY_SOURCES_BREAKDOWN:
+        "The tray icon also counts the update sources counted in the tray; tooltip and menu break the count down per "
+        "source",
     Feature.WINDOW_BUSY_DIALOG: 'A modal dialog over the window while the package catalog loads',
     Feature.WINDOW_BUSY_DIALOG_QUIT: 'That dialog offers Quit while another package manager holds the lock',
     Feature.WINDOW_BUSY_DIALOG_RESOLVING: 'The same dialog while dependencies are resolved',
@@ -339,6 +376,10 @@ FRONT_NAMES: tuple[str, ...] = ("qt", "gtk", "tui")
 
 # the front ends that are released: nothing may be PLANNED in them
 FRONTS_RELEASED: frozenset[str] = frozenset({"qt", "gtk", "tui"})
+
+# features being built on a feature branch: they may be PLANNED in a released front end, but no release is made while
+# this is not empty (scripts/parity_report.py --release). Empty it, by building the features, before the branch is merged.
+IN_DEVELOPMENT: frozenset[Feature] = frozenset()
 
 
 # Every action of the main window (kram.app.actions.action_defs) and every setting of the registry

@@ -96,6 +96,21 @@ print(\"release notes without kram-qt:\", releases.load()[0].version)
     LANGUAGE=uk kram-tui --help | sed -n 1,2p
     python3 -c "import kram.tui.app, kram.tui.installer"
     rpm -ql kram-tui | grep -q "/man1/kram-tui\.1" || { echo "kram-tui has no man page"; exit 1; }
+    echo "### kram-source-flatpak: installed, it answers and passes the conformance test (read only)"
+    dnf5 -q -y install kram-source-flatpak >/dev/null 2>&1
+    rpm -ql kram-source-flatpak | grep -v "site-packages/kram/sources/flatpak/.*\.py$\|__pycache__"
+    if rpm -ql kram-common | grep "/sources/flatpak"; then echo "kram-common carries the Flatpak source"; exit 1; fi
+    head -1 /usr/libexec/kram/sources/flatpak
+    python3 -m kram.sources.conformance /usr/share/kram/sources/flatpak.toml
+    # its own catalogs (D17), in its package and in the languages of Kram, which translates the manifest with them
+    if rpm -ql kram-source-flatpak | grep "\.pot\?$"; then echo "kram-source-flatpak carries .po files"; exit 1; fi
+    [ "$(rpm -qf --qf "%{NAME}" /usr/share/locale/uk/LC_MESSAGES/kram-source-flatpak.mo)" = kram-source-flatpak ] \
+        || { echo "kram-source-flatpak.mo is not in kram-source-flatpak"; exit 1; }
+    [ "$(ls /usr/share/locale/*/LC_MESSAGES/kram-source-flatpak.mo | wc -l)" = "$(ls /usr/share/locale/*/LC_MESSAGES/kram.mo | wc -l)" ] \
+        || { echo "kram-source-flatpak lacks a language of Kram"; exit 1; }
+    LANGUAGE=uk python3 -I -c "import sys; from pathlib import Path; from kram.sources.manifest import load; print(load(Path(sys.argv[1])).translate(sys.argv[2]))" \
+        /usr/share/kram/sources/flatpak.toml Branch | tee /dev/stderr | grep -qvx Branch \
+        || { echo "the Flatpak manifest is not translated"; exit 1; }
     echo "### what each front end pulls in"
     deps() { dnf5 -q repoquery --requires --resolve --recursive "$1" 2>/dev/null; }
     if deps kram-gtk | grep -iE "pyside|qt6-qtbase"; then echo "kram-gtk pulls in Qt"; exit 1; fi

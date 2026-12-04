@@ -249,3 +249,40 @@ async def finish_over(app, pilot, dialog) -> None:
     await until(pilot, lambda: isinstance(app.screen, ProgressDialog) and app.screen.finished is not None)
     app.screen.close()  # Enter
     await until(pilot, lambda: app.screen is dialog)
+
+
+@pytest.mark.feature(Feature.SOURCES_CLEANUP, front="tui")
+def test_a_section_per_source_that_cleans_up(monkeypatch, source_checks):
+    from pathlib import Path
+
+    from kram.app.other_updates import OtherUpdates
+    from kram.app.source_cleanup import SourceCleanup
+    from kram.tui.table import Table
+    monkeypatch.setattr(SourceCleanup, "_start", lambda self, body, _source_id: body())
+    monkeypatch.setenv("PYTHONPATH", str(Path(__file__).parent.parent))
+    ran = []
+
+    async def test(app, pilot):
+        monkeypatch.setattr(app_cache, "measure", lambda: REPORT)
+        monkeypatch.setattr(app_cache, "scan_leftovers", lambda: leftovers.LeftoverReport([], 0))
+        dialog = CacheDialog(Sync(), lambda target, done: None, app.ui, other=OtherUpdates(lambda fn: fn()),
+                             run_helper=lambda r, t, done, sources=None: ran.append((r, t, sources)))
+        app.push_screen(dialog)
+        await until(pilot, lambda: dialog.is_mounted and bool(dialog.query("#source-status-fake")))
+        await pilot.pause()
+        await pilot.pause()
+        assert text(dialog, "source-status-fake") == "1 item found, 1000 B."
+        table = dialog.query_one("#source-table-fake", Table)
+        assert table.render_line(1).text.split()[:3] == ["[x]", "Old", "Platform"]
+        assert text(dialog, "source-selected-fake") == "1 checked, 1000 B"
+        clean = dialog.query_one("#clean-source-fake", Button)
+        assert clean.enabled
+        table.focus()
+        await pilot.press("space")
+        assert table.render_line(1).text.strip().startswith("[ ]") and not clean.enabled
+        await pilot.press("space")
+        clean.action_press()
+        await pilot.pause()
+        [(request, title, run)] = ran
+        assert request is None and title == "Cleaning up Fake" and run.jobs[0].command == "cleanup"
+    run_alone(monkeypatch, test)

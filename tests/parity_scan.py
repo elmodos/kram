@@ -16,7 +16,7 @@ import tokenize
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from kram.app.parity import DESCRIPTIONS, FRONT_NAMES, FRONTS_RELEASED, Feature
+from kram.app.parity import DESCRIPTIONS, FRONT_NAMES, FRONTS_RELEASED, IN_DEVELOPMENT, Feature
 
 ROOT = Path(__file__).resolve().parent.parent
 # the lists a feature_parity.py may define, each Feature -> why
@@ -171,10 +171,14 @@ def cell(scan: Scan, front: str, name: str) -> Cell:
     return Cell("partial" if partial else "tested" if tests else "untested", notes, places, tests)
 
 
-def problems(scan: Scan, features: frozenset = frozenset(Feature),
-             released: frozenset = FRONTS_RELEASED) -> list[str]:
-    """Why the parity of `features` does not hold; empty when it does."""
+def problems(scan: Scan, features: frozenset = frozenset(Feature), released: frozenset = FRONTS_RELEASED,
+             in_development: frozenset = IN_DEVELOPMENT, release: bool = False) -> list[str]:
+    """Why the parity of `features` does not hold; empty when it does. A feature in development may be PLANNED in a
+    released front end, but not for a `release`."""
     found = list(scan.errors)
+    developed = {f.name for f in in_development & features}
+    if release:
+        found += [f"{name} is still in development (IN_DEVELOPMENT): build it before a release" for name in sorted(developed)]
     named = [(f"{front}: marker", name) for front, name in scan.places]
     named += [(f"{front}: test mark", name) for front, name in scan.tests]
     named += [(f"{front}: {key}", name) for front, lists in scan.excuses.items()
@@ -194,7 +198,7 @@ def problems(scan: Scan, features: frozenset = frozenset(Feature),
                     found.append(f"{where} is {' and '.join(sorted(inside))}{' and has a marker' if marked else ''}")
                 if tested:
                     found.append(f"{where} is {absent.pop()} but a test is marked for it")
-                if "PLANNED" in inside and front in released:
+                if "PLANNED" in inside and front in released and name not in developed:
                     found.append(f"{where} is PLANNED in a released front end")
                 continue
             if marked and "NO_SINGLE_PLACE" in inside:
@@ -206,6 +210,9 @@ def problems(scan: Scan, features: frozenset = frozenset(Feature),
                 found.append(f"{where} has a test now: drop it from UNTESTED")
             if not tested and "UNTESTED" not in inside:
                 found.append(f"{where} has no test: add one, or say why in UNTESTED")
+    for name in sorted(developed):
+        if not any(name in scan.excuses.get(front, {}).get("PLANNED", {}) for front in FRONT_NAMES):
+            found.append(f"{name} is PLANNED nowhere: drop it from IN_DEVELOPMENT")
     return found
 
 

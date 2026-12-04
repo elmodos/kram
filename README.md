@@ -57,6 +57,9 @@ below, keys in the footer](docs/screenshots/main-tui.png)
   cleaning them; rpm's leftover `.rpmnew`/`.rpmsave` files, compared and deleted. [Cleanup](docs/guide/package-cache.md)
 - **Tray icon while updates are available** (optional, off by default), without any background downloads.
   [Update notifications](docs/guide/update-notifications.md)
+- **Flatpak updates**, next to the packages: the updates of the system's and your own Flatpak apps and runtimes,
+  marked and applied with the rest, and Flatpak's unused runtimes and leftover app data in Cleanup (optional, off
+  until you turn it on; package `kram-source-flatpak`). [Other updates](docs/guide/other-updates.md)
 - **One password per session** (polkit); browsing and searching need none.
 - **In 13 languages**. [Translations](docs/TRANSLATING.md)
 - **On GNOME**, a GTK 4 and libadwaita window (`kram-gtk`). The Qt one also fits in there: light or dark as the
@@ -78,6 +81,7 @@ What each part of Kram does, with screenshots:
 - [A new Fedora release](docs/guide/fedora-release.md): what moving to the next release would do.
 - [Cleanup](docs/guide/package-cache.md): what the caches take and how to clean them; leftover configuration files.
 - [Update notifications](docs/guide/update-notifications.md): the optional tray icon.
+- [Other updates: Flatpak](docs/guide/other-updates.md): Flatpak updates and cleanup, the first update source.
 
 ## Installing
 

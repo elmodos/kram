@@ -270,6 +270,9 @@ id, name, package count, file, priority, enable/disable buttons. debuginfo/sourc
 - `po/kram.pot` is the template, `po/<lang>.po` the translations. `scripts/i18n.sh update` re-extracts
   and merges; `scripts/i18n.sh new <lang>` starts a new language; `scripts/i18n.sh check` validates.
 - When running from a checkout, `kram.i18n` compiles `po/*.po` into `kram/locale/` (gitignored) on start.
+- Every update source has its own domain `kram-source-<id>` (its messages and its manifest's texts), with the
+  catalogs in `kram/sources/<id>/po/` in Kram's languages; `scripts/i18n.sh` handles them with Kram's, the spec
+  installs them in the source's subpackage (docs/UPDATE_SOURCES.md D17).
 - Tests fail if the template is stale, a catalog is incomplete or has fuzzy entries, or a translation uses
   `{placeholders}` that the source does not have.
 - The language follows the environment (`LANGUAGE`, `LC_ALL`, `LC_MESSAGES`, `LANG`).
@@ -720,7 +723,7 @@ with the package split: `kram-common` + `kram-qt` / `kram-gtk`, conflicting with
 that `dnf upgrade` moves an installed `kram` to `kram-qt` and keeps the tray checker on; otherwise `kram` (Qt) +
 `kram-gtk`.
 
-**Update sources: Flatpak, Plasma add-ons, firmware** (discussed 2026-11-25 and 2026-12-03, not built; steps in `docs/UPDATE_SOURCES.md`, contract in `docs/SOURCES_PROTOCOL.md`). People who
+**Update sources: Flatpak, Plasma add-ons, firmware** (discussed 2026-11-25 and 2026-12-03; the core and the Flatpak source built 2026-12-03/04 on their own branch, S0–S12, not released yet; fwupd and Plasma add-ons later; steps in `docs/UPDATE_SOURCES.md`, contract in `docs/SOURCES_PROTOCOL.md`, user guide `docs/guide/other-updates.md`). People who
 use Kram still open Discover to update Flatpak apps and Plasma add-ons; to keep them, Kram checks and applies those
 updates through plugins. This narrows, not reverses, the decision of 2026-11-07 (no Flatpak or other package
 systems): Kram does not become a front end for them — no search, no installing new apps — it only updates and
@@ -767,8 +770,8 @@ tidies up what is already installed. Names: an *update source* (plugin), not a *
 - **Cleanup goes to the Cleanup dialog** (decided 2026-12-03), not into package work: each source's cleanup is a
   separate step there, atomic and independent of dnf's transactions; nothing is removed without a review list.
   Examples found on the development machine: Flatpak — runtimes and extensions nothing uses (`flatpak uninstall
-  --unused`), data of removed apps in `~/.var/app` (17 folders, 465 MB and 327 MB among them; tiny ones may be
-  created by *other* apps, e.g. browser native messaging, so only offer a list, never "delete all"), end-of-life
+  --unused`), data of removed apps in `~/.var/app` (17 folders; 9 are data, 487 MB and 342 MB among them, 8 are
+  made by plasma-browser-integration's native messaging, S0.3; so only offer a list, never "delete all"), end-of-life
   runtimes still in use (a warning only); KNewStuff — registry entries whose files are gone (three icon themes
   removed by hand still listed in `knsregistry`), Plasma 5 widgets Plasma 6 does not load; Snap (not installed
   here) — disabled old revisions, `refresh.retain`; fwupd — next to nothing, so cleanup stays optional in the

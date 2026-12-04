@@ -2,9 +2,9 @@
 sources the Update Sources page lists, a source's common fields, and the Settings File page (the paths, Restore
 Defaults). The pages and their settings are kram.app.preferences; the Update Checks page is kram.app.notifier.
 
-No update source is a plugin yet: the list holds the system's packages only, built in and always on. A source that
-comes later adds an entry here with its state, and its manifest's settings become `Pref`s on its page
-(`preferences.SOURCE_PAGE` + its id).
+The list: the system's packages, built in and always on; then every installed source's manifest (on, off, or
+incompatible with the reason); then the known sources whose package is not installed (kram.sources.known). A
+source's manifest settings are `Pref`s on its page (`preferences.SOURCE_PAGE` + its id, preferences.source_prefs).
 """
 import os
 from dataclasses import dataclass
@@ -12,7 +12,10 @@ from pathlib import Path
 from typing import Literal
 
 from ..core.settings import store
-from ..i18n import _
+from ..i18n import _, pgettext
+from ..notifier import control
+from ..sources import config, known
+from ..sources.manifest import ENV_DIR, Incompatible, Manifest, load_all
 from . import preferences
 from .ports import CANCEL, Button, Question
 
@@ -29,6 +32,7 @@ class Source:
     state_text: str             # one line under its name
     description: str            # on its own page
     package: str = ""           # the package that brings it, for a source not installed (Mark for Installation)
+    manifest: Manifest | None = None  # an installed, compatible source
 
     @property
     def builtin(self) -> bool:
@@ -42,28 +46,84 @@ class Source:
 @dataclass(frozen=True)
 class CommonField:
     """A field Kram reads itself for every source, above the source's own form."""
+    key: str        # kram.sources.config: ENABLED, BACKGROUND or TRAY
     label: str
     on: bool
     editable: bool
+    tip: str = ""
+
+
+ADDON_ICON = "application-x-addon"
+recheck = control.recheck  # a source turned on, off or out of the background: the checker runs now (tests: a fake)  # a source whose manifest names no icon
 
 
 def sources() -> list[Source]:
-    """The Update Sources page's list, the system's packages first."""
-    return [Source(SYSTEM_SOURCE, _("System packages (dnf)"), "system-software-install", "builtin",
-                   _("Built in · always on"),
-                   _("The packages of the system's dnf repositories: the list, the marks and Apply. Repositories "
-                     "are set in Settings → Repositories…"))]
+    """The Update Sources page's list: the system's packages, the installed sources by name, the known ones not
+    installed. The list compares with the system's sources only: with KRAM_SOURCES_DIR (development, tests) no known
+    source is missing."""
+    out = [Source(SYSTEM_SOURCE, _("System packages (dnf)"), "system-software-install", "builtin",
+                  _("Built in · always on"),
+                  _("The packages of the system's dnf repositories: the list, the marks and Apply. Repositories "
+                    "are set in Settings → Repositories…"))]
+    found = load_all()
+    installed = [_installed(m) for m in found]
+    out += sorted(installed, key=lambda s: (s.state == "incompatible", s.name.casefold()))
+    if not os.environ.get(ENV_DIR):
+        out += [Source(k.id, k.name, k.icon, "missing", pgettext("update source", "Not installed"), k.description, k.package)
+                for k in known.missing({m.id for m in found})]
+    return out
+
+
+def source(source_id: str) -> Source | None:
+    """The source as it is now (after a common field changed its state)."""
+    return next((s for s in sources() if s.id == source_id), None)
+
+
+def changed_source(key: str) -> str:
+    """The id of the source whose state a change of `key` (preferences.changed) changed, "" for any other key."""
+    prefix = preferences.SOURCE_PAGE
+    if key.startswith(prefix) and key.endswith("/" + config.ENABLED):
+        return key[len(prefix):-len(config.ENABLED) - 1]
+    return ""
+
+
+def _installed(found: Manifest | Incompatible) -> Source:
+    if isinstance(found, Incompatible):
+        return Source(found.id, found.id, ADDON_ICON, "incompatible", _("Cannot be used"),
+                      _("This source cannot be used with this version of Kram: {reason}").format(reason=found.reason))
+    on = config.enabled(found)
+    return Source(found.id, found.translate(found.name), found.icon or ADDON_ICON, "on" if on else "off",
+                  pgettext("update source", "On") if on else pgettext("update source", "Off"), found.translate(found.description), found.package, found)
 
 
 def common_fields(source: Source, tray: bool = True) -> list[CommonField]:
-    """Whether the source is checked for updates and counted in the tray icon; the system's packages always are.
-    `tray` False: a front end without a tray (the terminal) says nothing about it."""
-    editable = not source.builtin and source.state in ("on", "off")
-    on = source.builtin or source.state == "on"
-    fields = [CommonField(_("Check for updates"), on, editable)]
+    """Whether the source is on, checked in the background and counted in the tray icon; the system's packages always
+    are. `tray` False: a front end without a tray (the terminal) says nothing of the tray or the background."""
+    if source.manifest is None:
+        on = source.builtin
+        fields = [CommonField(config.ENABLED, _("Check for updates"), on, False)]
+        if tray:
+            fields.append(CommonField(config.TRAY, _("Count its updates in the tray icon"), on, False))
+        return fields
+    values = config.common(source.manifest)
+    fields = [CommonField(config.ENABLED, _("Check for updates"), values[config.ENABLED], True,
+                          _("Nothing of the source runs while it is off."))]
     if tray:
-        fields.append(CommonField(_("Count its updates in the tray icon"), on, editable))
+        fields += [
+            CommonField(config.BACKGROUND, _("Check in the background"), values[config.BACKGROUND], True,
+                        _("Otherwise only on Reload and when its list is opened; the tray icon then shows nothing "
+                          "of it.")),
+            CommonField(config.TRAY, _("Count its updates in the tray icon"), values[config.TRAY], True)]
     return fields
+
+
+def set_common(source: Source, key: str, on: bool) -> None:
+    """A common field changed in the settings window."""
+    if source.manifest is None:
+        raise ValueError(f"{source.id} has no settings of its own")
+    config.set_value(source.id, key, on)
+    preferences.changed.emit(preferences.source_key(source.id, key))
+    recheck()
 
 
 def pages_intro() -> str:
@@ -85,7 +145,7 @@ def settings_path() -> Path:
 
 def sources_dir() -> Path:
     """Where the update sources keep their own settings, one file each (not there until a source writes one)."""
-    return store.path.parent / "sources"
+    return config.config_dir()
 
 
 def display_path(path: Path, folder: bool = False) -> str:

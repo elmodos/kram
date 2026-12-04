@@ -1,0 +1,208 @@
+# Czech translations for kram-source-flatpak package.
+# Copyright (C) 2026 THE kram-source-flatpak'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the kram-source-flatpak package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: kram-source-flatpak\n"
+"Report-Msgid-Bugs-To: https://github.com/elmodos/kram/issues\n"
+"POT-Creation-Date: 2026-12-04 15:50+0200\n"
+"PO-Revision-Date: 2026-12-04 15:50+0200\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: cs\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+
+#: kram/sources/flatpak/source.py:93
+msgctxt "installation"
+msgid "user"
+msgstr "uživatelská instalace"
+
+#: kram/sources/flatpak/source.py:93
+msgctxt "installation"
+msgid "system"
+msgstr "systémová instalace"
+
+#: kram/sources/flatpak/source.py:110
+#, python-brace-format
+msgid "End of life: replaced by {ref}."
+msgstr "Konec podpory: nahrazeno {ref}."
+
+#: kram/sources/flatpak/source.py:112
+#, python-brace-format
+msgid "End of life: {reason}"
+msgstr "Konec podpory: {reason}"
+
+#: kram/sources/flatpak/source.py:191 kram/sources/flatpak/source.py:522
+#: kram/sources/flatpak/source.py:587 kram/sources/flatpak/source.py:676
+msgid "Cancelled."
+msgstr "Zrušeno."
+
+#: kram/sources/flatpak/source.py:228
+#, python-brace-format
+msgid "{installation}: the updates could not be checked: {error}"
+msgstr "{installation}: aktualizace nelze zkontrolovat: {error}"
+
+#: kram/sources/flatpak/source.py:255
+msgid "New: needed by an update."
+msgstr "Nové: potřebné pro aktualizaci."
+
+#: kram/sources/flatpak/source.py:294
+#, python-brace-format
+msgid "{installation}: the installed apps could not be read: {error}"
+msgstr "{installation}: nainstalované aplikace nelze načíst: {error}"
+
+#: kram/sources/flatpak/source.py:313
+#, python-brace-format
+msgid ""
+"{remote}: no cached data; its updates are known after the next check over "
+"the network."
+msgstr ""
+"{remote}: žádná data v mezipaměti; jeho aktualizace budou známy po příští "
+"kontrole přes síť."
+
+#: kram/sources/flatpak/source.py:375
+msgid ""
+"Flatpak does not allow changing the system installation from here: it needs "
+"a local session (not ssh) or an administrator. In a terminal: flatpak update"
+msgstr ""
+"Flatpak odsud nedovoluje měnit systémovou instalaci: je potřeba místní "
+"relace (ne ssh) nebo správce. V terminálu: flatpak update"
+
+#: kram/sources/flatpak/source.py:408
+msgid "Flatpak had nothing to do for it: already done, or no longer available."
+msgstr ""
+"Flatpak s tím neměl co dělat: už je hotovo, nebo to už není k dispozici."
+
+#: kram/sources/flatpak/source.py:414
+#, python-brace-format
+msgid "Also: {operation} {ref}"
+msgstr "Také: {operation} {ref}"
+
+#: kram/sources/flatpak/source.py:443
+#, python-brace-format
+msgid "ERROR: {ref}: {error}"
+msgstr "CHYBA: {ref}: {error}"
+
+#: kram/sources/flatpak/source.py:479
+msgid "The installation is not there."
+msgstr "Instalace neexistuje."
+
+#: kram/sources/flatpak/source.py:577
+#, python-brace-format
+msgid "Data of {app} (removed)"
+msgstr "Data aplikace {app} (odebrané)"
+
+#: kram/sources/flatpak/source.py:582
+#, python-brace-format
+msgid "Old versions of updated apps ({installation})"
+msgstr "Staré verze aktualizovaných aplikací ({installation})"
+
+#: kram/sources/flatpak/source.py:584
+msgid ""
+"Kept while they may still run; removed by the next update that installs "
+"something."
+msgstr ""
+"Ponechány, dokud mohou ještě běžet; odstraní je příští aktualizace, která "
+"něco nainstaluje."
+
+#: kram/sources/flatpak/source.py:602
+#, python-brace-format
+msgid "Not used by any installed app ({installation})."
+msgstr "Nepoužívá je žádná nainstalovaná aplikace ({installation})."
+
+#: kram/sources/flatpak/source.py:607
+#, python-brace-format
+msgid "{n} pinned runtime ({installation})"
+msgid_plural "{n} pinned runtimes ({installation})"
+msgstr[0] "{n} připnuté běhové prostředí ({installation})"
+msgstr[1] "{n} připnutá běhová prostředí ({installation})"
+msgstr[2] "{n} připnutých běhových prostředí ({installation})"
+
+#: kram/sources/flatpak/source.py:609
+#, python-brace-format
+msgid ""
+"Installed by hand, so never counted as unused: {refs}. Remove one with "
+"“flatpak uninstall” when no app needs it."
+msgstr ""
+"Nainstalováno ručně, proto se nikdy nepočítá jako nepoužívané: {refs}. "
+"Odeberte je příkazem „flatpak uninstall“, až je žádná aplikace nebude "
+"potřebovat."
+
+#: kram/sources/flatpak/source.py:639
+msgid "This is shown for your information: it cannot be removed here."
+msgstr "Toto je jen pro informaci: zde to nelze odebrat."
+
+#: kram/sources/flatpak/source.py:649
+#, python-brace-format
+msgid "{app} is installed: its data stays."
+msgstr "{app} je nainstalována: její data zůstávají."
+
+#: kram/sources/flatpak/source.py:652
+#, python-brace-format
+msgid "{path} is not a folder of ~/.var/app."
+msgstr "{path} není složka v ~/.var/app."
+
+#: data/sources/flatpak.toml:4
+msgid "Flatpak"
+msgstr "Flatpak"
+
+#: data/sources/flatpak.toml:5
+msgid ""
+"Updates of the Flatpak apps and runtimes of the system and of your user, and "
+"what they leave behind."
+msgstr ""
+"Aktualizace aplikací a běhových prostředí Flatpak systému i vašeho uživatele "
+"a toho, co po sobě zanechávají."
+
+#: data/sources/flatpak.toml:19
+msgid "Branch"
+msgstr "Větev"
+
+#: data/sources/flatpak.toml:24
+msgid "Kind"
+msgstr "Druh"
+
+#: data/sources/flatpak.toml:26
+msgid "App"
+msgstr "Aplikace"
+
+#: data/sources/flatpak.toml:26
+msgid "Runtime"
+msgstr "Běhové prostředí"
+
+#: data/sources/flatpak.toml:30
+msgid "Installation"
+msgstr "Instalace"
+
+#: data/sources/flatpak.toml:32
+msgid "System"
+msgstr "Systémová"
+
+#: data/sources/flatpak.toml:32
+msgid "User"
+msgstr "Uživatelská"
+
+#: data/sources/flatpak.toml:36
+msgid "Remote"
+msgstr "Vzdálený zdroj"
+
+#: data/sources/flatpak.toml:41
+msgid "Download"
+msgstr "Stažení"
+
+#: data/sources/flatpak.toml:46
+msgid "Check every"
+msgstr "Kontrolovat každých"
+
+#: data/sources/flatpak.toml:51
+msgid "hours"
+msgstr "h"
+
+#: data/sources/flatpak.toml:55
+msgid "Do not check on a metered connection"
+msgstr "Nekontrolovat na měřeném připojení"

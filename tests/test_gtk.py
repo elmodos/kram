@@ -1125,10 +1125,11 @@ def test_the_gtk_front_end_names_gtk_and_libadwaita():
 
 
 def test_every_section_button_has_an_icon_the_theme_has():
-    from kram.app.sidebar import VIEW_ICONS, VIEWS
+    from kram.app.sidebar import VIEW_ICONS, VIEWS, view_icon
     theme = Gtk.IconTheme.get_for_display(Gdk.Display.get_default())
     assert [view_id for view_id, _label, _b in VIEWS] == list(VIEW_ICONS)
-    missing = [name for name in VIEW_ICONS.values() if not theme.has_icon(name)]
+    # Other Updates' puzzle piece is Breeze's plugins-symbolic, Adwaita's application-x-addon-symbolic (D16)
+    missing = [view_icon(v, theme.has_icon) for v in VIEW_ICONS if not theme.has_icon(view_icon(v, theme.has_icon))]
     assert not missing, f"icons the theme lacks: {missing}"
 
 

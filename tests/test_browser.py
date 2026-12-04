@@ -77,12 +77,14 @@ class View:
     def status_text(self):
         return self.status
 
-    def review_changes(self, preview, request, basearch, resolve, done):
+    def review_changes(self, preview, request, basearch, resolve, done, sources=()):
         self.calls.append(("review", request))
+        self.sources = list(sources)
         done(self.review)
 
-    def run_helper(self, request, title, done):
+    def run_helper(self, request, title, done, sources=None):
         self.calls.append(("helper", request))
+        self.source_run = sources
         done(self.helper)
 
     def show_repos(self, data, done):
@@ -373,3 +375,17 @@ def test_the_wait_dialog_stays_until_the_last_load_and_offers_to_quit_while_the_
     assert views(view, "wait_over") == []
     jobs.run(error=OSError("boom"))
     assert views(view, "wait_over") == [("wait_over",)] and ui.kinds()[-1] == "error"
+
+
+def test_apply_with_the_update_sources_marks_alone_reviews_and_runs_them(source_checks):
+    """S8: Apply is there with the sources' marks alone; no resolve, no helper request, the sources' run."""
+    b, view, _ui, jobs = browser()
+    b.other.toggle("fake", "platform")
+    state = []
+    view.apply_actions = lambda s, *_a: state.append(s)
+    b.update_actions()
+    assert state[-1].enabled["apply"]
+    view.review = {}  # Apply in the review, which has no package changes to run
+    b.apply()
+    assert not jobs.jobs and [s.title for s in view.sources] == ["Fake: to be updated (1)"]
+    assert views(view, "helper") == [("helper", None)] and view.source_run.jobs[0].names == {"platform": "Platform"}

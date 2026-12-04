@@ -389,3 +389,46 @@ def test_compare_shows_the_two_files_as_a_coloured_diff(etc, monkeypatch):
     added = diff.view.document().findBlock(diff.view.toPlainText().index("+UsePAM"))
     colours = {f.format.foreground().color().name() for f in added.layout().formats()}
     assert colours and colours <= {"#1b7a1b", "#7fd67f"}  # green, in a light or a dark palette
+
+
+def _scans_inline(monkeypatch):
+    """The update sources' scans run at once, in the test's thread; the fake source's program imports Kram."""
+    from pathlib import Path
+
+    from kram.app.source_cleanup import SourceCleanup
+    monkeypatch.setattr(SourceCleanup, "_start", lambda self, body, _source_id: body())
+    monkeypatch.setenv("PYTHONPATH", str(Path(__file__).parent.parent))
+
+
+@pytest.mark.feature(Feature.SOURCES_CLEANUP, front="qt")
+def test_the_dialog_has_a_section_per_source_that_cleans_up(monkeypatch, source_checks):
+    pytest.importorskip("PySide6.QtWidgets")
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from PySide6.QtWidgets import QApplication
+
+    from kram.app.other_updates import OtherUpdates
+    from kram.qt import cache_dialog
+
+    QApplication.instance() or QApplication([])
+    _scans_inline(monkeypatch)
+    monkeypatch.setattr(app_cache, "measure", lambda: cache.CacheReport(None, None, None, None, None))
+    monkeypatch.setattr(app_cache, "scan_leftovers", lambda: leftovers.LeftoverReport([], 0))
+    ran = []
+
+    class Inline:
+        def submit(self, fn, on_done, on_error=None):
+            on_done(fn())
+
+    dlg = cache_dialog.CacheDialog(Inline(), lambda _target, _done: None, other=OtherUpdates(lambda fn: fn()),
+                                   helper=lambda r, t, done, sources=None: ran.append((r, t, sources)))
+    part = dlg.source_parts["fake"]
+    assert part.status.text() == "1 item found, 1000 B." and part.selected.text() == "1 checked, 1000 B"
+    [check] = part.checks.values()
+    assert check.isChecked() and check.text() == "Old Platform 1" and part.clean.isEnabled()
+    check.setChecked(False)
+    assert not part.clean.isEnabled() and part.selected.text() == ""
+    check.setChecked(True)
+    part.clean.click()
+    [(request, title, run)] = ran
+    assert request is None and title == "Cleaning up Fake" and run.jobs[0].command == "cleanup"
+    dlg.deleteLater()

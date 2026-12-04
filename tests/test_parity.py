@@ -121,6 +121,17 @@ def test_planned_is_only_for_a_front_end_not_released(tmp_path):
         _tree(tmp_path / "b", {"gtk": ""}, {"gtk": planned}, tested=("qt", "tui")))
 
 
+def test_a_feature_in_development_may_be_planned_in_a_released_front_end_but_not_released(tmp_path):
+    planned = f'PLANNED = {{Feature.{NAME}: "next"}}\n'
+    scan = _tree(tmp_path / "a", {"gtk": ""}, {"gtk": planned}, tested=("qt", "tui"))
+    released = frozenset({"qt", "gtk"})
+    assert parity_scan.problems(scan, ONE, released, in_development=ONE) == []
+    assert "still in development" in "\n".join(parity_scan.problems(scan, ONE, released, in_development=ONE, release=True))
+    built = _tree(tmp_path / "b", tested=ALL)
+    assert "PLANNED nowhere: drop it from IN_DEVELOPMENT" in "\n".join(
+        parity_scan.problems(built, ONE, released, in_development=ONE))
+
+
 def test_a_feature_with_no_single_place_still_needs_a_test(tmp_path):
     why = {"qt": f'NO_SINGLE_PLACE = {{Feature.{NAME}: "every widget"}}\n'}
     assert _problems(_tree(tmp_path / "a", {"qt": ""}, why, tested=ALL)) == ""

@@ -1,0 +1,483 @@
+"""Other Updates: the sidebar's section for the update sources and the list of a source's updates (UPDATE_SOURCES.md
+S7; D11, D16, D21, D22, D24).
+
+The section is there as soon as a source is installed (D21), with an entry per installed source that can be used:
+its count when it is on, "off" when it is not. Choosing an entry shows, in place of the package list, the source's
+list (its rows, the three fixed columns and its own, sorted by their type) or, for a source that is off, what it does
+and Turn On (`Page`). Toolkit-free: each front end draws the `Page`.
+
+The counts come from Kram's record of each source's last check (`kram.sources.state`) at start; a source's list,
+when it is first opened in a run, and every source that is on, on Reload, are checked again in a thread of their own
+with the trigger `user` (D22, D23). Nothing of a source that is off ever runs (D20).
+"""
+import json
+import threading
+import weakref
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import datetime
+
+from ..core.evr import evr_cmp
+from ..core.filters import FilterEntry
+from ..core.mainloop import Post, Signal
+from ..core.settings import store as settings
+from ..i18n import _, ngettext
+from ..sources import client, config, context, state
+from ..sources.manifest import Column, Manifest, load_all
+from . import preferences
+from .columns import human_size
+from .source_apply import SourceJob, SourceRun
+
+VIEW_ID = "other"
+ENTRY_PREFIX = "source:"
+# a puzzle piece (D16): Breeze has the first, Adwaita and Papirus the second
+VIEW_ICON_NAMES = ("plugins-symbolic", "application-x-addon-symbolic")
+SOURCE_ICON_FALLBACK = ("application-x-addon", "package-x-generic")
+SEEN_KEY = "sidebar/sources_seen"  # the installed sources the user has seen in the section: state, not a setting
+FIXED = (Column("name", _("Name"), "text"), Column("installed", _("Installed"), "version"),
+         Column("available", _("Available"), "version"))
+
+
+def entry_id(source_id: str) -> str:
+    return ENTRY_PREFIX + source_id
+
+
+def source_of(entry: FilterEntry | str | None) -> str | None:
+    """The source an entry of the section stands for; None for any other entry."""
+    ident = entry.id if isinstance(entry, FilterEntry) else entry
+    return ident[len(ENTRY_PREFIX):] if ident and ident.startswith(ENTRY_PREFIX) else None
+
+
+def installed() -> list[Manifest]:
+    """The installed sources that can be used, in the order of their names; incompatible ones are left to the
+    settings window, which says why."""
+    found = [m for m in load_all() if isinstance(m, Manifest)]
+    return sorted(found, key=lambda m: m.translate(m.name).casefold())
+
+
+# ---------------------------------------------------------------- cells
+
+def cell_text(column: Column, value: object, manifest: Manifest | None = None) -> str:
+    """A typed value as the list shows it (SOURCES_PROTOCOL.md §2: the source never formats a typed column)."""
+    if value is None or value == "":
+        return ""
+    if column.type == "bytes":
+        return human_size(value) if type(value) is int else ""
+    if column.type == "bool":
+        return _("Yes") if value is True else _("No") if value is False else ""
+    if column.type == "enum":
+        title = column.values.get(str(value), str(value))
+        return manifest.translate(title) if manifest else title
+    if column.type == "date":
+        return _date(str(value))
+    return str(value)
+
+
+def _date(text: str) -> str:
+    try:
+        when = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return text
+    return when.strftime("%Y-%m-%d") if "T" not in text else when.astimezone().strftime("%Y-%m-%d %H:%M")
+
+
+def sort_key(column: Column, value: object):
+    """What a column sorts by: numbers as numbers, dates by time, versions by rpm's rules (through `VersionKey`),
+    text without case; an empty cell sorts first."""
+    if value is None or value == "":
+        return (0, "")
+    if column.type == "bytes":
+        return (1, value if type(value) is int else 0)
+    if column.type == "bool":
+        return (1, value is True)
+    if column.type == "version":
+        return (1, VersionKey(str(value)))
+    if column.type == "date":
+        return (1, str(value))  # ISO 8601 sorts as text
+    return (1, str(value).casefold())
+
+
+class VersionKey:
+    """A version in rpm's order (`rpmvercmp`, SOURCES_PROTOCOL.md §2)."""
+    __slots__ = ("text",)
+
+    def __init__(self, text: str):
+        self.text = text
+
+    def __lt__(self, other: "VersionKey") -> bool:
+        return evr_cmp(self.text, other.text) < 0
+
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, VersionKey) and evr_cmp(self.text, other.text) == 0
+
+
+# ---------------------------------------------------------------- the list
+
+@dataclass
+class Row:
+    id: str
+    name: str
+    icon: tuple[str, ...]
+    cells: list[str]          # one per column of the page: name, installed, available, the source's own
+    keys: list[object]        # what each column sorts by
+    severity: str = "low"
+    note: str = ""            # one line under the row (end of life, a rebase, a restart)
+    warning: str = ""         # what it shadows among the installed system packages (D24)
+    requires: list[str] = field(default_factory=list)
+    marked: bool = False      # for its update (S7b): applied with the next Apply (S8)
+
+
+@dataclass
+class Page:
+    """What the main area shows for an entry of the section."""
+    source_id: str
+    name: str
+    description: str
+    on: bool
+    columns: list[str] = field(default_factory=list)  # titles
+    rows: list[Row] = field(default_factory=list)
+    checking: bool = False
+    error: str = ""           # the last check failed: its message, over the rows it kept
+    warnings: list[str] = field(default_factory=list)  # part of the answer is missing (the source's own lines)
+    checked_at: str = ""
+
+    @property
+    def marked(self) -> int:
+        return sum(1 for r in self.rows if r.marked)
+
+    @property
+    def empty_text(self) -> str:
+        if not self.on:
+            return ""
+        if self.checking and not self.checked_at:
+            return _("Checking for updates…")
+        return _("No updates") if self.checked_at else _("Not checked yet")
+
+    @property
+    def status(self) -> str:
+        """The line under the list: how many updates and how fresh."""
+        if not self.on:
+            return _("{name} is off").format(name=self.name)
+        if self.checking:
+            return _("Checking {name} for updates…").format(name=self.name)
+        n = len(self.rows)
+        text = ngettext("{n} update", "{n} updates", n).format(n=n)
+        if self.checked_at:
+            text += " · " + _("checked {when}").format(when=_date(self.checked_at))
+        if marked := self.marked:
+            text += " · " + ngettext("{n} marked", "{n} marked", marked).format(n=marked)
+        return text
+
+
+def shadow_warning(item: dict, installed_names: set[str]) -> str:
+    """D24: the installed system packages an item takes precedence over, named."""
+    names = [n for n in item.get("shadows", []) if isinstance(n, str) and n in installed_names]
+    if not names:
+        return ""
+    return ngettext("Takes precedence over the system package {names}: updating it may change how programs from "
+                    "the system's packages behave",
+                    "Takes precedence over the system packages {names}: updating it may change how programs from "
+                    "the system's packages behave", len(names)).format(names=", ".join(sorted(names)))
+
+
+def rows(manifest: Manifest, items: list[dict], installed_names: set[str]) -> list[Row]:
+    columns = FIXED + manifest.columns
+    out = []
+    for item in items:
+        values = [item.get("name", ""), item.get("installed", ""), item.get("available", "")]
+        fields = item.get("fields", {}) if isinstance(item.get("fields"), dict) else {}
+        values += [fields.get(c.id) for c in manifest.columns]
+        icon = item.get("icon")
+        out.append(Row(
+            id=str(item.get("id", "")), name=str(item.get("name", "")),
+            icon=((icon,) if isinstance(icon, str) and icon else ()) + SOURCE_ICON_FALLBACK,
+            cells=[cell_text(c, v, manifest) for c, v in zip(columns, values, strict=True)],
+            keys=[sort_key(c, v) for c, v in zip(columns, values, strict=True)],
+            severity=str(item.get("severity", "low")), note=str(item.get("note", "") or ""),
+            warning=shadow_warning(item, installed_names),
+            requires=[r for r in item.get("requires", []) if isinstance(r, str)]))
+    return out
+
+
+def sorted_rows(page_rows: list[Row], column: int, descending: bool) -> list[Row]:
+    return sorted(page_rows, key=lambda r: r.keys[column] if column < len(r.keys) else (0, ""), reverse=descending)
+
+
+# ---------------------------------------------------------------- the section
+
+class OtherUpdates:
+    """`changed(source_id)`: a source's entry or page changed (its check ran, it was turned on or off); None: the
+    installed sources may have changed, redraw the section."""
+
+    def __init__(self, post: Post, installed_names: Callable[[], set[str]] = set,
+                 network: Callable[[], context.Network] = context.network):
+        self._post = post
+        self._installed_names = installed_names
+        self._network = network
+        self.sources: list[Manifest] = installed()
+        self._checking: set[str] = set()
+        self._checked: set[str] = set()  # checked in this run: opening the list again does not run it again
+        self.marks: dict[str, set[str]] = {}  # source id → the ids of its updates marked (S7b)
+        self.changed = Signal()
+        self.marks_changed = Signal()  # (source_id | None): the marks of a source, or of all, changed
+        method = weakref.WeakMethod(self._pref_changed)  # the registry's signal outlives a window
+
+        def relay(key: str) -> None:
+            if (bound := method()) is None:
+                preferences.changed.disconnect(relay)
+            else:
+                bound(key)
+        preferences.changed.connect(relay)
+
+    def reload_manifests(self) -> None:
+        """After a transaction: a source's package may have come or gone."""
+        self.sources = installed()
+        self.changed.emit(None)
+
+    def manifest(self, source_id: str) -> Manifest | None:
+        return next((m for m in self.sources if m.id == source_id), None)
+
+    def on(self, source_id: str) -> bool:
+        m = self.manifest(source_id)
+        return m is not None and config.enabled(m)
+
+    # ---------------------------------------------------------------- the sidebar
+
+    def attention(self) -> bool:
+        """An installed source the user has not seen in the section yet: its button says "new" (D21)."""
+        return bool({m.id for m in self.sources} - _seen())
+
+    def seen(self) -> None:
+        """The section was opened: the installed sources are seen, the indicator goes until another one comes."""
+        ids = {m.id for m in self.sources}
+        if ids - _seen():
+            settings.set(SEEN_KEY, json.dumps(sorted(ids | _seen())))
+
+    @staticmethod
+    def icons(m: Manifest) -> tuple[str, ...]:
+        """The source's icon names, in the order to try."""
+        return ((m.icon,) if m.icon else ()) + m.icon_fallback + SOURCE_ICON_FALLBACK
+
+    def entries(self) -> list[FilterEntry]:
+        out = []
+        for m in self.sources:
+            name = m.translate(m.name)
+            icon = ("theme", self.icons(m))
+            if not config.enabled(m):
+                out.append(FilterEntry(entry_id(m.id), _("{name} — off").format(name=name), _never, icon=icon,
+                                       dim=True, tip=_("Turned off: nothing of it runs until you turn it on")))
+                continue
+            kept = state.read(m.id)
+            tip = _("The last check failed: {error}").format(error=kept["error"]) if kept.get("error") else ""
+            out.append(FilterEntry(entry_id(m.id), name, _never, count=len(kept.get("items", [])), icon=icon,
+                                   tip=tip))
+        return out
+
+    # ---------------------------------------------------------------- a source's page
+
+    def page(self, source_id: str) -> Page | None:
+        m = self.manifest(source_id)
+        if m is None:
+            return None
+        name = m.translate(m.name)
+        page = Page(source_id, name, m.translate(m.description), config.enabled(m),
+                    columns=[c.title if c in FIXED else m.translate(c.title) for c in FIXED + m.columns])
+        if not page.on:
+            return page
+        kept = state.read(m.id)
+        page.rows = rows(m, kept.get("items", []), self._installed_names())
+        marked = self._prune(source_id, {r.id for r in page.rows})
+        for r in page.rows:
+            r.marked = r.id in marked
+        page.checking = source_id in self._checking
+        page.error, page.checked_at = kept.get("error", ""), kept.get("checked_at", "")
+        page.warnings = [w for w in kept.get("warnings", []) if isinstance(w, str)]
+        return page
+
+    # ---------------------------------------------------------------- marks (S7b, D14)
+
+    def _items(self, source_id: str) -> dict[str, list[str]]:
+        """The updates a source that is on has now: id → the ids it requires."""
+        m = self.manifest(source_id)
+        if m is None or not config.enabled(m):
+            return {}
+        items = state.read(source_id).get("items", [])
+        return {str(i.get("id", "")): [r for r in i.get("requires", []) if isinstance(r, str)]
+                for i in items if isinstance(i, dict)}
+
+    def _prune(self, source_id: str, ids: set[str]) -> set[str]:
+        """The marks of updates that are gone (applied elsewhere, a check that no longer has them) go too."""
+        marked = self.marks.get(source_id, set()) & ids
+        if marked:
+            self.marks[source_id] = marked
+        else:
+            self.marks.pop(source_id, None)
+        return marked
+
+    def toggle(self, source_id: str, item_id: str) -> None:
+        """Mark an update with every update it requires, or unmark it with every marked update that requires it:
+        a runtime an app's new version needs goes with it (SOURCES_PROTOCOL.md §6)."""
+        items = self._items(source_id)
+        if item_id not in items:
+            return
+        marked = self.marks.setdefault(source_id, set())
+        if item_id in marked:
+            gone, todo = set(), [item_id]
+            while todo:
+                one = todo.pop()
+                if one in marked and one not in gone:
+                    gone.add(one)
+                    todo += [i for i in marked if one in items.get(i, [])]
+            marked -= gone
+        else:
+            todo = [item_id]
+            while todo:
+                one = todo.pop()
+                if one in items and one not in marked:
+                    marked.add(one)
+                    todo += items[one]
+        self._prune(source_id, set(items))
+        self.marks_changed.emit(source_id)
+
+    def mark_all(self) -> int:
+        """Mark All Upgrades: every update of every source that is on (D14). How many were not marked yet."""
+        added = 0
+        for m in self.sources:
+            items = self._items(m.id)
+            if items:
+                marked = self.marks.setdefault(m.id, set())
+                added += len(set(items) - marked)
+                marked |= set(items)
+        if added:
+            self.marks_changed.emit(None)
+        return added
+
+    def unmark_all(self) -> None:
+        if self.marks:
+            self.marks.clear()
+            self.marks_changed.emit(None)
+
+    # ---------------------------------------------------------------- apply (S8, D9)
+
+    def apply_jobs(self) -> list[SourceJob]:
+        """The marked updates, a job per source in the order of the sources' names; the updates of a job in the order
+        of their names."""
+        jobs = []
+        for m in self.sources:
+            page = self.page(m.id) if self.marks.get(m.id) else None
+            if page is None:
+                continue
+            marked = sorted((r for r in page.rows if r.marked), key=lambda r: r.name.casefold())
+            if marked:
+                jobs.append(SourceJob(m.id, page.name, m, {r.id: r.name for r in marked}))
+        return jobs
+
+    def versions(self, jobs: list[SourceJob]) -> dict[str, dict[str, tuple[str, str]]]:
+        """source id → update id → (installed, available), for the review."""
+        out = {}
+        for job in jobs:
+            items = state.read(job.source_id).get("items", [])
+            out[job.source_id] = {str(i.get("id")): (str(i.get("installed") or ""), str(i.get("available") or ""))
+                                  for i in items if isinstance(i, dict) and i.get("id") in job.names}
+        return out
+
+    def apply_run(self, jobs: list[SourceJob]) -> SourceRun:
+        return SourceRun(jobs, self._post, self._network, self._applied)
+
+    def _applied(self, jobs: list[SourceJob]) -> None:
+        """A run has ended: what was applied is no longer marked, and the sources it ran are checked again."""
+        for job in jobs:
+            if job.outcome is None:
+                continue
+            if self.marks.get(job.source_id):
+                self.marks[job.source_id] -= job.done_ids()
+                self._prune(job.source_id, set(self._items(job.source_id)))
+            self._checked.discard(job.source_id)
+            self.check(job.source_id)
+        self.marks_changed.emit(None)
+
+    def marked_count(self) -> int:
+        return sum(len(v) for v in self.marks.values())
+
+    def has_updates(self) -> bool:
+        """Whether Mark All Upgrades has something of the sources to mark."""
+        return any(self._items(m.id) for m in self.sources)
+
+    def off_text(self, source_id: str) -> str:
+        """What a page of a source that is off says under its description (D21)."""
+        m = self.manifest(source_id)
+        if m is None:
+            return ""
+        lines = [_("Nothing of it runs before you turn it on: it does not check, and the tray icon does not count "
+                   "it.")]
+        if m.network:
+            lines.append(_("Once on, it checks over the network in the background, not on a metered connection; "
+                           "its settings say how often."))
+        return "\n".join(lines)
+
+    def opened(self, source_id: str) -> None:
+        """Its list is shown: a source that is on is checked once per run (D22: also one not checked in the
+        background)."""
+        if source_id not in self._checked and self.on(source_id):
+            self.check(source_id)
+
+    def reload(self) -> None:
+        """Reload: every source that is on, the user's own request (D23)."""
+        for m in self.sources:
+            if config.enabled(m):
+                self.check(m.id)
+
+    def turn_on(self, source_id: str) -> None:
+        from . import settings_window as sw  # the settings window's own way: it also tells the tray
+        if (source := sw.source(source_id)) is not None:
+            sw.set_common(source, config.ENABLED, True)
+
+    def check(self, source_id: str) -> None:
+        m = self.manifest(source_id)
+        if m is None or source_id in self._checking:
+            return
+        self._checking.add(source_id)
+        self._checked.add(source_id)
+        self.changed.emit(source_id)
+
+        def run() -> None:
+            try:
+                out = client.run(m, "check", context.user(self._network()))
+                state.record(m, out, "user")
+            finally:
+                self._post(lambda: self._done(source_id))
+        self._start(run, source_id)
+
+    def _start(self, run: Callable[[], None], source_id: str) -> None:
+        threading.Thread(target=run, name=f"kram-source-{source_id}", daemon=True).start()
+
+    def _done(self, source_id: str) -> None:
+        self._checking.discard(source_id)
+        had = len(self.marks.get(source_id, ()))
+        self._prune(source_id, set(self._items(source_id)))
+        self.changed.emit(source_id)
+        if len(self.marks.get(source_id, ())) != had:
+            self.marks_changed.emit(source_id)
+
+    def _pref_changed(self, key: str) -> None:
+        prefix = preferences.SOURCE_PAGE
+        if key.startswith(prefix) and key.endswith("/" + config.ENABLED):
+            source_id = key[len(prefix):].rsplit("/", 1)[0]
+            self._checked.discard(source_id)
+            if not self.on(source_id) and self.marks.pop(source_id, None):
+                self.marks_changed.emit(source_id)
+            self.changed.emit(source_id)
+            if self.on(source_id):
+                self.check(source_id)
+
+
+def _never(_row) -> bool:
+    return False
+
+
+def _seen() -> set[str]:
+    try:
+        ids = json.loads(settings.get(SEEN_KEY, "[]"))
+    except (TypeError, ValueError):
+        return set()
+    return {i for i in ids if isinstance(i, str)} if isinstance(ids, list) else set()

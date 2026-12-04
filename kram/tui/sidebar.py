@@ -321,8 +321,9 @@ class ViewList(Static):
     def on_click(self, event: Click) -> None:
         # the offset in the content: the click's own counts the rule over the views as a line
         at = event.get_content_offset(self)
-        if at is not None and 0 <= at.y < len(VIEWS):
-            self.parent.browse(VIEWS[at.y][0])
+        views = self.parent.model.views()
+        if at is not None and 0 <= at.y < len(views):
+            self.parent.browse(views[at.y])
 
 
 # feature: SIDEBAR_VIEWS
@@ -375,11 +376,22 @@ class Sidebar(Vertical):
         view = self.model.current_view
         self.border_title = view_label(view)
         views = Text()
-        for i, (view_id, label, _builder) in enumerate(VIEWS):
+        # feature: SOURCES_SIDEBAR
+        shown = self.model.views()  # Other Updates: while an update source is installed
+        attention = self.model.attention()
+        for i, (view_id, label) in enumerate((v, label) for v, label, _b in VIEWS if v in shown):
             current = view_id == view
             views.append(("\n" if i else "") + (self.glyphs.bullet if current else " ") + " " + label,
                          "bold" if current else "")
+            if view_id in attention:
+                views.append_text(self.attention_mark())
         self.views.update(views)
+
+    # feature: SOURCES_SIDEBAR_INDICATOR
+    def attention_mark(self) -> Text:
+        """After a view's name until it is opened (D21): a dot in the danger colour and the word, so that it is not
+        told by colour alone."""
+        return Text(f" {self.glyphs.bullet} " + _("new"), role("danger"))
 
     def show_hints(self) -> None:
         """`[ prev  ] next  v all` (§4.5), as much of it as the bottom border has room for."""
@@ -401,11 +413,13 @@ class Sidebar(Vertical):
             self.show_view()  # also before the catalog is there, when the model draws nothing
 
     def action_view(self, d: int) -> None:
-        ids = [view_id for view_id, _label, _b in VIEWS]
+        ids = self.model.views()
         self.browse(ids[(ids.index(self.model.current_view) + d) % len(ids)])
 
     def action_views(self) -> None:
-        items = [(view_id, label) for view_id, label, _b in VIEWS]
+        attention = self.model.attention()
+        items = [(view_id, view_label(view_id) + (f" {self.glyphs.bullet} " + _("new") if view_id in attention else ""))
+                 for view_id in self.model.views()]
 
         def chosen(view_id: str | None) -> None:
             if view_id is not None:

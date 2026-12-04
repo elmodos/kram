@@ -694,3 +694,169 @@ def test_the_packages_title_says_a_search_filters_the_list_and_esc_clears_it(mon
         assert panel.border_title == "Packages" and not panel.has_class("searching")
 
     run(test)
+
+
+# ---------------------------------------------------------------- Other Updates (UPDATE_SOURCES.md S7)
+
+def shadowing(package: str) -> None:
+    """The fake source's first update shadows `package` (the kept check of the source_checks fixture)."""
+    import json
+
+    from kram.sources import state
+    kept = json.loads(state.path("fake").read_text())
+    kept["items"][0]["shadows"] = [package]
+    state.path("fake").write_text(json.dumps(kept))
+
+
+@pytest.mark.feature(Feature.SOURCES_SIDEBAR, front="tui")
+@pytest.mark.feature(Feature.SOURCES_LIST, front="tui")
+@pytest.mark.feature(Feature.SOURCES_SHADOWS_WARNING, front="tui")
+def test_other_updates_shows_a_source_s_list_in_the_packages_panel(monkeypatch, source_checks):
+    use_catalog(monkeypatch)
+    shadowing("pkg0000")
+
+    async def test(app, pilot):
+        main = app.main
+        assert main.sidebar.model.views()[-1] == "other"
+        main.sidebar.model.select("other", "source:fake")
+        await pilot.pause()
+        pane = main.source_pane
+        assert pane.display and not main.list.display and app.list_widget is pane
+        assert app.window.query_one("#packages").border_title == "Fake"
+        assert [o for o, s in source_checks if o is main.browser.other] and pane.row_ids() == ["one", "platform"]
+        text = [pane.table.render_line(y).text for y in range(6)]
+        assert text[0].split()[:3] == ["Name", "Installed", "Available"]
+        assert text[1].split()[1:4] == ["One", "1.0", "1.10"]  # after the mark's column
+        assert "Takes precedence over the system package pkg0000" in text[2]
+        assert text[3].split()[1:3] == ["Platform", "1.9"] and "Needed by One 1.10." in text[4]
+        assert "A remote has no cached data." in str(pane.notice.render())
+        pane.table.focus()
+        pane.table.go(1)  # the line under One: the cursor goes on to Platform
+        assert pane.table.current == ("row", "platform")
+        pane.sort = (2, True)
+        pane._fill()
+        assert pane.row_ids() == ["one", "platform"]  # 1.10 after 1.9 by rpm's rules
+        main.sidebar.model.select("status", "status:all")
+        await pilot.pause()
+        assert not pane.display and main.list.display
+        assert app.window.query_one("#packages").border_title == "Packages"
+    run(test)
+
+
+@pytest.mark.feature(Feature.SOURCES_SIDEBAR, front="tui")
+def test_a_source_that_is_off_is_turned_on_with_t(monkeypatch, source_checks):
+    from kram.sources import config
+    config.set_value("fake", config.ENABLED, False)
+    use_catalog(monkeypatch)
+
+    async def test(app, pilot):
+        main = app.main
+        main.sidebar.model.select("other", "source:fake")
+        await pilot.pause()
+        pane = main.source_pane
+        assert "Nothing of it runs before you turn it on" in str(pane.text.render())
+        pane.focus()
+        await pilot.press("t")
+        await pilot.pause()
+        assert config.read("fake")["enabled"] is True and pane.table.display
+    run(test)
+
+
+def test_other_updates_is_not_there_without_a_source(monkeypatch):
+    use_catalog(monkeypatch)
+
+    async def test(app, pilot):
+        assert "other" not in app.main.sidebar.model.views()
+        assert "Other Updates" not in str(app.main.sidebar.views.render())
+    run(test)
+
+
+@pytest.mark.feature(Feature.SOURCES_MARK, front="tui")
+def test_a_source_s_updates_are_marked_with_space(monkeypatch, source_checks):
+    from kram.tui.glyphs import UNICODE, status_glyphs
+    use_catalog(monkeypatch)
+
+    async def test(app, pilot):
+        main = app.main
+        main.sidebar.model.select("other", "source:fake")
+        await pilot.pause()
+        main.browser.other._done("fake")
+        pane = main.source_pane
+        pane.table.focus()
+        await pilot.press("space")  # on One: Platform, which it requires, too
+        await pilot.pause()
+        assert main.browser.other.marked_count() == 2
+        symbols = status_glyphs(app.glyphs is UNICODE)
+        assert pane.table.render_line(1).text.split()[0] == symbols.marks[Action.UPGRADE]
+        assert pane.table.current == ("row", "one")
+        await pilot.press("space")  # One alone: Platform needs nothing of it
+        assert main.browser.other.marked_count() == 1
+        assert pane.table.render_line(1).text.split()[0] == symbols.status[Status.UPGRADABLE]
+        main.run_action("mark_upgrades")
+        await pilot.pause()
+        assert main.browser.other.marked_count() == 2 and "1 update of other sources marked" in top(app)
+    run(test)
+
+
+@pytest.mark.feature(Feature.SOURCES_SIDEBAR_INDICATOR, front="tui")
+def test_other_updates_says_new_until_it_is_opened(monkeypatch, source_checks):
+    use_catalog(monkeypatch)
+
+    async def test(app, pilot):
+        sidebar = app.main.sidebar
+        bullet = app.glyphs.bullet
+        assert f"Other Updates {bullet} new" in str(sidebar.views.render())
+        sidebar.browse("other")
+        await pilot.pause()
+        assert "Other Updates" in str(sidebar.views.render()) and " new" not in str(sidebar.views.render())
+    run(test)
+
+
+@pytest.mark.feature(Feature.SOURCES_APPLY_REVIEW, front="tui")
+def test_apply_reviews_the_sources_updates_alone(monkeypatch, source_checks):
+    from kram.tui.dialogs.apply import ApplyDialog, ChangeList
+    use_catalog(monkeypatch)
+
+    async def test(app, pilot):
+        main = app.main
+        main.browser.other.toggle("fake", "platform")
+        main.run_action("apply")  # no package is marked
+        await pilot.pause()
+        await pilot.pause()
+        dialog = app.screen
+        assert isinstance(dialog, ApplyDialog) and dialog.can_apply
+        assert "Fake: to be updated (1)" in dialog.query_one(ChangeList).render().plain
+        assert "1 update of other sources" in dialog.query_one("#summary").render().plain
+        assert not dialog.query_one("#command").display and not dialog.query_one("#download-only").display
+        dialog.action_cancel()
+    run(test)
+
+
+@pytest.mark.feature(Feature.SOURCES_APPLY_RUN, front="tui")
+def test_the_progress_runs_the_sources_and_sums_them_up(monkeypatch, source_checks):
+    from pathlib import Path
+
+    from kram.tui.dialogs.progress import ProgressDialog
+    monkeypatch.setenv("PYTHONPATH", str(Path(__file__).parent.parent))
+    use_catalog(monkeypatch)
+
+    async def test(app, pilot):
+        other = app.main.browser.other
+        other.toggle("fake", "one")
+        finished = []
+        dialog = ProgressDialog(None, None, "Applying changes", lambda ok, result: finished.append(ok), app.ui,
+                                sources=other.apply_run(other.apply_jobs()))
+        assert dialog.start()
+        dialog.show()
+        for _ in range(500):
+            if not dialog.running:
+                break
+            await pilot.pause(0.02)
+        await pilot.pause()
+        assert "Fake: 2 updates applied" in dialog.query_one("#stage").render().plain
+        assert "Updated Platform" in "\n".join(dialog.lines) and dialog.query_one("#close").display
+        assert other.marked_count() == 0
+        dialog.close()
+        await pilot.pause()
+        assert finished == [True]
+    run(test)

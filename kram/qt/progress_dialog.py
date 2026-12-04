@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..app import preferences
-from ..app.progress import BUSY, LOG_SHOWN_KEY, WAITING, Bar, Progress, Stage, can_cancel, shows_download, shows_rpm
+from ..app.progress import BUSY, LOG_SHOWN_KEY, WAITING, Bar, Progress, Stage
 from ..core.settings import store as settings
 from ..i18n import _
 from ..ipc.client import HelperClient
@@ -27,14 +27,18 @@ ERROR_COLOR = "#c03030"
 
 # feature: DIALOG_PROGRESS
 class ProgressDialog(QDialog):
-    def __init__(self, client: HelperClient, request: dict, title: str, parent=None):
+    def __init__(self, client: HelperClient, request: dict | None, title: str, parent=None, sources=None):
+        """`sources` (kram.app.source_apply.SourceRun): the update sources, after the request; `request` None: those
+        alone."""
         super().__init__(parent)
         self.setWindowTitle(title)
         self.resize(720, 460)
         self.client = client
         self.request = request
         # feature: DIALOG_PROGRESS_KEY_QUESTION
-        self.progress = Progress(client, request, self, QtUi(self))
+        # feature: SOURCES_APPLY_RUN
+        self.progress = Progress(client, request, self, QtUi(self), sources=sources)
+        p = self.progress
 
         lay = QVBoxLayout(self)
         self.title = QLabel(f"<b>{title}</b>")
@@ -48,10 +52,10 @@ class ProgressDialog(QDialog):
         self.rpm_bar = QProgressBar()
         for w in (self.download_label, self.download_bar, self.rpm_label, self.rpm_bar):
             lay.addWidget(w)
-        self.rpm_label.setVisible(shows_rpm(request))
-        self.rpm_bar.setVisible(shows_rpm(request))
-        self.download_label.setVisible(shows_download(request))
-        self.download_bar.setVisible(shows_download(request))
+        self.rpm_label.setVisible(p.shows_rpm)
+        self.rpm_bar.setVisible(p.shows_rpm)
+        self.download_label.setVisible(p.shows_download)
+        self.download_bar.setVisible(p.shows_download)
         self.download_bar.setRange(0, 0)  # busy until the first download reports its size
 
         # feature: DIALOG_PROGRESS_LOG_COLLAPSE
@@ -81,7 +85,7 @@ class ProgressDialog(QDialog):
         self.close_button.setEnabled(False)
         # feature: DIALOG_PROGRESS_CANCEL_DOWNLOAD
         self.cancel_button = self.buttons.addButton(_("Cancel"), QDialogButtonBox.ButtonRole.ActionRole)
-        self.cancel_button.setVisible(can_cancel(request))
+        self.cancel_button.setVisible(p.shows_cancel)
         self.cancel_button.clicked.connect(self.progress.cancel)
         lay.addWidget(self.buttons)
         self._show_log(bool(settings.get(LOG_SHOWN_KEY, True)), remember=False)

@@ -1,0 +1,207 @@
+# Japanese translations for kram-source-flatpak package.
+# Copyright (C) 2026 THE kram-source-flatpak'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the kram-source-flatpak package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: kram-source-flatpak\n"
+"Report-Msgid-Bugs-To: https://github.com/elmodos/kram/issues\n"
+"POT-Creation-Date: 2026-12-04 15:50+0200\n"
+"PO-Revision-Date: 2026-12-04 15:50+0200\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: kram/sources/flatpak/source.py:93
+msgctxt "installation"
+msgid "user"
+msgstr "ユーザー"
+
+#: kram/sources/flatpak/source.py:93
+msgctxt "installation"
+msgid "system"
+msgstr "システム"
+
+#: kram/sources/flatpak/source.py:110
+#, python-brace-format
+msgid "End of life: replaced by {ref}."
+msgstr "サポート終了: {ref} に置き換えられました。"
+
+#: kram/sources/flatpak/source.py:112
+#, python-brace-format
+msgid "End of life: {reason}"
+msgstr "サポート終了: {reason}"
+
+#: kram/sources/flatpak/source.py:191 kram/sources/flatpak/source.py:522
+#: kram/sources/flatpak/source.py:587 kram/sources/flatpak/source.py:676
+msgid "Cancelled."
+msgstr "キャンセルしました。"
+
+#: kram/sources/flatpak/source.py:228
+#, python-brace-format
+msgid "{installation}: the updates could not be checked: {error}"
+msgstr "{installation}: 更新を確認できませんでした: {error}"
+
+#: kram/sources/flatpak/source.py:255
+msgid "New: needed by an update."
+msgstr "新規: 更新に必要です。"
+
+#: kram/sources/flatpak/source.py:294
+#, python-brace-format
+msgid "{installation}: the installed apps could not be read: {error}"
+msgstr ""
+"{installation}: インストール済みのアプリを読み取れませんでした: {error}"
+
+#: kram/sources/flatpak/source.py:313
+#, python-brace-format
+msgid ""
+"{remote}: no cached data; its updates are known after the next check over "
+"the network."
+msgstr ""
+"{remote}: キャッシュされたデータがありません。更新は次にネットワーク経由で確"
+"認した後にわかります。"
+
+#: kram/sources/flatpak/source.py:375
+msgid ""
+"Flatpak does not allow changing the system installation from here: it needs "
+"a local session (not ssh) or an administrator. In a terminal: flatpak update"
+msgstr ""
+"Flatpak はここからシステムのインストールを変更できません。ローカルセッション"
+"（ssh 以外）か管理者が必要です。ターミナルでは: flatpak update"
+
+#: kram/sources/flatpak/source.py:408
+msgid "Flatpak had nothing to do for it: already done, or no longer available."
+msgstr ""
+"Flatpak がすることはありませんでした。すでに完了しているか、もう利用できませ"
+"ん。"
+
+#: kram/sources/flatpak/source.py:414
+#, python-brace-format
+msgid "Also: {operation} {ref}"
+msgstr "その他: {operation} {ref}"
+
+#: kram/sources/flatpak/source.py:443
+#, python-brace-format
+msgid "ERROR: {ref}: {error}"
+msgstr "エラー: {ref}: {error}"
+
+#: kram/sources/flatpak/source.py:479
+msgid "The installation is not there."
+msgstr "インストール先がありません。"
+
+#: kram/sources/flatpak/source.py:577
+#, python-brace-format
+msgid "Data of {app} (removed)"
+msgstr "{app} のデータ（削除済み）"
+
+#: kram/sources/flatpak/source.py:582
+#, python-brace-format
+msgid "Old versions of updated apps ({installation})"
+msgstr "更新されたアプリの古いバージョン（{installation}）"
+
+#: kram/sources/flatpak/source.py:584
+msgid ""
+"Kept while they may still run; removed by the next update that installs "
+"something."
+msgstr ""
+"まだ実行中の可能性がある間は保持されます。次に何かをインストールする更新で削"
+"除されます。"
+
+#: kram/sources/flatpak/source.py:602
+#, python-brace-format
+msgid "Not used by any installed app ({installation})."
+msgstr "インストール済みのどのアプリにも使われていません（{installation}）。"
+
+#: kram/sources/flatpak/source.py:607
+#, python-brace-format
+msgid "{n} pinned runtime ({installation})"
+msgid_plural "{n} pinned runtimes ({installation})"
+msgstr[0] "固定されたランタイム {n} 個（{installation}）"
+
+#: kram/sources/flatpak/source.py:609
+#, python-brace-format
+msgid ""
+"Installed by hand, so never counted as unused: {refs}. Remove one with "
+"“flatpak uninstall” when no app needs it."
+msgstr ""
+"手動でインストールされたため、未使用とは数えません: {refs}。どのアプリにも不"
+"要になったら「flatpak uninstall」で削除してください。"
+
+#: kram/sources/flatpak/source.py:639
+msgid "This is shown for your information: it cannot be removed here."
+msgstr "情報として表示しています。ここでは削除できません。"
+
+#: kram/sources/flatpak/source.py:649
+#, python-brace-format
+msgid "{app} is installed: its data stays."
+msgstr "{app} はインストールされています。データは残ります。"
+
+#: kram/sources/flatpak/source.py:652
+#, python-brace-format
+msgid "{path} is not a folder of ~/.var/app."
+msgstr "{path} は ~/.var/app のフォルダーではありません。"
+
+#: data/sources/flatpak.toml:4
+msgid "Flatpak"
+msgstr "Flatpak"
+
+#: data/sources/flatpak.toml:5
+msgid ""
+"Updates of the Flatpak apps and runtimes of the system and of your user, and "
+"what they leave behind."
+msgstr ""
+"システムおよびユーザーの Flatpak アプリとランタイムの更新と、それらが残したも"
+"の。"
+
+#: data/sources/flatpak.toml:19
+msgid "Branch"
+msgstr "ブランチ"
+
+#: data/sources/flatpak.toml:24
+msgid "Kind"
+msgstr "種類"
+
+#: data/sources/flatpak.toml:26
+msgid "App"
+msgstr "アプリ"
+
+#: data/sources/flatpak.toml:26
+msgid "Runtime"
+msgstr "ランタイム"
+
+#: data/sources/flatpak.toml:30
+msgid "Installation"
+msgstr "インストール先"
+
+#: data/sources/flatpak.toml:32
+msgid "System"
+msgstr "システム"
+
+#: data/sources/flatpak.toml:32
+msgid "User"
+msgstr "ユーザー"
+
+#: data/sources/flatpak.toml:36
+msgid "Remote"
+msgstr "リモート"
+
+#: data/sources/flatpak.toml:41
+msgid "Download"
+msgstr "ダウンロード"
+
+#: data/sources/flatpak.toml:46
+msgid "Check every"
+msgstr "確認の間隔"
+
+#: data/sources/flatpak.toml:51
+msgid "hours"
+msgstr "時間"
+
+#: data/sources/flatpak.toml:55
+msgid "Do not check on a metered connection"
+msgstr "従量制接続では確認しない"

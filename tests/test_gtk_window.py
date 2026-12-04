@@ -196,7 +196,7 @@ def test_marks_are_set_unmarked_and_applied(make_window, monkeypatch):
     win = make_window(resolve=lambda request: TransactionPreview([item], [], 20, 20))
     reviewed = []
     monkeypatch.setattr(win, "review_changes",
-                        lambda preview, request, basearch, resolve, done: reviewed.append(request))
+                        lambda preview, request, basearch, resolve, done, **_kw: reviewed.append(request))
     assert not enabled(win, "apply")
     select(win, "fish", "zsh")
     run(win, mark(Action.INSTALL))
@@ -336,7 +336,8 @@ def test_every_section_button_has_its_icon(make_window):
     toggles = win.sidebar.views
     shown = {toggles.get_toggle(i).get_name(): toggles.get_toggle(i).get_icon_name()
              for i in range(toggles.get_n_toggles())}
-    assert shown == VIEW_ICONS
+    # Other Updates: only while an update source is installed (test_other_updates_shows_a_source_s_list…)
+    assert shown == {view: name for view, name in VIEW_ICONS.items() if view != "other"}
 
 
 @pytest.mark.feature(Feature.SIDEBAR_COUNTS, front="gtk")
@@ -400,7 +401,7 @@ def test_a_filter_matches_all_or_any_of_its_conditions():
 def test_lock_runs_dnf_versionlock_for_the_selected_package(make_window, monkeypatch):
     win = make_window()
     requests = []
-    monkeypatch.setattr(win, "run_helper", lambda request, title, done: requests.append(request) or done(None))
+    monkeypatch.setattr(win, "run_helper", lambda request, title, done, **_kw: requests.append(request) or done(None))
     select(win, "bash")
     assert enabled(win, "lock") and not enabled(win, "unlock")
     run(win, "lock")
@@ -995,6 +996,31 @@ def test_the_update_sources_list_the_system_packages_built_in(make_window):
         ("Check for updates", True, False), ("Count its updates in the tray icon", True, False)]
 
 
+@pytest.mark.feature(Feature.SOURCES_SETTINGS_STATE, front="gtk")
+@pytest.mark.feature(Feature.SETTINGS_SOURCE_FORM, front="gtk")
+def test_an_installed_source_is_turned_on_and_its_form_is_its_manifest(make_window, sources_dir):
+    import tomllib
+
+    from kram.gtk.dialogs.settings import SettingsDialog
+    from kram.sources import config
+    make_window()
+    dialog = SettingsDialog()
+    rows = page_rows(dialog, preferences.UPDATE_SOURCES, Adw.ActionRow)
+    assert [(r.get_title(), r.get_subtitle()) for r in rows] == [
+        ("System packages (dnf)", "Built in · always on"), ("Fake", "Off"), ("future", "Cannot be used")]
+    switches = page_rows(dialog, "source:fake", Adw.SwitchRow)
+    assert [(r.get_title(), r.get_active(), r.get_sensitive()) for r in switches] == [
+        ("Check for updates", False, True), ("Check in the background", True, True),
+        ("Count its updates in the tray icon", True, True), ("Do not check on a metered connection", True, True)]
+    switches[0].set_active(True)
+    assert rows[1].get_subtitle() == "On"
+    assert dialog.source_rows["source:fake"].subtitle.get_label() == "On"
+    [spin] = page_rows(dialog, "source:fake", Adw.SpinRow)
+    spin.set_value(6)
+    assert tomllib.loads(config.path("fake").read_text()) == {"enabled": True, "interval_hours": 6}
+    assert not any(r.get_sensitive() for r in page_rows(dialog, "source:future", Adw.SwitchRow))
+
+
 @pytest.mark.feature(Feature.SETTINGS_PAGE_FILE, front="gtk")
 @pytest.mark.feature(Feature.SETTINGS_RESTORE_DEFAULTS, front="gtk")
 def test_the_settings_file_page_restores_defaults(make_window, monkeypatch):
@@ -1046,3 +1072,165 @@ def test_the_settings_window_shows_files_in_the_file_manager_over_the_main_windo
     assert [parent for _path, parent in opened] == [win, win]
     assert opened[0][0].endswith("org.kde.discover.notifier.desktop") and opened[1][0].endswith("kram.conf")
     dialog.close()
+
+
+def source_checks_of(win, started) -> list[str]:
+    return [source_id for other, source_id in started if other is win.browser.other]
+
+
+def view_names(win) -> list[str]:
+    group = win.sidebar.views
+    return [group.get_toggle(i).get_name() for i in range(group.get_n_toggles())]
+
+
+@pytest.mark.feature(Feature.SOURCES_SIDEBAR, front="gtk")
+@pytest.mark.feature(Feature.SOURCES_LIST, front="gtk")
+@pytest.mark.feature(Feature.SOURCES_SHADOWS_WARNING, front="gtk")
+def test_other_updates_shows_a_source_s_list_in_place_of_the_packages(make_window, source_checks):
+    win = make_window()
+    assert view_names(win)[-1] == "other"
+    win.sidebar.views.set_active_name("other")
+    spin(seconds=0.1)
+    assert win.browser.filter.id == "source:fake" and source_checks_of(win, source_checks) == ["fake"]
+    assert win.list_stack.get_visible_child_name() == "source" and not win.details.get_visible()
+    page = win.source_page
+    cols = page.table.get_columns()
+    assert [cols.get_item(i).get_title() for i in range(cols.get_n_items())] == [
+        "Name", "Installed", "Available", "Branch", "Installation", "Download"]
+    assert page.row_ids() == ["one", "platform"]
+    assert [n.data.cells for n in page.store] == [["One", "1.0", "1.10", "stable", "User", "2.0 kB"],
+                                                  ["Platform", "", "1.9", "2", "System", "1.0 kB"]]
+    spin(seconds=0.1)
+    texts = _texts(page.table)
+    assert "Needed by One 1.10." in texts
+    assert any(t.startswith("⚠ Takes precedence over the system package bash:") for t in texts)
+    assert page.notice.get_revealed() and page.notice.get_title() == "A remote has no cached data."
+    page.table.sort_by_column(cols.get_item(2), Gtk.SortType.DESCENDING)  # rpm's order: 1.10 after 1.9
+    assert page.row_ids() == ["one", "platform"]
+    page.table.sort_by_column(cols.get_item(5), Gtk.SortType.ASCENDING)  # sizes as numbers
+    assert page.row_ids() == ["platform", "one"]
+    win.browser.other._done("fake")
+    assert win.status_text().startswith("2 updates · checked 2026-12-03")
+    win.sidebar.views.set_active_name("status")
+    spin(seconds=0.1)
+    assert win.list_stack.get_visible_child_name() == "packages" and win.details.get_visible()
+
+
+@pytest.mark.feature(Feature.SOURCES_SIDEBAR, front="gtk")
+def test_a_source_that_is_off_offers_turn_on(make_window, source_checks):
+    from kram.sources import config
+    config.set_value("fake", config.ENABLED, False)
+    win = make_window()
+    win.sidebar.views.set_active_name("other")
+    spin(seconds=0.1)
+    page = win.source_page
+    assert page.get_visible_child_name() == "off" and page.off.get_title() == "Fake"
+    assert source_checks_of(win, source_checks) == []
+    page.turn_on.emit("clicked")
+    assert config.read("fake")["enabled"] is True and source_checks_of(win, source_checks) == ["fake"]
+    assert page.get_visible_child_name() == "on"
+
+
+def test_other_updates_is_not_there_without_a_source(make_window):
+    assert "other" not in view_names(make_window())
+
+
+@pytest.mark.feature(Feature.SOURCES_MARK, front="gtk")
+def test_a_source_s_updates_are_marked_with_what_they_require(make_window, source_checks):
+    win = make_window()
+    win.sidebar.views.set_active_name("other")
+    spin(seconds=0.1)
+    win.browser.other._done("fake")
+    page = win.source_page
+    page.selection.set_selected(0)
+    page.table.emit("activate", 0)  # Enter on One
+    spin(seconds=0.1)
+    assert [n.data.marked for n in page.store] == [True, True] and page.selection.get_selected() == 0
+    checks = [w for w in _walk(page.table) if isinstance(w, Gtk.CheckButton)]
+    assert checks and all(c.get_active() for c in checks)
+    checks[-1].set_active(False)  # Platform's box: One goes with it
+    spin(seconds=0.1)
+    assert win.browser.other.marked_count() == 0
+    win.activate_action(f"win.{gio_name('mark_upgrades')}", None)
+    spin(seconds=0.1)
+    assert win.browser.other.marked_count() == 2 and win.status_text().endswith("· 2 marked")
+    win.activate_action(f"win.{gio_name('unmark_all')}", None)
+    assert win.browser.other.marked_count() == 0
+
+
+@pytest.mark.feature(Feature.SOURCES_SIDEBAR_INDICATOR, front="gtk")
+def test_other_updates_says_new_until_it_is_opened(make_window, source_checks):
+    win = make_window()
+    group = win.sidebar.views
+    toggle = group.get_toggle(group.get_n_toggles() - 1)
+    assert toggle.get_name() == "other" and toggle.get_child() is not None
+    assert "●" in _texts(toggle.get_child()) and toggle.get_tooltip()
+    group.set_active_name("other")
+    spin(seconds=0.1)
+    toggle = group.get_toggle(group.get_n_toggles() - 1)
+    assert toggle.get_child() is None and toggle.get_icon_name()
+
+
+@pytest.mark.feature(Feature.SOURCES_APPLY_REVIEW, front="gtk")
+def test_apply_reviews_the_sources_updates_alone(make_window, source_checks, monkeypatch):
+    from kram.gtk import window as window_module
+    win = make_window()
+    win.browser.other.toggle("fake", "platform")
+    spin(seconds=0.1)
+    assert win.lookup_action(gio_name("apply")).get_enabled()  # no package is marked
+    shown = []
+    monkeypatch.setattr(window_module.ApplyDialog, "present", lambda dlg, _parent: shown.append(dlg))
+    run(win, "apply")
+    [dlg] = shown
+    assert not dlg.download_only.get_visible() and not any(w.get_visible() for w in dlg.command_widgets)
+    assert not dlg.sizes.get_visible() and dlg.ok.get_sensitive()
+    assert [s.title for s in dlg.review.sources] == ["Fake: to be updated (1)"] and dlg.review.result() == {}
+
+
+@pytest.mark.feature(Feature.SOURCES_APPLY_RUN, front="gtk")
+def test_the_progress_runs_the_sources_and_sums_them_up(make_window, source_checks, monkeypatch):
+    from pathlib import Path
+
+    from kram.gtk.dialogs.progress import ProgressDialog
+    monkeypatch.setenv("PYTHONPATH", str(Path(__file__).parent.parent))
+    win = make_window()
+    other = win.browser.other
+    other.toggle("fake", "one")
+    dlg = ProgressDialog(win.helper, None, "Applying changes", lambda ok, result: None,
+                         sources=other.apply_run(other.apply_jobs()))
+    assert dlg.cancel_button.get_visible() and dlg.rpm_bar.get_visible()
+    assert dlg.start() and dlg.stage.get_text() == "Updating Fake…"
+    spin(lambda: not dlg.running, seconds=10)
+    assert "Fake: 2 updates applied" in dlg.stage.get_text()
+    assert "Updated Platform" in dlg.log.get_buffer().props.text and dlg.close_button.get_sensitive()
+    assert other.marked_count() == 0
+
+
+@pytest.mark.feature(Feature.SOURCES_CLEANUP, front="gtk")
+def test_the_cleanup_dialog_has_a_section_per_source_that_cleans_up(monkeypatch, source_checks):
+    from pathlib import Path
+
+    from kram.app import cache as app_cache
+    from kram.app.other_updates import OtherUpdates
+    from kram.app.source_cleanup import SourceCleanup
+    from kram.core import cache, leftovers
+    from kram.gtk.dialogs.cache import CacheDialog
+    monkeypatch.setattr(SourceCleanup, "_start", lambda self, body, _source_id: body())
+    monkeypatch.setenv("PYTHONPATH", str(Path(__file__).parent.parent))
+    monkeypatch.setattr(app_cache, "measure", lambda: cache.CacheReport(None, None, None, None, None))
+    monkeypatch.setattr(app_cache, "scan_leftovers", lambda: leftovers.LeftoverReport([], 0))
+    dnf = SimpleNamespace(submit=lambda fn, done, failed=None: done(fn()))
+    ran = []
+    dlg = CacheDialog(dnf, lambda _target, _done: None, other=OtherUpdates(lambda fn: fn()),
+                      helper=lambda r, t, done, sources=None: ran.append((r, t, sources)))
+    part = dlg.source_parts["fake"]
+    assert part.group.get_title() == "Fake" and part.group.get_description() == "1 item found, 1000 B."
+    [check] = part.checks.values()
+    assert check.get_active() and part.clean.get_sensitive() and part.selected.get_text() == "1 checked, 1000 B"
+    assert part.rows[0].get_title() == "Old Platform 1"
+    check.set_active(False)
+    assert not part.clean.get_sensitive()
+    check.set_active(True)
+    part.clean.emit("clicked")
+    [(request, title, run)] = ran
+    assert request is None and title == "Cleaning up Fake" and run.jobs[0].command == "cleanup"

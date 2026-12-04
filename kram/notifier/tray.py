@@ -1,5 +1,9 @@
 """The tray icon, alive only while upgrades exist (kram-tray.service, started and stopped by the check).
 
+One icon for the system's upgrades and the update sources counted in the tray (D4): the count is their sum, the
+icon the highest severity, and the tooltip and the menu break it down per source; a source whose last check failed
+gets a line, never another icon.
+
 A bare StatusNotifierItem with a com.canonical.dbusmenu menu over Gio D-Bus, without Qt: about 30 MB instead
 of about 80 MB for a QSystemTrayIcon. Plasma, and other desktops with a StatusNotifierWatcher (GNOME only with
 the AppIndicator extension) show it. It reads the check's result file and follows its changes.
@@ -23,12 +27,13 @@ from ..i18n import _, ngettext
 from ..instance import BUS_NAME as KRAM_BUS_NAME
 from ..instance import CALL_TIMEOUT_MS, METHOD, PATH, UPGRADABLE
 from ..instance import INTERFACE as KRAM_INTERFACE
-from . import read_state, stale_days, state_file
+from . import read_state, severity, sources, stale_days, state_file, total
 
 WATCHER = "org.kde.StatusNotifierWatcher"
 ITEM_PATH = "/StatusNotifierItem"
 MENU_PATH = "/MenuBar"
 NO_WATCHER_GRACE = 60  # seconds without a tray host before the process gives up
+SEPARATOR_ID, BREAKDOWN_ID = 900, 1000  # menu item ids: the breakdown's lines follow BREAKDOWN_ID
 # Kram's own icons (data/icons, installed into hicolor so every icon theme finds them; theme names like Breeze's
 # update-high exist only in some themes) by kram.core.updates' severity, not imported: that would load libdnf5
 # into this long-lived process
@@ -166,6 +171,7 @@ class Tray:
         # no "check now": a check only re-reads the cache, it would look like asking the servers. Fresh
         # metadata is Kram's Reload, with its progress window.
         self.actions = {1: (_("Open Kram"), "system-software-install", self._open_kram)}
+        self.revision = 1  # of the menu's layout: it changes with the breakdown
 
     def _register(self, path, interface, call, get_property) -> None:
         def method(connection, sender, path, iface, name, params, invocation):
@@ -221,14 +227,30 @@ class Tray:
         }.get(name)
 
     def icon(self) -> str:
-        return ICONS.get(self.state.get("severity"), ICONS["low"])
+        return ICONS[severity(self.state)]
 
-    def tooltip(self) -> str:
+    def breakdown(self) -> list[str]:
+        """A line per part of the count, when update sources are counted: the system's packages (with their
+        security updates), then each source with updates, and each whose last check failed."""
         n, security = self.state.get("count", 0), self.state.get("security", 0)
-        lines = [ngettext("{n} update available", "{n} updates available", n).format(n=n)]
+        counted = sources(self.state)
+        lines = []
+        if n and counted:
+            lines.append(_("System packages: {n}").format(n=n))
         if security:
             lines.append(ngettext("{n} of them is a security update", "{n} of them are security updates",
                                   security).format(n=security))
+        for entry in counted:
+            name = str(entry.get("name", ""))
+            if entry.get("count"):
+                lines.append(_("{name}: {n}").format(name=name, n=entry["count"]))
+            if entry.get("error"):
+                lines.append(_("{name}: the last check failed").format(name=name))
+        return lines
+
+    def tooltip(self) -> str:
+        n = total(self.state)
+        lines = [ngettext("{n} update available", "{n} updates available", n).format(n=n), *self.breakdown()]
         age = self.state.get("metadata_age")
         if age is not None:
             days = (age + time.time() - self.state.get("checked_at", time.time())) // 86400
@@ -242,32 +264,52 @@ class Tray:
         if event in (Gio.FileMonitorEvent.CHANGES_DONE_HINT, Gio.FileMonitorEvent.CREATED,
                      Gio.FileMonitorEvent.MOVED_IN, Gio.FileMonitorEvent.RENAMED):
             self.state = read_state()
-            if not self.state.get("count"):
+            if not total(self.state):
                 self.loop.quit()
                 return
             self._refresh()
+            self.revision += 1
+            self.bus.emit_signal(None, MENU_PATH, "com.canonical.dbusmenu", "LayoutUpdated",
+                                 GLib.Variant("(ui)", (self.revision, 0)))
 
     def _refresh(self) -> bool:
         for signal_name in ("NewIcon", "NewToolTip"):
             self.bus.emit_signal(None, ITEM_PATH, "org.kde.StatusNotifierItem", signal_name, None)
         return True
 
-    # com.canonical.dbusmenu: a flat menu, items 1..n under the root 0
+    # com.canonical.dbusmenu: a flat menu under the root 0: the breakdown's lines (BREAKDOWN_ID + i, not
+    # clickable) and a separator when update sources are counted, then the actions 1..n
+
+    def menu_lines(self) -> list[str]:
+        return self.breakdown() if sources(self.state) else []
+
+    def _menu_ids(self) -> list[int]:
+        lines = self.menu_lines()
+        info = [BREAKDOWN_ID + i for i in range(len(lines))] + [SEPARATOR_ID] if lines else []
+        return info + list(self.actions)
 
     def _menu_item(self, item_id: int):
         if item_id == 0:
             props = {"children-display": GLib.Variant("s", "submenu")}
-            children = [GLib.Variant("(ia{sv}av)", self._menu_item(i)) for i in self.actions]
+            children = [GLib.Variant("(ia{sv}av)", self._menu_item(i)) for i in self._menu_ids()]
             return (0, props, children)
+        if item_id == SEPARATOR_ID:
+            return (item_id, {"type": GLib.Variant("s", "separator")}, [])
+        if item_id >= BREAKDOWN_ID:
+            lines = self.menu_lines()
+            label = lines[item_id - BREAKDOWN_ID] if item_id - BREAKDOWN_ID < len(lines) else ""
+            return (item_id, {"label": GLib.Variant("s", label.replace("_", "__")),
+                              "enabled": GLib.Variant("b", False)}, [])
         label, icon, _action = self.actions[item_id]
         return (item_id, {"label": GLib.Variant("s", label), "icon-name": GLib.Variant("s", icon)}, [])
 
     def _menu_call(self, name, args):
         if name == "GetLayout":
             parent = args[0] if args[0] in self.actions else 0
-            return GLib.Variant("(u(ia{sv}av))", (1, self._menu_item(parent)))
+            return GLib.Variant("(u(ia{sv}av))", (self.revision, self._menu_item(parent)))
         if name == "GetGroupProperties":
-            ids = [i for i in args[0] if i == 0 or i in self.actions]
+            known = set(self._menu_ids())
+            ids = [i for i in args[0] if i == 0 or i in known]
             return GLib.Variant("(a(ia{sv}))", ([self._menu_item(i)[:2] for i in ids],))
         if name == "GetProperty":
             return GLib.Variant("(v)", (self._menu_item(args[0])[1].get(args[1], GLib.Variant("s", "")),))
@@ -292,7 +334,7 @@ class Tray:
 
 
 def main() -> int:
-    if not read_state().get("count"):
+    if not total(read_state()):
         return 0
     loop = GLib.MainLoop()
     Tray(loop)

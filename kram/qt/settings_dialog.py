@@ -7,7 +7,7 @@ choice, a number field per int, the columns editor where the columns are. Every 
 change elsewhere (the header's menu, the Files tab's switch, Restore Defaults) shows here at once.
 """
 import shiboken6
-from PySide6.QtCore import QEvent, QSize, Qt
+from PySide6.QtCore import QEvent, QSignalBlocker, QSize, Qt
 from PySide6.QtGui import QFont, QIcon, QPalette
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -115,7 +115,8 @@ class PrefWidgets:
 
         def load():
             if box.isChecked() != bool(preferences.value(p)):
-                box.setChecked(bool(preferences.value(p)))
+                with QSignalBlocker(box):  # showing a restored value does not write it back
+                    box.setChecked(bool(preferences.value(p)))
         self.refreshers.setdefault(p.key, []).append(load)
 
     def _choice(self, lay: QVBoxLayout, p: Pref) -> None:
@@ -134,7 +135,8 @@ class PrefWidgets:
             def load():
                 for value, button in buttons:
                     if button.isChecked() != (preferences.value(p) == value):
-                        button.setChecked(preferences.value(p) == value)
+                        with QSignalBlocker(button):
+                            button.setChecked(preferences.value(p) == value)
             self.refreshers.setdefault(p.key, []).append(load)
             return
         row = QHBoxLayout()
@@ -152,7 +154,8 @@ class PrefWidgets:
         def load():
             index = combo.findData(preferences.value(p))
             if combo.currentIndex() != index:
-                combo.setCurrentIndex(index)
+                with QSignalBlocker(combo):
+                    combo.setCurrentIndex(index)
         self.refreshers.setdefault(p.key, []).append(load)
 
     def _int(self, lay: QVBoxLayout, p: Pref) -> None:
@@ -169,7 +172,9 @@ class PrefWidgets:
 
         def load():
             if spin.value() != preferences.value(p):
-                spin.setValue(preferences.value(p))
+                with QSignalBlocker(spin):
+                    spin.setValue(preferences.value(p))
+                spin.setSuffix(preferences.suffix(p, spin.value()))
         self.refreshers.setdefault(p.key, []).append(load)
 
 
@@ -337,6 +342,16 @@ class SettingsDialog(QDialog):
     def _pref_changed(self, key: str) -> None:
         if shiboken6.isValid(self):
             self.prefs.changed(key)
+            if source_id := sw.changed_source(key):
+                self._show_state(source_id)
+
+    def _show_state(self, source_id: str) -> None:
+        """A source turned on or off: its line in the Update Sources list says so."""
+        source = sw.source(source_id)
+        for i in range(self.source_list.topLevelItemCount()):
+            item = self.source_list.topLevelItem(i)
+            if source is not None and item.data(0, Qt.ItemDataRole.UserRole) == source.page:
+                item.setText(0, f"{source.name}\n{source.state_text}")
 
     def event(self, event: QEvent) -> bool:
         if event.type() == QEvent.Type.WindowActivate and self.update_checks is not None:
@@ -376,7 +391,7 @@ class SettingsDialog(QDialog):
             for p in prefs:
                 self.prefs.add(lay, p)
 
-    # feature: SETTINGS_PAGE_UPDATE_SOURCES
+    # feature: SETTINGS_PAGE_UPDATE_SOURCES, SOURCES_SETTINGS_STATE
     def _sources(self, lay: QVBoxLayout) -> None:
         lay.addWidget(_dimmed(sw.pages_intro()))
         self.source_list = QTreeWidget()
@@ -396,11 +411,17 @@ class SettingsDialog(QDialog):
         scroll, lay = _page(source.name)
         lay.addWidget(_dimmed(source.description))
         lay.addSpacing(6)
+        # the tray switch; the tray icon that sums the sources up is kram.notifier.tray, one for both
+        # feature: TRAY_SOURCES_BREAKDOWN
         for field in sw.common_fields(source):
             box = QCheckBox(field.label)
             box.setChecked(field.on)
             box.setEnabled(field.editable)
+            if field.editable:
+                box.toggled.connect(lambda on, key=field.key: sw.set_common(source, key, on))
             lay.addWidget(box)
+            if field.tip:
+                lay.addWidget(_dimmed(field.tip))
         if note := sw.source_note(source):
             lay.addWidget(_dimmed(note))
         if source.state == "missing" and self.mark_package is not None:

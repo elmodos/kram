@@ -15,7 +15,13 @@ presenter's question; `< Delete unused… >` deletes every copy of a file that n
 `< Search all folders… >`, shown while folders only root can read were left out, searches again as root. What needs
 root runs through the helper with its progress dialog, over this one, which then shows the result. Everything but
 `< Close >` is in one area that scrolls, so that a short terminal reaches all of it.
+
+Between them, a section per update source that can clean up (kram.app.source_cleanup, UPDATE_SOURCES.md S9): its
+name and status line, a table of what its scan found (`[x]` checked, `[ ]` not, `-` shown only: it cannot be
+removed; `space` or a click on the box ticks it), the item under the cursor in words, and `< Clean… >` with what it
+removes, which runs the source's cleanup in the progress dialog.
 """
+import re
 from collections.abc import Callable
 
 from rich.style import Style
@@ -26,6 +32,7 @@ from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen
 
 from ...app.cache import CACHES, METADATA, CacheLine, Cleanup, LeftoverLine, RunHelper
+from ...app.source_cleanup import SourceSection
 from ...core.leftovers import Leftover
 from ...i18n import _
 from ..palette import role
@@ -51,6 +58,14 @@ def leftover_columns() -> list[Column]:
     return [
         Column("path", _("File"), 16),
         Column("date", _("Date"), 10, 12, wide=True),
+        Column("size", _("Size"), 9, 9, right=True),
+    ]
+
+
+def source_columns() -> list[Column]:
+    return [
+        Column("check", "", 3, 3),
+        Column("item", _("Item"), 16),
         Column("size", _("Size"), 9, 9, right=True),
     ]
 
@@ -125,6 +140,7 @@ class CacheDialog(ModalScreen):
     BINDINGS = [
         Binding("escape", "close", show=False),
         Binding("enter", "activate", show=False),
+        Binding("space", "toggle", show=False),
     ]
     DEFAULT_CSS = """
     CacheDialog { align: center middle; }
@@ -133,14 +149,19 @@ class CacheDialog(ModalScreen):
     CacheDialog #cache-buttons { height: 1; align-horizontal: right; }
     CacheDialog #cleanup-scroll { height: 1fr; }
     CacheDialog #leftovers { height: 2; }
+    CacheDialog #sources { height: auto; }
+    CacheDialog .source-buttons { height: 1; align-horizontal: right; }
     CacheDialog #cache-about, CacheDialog #cleanup-note, CacheDialog #leftover-about { margin-top: 1; }
     """
 
     def __init__(self, dnf, clean_system: Callable[[str, Callable[[], None]], None], ui, *,
-                 run_helper: RunHelper | None = None):
+                 run_helper: RunHelper | None = None, other=None):
+        """`other`: the update sources (kram.app.other_updates.OtherUpdates)."""
         super().__init__()
         self.ui = ui
-        self.cleanup = Cleanup(dnf, self, ui, clean_system, run_helper)
+        self.sections: dict[str, SourceSection] = {}
+        self._source_keys: dict[str, str] = {}  # the part of a widget's id → the source id
+        self.cleanup = Cleanup(dnf, self, ui, clean_system, run_helper, other)
         self.caches: dict[str, CacheLine] = {}
         self.clean_off: set[str] = set()  # cleaning now, or the sizes are counted
         self.measuring = True
@@ -166,6 +187,7 @@ class CacheDialog(ModalScreen):
                 with Horizontal(id="cache-buttons"):
                     yield Button(_("Clean"), id="clean", disabled=True)
                 yield Lines(id="cleanup-note")
+                yield Vertical(id="sources")
                 yield Lines(lambda: Text(_("Leftover configuration files"), role("header")), classes="gap")
                 yield Lines(lambda: Text(_(
                     "Copies rpm keeps when you had changed a package's configuration file: your earlier version "
@@ -282,6 +304,8 @@ class CacheDialog(ModalScreen):
         event.stop()
         if event.table.id == "caches":
             self._update_cache()
+        elif (source_id := self._source_of(event.table)) is not None:
+            self._update_source(source_id)
         else:
             self._update_leftover()
 
@@ -289,6 +313,9 @@ class CacheDialog(ModalScreen):
         event.stop()
         if event.table.id == "leftovers" and event.chain == 2:
             self.compare()
+        elif (source_id := self._source_of(event.table)) is not None and (event.column == "check" or event.chain == 2):
+            event.table.go(event.table.keys.index(event.key))
+            self._toggle(source_id, event.key)
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         event.stop()
@@ -307,6 +334,8 @@ class CacheDialog(ModalScreen):
                 self.cleanup.search_as_root()
             case "close":
                 self.action_close()
+            case str(name) if name.startswith("clean-source-"):
+                self.cleanup.sources.clean(self._source_keys[name.removeprefix("clean-source-")])
 
     def compare(self) -> None:
         line = self.selected_leftover()
@@ -322,6 +351,54 @@ class CacheDialog(ModalScreen):
 
     def action_close(self) -> None:
         self._close()
+
+    # ---------------------------------------------------------------- the update sources (S9)
+
+    def _source_of(self, table: Table) -> str | None:
+        if table.id and table.id.startswith("source-table-"):
+            return self._source_keys.get(table.id.removeprefix("source-table-"))
+        return None
+
+    def source_table(self, source_id: str) -> Table:
+        return self.query_one(f"#source-table-{_css_id(source_id)}", Table)
+
+    def _source_cell(self, source_id: str, item_id: str, column: str) -> Text:
+        item = next((i for i in self.sections[source_id].items if i.id == item_id), None)
+        if item is None:
+            return Text()
+        match column:
+            case "check":
+                if not item.removable:
+                    return Text(" - ", role("muted"))
+                return Text("[x]" if item.checked else "[ ]", role("marked") if item.checked else Style())
+            case "item":
+                return Text(item.title, Style() if item.removable else role("muted"))
+            case "size":
+                return Text(item.size_text, role("muted"))
+        return Text()
+
+    def action_toggle(self) -> None:
+        """Space in a source's table: tick or clear the item under the cursor."""
+        if isinstance(self.focused, Table) and (source_id := self._source_of(self.focused)) is not None:
+            if (key := self.focused.current) is not None:
+                self._toggle(source_id, key)
+
+    def _toggle(self, source_id: str, item_id: str) -> None:
+        item = next((i for i in self.sections[source_id].items if i.id == item_id), None)
+        if item is not None and item.removable:
+            self.cleanup.sources.set_checked(source_id, item_id, not item.checked)
+            self.source_table(source_id).redraw()
+
+    def _update_source(self, source_id: str) -> None:
+        section = self.sections[source_id]
+        table = self.source_table(source_id)
+        item = next((i for i in section.items if i.id == table.current), None)
+        about = ""
+        if item is not None:
+            about = item.detail + ("\n" if item.detail and not item.removable else "")
+            if not item.removable:
+                about += _("Shown for your information: it cannot be removed")
+        self.query_one(f"#source-about-{_css_id(source_id)}", Lines).show(lambda: Text(about, role("muted")))
 
     # ---------------------------------------------------------------- closing
 
@@ -405,3 +482,47 @@ class CacheDialog(ModalScreen):
 
     def show_diff(self, leftover: Leftover, text: str) -> None:
         self.app.push_screen(DiffDialog(leftover, text))
+
+    # feature: SOURCES_CLEANUP
+    def show_sources(self, sections: list[SourceSection]) -> None:
+        box = self.query_one("#sources", Vertical)
+        for section in sections:
+            sid, key = section.source_id, _css_id(section.source_id)
+            self.sections[sid] = section
+            self._source_keys[key] = sid
+            table = Table(source_columns(), lambda item_id, column, sid=sid: self._source_cell(sid, item_id, column),
+                          self.app.glyphs.ellipsis, id=f"source-table-{key}")
+            table.styles.height = 2
+            box.mount(Lines(lambda name=section.name: Text(name, role("header")), classes="gap"),
+                      Lines(id=f"source-status-{key}"), table, Lines(id=f"source-about-{key}"),
+                      Horizontal(Lines(id=f"source-selected-{key}"),
+                                 Button(_("Clean…"), id=f"clean-source-{key}", disabled=True),
+                                 classes="source-buttons"))
+        for section in sections:
+            self.call_after_refresh(self.show_source, section)
+
+    def show_source(self, section: SourceSection) -> None:
+        self.sections[section.source_id] = section
+        key = _css_id(section.source_id)
+        if not self.query(f"#source-status-{key}"):  # not mounted yet: show_sources shows it after the refresh
+            return
+        self.query_one(f"#source-status-{key}", Lines).show(lambda: Text(section.status))
+        table = self.source_table(section.source_id)
+        table.set_rows([i.id for i in section.items])
+        table.styles.height = 1 + max(1, min(len(section.items), LEFTOVER_ROWS))
+        table.display = bool(section.items)
+        table.redraw()
+        self._update_source(section.source_id)
+        self.set_source_clean(section.source_id, section.can_clean, section.selected)
+
+    def set_source_clean(self, source_id: str, on: bool, selected: str) -> None:
+        key = _css_id(source_id)
+        if not self.query(f"#source-selected-{key}"):
+            return
+        self.query_one(f"#source-selected-{key}", Lines).show(lambda: Text(selected, role("muted")))
+        self.query_one(f"#clean-source-{key}", Button).set_enabled(on)
+
+
+def _css_id(source_id: str) -> str:
+    """A source id as a part of a widget id: letters, digits, - and _ only."""
+    return re.sub(r"[^A-Za-z0-9_-]", "_", source_id)

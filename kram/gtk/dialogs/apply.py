@@ -160,11 +160,14 @@ class ApplyDialog(Adw.Dialog):
     """`done(request)` once it closes: the request to run, or None when cancelled."""
 
     def __init__(self, preview: TransactionPreview, request: dict, basearch: str,
-                 done: Callable[[dict | None], None], resolve: Resolver | None = None):
+                 done: Callable[[dict | None], None], resolve: Resolver | None = None,
+                 sources: list[ChangeSection] | tuple = ()):
+        """`sources`: the update sources' sections, after the packages'; `request` empty: those alone."""
         super().__init__(title=_("Apply changes"), content_width=820, content_height=680)
         self._done = done
         self._accepted = False
-        self.review = ApplyReview(preview, request, basearch, self, resolve)
+        # feature: SOURCES_APPLY_REVIEW
+        self.review = ApplyReview(preview, request, basearch, self, resolve, sources)
         header, body = frame(self)
 
         cancel = standard_button("_Cancel")
@@ -219,11 +222,13 @@ class ApplyDialog(Adw.Dialog):
         command_box, self.cmd = text_view(64)
         self.cmd.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
         body.append(command_box)
+        self.command_widgets = (command_title, command_box)
 
         # feature: DIALOG_APPLY_DOWNLOAD_ONLY
         self.download_only = Gtk.CheckButton(label=_("Download packages only"))
         self.download_only.connect("toggled", lambda b: self.review.set_download_only(b.get_active()))
         body.append(self.download_only)
+        self.download_only.set_visible(bool(request))  # the update sources alone: nothing to download
 
         self.connect("closed", self._closed)
         self.review.start()
@@ -273,6 +278,8 @@ class ApplyDialog(Adw.Dialog):
 
     def show_command(self, text: str) -> None:
         self.cmd.get_buffer().set_text(text)
+        for w in self.command_widgets:
+            w.set_visible(bool(text))
 
     def set_can_apply(self, on: bool) -> None:
         self.ok.set_sensitive(on)

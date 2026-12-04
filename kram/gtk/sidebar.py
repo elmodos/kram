@@ -9,9 +9,10 @@ from collections.abc import Callable
 
 from gi.repository import Adw, Gdk, Gio, GObject, Gtk, Pango
 
-from ..app.sidebar import VIEW_ICONS, VIEWS, Listing, SidebarModel, entry_font, entry_icon
+from ..app.sidebar import VIEWS, Listing, SidebarModel, entry_font, entry_icon, view_icon
 from ..core.filters import FilterEntry
-from .icons import set_image
+from ..i18n import _
+from .icons import _theme_has, set_image
 
 
 class _Entry(GObject.Object):
@@ -84,8 +85,7 @@ class Sidebar(Gtk.Box):
         # feature: SIDEBAR_SECTION_ICONS
         self.views = Adw.ToggleGroup(orientation=Gtk.Orientation.VERTICAL, homogeneous=True,
                                      margin_start=6, margin_end=6, margin_top=6, margin_bottom=6)
-        for view_id, label, _builder in VIEWS:
-            self.views.add(Adw.Toggle(name=view_id, label=label, icon_name=VIEW_ICONS[view_id]))
+        self._show_views(model.views())
         self.views.set_active_name(model.current_view)
         self.views.connect("notify::active-name", self._view_chosen)
         self.append(self.views)
@@ -94,6 +94,42 @@ class Sidebar(Gtk.Box):
         model.entry_changed.connect(self._redraw_entry)
 
     # ---------------------------------------------------------------- drawing
+
+    # feature: SOURCES_SIDEBAR_INDICATOR
+    def _show_attention(self, attention: set[str]) -> None:
+        """A red dot after the label of a section's toggle until the section is opened, and "new" in what a screen
+        reader says of it (D21). A toggle has no CSS class of its own: the dot is in a child of its own."""
+        group = self.views
+        for i in range(group.get_n_toggles()):
+            toggle = group.get_toggle(i)
+            on = toggle.get_name() in attention
+            if (toggle.get_child() is not None) == on:
+                continue
+            if not on:
+                toggle.set_child(None)
+                toggle.set_tooltip("")
+                continue
+            box = Gtk.Box(spacing=6, halign=Gtk.Align.CENTER)
+            box.append(Gtk.Image(icon_name=toggle.get_icon_name()))
+            box.append(Gtk.Label(label=toggle.get_label()))
+            dot = Gtk.Label(label="●")
+            dot.add_css_class("error")
+            dot.update_property([Gtk.AccessibleProperty.LABEL], [_("new")])
+            box.append(dot)
+            toggle.set_child(box)
+            toggle.set_tooltip(_("New: an update source was installed"))
+
+    def _show_views(self, views: list[str]) -> None:
+        """A toggle per view there is: a toggle group cannot hide one, so the toggles are made again when the
+        views change."""
+        group = self.views
+        if [group.get_toggle(i).get_name() for i in range(group.get_n_toggles())] == views:
+            return
+        for i in reversed(range(group.get_n_toggles())):
+            group.remove(group.get_toggle(i))
+        for view_id, label, _builder in VIEWS:
+            if view_id in views:
+                group.add(Adw.Toggle(name=view_id, label=label, icon_name=view_icon(view_id, _theme_has)))
 
     def _children(self, item: _Entry):
         if not item.children:
@@ -106,6 +142,9 @@ class Sidebar(Gtk.Box):
     def _draw(self, listing: Listing) -> None:
         self._drawing = True
         try:
+            # feature: SOURCES_SIDEBAR
+            self._show_views(listing.views)  # Other Updates: while an update source is installed
+            self._show_attention(listing.attention)
             if self.views.get_active_name() != listing.view:
                 self.views.set_active_name(listing.view)
             self._collapsible = listing.collapsible

@@ -1,10 +1,12 @@
-"""Settings → Cleanup (kram.app.cache): the package caches and rpm's leftover configuration files."""
+"""Settings → Cleanup (kram.app.cache): the package caches, what the update sources can clean up and rpm's
+leftover configuration files."""
 import html
 from dataclasses import dataclass
 
 from PySide6.QtCore import QSize, Qt, QUrl
 from PySide6.QtGui import QColor, QFontDatabase, QIcon, QPalette, QSyntaxHighlighter, QTextCharFormat
 from PySide6.QtWidgets import (
+    QCheckBox,
     QDialog,
     QDialogButtonBox,
     QFrame,
@@ -18,6 +20,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..app.cache import CACHES, LEFTOVERS_ICONS, CacheLine, Cleanup, LeftoverLine, RunHelper, describe
+from ..app.source_cleanup import SourceSection
 from ..core.leftovers import Leftover
 from ..i18n import _
 from .files import show_in_file_manager
@@ -60,13 +63,13 @@ class _RowsArea(QScrollArea):
 
 
 @dataclass
-class _Row:
-    frame: QWidget
-    separator: QFrame
-    path: QLabel
-    size: QLabel
-    files: QLabel
-    button: QPushButton
+class _SourcePart:
+    """A source's section (S9): its status line, its Clean button with what it removes, its items."""
+    status: QLabel
+    selected: QLabel
+    clean: QPushButton
+    items: QVBoxLayout
+    checks: dict
 
 
 @dataclass
@@ -83,13 +86,14 @@ class _Row:
 class CacheDialog(QDialog):
     describe = staticmethod(describe)
 
-    def __init__(self, dnf, clean_system, parent=None, *, helper: RunHelper | None = None):
+    def __init__(self, dnf, clean_system, parent=None, *, helper: RunHelper | None = None, other=None):
         """`clean_system(target, done)` runs the helper's clean_cache; `helper(request, title, done)` any other
-        request (kram.app.cache.Cleanup)."""
+        request (kram.app.cache.Cleanup); `other`: the update sources (kram.app.other_updates.OtherUpdates)."""
         super().__init__(parent)
         self.setWindowTitle(_("Cleanup"))
-        self.cleanup = Cleanup(dnf, self, QtUi(self), clean_system, helper)
         self.rows: dict[str, _Row] = {}
+        self.source_parts: dict[str, _SourcePart] = {}
+        self.cleanup = Cleanup(dnf, self, QtUi(self), clean_system, helper, other)
 
         lay = QVBoxLayout(self)
         content = QWidget()
@@ -107,6 +111,11 @@ class CacheDialog(QDialog):
         width = max(row.button.sizeHint().width() for row in self.rows.values())
         for row in self.rows.values():
             row.button.setFixedWidth(width)
+        self.source_area = QWidget()
+        self._source_column = QVBoxLayout(self.source_area)
+        self._source_column.setContentsMargins(0, 0, 0, 0)
+        self._source_column.setSpacing(0)
+        column.addWidget(self.source_area)
         column.addWidget(self._build_leftovers_header())
         self.leftover_rows = QWidget()
         self._leftover_column = QVBoxLayout(self.leftover_rows)
@@ -195,7 +204,9 @@ class CacheDialog(QDialog):
         self.cleanup.close()  # deleted after use: results that arrive later are dropped
         super().done(result)
 
-    def _build_leftovers_header(self) -> QWidget:
+    @staticmethod
+    def _section_box() -> tuple[QWidget, QVBoxLayout]:
+        """A section under the caches: apart from them, with a line over it."""
         box = QWidget()
         outer = QVBoxLayout(box)
         outer.setContentsMargins(0, 18, 0, 0)
@@ -205,6 +216,69 @@ class CacheDialog(QDialog):
         line.setFrameShadow(QFrame.Shadow.Plain)
         line.setStyleSheet("color: palette(mid);")
         outer.addWidget(line)
+        return box, outer
+
+    # feature: SOURCES_CLEANUP
+    def _build_source(self, section: SourceSection) -> QWidget:
+        box, outer = self._section_box()
+        frame = QWidget()
+        lay = QHBoxLayout(frame)
+        lay.setContentsMargins(14, 12, 14, 12)
+        lay.setSpacing(14)
+        picture = QLabel()
+        picture.setPixmap(_themed_icon(section.icons).pixmap(ICON_SIZE, self.devicePixelRatioF()))
+        picture.setFixedSize(ICON_SIZE)
+        lay.addWidget(picture, 0, Qt.AlignmentFlag.AlignTop)
+        text = QVBoxLayout()
+        text.setSpacing(2)
+        heading = QLabel(f"<b>{html.escape(section.name)}</b>")
+        text.addWidget(heading)
+        status = QLabel()
+        status.setWordWrap(True)
+        text.addWidget(status)
+        lay.addLayout(text, 1)
+        selected = _dimmed(QLabel())
+        selected.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        lay.addWidget(selected)
+        clean = QPushButton(QIcon.fromTheme("edit-clear"), _("Clean…"))
+        clean.clicked.connect(lambda: self.cleanup.sources.clean(section.source_id))
+        lay.addWidget(clean, 0, Qt.AlignmentFlag.AlignVCenter)
+        outer.addWidget(frame)
+        items = QVBoxLayout()
+        items.setContentsMargins(60, 0, 14, 8)
+        items.setSpacing(6)
+        outer.addLayout(items)
+        self.source_parts[section.source_id] = _SourcePart(status, selected, clean, items, {})
+        box.setObjectName("source:" + section.source_id)  # found again by tests
+        return box
+
+    def _source_item(self, section: SourceSection, item) -> QWidget:
+        row = QWidget()
+        lay = QHBoxLayout(row)
+        lay.setContentsMargins(0, 0, 0, 0)
+        text = QVBoxLayout()
+        text.setSpacing(0)
+        check = QCheckBox(item.title)
+        check.setChecked(item.checked)
+        check.setEnabled(item.removable)
+        if not item.removable:
+            check.setToolTip(_("Shown for your information: it cannot be removed"))
+        check.toggled.connect(lambda on, i=item.id: self.cleanup.sources.set_checked(section.source_id, i, on))
+        text.addWidget(check)
+        if item.detail:
+            detail = _dimmed(QLabel(item.detail))
+            detail.setWordWrap(True)
+            detail.setContentsMargins(24, 0, 0, 0)
+            text.addWidget(detail)
+        lay.addLayout(text, 1)
+        size = _dimmed(QLabel(item.size_text))
+        size.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop)
+        lay.addWidget(size)
+        self.source_parts[section.source_id].checks[item.id] = check
+        return row
+
+    def _build_leftovers_header(self) -> QWidget:
+        box, outer = self._section_box()
         frame = QWidget()
         lay = QHBoxLayout(frame)
         lay.setContentsMargins(14, 12, 14, 12)
@@ -330,6 +404,29 @@ class CacheDialog(QDialog):
 
     def show_diff(self, leftover: Leftover, text: str) -> None:
         _DiffDialog(leftover, text, self).exec()
+
+    def show_sources(self, sections: list[SourceSection]) -> None:
+        for section in sections:
+            self._source_column.addWidget(self._build_source(section))
+            self.show_source(section)
+        self.source_area.setVisible(bool(sections))
+
+    def show_source(self, section: SourceSection) -> None:
+        part = self.source_parts[section.source_id]
+        part.status.setText(section.status)
+        while (item := part.items.takeAt(0)) is not None:
+            if item.widget():
+                item.widget().deleteLater()
+        part.checks.clear()
+        for item in section.items:
+            part.items.addWidget(self._source_item(section, item))
+        self.set_source_clean(section.source_id, section.can_clean, section.selected)
+        self.scroll.updateGeometry()
+
+    def set_source_clean(self, source_id: str, on: bool, selected: str) -> None:
+        part = self.source_parts[source_id]
+        part.clean.setEnabled(on)
+        part.selected.setText(selected)
 
 
 class _DiffHighlighter(QSyntaxHighlighter):

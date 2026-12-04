@@ -59,6 +59,8 @@ Requires:       python3-gobject-base
 # the single kram package before the split has the same files: without this, "dnf install kram-gtk" over it passed
 # the solver and failed in rpm on the file conflicts. kram-qt replaces it (Obsoletes); for GTK, dnf swap kram kram-gtk
 Conflicts:      kram < %{split_version}
+# the Flatpak update source, where Flatpak is installed (docs/UPDATE_SOURCES.md D18)
+Recommends:     (kram-source-flatpak if flatpak)
 
 %description    common %_description
 
@@ -113,6 +115,19 @@ Requires:       python3-textual >= 4.0
 
 This package is the terminal front end (kram-tui), for text consoles and ssh sessions.
 
+%package        source-flatpak
+Summary:        Synaptic-style package manager for Fedora: Flatpak updates and cleanup
+Requires:       kram-common = %{version}-%{release}
+Requires:       flatpak
+# Flatpak-1.0.typelib
+Requires:       flatpak-libs
+Requires:       python3-gobject-base
+
+%description    source-flatpak %_description
+
+This package is Kram's update source for Flatpak: it lists the updates of the system and user installations under
+Other Updates, applies them, and offers unused runtimes and the data of removed apps in the Cleanup dialog.
+
 %prep
 %autosetup -n %{name}-%{base_version}
 
@@ -125,6 +140,13 @@ for po in po/*.po; do
     lang=$(basename "$po" .po)
     mkdir -p "build-locale/$lang/LC_MESSAGES"
     msgfmt --check -o "build-locale/$lang/LC_MESSAGES/%{name}.mo" "$po"
+done
+# every update source has a catalog of its own, kram-source-<id> (docs/UPDATE_SOURCES.md D17)
+for po in kram/sources/*/po/*.po; do
+    lang=$(basename "$po" .po)
+    source=$(basename "$(dirname "$(dirname "$po")")")
+    mkdir -p "build-locale/$lang/LC_MESSAGES"
+    msgfmt --check -o "build-locale/$lang/LC_MESSAGES/kram-source-$source.mo" "$po"
 done
 
 %install
@@ -143,6 +165,16 @@ LAUNCHER
 chmod 0755 %{buildroot}%{_libexecdir}/kram/kram-gtk
 # owned by both front ends as %%ghost: alternatives makes it a symbolic link, rpm only knows whose it is
 touch %{buildroot}%{_bindir}/kram
+# the Flatpak update source: its manifest and its program, run in isolated mode (docs/SOURCES_PROTOCOL.md)
+install -Dpm 0644 data/sources/flatpak.toml %{buildroot}%{_datadir}/kram/sources/flatpak.toml
+install -d %{buildroot}%{_libexecdir}/kram/sources
+cat > %{buildroot}%{_libexecdir}/kram/sources/flatpak <<'SOURCE'
+#!%{python3} -I
+from kram.sources import sdk  # first: its SIGTERM handler before the slow imports
+from kram.sources.flatpak.source import main
+main()
+SOURCE
+chmod 0755 %{buildroot}%{_libexecdir}/kram/sources/flatpak
 # /usr/bin/kram-tui is pyproject's scripts entry point; its man page
 install -Dpm 0644 data/kram-tui.1 %{buildroot}%{_mandir}/man1/kram-tui.1
 # the helper's work directory: root only, see LOCAL_DIR in kram/helper/kram_helper.py
@@ -169,6 +201,7 @@ install -Dpm 0644 -t %{buildroot}%{_datadir}/kram/icons data/icons/%{appid}-upda
 mkdir -p %{buildroot}%{_datadir}/locale
 cp -a build-locale/. %{buildroot}%{_datadir}/locale/
 %find_lang %{name}
+%find_lang kram-source-flatpak
 
 %check
 desktop-file-validate %{buildroot}%{_datadir}/applications/%{appid}.desktop
@@ -259,6 +292,7 @@ rm -f "$state"
 %exclude %{python3_sitelib}/kram/qt/
 %exclude %{python3_sitelib}/kram/gtk/
 %exclude %{python3_sitelib}/kram/tui/
+%exclude %{python3_sitelib}/kram/sources/flatpak/
 %{python3_sitelib}/kram-*.dist-info/
 %dir %attr(0700,root,root) %{_localstatedir}/cache/kram
 %dir %attr(0700,root,root) %{_localstatedir}/lib/rpm-state/kram
@@ -272,6 +306,14 @@ rm -f "$state"
 %{_userunitdir}/kram-tray.service
 %{_datadir}/icons/hicolor/scalable/status/%{appid}-update-*.svg
 %{_datadir}/kram/
+%exclude %{_datadir}/kram/sources/flatpak.toml
+%dir %{_datadir}/kram/sources
+%dir %{_libexecdir}/kram/sources
+
+%files source-flatpak -f kram-source-flatpak.lang
+%{_datadir}/kram/sources/flatpak.toml
+%{_libexecdir}/kram/sources/flatpak
+%{python3_sitelib}/kram/sources/flatpak/
 
 %files qt
 %{gui_files}

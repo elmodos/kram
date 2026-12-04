@@ -21,4 +21,6 @@ How it works:
 It needs a tray that shows StatusNotifierItem icons: Plasma, Xfce, LXQt, or GNOME with the AppIndicator
 extension.
 
+Next: [Other updates: Flatpak](other-updates.md).
+
 Back to the [README](../../README.md#user-guide).

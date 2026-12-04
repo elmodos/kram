@@ -1,0 +1,57 @@
+# The Flatpak update source (docs/UPDATE_SOURCES.md S10). Installed to /usr/share/kram/sources/ with its program in
+# /usr/libexec/kram/sources/ (kram-source-flatpak).
+id = "flatpak"
+name = "Flatpak"
+description = "Updates of the Flatpak apps and runtimes of the system and of your user, and what they leave behind."
+icon = "flatpak-discover"
+icon_fallback = ["application-vnd.flatpak", "package-x-generic"]
+exec = "/usr/libexec/kram/sources/flatpak"
+protocol = 1
+package = "kram-source-flatpak"
+gettext_domain = "kram-source-flatpak"
+network = true
+background_check = true
+commands = ["check", "apply", "cleanup-scan", "cleanup"]
+watch = ["/var/lib/flatpak/.changed", "~/.local/share/flatpak/.changed"]  # flatpak touches it after every change
+
+[[columns]]
+id = "branch"
+title = "Branch"
+type = "text"
+
+[[columns]]
+id = "kind"
+title = "Kind"
+type = "enum"
+values = { app = "App", runtime = "Runtime" }
+
+[[columns]]
+id = "installation"
+title = "Installation"
+type = "enum"
+values = { system = "System", user = "User" }
+
+[[columns]]
+id = "origin"
+title = "Remote"
+type = "text"
+
+[[columns]]
+id = "download"
+title = "Download"
+type = "bytes"
+
+[[settings]]
+id = "interval_hours"
+title = "Check every"
+type = "int"
+default = 24
+min = 1
+max = 168
+suffix = "hours"
+
+[[settings]]
+id = "skip_metered"
+title = "Do not check on a metered connection"
+type = "bool"
+default = true

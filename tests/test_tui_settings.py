@@ -152,6 +152,33 @@ def test_the_update_sources_list_the_system_packages_built_in(monkeypatch):
     run(test)
 
 
+@pytest.mark.feature(Feature.SOURCES_SETTINGS_STATE, front="tui")
+@pytest.mark.feature(Feature.SETTINGS_SOURCE_FORM, front="tui")
+def test_an_installed_source_is_turned_on_and_its_form_is_its_manifest(monkeypatch, sources_dir):
+    import tomllib
+
+    from kram.sources import config
+    use_catalog(monkeypatch)
+
+    async def test(app, pilot):
+        screen = await open_settings(app, pilot, preferences.UPDATE_SOURCES)
+        assert [str(b.label) for b in screen.query_one("#page").query(Button)] == [
+            "System packages (dnf)  ·  Built in · always on", "Fake  ·  Off", "future  ·  Cannot be used"]
+        screen.show_page("source:fake")
+        await pilot.pause()
+        boxes = list(screen.query_one("#page").query(CheckBox))
+        assert [(b.label, b.value, b.enabled) for b in boxes] == [
+            ("Check for updates", False, True), ("Do not check on a metered connection", True, True)]
+        boxes[0].action_toggle()
+        field(screen, "source:fake/interval_hours").set_value(6, tell=True)
+        await pilot.pause()
+        assert tomllib.loads(config.path("fake").read_text()) == {"enabled": True, "interval_hours": 6}
+        screen.show_page(preferences.UPDATE_SOURCES)
+        await pilot.pause()
+        assert "Fake  ·  On" in [str(b.label) for b in screen.query_one("#page").query(Button)]
+    run(test)
+
+
 @pytest.mark.feature(Feature.SETTINGS_PAGE_FILE, front="tui")
 @pytest.mark.feature(Feature.SETTINGS_RESTORE_DEFAULTS, front="tui")
 def test_the_settings_file_page_restores_defaults(monkeypatch):

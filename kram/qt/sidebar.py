@@ -14,9 +14,10 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ..app.sidebar import VIEW_ICONS, VIEWS, Listing, SidebarModel, entry_font, entry_icon, entry_text
+from ..app.sidebar import VIEWS, Listing, SidebarModel, entry_font, entry_icon, entry_text, view_icon
 from ..core.filters import FilterEntry
-from .icons import icon
+from ..i18n import _
+from .icons import icon, with_attention_dot
 from .qt_loop import QtScheduler
 
 INDEX_ROLE = Qt.ItemDataRole.UserRole + 1  # the item's position in the model's entries
@@ -59,8 +60,9 @@ class Sidebar(QWidget):
         self._buttons = QButtonGroup(self)
         for view_id, label, _builder in VIEWS:
             # feature: SIDEBAR_SECTION_ICONS
-            btn = QPushButton(QIcon.fromTheme(VIEW_ICONS[view_id]), label)
+            btn = QPushButton(QIcon.fromTheme(view_icon(view_id, QIcon.hasThemeIcon)), label)
             btn.setCheckable(True)
+            btn.setVisible(view_id in self.model.views())
             btn.setChecked(view_id == self.model.current_view)
             btn.clicked.connect(lambda _checked, v=view_id: self.set_view(v))
             self._buttons.addButton(btn)
@@ -93,6 +95,9 @@ class Sidebar(QWidget):
     def _draw(self, listing: Listing) -> None:
         for btn, (vid, _label, _b) in zip(self._buttons.buttons(), VIEWS, strict=True):
             btn.setChecked(vid == listing.view)
+            # feature: SOURCES_SIDEBAR
+            btn.setVisible(vid in listing.views)  # Other Updates: while an update source is installed
+            self._show_attention(btn, vid, _label, vid in listing.attention)
         tree = self.list
         tree.blockSignals(True)
         tree.clear()
@@ -133,6 +138,17 @@ class Sidebar(QWidget):
             tree.expandAll()
         tree.setCurrentItem(current)
         tree.blockSignals(False)
+
+    # feature: SOURCES_SIDEBAR_INDICATOR
+    def _show_attention(self, btn: QPushButton, view_id: str, label: str, on: bool) -> None:
+        """A red dot on the button's icon until the section is opened, and "new" in its accessible name (D21)."""
+        if btn.property("attention") == on:
+            return
+        btn.setProperty("attention", on)
+        base = QIcon.fromTheme(view_icon(view_id, QIcon.hasThemeIcon))
+        btn.setIcon(with_attention_dot(base) if on else base)
+        btn.setAccessibleName(_("{section}, new").format(section=label) if on else "")
+        btn.setToolTip(_("New: an update source was installed") if on else "")
 
     # feature: SIDEBAR_COUNTS
     def _redraw_entry(self, index: int, entry: FilterEntry) -> None:

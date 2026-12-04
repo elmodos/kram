@@ -19,7 +19,10 @@ from what the program answers, the same way in Qt, GTK and the terminal.
 4. **stdout is the protocol, stderr is a log.** Nothing else is written to stdout. Kram shows stderr in the progress
    log and keeps the last run's stderr for bug reports.
 5. **Survives being stopped.** SIGTERM (Cancel) must leave the system consistent, as the underlying tool does on
-   Ctrl+C. After 10 s Kram sends SIGKILL.
+   Ctrl+C. After 10 s Kram sends SIGKILL. A source installs its SIGTERM handler before anything slow (a Python
+   source: before `import gi`); a process that dies of the SIGTERM Kram sent is reported as cancelled, not as a
+   crash. Cancelling must not turn into success: a source answers `cancelled` (or the items done so far) when it
+   was stopped, even if its tool reported the run as finished.
 
 ## 2. Manifest
 
@@ -36,7 +39,7 @@ icon_fallback = ["application-x-flatpak", "package-x-generic"]
 exec = "/usr/libexec/kram/sources/flatpak"
 protocol = 1                           # the major version this source speaks
 package = "kram-source-flatpak"        # the RPM that brings it (Mark for Installation when it is missing)
-gettext_domain = "kram"                # where name, description, column and setting titles are translated
+gettext_domain = "kram-source-flatpak"   # its own catalog: name, description, column and setting titles
 network = true                         # check/apply need the network: off by default, honours "metered" (§5)
 commands = ["check", "apply", "cleanup-scan", "cleanup"]   # "check" and "apply" are required
 watch = ["/var/lib/flatpak/.changed", "~/.local/share/flatpak/.changed"]   # a change here means "check again"
@@ -77,18 +80,38 @@ default = true
   sensibly), `bytes` (an integer), `date` (ISO 8601 date or date-time), `enum` (a key from `values`), `bool`. The
   front end formats and sorts by type; a source never sends formatted text for a typed column.
 - **Setting types**: `bool`, `int` (`min`, `max`, `suffix`), `choice` (`values = { key = "Title" }`), `text`. Every
-  setting has a `default`. Two settings exist for every source and are **not** declared: `enabled` and `tray`
-  (counted in the tray icon); Kram reads those itself.
+  setting has a `default`. Three settings exist for every source and are **not** declared: `enabled`, `tray`
+  (counted in the tray icon) and `background` (checked in the background, or only when the user reloads); Kram reads
+  those itself.
+- `background_check` (bool, default true): the default of the `background` setting. A source whose check is slow or
+  heavy on the network for little gain (pip, npm, go: a request per package) sets it false: it is then checked only
+  on Reload or when its view is opened, and the tray shows nothing for it rather than a count that is not fresh.
+- **Translations**: Kram translates the manifest's texts through `gettext_domain`, looked up in
+  `/usr/share/locale/<lang>/LC_MESSAGES/<domain>.mo`; every source has its own domain, `kram-source-<id>` for those
+  in Kram's repository. The program translates its own messages (errors, notes, warnings) in the language of the
+  request's environment (§3).
 - Unknown keys are ignored (a newer manifest on an older Kram), unknown column or setting *types* make the manifest
   incompatible.
 
 ## 3. Running a command
 
-Kram runs `exec <command>` with a fresh process per command, the working directory `$HOME`, the user's
-environment plus `LC_ALL`/`LANGUAGE` set to Kram's language, and stdin holding **one** JSON object, the request.
+Kram runs `exec <command>` with a fresh process per command, in a session of its own (a Ctrl+C in Kram's terminal
+does not reach it), the working directory `$HOME`, the user's environment plus `LANGUAGE` set to Kram's language
+when Kram runs translated, and stdin holding **one** JSON object, the request, closed after it.
 The program answers on stdout with JSON lines, one object per line, UTF-8. The last line is the result:
 `{"type": "result", ...}` or `{"type": "error", ...}`; anything before it is an event. Exit status 0 with a result,
-non-zero with an error; a process that exits without either is reported as "the source crashed" with its stderr.
+non-zero with an error. How Kram reads the end of a run:
+
+- no result and no error: "the source crashed", with its stderr; a result with a non-zero exit status is a crash too;
+- a line that is not a JSON object with a `type`, or any line after the result: the source broke the protocol; Kram
+  stops it (SIGTERM, then SIGKILL) and reports it;
+- stopped by Cancel: `cancelled`, also when the process died of Kram's SIGTERM; a result given after the SIGTERM is
+  kept as the part done before Cancel;
+- stopped because it took too long (Kram's timeout): `timeout`, also when it answered the SIGTERM with the
+  `cancelled` error.
+
+`exec` is absolute in an installed manifest; a relative one is taken from the manifest's folder (development and
+tests).
 
 Every request carries:
 
@@ -113,15 +136,18 @@ Every request carries:
 
 ## 4. Settings
 
-Kram writes `settings_file` (TOML, the manifest's setting ids, plus `enabled` and `tray`) from its settings window;
+Kram writes `settings_file` (TOML, the manifest's setting ids, plus `enabled`, `tray` and `background`) from its
+settings window;
 the source reads it on every run and falls back to the manifest's defaults for a missing key or a missing file.
 The source never writes it.
 
 ## 5. Network
 
 `context.network` false means: do not touch the network, answer from what is cached (and say so with `"cached":
-true`). Kram sets it false when the source is off, when `skip_metered` is on and NetworkManager reports a metered
-connection (`context.metered`), and when there is no connection. The *interval* is the source's own business: on
+true`). Kram sets it false when there is no connection, and for a background run (`timer`, `watch`) also when the
+source's `skip_metered` setting is on and NetworkManager reports a metered connection (`context.metered`). Reload
+(`trigger = "user"`) is the user's own request: it ignores `skip_metered`. A source that is off, or whose
+`background` setting is off, is not run in the background at all. The *interval* is the source's own business: on
 `trigger = "timer"` it compares its last check in `state_dir` with `interval_hours` and answers from its cache when
 the time has not come (`"cached": true`). On `trigger = "user"` it checks for real when the network is allowed.
 
@@ -146,7 +172,14 @@ the time has not come (`"cached": true`). On `trigger = "user"` it checks for re
   highest of all sources.
 - `installed`/`available` are display strings; an empty `installed` means "new, pulled in by an update" (a runtime).
 - `note`: one line shown under the row (end of life, a rebase to another id, a restart needed).
+- The result may carry `"warnings": ["…"]`, translated lines shown with the source's entry: part of the answer is
+  missing (Flatpak: a remote with no cached data while `network` is false), so "no updates" would be a lie.
 - An `item` may carry `"requires": ["<id>", …]`: marking it marks those too (a runtime an app update needs).
+- An `item` may carry `"shadows": ["<rpm name>", …]`: what it installs takes precedence over these system packages
+  for the user (a `pip install --user` module over `python3-…`, an npm or Go binary in `~/.local/bin` or `~/go/bin`
+  before `/usr/bin`). Kram shows a warning on the row, naming the packages it finds installed: updating it may change
+  how programs from dnf behave. Sources of such per-user package managers list only what the user installed
+  (`~/.local`, the user's prefix), never the system's.
 
 ### `apply` (required)
 

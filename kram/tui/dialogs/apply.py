@@ -270,9 +270,12 @@ class ApplyDialog(ModalScreen):
     ApplyDialog .head { margin-top: 1; }
     """
 
-    def __init__(self, preview: TransactionPreview, request: dict, basearch: str, resolve: Resolver | None = None):
+    def __init__(self, preview: TransactionPreview, request: dict, basearch: str, resolve: Resolver | None = None,
+                 sources: list[ChangeSection] | tuple = ()):
+        """`sources`: the update sources' sections, after the packages'; `request` empty: those alone."""
         super().__init__()
-        self.review = ApplyReview(preview, request, basearch, self, resolve)
+        # feature: SOURCES_APPLY_REVIEW
+        self.review = ApplyReview(preview, request, basearch, self, resolve, sources)
         self.can_apply = False
         self.busy = False
         self.sizes: list[Span] = []
@@ -301,7 +304,7 @@ class ApplyDialog(ModalScreen):
                 # feature: DIALOG_APPLY_RECOMMENDATIONS
                 yield RecList(id="rec-list")
                 # feature: DIALOG_APPLY_COMMAND
-                yield Lines(lambda: Text(_("Equivalent command"), role("header")), classes="head")
+                yield Lines(lambda: Text(_("Equivalent command"), role("header")), classes="head", id="command-head")
                 yield Lines(lambda: Text(self.command, role("muted")), id="command")
             # feature: DIALOG_APPLY_DOWNLOAD_ONLY
             yield CheckBox(_("Download packages only"), False, id="download-only", classes="head")
@@ -310,6 +313,7 @@ class ApplyDialog(ModalScreen):
                 yield Button(_("Cancel"), id="cancel")
 
     def on_mount(self) -> None:
+        self.query_one("#download-only").display = bool(self.review.request)  # the sources alone: nothing to download
         self.review.start()
         apply = self.query_one("#apply", Button)
         (apply if apply.enabled else self.query_one("#cancel", Button)).focus()
@@ -334,6 +338,9 @@ class ApplyDialog(ModalScreen):
         if self.resolving_text is not None:
             return Text(self.resolving_text, Style() if self.busy else role("danger"))
         preview = self.review.preview
+        if not self.review.request:  # the update sources alone
+            n = sum(len(s.rows) for s in self.review.sources)
+            return Text(ngettext("{n} update of other sources", "{n} updates of other sources", n).format(n=n))
         text = Text(counts_line(preview) + "  " if preview.items else "")
         text.append_text(spans_text(self.sizes, []))
         if free := free_text(self.free):
@@ -415,6 +422,7 @@ class ApplyDialog(ModalScreen):
     def show_command(self, text: str) -> None:
         self.command = text
         self.query_one("#command", Lines).refresh(layout=True)
+        self.query_one("#command").display = self.query_one("#command-head").display = bool(text)
 
     def set_can_apply(self, on: bool) -> None:
         self.can_apply = on

@@ -1,4 +1,4 @@
-"""`kram.core` and `kram.app` import no GUI toolkit, so that a second front end can use them without the first.
+"""`kram.core`, `kram.app` and `kram.sources` import no GUI toolkit, so that a second front end can use them without the first.
 
 Every module is imported in a fresh interpreter in which PySide6 and gi cannot be imported: a toolkit import
 anywhere in them, even an indirect one, fails the test.
@@ -12,6 +12,7 @@ import pytest
 
 import kram.app
 import kram.core
+import kram.sources
 
 ROOT = Path(__file__).resolve().parent.parent
 BLOCKED = ("PySide6", "gi", "shiboken6")
@@ -40,7 +41,7 @@ def import_without_toolkits(names: list[str]) -> subprocess.CompletedProcess:
                           capture_output=True, text=True)
 
 
-@pytest.mark.parametrize("package", [kram.core, kram.app], ids=lambda p: p.__name__)
+@pytest.mark.parametrize("package", [kram.core, kram.app, kram.sources], ids=lambda p: p.__name__)
 def test_imports_no_toolkit(package):
     result = import_without_toolkits(modules(package))
     assert result.returncode == 0, result.stdout + result.stderr

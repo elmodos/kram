@@ -1,5 +1,5 @@
 """Settings → Cleanup: the size of each package cache and cleaning it; rpm's leftover configuration files
-(.rpmsave, .rpmnew), comparing and deleting them. `Cleanup` measures and searches on the dnf thread, asks before
+(.rpmsave, .rpmnew), comparing and deleting them; what the update sources can clean up (kram.app.source_cleanup). `Cleanup` measures and searches on the dnf thread, asks before
 it deletes (Ui port) and runs what needs root through the helper; the front end draws what it tells its
 `CleanupView`."""
 import shlex
@@ -15,6 +15,7 @@ from ..core.worker import DnfWorker
 from ..i18n import N_, _, ngettext
 from .columns import human_size
 from .ports import CANCEL, Button, Question, Ui, view_ref
+from .source_cleanup import SourceCleanup, SourceSection
 
 METADATA, USER, PACKAGEKIT = "dnf_metadata", "user", "packagekit"
 # the field of CacheReport, which is also the helper's target (except USER, cleaned without the helper); icon names
@@ -78,6 +79,19 @@ class CleanupView(Protocol):
 
     def show_diff(self, leftover: Leftover, text: str) -> None: ...
 
+    # the update sources (S9)
+    def show_sources(self, sections: list[SourceSection]) -> None:
+        """A section per source that can clean up, in this order, once when the dialog opens (maybe none)."""
+        ...
+
+    def show_source(self, section: SourceSection) -> None:
+        """One section again: scanning, scanned (its items, checked by safety), failed."""
+        ...
+
+    def set_source_clean(self, source_id: str, on: bool, selected: str) -> None:
+        """Its Clean button, and what it removes (`SourceSection.selected`)."""
+        ...
+
 
 def describe(leftover: Leftover) -> str:
     package = leftover.package
@@ -94,20 +108,23 @@ def describe(leftover: Leftover) -> str:
 
 class Cleanup:
     def __init__(self, dnf: DnfWorker, view: CleanupView, ui: Ui, clean_system: Callable[[str, Callable[[], None]], None],
-                 run_helper: RunHelper | None = None):
+                 run_helper: RunHelper | None = None, other=None):
         """`clean_system(target, done)` runs the helper's clean_cache; `run_helper` any other request, None when
-        there is no helper (then nothing here needs root)."""
+        there is no helper (then nothing here needs root). `other`: the update sources (OtherUpdates), None: none."""
         self._dnf, self._view, self._ui = dnf, view_ref(view), ui
         self._clean_system, self._run_helper = clean_system, run_helper
         self._closed = False
         self.leftovers = LeftoverReport([], 0)
+        self.sources = SourceCleanup(other, view, ui, run_helper)
 
     def close(self) -> None:
         self._closed = True  # results that arrive later are for a dialog that is gone
+        self.sources.close()
 
     def start(self) -> None:
         self.refresh()
         self.refresh_leftovers()
+        self.sources.start()
 
     # ---------------------------------------------------------------- caches
 

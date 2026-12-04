@@ -23,7 +23,7 @@ from textual.screen import ModalScreen
 from textual.widgets import Log, ProgressBar, Static
 
 from ...app import preferences
-from ...app.progress import BUSY_BAR, LOG_SHOWN_KEY, WAITING, Bar, Progress, Stage, shows_download, shows_rpm
+from ...app.progress import BUSY_BAR, LOG_SHOWN_KEY, WAITING, Bar, Progress, Stage
 from ...core.settings import store as settings
 from ...i18n import _
 from ..palette import role
@@ -81,7 +81,10 @@ class ProgressDialog(ModalScreen):
         Binding("pagedown", "page(1)", show=False),
     ]
 
-    def __init__(self, client, request: dict, title: str, done: Callable[[bool, dict], None], ui, root=None):
+    def __init__(self, client, request: dict | None, title: str, done: Callable[[bool, dict], None], ui, root=None,
+                 sources=None):
+        """`sources` (kram.app.source_apply.SourceRun): the update sources, after the request; `request` None: those
+        alone."""
         super().__init__()
         self.client, self.request, self.title_text = client, request, title
         self._done: Callable[[bool, dict], None] | None = done
@@ -99,7 +102,8 @@ class ProgressDialog(ModalScreen):
         self._ready = False  # composed and mounted: its widgets can be drawn
         self._dismissing = self._close_pending = False  # not `_closing`: that is Textual's own
         # feature: DIALOG_PROGRESS_KEY_QUESTION
-        self.progress = Progress(client, request, self, ui)
+        # feature: SOURCES_APPLY_RUN
+        self.progress = Progress(client, request, self, ui, sources=sources)
 
     # the outcome, for the callers
     ok = property(lambda self: self.progress.ok)
@@ -146,10 +150,10 @@ class ProgressDialog(ModalScreen):
         with box:
             yield Static(id="stage")
             yield Static(id="note", classes="note")
-            if shows_download(self.request):
+            if self.progress.shows_download:
                 yield Static(id="download-label", classes="bar-label")
                 yield ProgressBar(id="download-bar", show_eta=False)
-            if shows_rpm(self.request):
+            if self.progress.shows_rpm:
                 yield Static(id="rpm-label", classes="bar-label")
                 yield ProgressBar(id="rpm-bar", show_eta=False)
             # feature: DIALOG_PROGRESS_LOG_COLLAPSE

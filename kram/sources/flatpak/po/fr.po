@@ -1,0 +1,209 @@
+# French translations for kram-source-flatpak package.
+# Copyright (C) 2026 THE kram-source-flatpak'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the kram-source-flatpak package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: kram-source-flatpak\n"
+"Report-Msgid-Bugs-To: https://github.com/elmodos/kram/issues\n"
+"POT-Creation-Date: 2026-12-04 15:50+0200\n"
+"PO-Revision-Date: 2026-12-04 15:50+0200\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: kram/sources/flatpak/source.py:93
+msgctxt "installation"
+msgid "user"
+msgstr "installation utilisateur"
+
+#: kram/sources/flatpak/source.py:93
+msgctxt "installation"
+msgid "system"
+msgstr "installation système"
+
+#: kram/sources/flatpak/source.py:110
+#, python-brace-format
+msgid "End of life: replaced by {ref}."
+msgstr "Fin de vie : remplacé par {ref}."
+
+#: kram/sources/flatpak/source.py:112
+#, python-brace-format
+msgid "End of life: {reason}"
+msgstr "Fin de vie : {reason}"
+
+#: kram/sources/flatpak/source.py:191 kram/sources/flatpak/source.py:522
+#: kram/sources/flatpak/source.py:587 kram/sources/flatpak/source.py:676
+msgid "Cancelled."
+msgstr "Annulé."
+
+#: kram/sources/flatpak/source.py:228
+#, python-brace-format
+msgid "{installation}: the updates could not be checked: {error}"
+msgstr ""
+"{installation} : les mises à jour n'ont pas pu être vérifiées : {error}"
+
+#: kram/sources/flatpak/source.py:255
+msgid "New: needed by an update."
+msgstr "Nouveau : requis par une mise à jour."
+
+#: kram/sources/flatpak/source.py:294
+#, python-brace-format
+msgid "{installation}: the installed apps could not be read: {error}"
+msgstr ""
+"{installation} : les applications installées n'ont pas pu être lues : {error}"
+
+#: kram/sources/flatpak/source.py:313
+#, python-brace-format
+msgid ""
+"{remote}: no cached data; its updates are known after the next check over "
+"the network."
+msgstr ""
+"{remote} : aucune donnée en cache ; ses mises à jour seront connues après la "
+"prochaine vérification par le réseau."
+
+#: kram/sources/flatpak/source.py:375
+msgid ""
+"Flatpak does not allow changing the system installation from here: it needs "
+"a local session (not ssh) or an administrator. In a terminal: flatpak update"
+msgstr ""
+"Flatpak ne permet pas de modifier l'installation système d'ici : il faut une "
+"session locale (pas ssh) ou un administrateur. Dans un terminal : flatpak "
+"update"
+
+#: kram/sources/flatpak/source.py:408
+msgid "Flatpak had nothing to do for it: already done, or no longer available."
+msgstr "Flatpak n'avait rien à faire : déjà fait, ou plus disponible."
+
+#: kram/sources/flatpak/source.py:414
+#, python-brace-format
+msgid "Also: {operation} {ref}"
+msgstr "Aussi : {operation} {ref}"
+
+#: kram/sources/flatpak/source.py:443
+#, python-brace-format
+msgid "ERROR: {ref}: {error}"
+msgstr "ERREUR : {ref} : {error}"
+
+#: kram/sources/flatpak/source.py:479
+msgid "The installation is not there."
+msgstr "L'installation n'existe pas."
+
+#: kram/sources/flatpak/source.py:577
+#, python-brace-format
+msgid "Data of {app} (removed)"
+msgstr "Données de {app} (supprimée)"
+
+#: kram/sources/flatpak/source.py:582
+#, python-brace-format
+msgid "Old versions of updated apps ({installation})"
+msgstr "Anciennes versions des applications mises à jour ({installation})"
+
+#: kram/sources/flatpak/source.py:584
+msgid ""
+"Kept while they may still run; removed by the next update that installs "
+"something."
+msgstr ""
+"Conservées tant qu'elles peuvent encore tourner ; supprimées par la "
+"prochaine mise à jour qui installe quelque chose."
+
+#: kram/sources/flatpak/source.py:602
+#, python-brace-format
+msgid "Not used by any installed app ({installation})."
+msgstr "Utilisé par aucune application installée ({installation})."
+
+#: kram/sources/flatpak/source.py:607
+#, python-brace-format
+msgid "{n} pinned runtime ({installation})"
+msgid_plural "{n} pinned runtimes ({installation})"
+msgstr[0] "{n} environnement d'exécution épinglé ({installation})"
+msgstr[1] "{n} environnements d'exécution épinglés ({installation})"
+
+#: kram/sources/flatpak/source.py:609
+#, python-brace-format
+msgid ""
+"Installed by hand, so never counted as unused: {refs}. Remove one with "
+"“flatpak uninstall” when no app needs it."
+msgstr ""
+"Installés à la main, donc jamais comptés comme inutilisés : {refs}. "
+"Supprimez-en un avec « flatpak uninstall » quand aucune application n'en a "
+"besoin."
+
+#: kram/sources/flatpak/source.py:639
+msgid "This is shown for your information: it cannot be removed here."
+msgstr "Affiché pour information : cela ne peut pas être supprimé ici."
+
+#: kram/sources/flatpak/source.py:649
+#, python-brace-format
+msgid "{app} is installed: its data stays."
+msgstr "{app} est installée : ses données restent."
+
+#: kram/sources/flatpak/source.py:652
+#, python-brace-format
+msgid "{path} is not a folder of ~/.var/app."
+msgstr "{path} n'est pas un dossier de ~/.var/app."
+
+#: data/sources/flatpak.toml:4
+msgid "Flatpak"
+msgstr "Flatpak"
+
+#: data/sources/flatpak.toml:5
+msgid ""
+"Updates of the Flatpak apps and runtimes of the system and of your user, and "
+"what they leave behind."
+msgstr ""
+"Les mises à jour des applications et environnements d'exécution Flatpak du "
+"système et de votre utilisateur, et ce qu'ils laissent derrière eux."
+
+#: data/sources/flatpak.toml:19
+msgid "Branch"
+msgstr "Branche"
+
+#: data/sources/flatpak.toml:24
+msgid "Kind"
+msgstr "Type"
+
+#: data/sources/flatpak.toml:26
+msgid "App"
+msgstr "Application"
+
+#: data/sources/flatpak.toml:26
+msgid "Runtime"
+msgstr "Environnement d'exécution"
+
+#: data/sources/flatpak.toml:30
+msgid "Installation"
+msgstr "Installation"
+
+#: data/sources/flatpak.toml:32
+msgid "System"
+msgstr "Système"
+
+#: data/sources/flatpak.toml:32
+msgid "User"
+msgstr "Utilisateur"
+
+#: data/sources/flatpak.toml:36
+msgid "Remote"
+msgstr "Dépôt distant"
+
+#: data/sources/flatpak.toml:41
+msgid "Download"
+msgstr "Téléchargement"
+
+#: data/sources/flatpak.toml:46
+msgid "Check every"
+msgstr "Vérifier toutes les"
+
+#: data/sources/flatpak.toml:51
+msgid "hours"
+msgstr "h"
+
+#: data/sources/flatpak.toml:55
+msgid "Do not check on a metered connection"
+msgstr "Ne pas vérifier sur une connexion limitée"

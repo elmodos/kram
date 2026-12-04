@@ -1,0 +1,173 @@
+"""An update source's page in place of the package list (kram.app.other_updates.Page): its updates in a column
+view with the source's own columns, or, while it is off, what it does and Turn On (UPDATE_SOURCES.md S7, D21)."""
+from collections.abc import Callable
+
+from gi.repository import Adw, Gio, Gtk, Pango
+
+from ..app.other_updates import Page, Row
+from ..i18n import _
+from .dialogs.common import Node, column, label, wrapped
+from .icons import set_image
+
+
+def _name_cell(toggled: Callable[[Gtk.CheckButton], None]) -> Gtk.Box:
+    """The box that marks the row, the name with the row's icon, and the lines under it: the note and the shadows
+    warning."""
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+    top = Gtk.Box(spacing=6)
+    check = Gtk.CheckButton(valign=Gtk.Align.CENTER)
+    check.kram_binding = False
+    check.kram_node = None
+    check.connect("toggled", lambda c: c.kram_binding or toggled(c))
+    top.append(check)
+    top.append(Gtk.Image())
+    top.append(label())
+    box.append(top)
+    note = wrapped("dim-label")
+    note.set_attributes(_italic())
+    warning = wrapped("warning")
+    box.append(note)
+    box.append(warning)
+    return box
+
+
+def _italic() -> Pango.AttrList:
+    attrs = Pango.AttrList()
+    attrs.insert(Pango.attr_style_new(Pango.Style.ITALIC))
+    return attrs
+
+
+def _bind_name(box: Gtk.Box, node: Node) -> None:
+    row: Row = node.data
+    top = box.get_first_child()
+    check = top.get_first_child()
+    image, name = check.get_next_sibling(), top.get_last_child()
+    check.kram_node = node
+    check.kram_binding = True  # showing the mark is not marking
+    check.set_active(row.marked)
+    check.kram_binding = False
+    check.set_tooltip_text(_("Mark for update") if not row.marked else _("Unmark"))
+    set_image(image, ("theme", row.icon))
+    name.set_text(row.cells[0])
+    note = top.get_next_sibling()
+    warning = note.get_next_sibling()
+    note.set_text(row.note)
+    note.set_visible(bool(row.note))
+    # feature: SOURCES_SHADOWS_WARNING
+    warning.set_text("⚠ " + row.warning if row.warning else "")
+    warning.set_visible(bool(row.warning))
+
+
+def _cell(index: int) -> Callable[[Gtk.Label, Node], None]:
+    def bind(widget: Gtk.Label, node: Node) -> None:
+        widget.set_text(node.data.cells[index])
+    return bind
+
+
+def _sorter(index: int) -> Gtk.CustomSorter:
+    def compare(a: Node, b: Node, _data=None) -> int:
+        ka, kb = a.data.keys[index], b.data.keys[index]
+        return -1 if ka < kb else 1 if kb < ka else 0
+    return Gtk.CustomSorter.new(compare, None)
+
+
+# feature: SOURCES_LIST
+class SourcePage(Gtk.Stack):
+    """`on_turn_on(source_id)` and `on_settings(source_id)` are set by the window."""
+
+    def __init__(self):
+        super().__init__(vexpand=True, hexpand=True)
+        self.page: Page | None = None
+        self.on_turn_on: Callable[[str], None] = lambda _id: None
+        self.on_settings: Callable[[str], None] = lambda _id: None
+        self.on_toggle: Callable[[str, str], None] = lambda _source, _item: None
+
+        # a source that is on: its updates
+        listing = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.notice = Adw.Banner(use_markup=False, revealed=False)
+        listing.append(self.notice)
+        self.store = Gio.ListStore(item_type=Node)
+        self.sorted = Gtk.SortListModel(model=self.store)
+        self.selection = Gtk.SingleSelection(model=self.sorted, autoselect=False)
+        self.table = Gtk.ColumnView(model=self.selection, show_row_separators=True)
+        # feature: SOURCES_MARK
+        self.table.connect("activate", lambda _t, pos: self._toggle(self.sorted.get_item(pos)))  # Enter, a double click
+        self.sorted.set_sorter(self.table.get_sorter())
+        self.empty = Adw.StatusPage(vexpand=True)
+        self.empty.add_css_class("compact")
+        self.list_stack = Gtk.Stack(vexpand=True)
+        self.list_stack.add_named(Gtk.ScrolledWindow(child=self.table, vexpand=True), "rows")
+        self.list_stack.add_named(self.empty, "empty")
+        listing.append(self.list_stack)
+        self.add_named(listing, "on")
+
+        # a source that is off (D21)
+        self.off = Adw.StatusPage(icon_name="application-x-addon-symbolic", vexpand=True)
+        buttons = Gtk.Box(spacing=12, halign=Gtk.Align.CENTER)
+        self.turn_on = Gtk.Button(label=_("Turn On"))
+        self.turn_on.add_css_class("suggested-action")
+        self.turn_on.add_css_class("pill")
+        self.turn_on.connect("clicked", lambda _b: self.page and self.on_turn_on(self.page.source_id))
+        self.settings = Gtk.Button(label=_("Settings…"))
+        self.settings.add_css_class("pill")
+        self.settings.connect("clicked", lambda _b: self.page and self.on_settings(self.page.source_id))
+        buttons.append(self.turn_on)
+        buttons.append(self.settings)
+        self.off.set_child(buttons)
+        self.add_named(self.off, "off")
+        self._columns_of: str | None = None  # the source whose columns the table has
+
+    def show_page(self, page: Page, off_text: str = "") -> None:
+        self.page = page
+        if not page.on:
+            self.off.set_title(page.name)
+            self.off.set_description("\n\n".join(t for t in (page.description, off_text) if t))
+            self.set_visible_child_name("off")
+            return
+        self.set_visible_child_name("on")
+        lines = ([_("The last check failed: {error}").format(error=page.error)] if page.error else []) + page.warnings
+        self.notice.set_title(" · ".join(lines))
+        self.notice.set_revealed(bool(lines))
+        if self._columns_of != page.source_id:
+            self._set_columns(page)
+        if not self._update(page):
+            self.store.splice(0, self.store.get_n_items(), [Node(r) for r in page.rows])
+        self.empty.set_title(page.empty_text)
+        self.list_stack.set_visible_child_name("rows" if page.rows else "empty")
+
+    def _update(self, page: Page) -> bool:
+        """The same rows again (a mark changed): new nodes for them (a list view binds a row again only for another
+        item), the selection kept on its row. False when the rows differ."""
+        nodes = [self.store.get_item(i) for i in range(self.store.get_n_items())]
+        if [n.data.id for n in nodes] != [r.id for r in page.rows]:
+            return False
+        selected = self.selection.get_selected_item()
+        self.store.splice(0, len(nodes), [Node(r) for r in page.rows])
+        if selected is not None:
+            for pos in range(self.sorted.get_n_items()):
+                if self.sorted.get_item(pos).data.id == selected.data.id:
+                    self.selection.set_selected(pos)
+                    break
+        return True
+
+    def _toggle(self, node: Node | None) -> None:
+        if node is not None and self.page is not None:
+            self.on_toggle(self.page.source_id, node.data.id)
+
+    def _set_columns(self, page: Page) -> None:
+        old = self.table.get_columns()
+        for col in [old.get_item(i) for i in range(old.get_n_items())]:
+            self.table.remove_column(col)
+        for i, title in enumerate(page.columns):
+            if i == 0:
+                col = column(self.table, title, lambda: _name_cell(lambda c: self._toggle(c.kram_node)), _bind_name,
+                             expand=True)
+            else:
+                col = column(self.table, title, label, _cell(i), width=90)
+            col.set_sorter(_sorter(i))
+        self.table.sort_by_column(self.table.get_columns().get_item(0), Gtk.SortType.ASCENDING)
+        self._columns_of = page.source_id
+
+    def row_ids(self) -> list[str]:
+        """The rows' ids in the order shown (for the tests)."""
+        return [self.sorted.get_item(i).data.id for i in range(self.sorted.get_n_items())]

@@ -52,6 +52,60 @@ def test_tray_text(home):
     assert tray.tooltip() == "1 update available\nThe package information is 9 days old"
 
 
+FLATPAK = {"name": "Flatpak", "count": 3, "severity": "high", "checked_at": "", "error": ""}
+PIP = {"name": "pip", "count": 0, "severity": "low", "checked_at": "", "error": "pip: command not found"}
+
+
+def test_the_tray_count_is_the_system_s_and_the_sources_and_the_icon_the_highest_severity():
+    state = {"count": 4, "severity": "low", "sources": {"flatpak": FLATPAK, "pip": PIP}}
+    assert notifier.total(state) == 7 and notifier.severity(state) == "high"
+    assert [e["name"] for e in notifier.sources(state)] == ["Flatpak", "pip"]
+    # a source's error does not colour the icon; a part without updates neither
+    assert notifier.severity({"count": 0, "severity": "high", "sources": {"pip": {**PIP, "severity": "medium"}}}) == "low"
+    assert notifier.total({"count": 0, "sources": {"flatpak": FLATPAK}}) == 3
+    # a state without sources (written before them) and a broken one
+    assert notifier.total({"count": 2}) == 2 and notifier.sources({"sources": [1]}) == []
+
+
+@pytest.mark.feature(Feature.TRAY_SOURCES_BREAKDOWN, front="qt")
+@pytest.mark.feature(Feature.TRAY_SOURCES_BREAKDOWN, front="gtk")
+def test_the_tray_breaks_the_count_down_per_source(home):
+    pytest.importorskip("gi.repository")
+    from kram.notifier.tray import BREAKDOWN_ID, SEPARATOR_ID, Tray
+
+    tray = Tray.__new__(Tray)
+    tray.actions, tray.revision = {1: ("Open Kram", "system-software-install", None)}, 1
+    tray.state = {"count": 4, "severity": "low", "security": 1, "sources": {"flatpak": FLATPAK, "pip": PIP}}
+    assert tray.icon() == "io.github.elmodos.Kram-update-high"
+    assert tray.tooltip() == ("7 updates available\nSystem packages: 4\n1 of them is a security update\n"
+                              "Flatpak: 3\npip: the last check failed")
+    menu = [c.unpack()[:2] for c in tray._menu_item(0)[2]]
+    assert [i for i, _p in menu] == [BREAKDOWN_ID + i for i in range(4)] + [SEPARATOR_ID, 1]
+    assert menu[3][1] == {"label": "pip: the last check failed", "enabled": False}
+    assert menu[4][1] == {"type": "separator"} and menu[5][1]["label"] == "Open Kram"
+    # only a source's updates: the icon is up for them
+    tray.state = {"count": 0, "severity": "low", "sources": {"flatpak": FLATPAK}}
+    assert tray.tooltip() == "3 updates available\nFlatpak: 3"
+    # no source counted: the tooltip and the menu as before them
+    tray.state = {"count": 2, "severity": "medium", "sources": {}}
+    assert tray.tooltip() == "2 updates available" and [c.unpack()[0] for c in tray._menu_item(0)[2]] == [1]
+
+
+def test_the_check_starts_the_tray_for_a_source_s_updates_alone(home, monkeypatch):
+    from kram.notifier import check
+
+    monkeypatch.setattr(check, "fingerprint", lambda: [])
+    monkeypatch.setattr(check, "count", lambda: {"count": 0, "severity": "low", "seconds": 0.1})
+    verbs = []
+    monkeypatch.setattr(check, "systemctl", verbs.append)
+    sources = {"sources": {"flatpak": FLATPAK}, "sources_watch": {}}
+    monkeypatch.setattr(check, "check_sources", lambda previous: sources)
+    check.main()
+    sources["sources"] = {"pip": PIP}  # an error alone shows no icon
+    check.main()
+    assert verbs == ["start", "stop"]
+
+
 def test_kram_from_the_tray_gets_the_session_display():
     """A tray started before the desktop session told systemd its display: Kram takes it from the manager."""
     from kram.notifier.tray import launch_env

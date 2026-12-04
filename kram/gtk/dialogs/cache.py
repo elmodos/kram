@@ -1,7 +1,11 @@
-"""Settings → Cleanup for GTK (kram.app.cache): the package caches and rpm's leftover configuration files."""
+"""Settings → Cleanup for GTK (kram.app.cache): the package caches, what the update sources can clean up and rpm's
+leftover configuration files."""
+from dataclasses import dataclass
+
 from gi.repository import Adw, Gio, Gtk
 
 from ...app.cache import CACHES, LEFTOVERS_ICONS, CacheLine, Cleanup, LeftoverLine, RunHelper, describe
+from ...app.source_cleanup import CleanupItem, SourceSection
 from ...core.leftovers import Leftover
 from ...i18n import _
 from ..icons import first_themed
@@ -46,17 +50,29 @@ class _CacheRow(Adw.ActionRow):
             Gtk.FileLauncher(file=Gio.File.new_for_path(self.folder)).launch(self.get_root(), None, None)
 
 
+@dataclass
+class _SourcePart:
+    """A source's group (S9): its Clean button with what it removes, its item rows and their boxes."""
+    group: Adw.PreferencesGroup
+    selected: Gtk.Label
+    clean: Gtk.Button
+    rows: list
+    checks: dict
+
+
 # feature: DIALOG_CLEANUP
 class CacheDialog(Adw.PreferencesDialog):
     describe = staticmethod(describe)
 
-    def __init__(self, dnf, clean_system, *, helper: RunHelper | None = None):
+    def __init__(self, dnf, clean_system, *, helper: RunHelper | None = None, other=None):
         """`clean_system(target, done)` runs the helper's clean_cache; `helper(request, title, done)` any other
-        request (kram.app.cache.Cleanup)."""
+        request (kram.app.cache.Cleanup); `other`: the update sources (kram.app.other_updates.OtherUpdates)."""
         super().__init__(title=_("Cleanup"), content_width=820, content_height=640, search_enabled=False)
         self.ui = GtkUi(self)
-        self.cleanup = Cleanup(dnf, self, self.ui, clean_system, helper)
+        self.cleanup = Cleanup(dnf, self, self.ui, clean_system, helper, other)
+        self.source_parts: dict[str, _SourcePart] = {}
         page = Adw.PreferencesPage()
+        self.page = page
         self.add(page)
 
         self.note_group = Adw.PreferencesGroup(visible=False)
@@ -173,6 +189,57 @@ class CacheDialog(Adw.PreferencesDialog):
 
     def show_diff(self, leftover: Leftover, text: str) -> None:
         DiffDialog(leftover, text).present(self)
+
+    # feature: SOURCES_CLEANUP
+    def show_sources(self, sections: list[SourceSection]) -> None:
+        if not sections:
+            return
+        self.page.remove(self.leftovers_group)  # the sources come between the caches and the leftovers
+        for section in sections:
+            group = Adw.PreferencesGroup(title=section.name)
+            suffix = Gtk.Box(spacing=12, valign=Gtk.Align.CENTER)
+            selected = _dim(xalign=1)
+            clean = Gtk.Button(label=_("Clean…"), valign=Gtk.Align.CENTER)
+            clean.connect("clicked", lambda _b, i=section.source_id: self.cleanup.sources.clean(i))
+            suffix.append(selected)
+            suffix.append(clean)
+            group.set_header_suffix(suffix)
+            group.set_name("source:" + section.source_id)  # found again by tests
+            self.source_parts[section.source_id] = _SourcePart(group, selected, clean, [], {})
+            self.page.add(group)
+            self.show_source(section)
+        self.page.add(self.leftovers_group)
+
+    def _source_row(self, section: SourceSection, item: CleanupItem) -> Adw.ActionRow:
+        row = Adw.ActionRow(title=item.title, subtitle=item.detail, use_markup=False, subtitle_lines=0)
+        check = Gtk.CheckButton(active=item.checked, sensitive=item.removable, valign=Gtk.Align.CENTER)
+        check.connect("toggled", lambda c, i=item.id: self.cleanup.sources.set_checked(section.source_id, i,
+                                                                                         c.get_active()))
+        row.add_prefix(check)
+        if item.removable:
+            row.set_activatable_widget(check)
+        else:
+            row.set_tooltip_text(_("Shown for your information: it cannot be removed"))
+        if item.size_text:
+            row.add_suffix(_dim(item.size_text, xalign=1))
+        self.source_parts[section.source_id].checks[item.id] = check
+        return row
+
+    def show_source(self, section: SourceSection) -> None:
+        part = self.source_parts[section.source_id]
+        part.group.set_description(section.status)
+        for row in part.rows:
+            part.group.remove(row)
+        part.checks.clear()
+        part.rows = [self._source_row(section, item) for item in section.items]
+        for row in part.rows:
+            part.group.add(row)
+        self.set_source_clean(section.source_id, section.can_clean, section.selected)
+
+    def set_source_clean(self, source_id: str, on: bool, selected: str) -> None:
+        part = self.source_parts[source_id]
+        part.clean.set_sensitive(on)
+        part.selected.set_text(selected)
 
 
 # feature: DIALOG_CLEANUP_COMPARE

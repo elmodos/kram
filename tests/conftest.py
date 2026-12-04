@@ -14,6 +14,35 @@ def _settings_file(tmp_path_factory, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _no_update_sources(tmp_path_factory, monkeypatch):
+    """No update source is installed, whatever the system has: a test that wants some points KRAM_SOURCES_DIR at its
+    own (sources_dir). Their settings, read once per run, are read again."""
+    monkeypatch.setenv("KRAM_SOURCES_DIR", str(tmp_path_factory.mktemp("sources")))
+    monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path_factory.mktemp("state")))  # never the user's kept checks
+    from kram.app import preferences, settings_window
+    monkeypatch.setattr(settings_window, "recheck", lambda: None)  # never the user's own checker
+    preferences.source_prefs.cache_clear()
+    yield
+    preferences.source_prefs.cache_clear()
+
+
+@pytest.fixture
+def sources_dir(tmp_path, monkeypatch):
+    """The fake update source of tests/data/sources installed, and an incompatible one beside it."""
+    import shutil
+    from pathlib import Path
+
+    from kram.app import preferences
+    folder = tmp_path / "installed-sources"
+    shutil.copytree(Path(__file__).parent / "data" / "sources" / "fake", folder)
+    (folder / "future.toml").write_text('id = "future"\nname = "Future"\nexec = "x"\nprotocol = 9\n'
+                                        'commands = ["check", "apply"]\n')
+    monkeypatch.setenv("KRAM_SOURCES_DIR", str(folder))
+    preferences.source_prefs.cache_clear()
+    return folder
+
+
+@pytest.fixture(autouse=True)
 def _tui_made_up_catalog(request, monkeypatch):
     """A terminal front end's test runs its window over a small made-up catalog unless it gives one of its own
     (test_tui_window.use_catalog): never the system's, which libdnf5 would load in a second or two."""
@@ -64,3 +93,28 @@ def pytest_sessionfinish(session, exitstatus):
         if shiboken6.isValid(widget):
             shiboken6.delete(widget)
     gc.collect()
+
+
+@pytest.fixture
+def source_checks(sources_dir, monkeypatch):
+    """The fake source installed and on, with a kept check of two updates (One requires Platform and shadows an
+    installed system package, a note is under Platform). The checks started are collected, not run: `(OtherUpdates, source id)`, as a window
+    of an earlier test may still be listening."""
+    import json
+
+    from kram.app.other_updates import OtherUpdates
+    from kram.sources import config, state
+    config.set_value("fake", config.ENABLED, True)
+    items = [
+        {"id": "one", "name": "One", "installed": "1.0", "available": "1.10", "severity": "low",
+         "fields": {"branch": "stable", "installation": "user", "download": 2048}, "note": "",
+         "shadows": ["bash", "not-installed"], "requires": ["platform"]},
+        {"id": "platform", "name": "Platform", "installed": "", "available": "1.9", "severity": "medium",
+         "fields": {"branch": "2", "installation": "system", "download": 1024}, "note": "Needed by One 1.10."},
+    ]
+    state.path("fake").parent.mkdir(parents=True, exist_ok=True)
+    state.path("fake").write_text(json.dumps({"items": items, "checked_at": "2026-12-03T10:15:00Z", "error": "",
+                                              "warnings": ["A remote has no cached data."]}))
+    started = []
+    monkeypatch.setattr(OtherUpdates, "_start", lambda self, run, source_id: started.append((self, source_id)))
+    return started
