@@ -77,6 +77,13 @@
   <content_rating type="oars-1.1"/>
   <translation type="gettext">kram</translation>
   <releases>
+    <release version="0.18.1" date="2026-12-04">
+      <description>
+        <ul>
+          <li>Fix a test crash that failed the package build on Fedora Rawhide x86_64.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.18.0" date="2026-12-04">
       <description>
         <ul>
