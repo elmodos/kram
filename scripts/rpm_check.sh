@@ -116,6 +116,9 @@ print(\"release notes without kram-qt:\", releases.load()[0].version)
     if deps kram-gtk | grep -iE "pyside|qt6-qtbase"; then echo "kram-gtk pulls in Qt"; exit 1; fi
     if deps kram-qt | grep -E "^(gtk4|libadwaita)-[0-9]"; then echo "kram-qt pulls in GTK 4"; exit 1; fi
     if deps kram-tui | grep -iE "pyside|qt6-qtbase|^(gtk4|libadwaita)-[0-9]"; then echo "kram-tui pulls in a GUI toolkit"; exit 1; fi
+    if rpm -q --requires kram-common kram-tui | grep -E "hicolor|kram-icons"; then echo "kram-tui pulls in icons"; exit 1; fi
+    dnf5 -q repoquery --requires kram-qt | grep -q "^kram-icons = " || { echo "kram-qt lacks kram-icons"; exit 1; }
+    rpm -q --requires kram-gtk | grep -q "^kram-icons = " || { echo "kram-gtk lacks kram-icons"; exit 1; }
     echo "kram-gtk: no Qt; kram-qt: no GTK 4 / libadwaita; kram-tui: neither"
     echo "ALL CHECKS PASSED"
 '

@@ -53,7 +53,6 @@ Requires:       python3-rpm
 Requires:       polkit
 # "dnf5 copr" and "dnf5 config-manager" (COPR and repository changes)
 Requires:       dnf5-plugins
-Requires:       hicolor-icon-theme
 # the tray update checker's icon: a StatusNotifierItem over Gio D-Bus, lighter than Qt
 Requires:       python3-gobject-base
 # the single kram package before the split has the same files: without this, "dnf install kram-gtk" over it passed
@@ -67,9 +66,21 @@ Recommends:     (kram-source-flatpak if flatpak)
 This package has the package management logic, the root helper, the tray update checker and the translations
 shared by the front ends, which require it: install kram (the Qt front end, kram-qt), kram-gtk or kram-tui.
 
+%package        icons
+Summary:        Synaptic-style package manager for Fedora: icons of the graphical front ends
+# owns no hicolor directories itself: hicolor-icon-theme does. Not required by kram-common or kram-tui, which
+# have no use for icons on a server
+Requires:       hicolor-icon-theme
+
+%description    icons %_description
+
+This package has Kram's application icon and the tray icons of the update checker, in the hicolor icon theme. It is
+required by the graphical front ends (kram-qt, kram-gtk) and not by the terminal one.
+
 %package        qt
 Summary:        Synaptic-style package manager for Fedora: Qt front end
 Requires:       kram-common = %{version}-%{release}
+Requires:       kram-icons = %{version}-%{release}
 # pulls in Qt itself (qt6-qtbase, qt6-qtsvg for the SVG icons) through its library dependencies
 Requires:       python3-pyside6
 # translations of Qt's standard buttons (Yes, No, Cancel…) in the UI language
@@ -89,6 +100,7 @@ This package is the Qt front end, for KDE Plasma and other Qt desktops.
 %package        gtk
 Summary:        Synaptic-style package manager for Fedora: GTK front end
 Requires:       kram-common = %{version}-%{release}
+Requires:       kram-icons = %{version}-%{release}
 # python3-gobject, not -base: the painted icons use cairo
 Requires:       python3-gobject
 Requires:       gtk4
@@ -299,16 +311,18 @@ rm -f "$state"
 %{_libexecdir}/kram-helper
 %dir %{_libexecdir}/kram
 %{_datadir}/polkit-1/actions/%{appid}.policy
-%{_datadir}/icons/hicolor/scalable/apps/%{appid}.svg
 %{_userunitdir}/kram-update-check.service
 %{_userunitdir}/kram-update-check.timer
 %{_userunitdir}/kram-update-check.path
 %{_userunitdir}/kram-tray.service
-%{_datadir}/icons/hicolor/scalable/status/%{appid}-update-*.svg
 %{_datadir}/kram/
 %exclude %{_datadir}/kram/sources/flatpak.toml
 %dir %{_datadir}/kram/sources
 %dir %{_libexecdir}/kram/sources
+
+%files icons
+%{_datadir}/icons/hicolor/scalable/apps/%{appid}.svg
+%{_datadir}/icons/hicolor/scalable/status/%{appid}-update-*.svg
 
 %files source-flatpak -f kram-source-flatpak.lang
 %{_datadir}/kram/sources/flatpak.toml
