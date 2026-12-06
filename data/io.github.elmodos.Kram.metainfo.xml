@@ -77,6 +77,13 @@
   <content_rating type="oars-1.1"/>
   <translation type="gettext">kram</translation>
   <releases>
+    <release version="0.18.2" date="2026-12-06">
+      <description>
+        <ul>
+          <li>Kram-tui no longer pulls in hicolor-icon-theme: the icons are in a new kram-icons package that only the graphical front ends require.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.18.1" date="2026-12-04">
       <description>
         <ul>
