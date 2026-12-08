@@ -26,6 +26,52 @@ def _no_update_sources(tmp_path_factory, monkeypatch):
     preferences.source_prefs.cache_clear()
 
 
+class MemoryKeyring:
+    """kram.sources.secrets.Keyring in memory: the tests never touch the user's Secret Service. `available` False is a
+    terminal over ssh; `locked` a keyring waiting for its password (unlocked by a lookup that may ask)."""
+
+    def __init__(self) -> None:
+        self.values: dict[tuple[str, str], tuple[str, str]] = {}  # (source, setting) → (label, value)
+        self.available_ = True
+        self.locked = False
+        self.unlocks = 0
+
+    def available(self) -> bool:
+        return self.available_
+
+    def lookup(self, source_id: str, setting_id: str, unlock: bool) -> str | None:
+        from kram.sources import secrets
+        if not self.available_ or (source_id, setting_id) not in self.values:
+            return None
+        if self.locked:
+            if not unlock:
+                raise secrets.Locked(f"{source_id}/{setting_id}")
+            self.locked = False
+            self.unlocks += 1
+        return self.values[(source_id, setting_id)][1]
+
+    def holds(self, source_id: str, setting_id: str) -> bool:
+        return self.available_ and (source_id, setting_id) in self.values
+
+    def store(self, source_id: str, setting_id: str, label: str, value: str) -> None:
+        from kram.sources import secrets
+        if not self.available_:
+            raise secrets.Unavailable("no Secret Service")
+        self.values[(source_id, setting_id)] = (label, value)
+
+    def clear(self, source_id: str, setting_id: str) -> None:
+        if self.available_:
+            self.values.pop((source_id, setting_id), None)
+
+
+@pytest.fixture(autouse=True)
+def keyring(monkeypatch) -> MemoryKeyring:
+    from kram.sources import secrets
+    fake = MemoryKeyring()
+    monkeypatch.setattr(secrets, "keyring", fake)
+    return fake
+
+
 @pytest.fixture
 def sources_dir(tmp_path, monkeypatch):
     """The fake update source of tests/data/sources installed, and an incompatible one beside it."""

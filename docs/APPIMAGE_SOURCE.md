@@ -7,8 +7,11 @@ steps.
 
 **Status (2026-12-08):** designed; A0 (this document, the protocol 1.1 additions, the parity entries) and A1 (the
 manifest's `folders` and `secret` types and `help`, `required`, `link` keys; `sdk.settings` expands folders,
-`sdk.secrets`; the conformance test's secret-leak check; an item's `url` validated) on branch
-`feature/appimage-source`. Next: A2.
+`sdk.secrets`; the conformance test's secret-leak check; an item's `url` validated) and A2 (`kram/sources/secrets.py`:
+the Secret Service through libsecret, the file fallback, Forget; `secrets` in every request, a locked keyring never
+prompted in the background; *needs setup* in the settings window's list, Other Updates and the background check;
+`scripts/secrets_check.sh` runs the tests against GNOME Keyring in a container) on branch `feature/appimage-source`.
+Next: A3.
 
 ## 1. Decisions
 

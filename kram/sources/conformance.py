@@ -105,10 +105,8 @@ def run_checks(path: Path, *, destructive: bool = False, env: dict[str, str] | N
             **kw) -> tuple[Outcome, _Events, float]:
         events = _Events()
         started = time.monotonic()
-        if leaks.secrets:
-            extra = {"secrets": leaks.secrets, **(extra or {})}
         out = client.run(manifest, command, context, on_event=events, env=env, term_grace=term_limit, extra=extra,
-                         on_stdout=leaks.stdout.append, **kw)
+                         on_stdout=leaks.stdout.append, secrets_given=leaks.secrets, **kw)  # never the user's
         leaks.stderr.append(out.stderr)
         return out, events, time.monotonic() - started
 

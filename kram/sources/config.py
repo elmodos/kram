@@ -13,7 +13,8 @@ import tomllib
 from pathlib import Path
 
 from ..core import settings
-from .manifest import Manifest
+from . import secrets
+from .manifest import Manifest, Setting
 
 ENABLED, TRAY, BACKGROUND = "enabled", "tray", "background"
 
@@ -78,6 +79,29 @@ def common(manifest: Manifest) -> dict[str, bool]:
     values = read(manifest.id)
     defaults = {ENABLED: False, TRAY: True, BACKGROUND: manifest.background_check}
     return {key: values[key] if type(values.get(key)) is bool else default for key, default in defaults.items()}
+
+
+def missing(manifest: Manifest) -> list[Setting]:
+    """The `required` settings that are empty (SOURCES_PROTOCOL.md §2, 1.1): no text, no folders, no secret. While
+    there is one, the source *needs setup*: Kram does not run it. A secret is looked for without being read."""
+    values = read(manifest.id)
+    out = []
+    for s in manifest.settings:
+        if not s.required:
+            continue
+        if s.type == "secret":
+            empty = not secrets.where(manifest.id, s.id)
+        else:
+            value = values.get(s.id, s.default)
+            empty = (value if type(value) is type(s.default) else s.default) in ("", [])
+        if empty:
+            out.append(s)
+    return out
+
+
+def ready(manifest: Manifest) -> bool:
+    """On, and nothing it requires is missing: Kram may run it."""
+    return enabled(manifest) and not missing(manifest)
 
 
 def _is_folders(value: object) -> bool:

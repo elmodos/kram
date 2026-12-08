@@ -20,7 +20,7 @@ from . import preferences
 from .ports import CANCEL, Button, Question
 
 SYSTEM_SOURCE = "dnf"
-SourceState = Literal["builtin", "on", "off", "incompatible", "missing"]
+SourceState = Literal["builtin", "on", "setup", "off", "incompatible", "missing"]  # setup: on, needs setup
 
 
 @dataclass(frozen=True)
@@ -92,8 +92,14 @@ def _installed(found: Manifest | Incompatible) -> Source:
         return Source(found.id, found.id, ADDON_ICON, "incompatible", _("Cannot be used"),
                       _("This source cannot be used with this version of Kram: {reason}").format(reason=found.reason))
     on = config.enabled(found)
-    return Source(found.id, found.translate(found.name), found.icon or ADDON_ICON, "on" if on else "off",
-                  pgettext("update source", "On") if on else pgettext("update source", "Off"), found.translate(found.description), found.package, found)
+    if on and config.missing(found):
+        state, text = "setup", pgettext("update source", "On · needs setup")
+    elif on:
+        state, text = "on", pgettext("update source", "On")
+    else:
+        state, text = "off", pgettext("update source", "Off")
+    return Source(found.id, found.translate(found.name), found.icon or ADDON_ICON, state, text,
+                  found.translate(found.description), found.package, found)
 
 
 def common_fields(source: Source, tray: bool = True) -> list[CommonField]:

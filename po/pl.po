@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kram\n"
 "Report-Msgid-Bugs-To: https://github.com/elmodos/kram/issues\n"
-"POT-Creation-Date: 2026-12-08 07:30+0000\n"
+"POT-Creation-Date: 2026-12-08 13:00+0200\n"
 "PO-Revision-Date: 2026-11-04 14:07+0200\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2635,44 +2635,49 @@ msgstr ""
 msgid "Update Checks"
 msgstr "Sprawdzanie aktualizacji"
 
-#: kram/app/other_updates.py:38 kram/core/filters.py:85
+#: kram/app/other_updates.py:39 kram/core/filters.py:85
 #: kram/gtk/dialogs/copr.py:53 kram/qt/copr_dialog.py:53
 #: kram/tui/dialogs/copr.py:50
 msgid "Installed"
 msgstr "Zainstalowane"
 
-#: kram/app/other_updates.py:38 kram/core/custom_filters.py:48
+#: kram/app/other_updates.py:39 kram/core/custom_filters.py:48
 #: kram/core/search.py:32 kram/gtk/dialogs/repos.py:157
 #: kram/qt/repos_dialog.py:70 kram/tui/dialogs/filters.py:205
 #: kram/tui/dialogs/repos.py:58
 msgid "Name"
 msgstr "Nazwa"
 
-#: kram/app/other_updates.py:39
+#: kram/app/other_updates.py:40
 msgid "Available"
 msgstr "Dostępna"
 
-#: kram/app/other_updates.py:68 kram/tui/dialogs/question.py:22
+#: kram/app/other_updates.py:69 kram/tui/dialogs/question.py:22
 msgid "No"
 msgstr "Nie"
 
-#: kram/app/other_updates.py:68 kram/tui/dialogs/question.py:22
+#: kram/app/other_updates.py:69 kram/tui/dialogs/question.py:22
 msgid "Yes"
 msgstr "Tak"
 
-#: kram/app/other_updates.py:157
+#: kram/app/other_updates.py:159
+#, python-brace-format
+msgid "Needs setup: {settings}"
+msgstr "Wymaga konfiguracji: {settings}"
+
+#: kram/app/other_updates.py:161
 msgid "Checking for updates…"
 msgstr "Wyszukiwanie aktualizacji…"
 
-#: kram/app/other_updates.py:158
+#: kram/app/other_updates.py:162
 msgid "No updates"
 msgstr "Brak aktualizacji"
 
-#: kram/app/other_updates.py:158
+#: kram/app/other_updates.py:162
 msgid "Not checked yet"
 msgstr "Jeszcze nie sprawdzono"
 
-#: kram/app/other_updates.py:164 kram/tui/dialogs/apply.py:343
+#: kram/app/other_updates.py:168 kram/tui/dialogs/apply.py:343
 #, python-brace-format
 msgid "{n} update of other sources"
 msgid_plural "{n} updates of other sources"
@@ -2680,17 +2685,22 @@ msgstr[0] "{n} aktualizacja innych źródeł"
 msgstr[1] "{n} aktualizacje innych źródeł"
 msgstr[2] "{n} aktualizacji innych źródeł"
 
-#: kram/app/other_updates.py:167
+#: kram/app/other_updates.py:171
 #, python-brace-format
 msgid "{name} is off"
 msgstr "{name} jest wyłączone"
 
-#: kram/app/other_updates.py:169
+#: kram/app/other_updates.py:173
+#, python-brace-format
+msgid "{name} needs setup"
+msgstr "{name} wymaga konfiguracji"
+
+#: kram/app/other_updates.py:175
 #, python-brace-format
 msgid "Checking {name} for updates…"
 msgstr "Wyszukiwanie aktualizacji {name}…"
 
-#: kram/app/other_updates.py:171
+#: kram/app/other_updates.py:177
 #, python-brace-format
 msgid "{n} update"
 msgid_plural "{n} updates"
@@ -2698,12 +2708,12 @@ msgstr[0] "{n} aktualizacja"
 msgstr[1] "{n} aktualizacje"
 msgstr[2] "{n} aktualizacji"
 
-#: kram/app/other_updates.py:173
+#: kram/app/other_updates.py:179
 #, python-brace-format
 msgid "checked {when}"
 msgstr "sprawdzono {when}"
 
-#: kram/app/other_updates.py:175
+#: kram/app/other_updates.py:181
 #, python-brace-format
 msgid "{n} marked"
 msgid_plural "{n} marked"
@@ -2711,7 +2721,7 @@ msgstr[0] "{n} zaznaczona"
 msgstr[1] "{n} zaznaczone"
 msgstr[2] "{n} zaznaczonych"
 
-#: kram/app/other_updates.py:184
+#: kram/app/other_updates.py:190
 #, python-brace-format
 msgid ""
 "Takes precedence over the system package {names}: updating it may change how "
@@ -2729,53 +2739,73 @@ msgstr[2] ""
 "Ma pierwszeństwo przed pakietami systemowymi {names}: jego aktualizacja może "
 "zmienić działanie programów z pakietów systemowych"
 
-#: kram/app/other_updates.py:275 kram/app/other_updates.py:335
+#: kram/app/other_updates.py:286 kram/app/other_updates.py:359
 msgid "Other Updates"
 msgstr "Inne aktualizacje"
 
-#: kram/app/other_updates.py:277 kram/gtk/sidebar.py:124 kram/qt/sidebar.py:155
+#: kram/app/other_updates.py:288 kram/gtk/sidebar.py:124 kram/qt/sidebar.py:155
 msgid "New: an update source was installed"
 msgstr "Nowość: zainstalowano źródło aktualizacji"
 
-#: kram/app/other_updates.py:278
+#: kram/app/other_updates.py:289
 msgid "Updates of what other software installed, such as Flatpak"
 msgstr "Aktualizacje tego, co zainstalowało inne oprogramowanie, np. Flatpak"
 
-#: kram/app/other_updates.py:283
+#: kram/app/other_updates.py:294
 #, python-brace-format
 msgid "{name} — off"
 msgstr "{name} — wyłączone"
 
-#: kram/app/other_updates.py:284
+#: kram/app/other_updates.py:295
 msgid "Turned off: nothing of it runs until you turn it on"
 msgstr "Wyłączone: nic z niego nie działa, dopóki go nie włączysz"
 
-#: kram/app/other_updates.py:287 kram/gtk/source_page.py:129
+#: kram/app/other_updates.py:298
+#, python-brace-format
+msgid "{name} — needs setup"
+msgstr "{name} — wymaga konfiguracji"
+
+#: kram/app/other_updates.py:300
+#, python-brace-format
+msgid "Not checked until its settings are given: {settings}"
+msgstr "Nie jest sprawdzane, dopóki nie podasz ustawień: {settings}"
+
+#: kram/app/other_updates.py:304 kram/gtk/source_page.py:129
 #: kram/qt/source_page.py:123 kram/tui/source_page.py:102
 #, python-brace-format
 msgid "The last check failed: {error}"
 msgstr "Ostatnie sprawdzenie nie powiodło się: {error}"
 
-#: kram/app/other_updates.py:320
-msgid "Kram also updates what other software installed. Each source below is a plug-in of its own; choose one to see its updates, or to turn it on."
-msgstr "Kram aktualizuje też to, co zainstalowało inne oprogramowanie. Każde źródło poniżej to osobna wtyczka; wybierz je, aby zobaczyć jego aktualizacje lub je włączyć."
+#: kram/app/other_updates.py:341
+msgid ""
+"Kram also updates what other software installed. Each source below is a plug-"
+"in of its own; choose one to see its updates, or to turn it on."
+msgstr ""
+"Kram aktualizuje też to, co zainstalowało inne oprogramowanie. Każde źródło "
+"poniżej to osobna wtyczka; wybierz je, aby zobaczyć jego aktualizacje lub je "
+"włączyć."
 
-#: kram/app/other_updates.py:325
+#: kram/app/other_updates.py:346
 #, python-brace-format
 msgid "{name}: off"
 msgstr "{name}: wyłączone"
 
-#: kram/app/other_updates.py:329 kram/notifier/tray.py:248
+#: kram/app/other_updates.py:349
+#, python-brace-format
+msgid "{name}: needs setup"
+msgstr "{name}: wymaga konfiguracji"
+
+#: kram/app/other_updates.py:353 kram/notifier/tray.py:248
 #, python-brace-format
 msgid "{name}: the last check failed"
 msgstr "{name}: ostatnie sprawdzenie nie powiodło się"
 
-#: kram/app/other_updates.py:331
+#: kram/app/other_updates.py:355
 #, python-brace-format
 msgid "{name}: not checked yet"
 msgstr "{name}: jeszcze nie sprawdzono"
 
-#: kram/app/other_updates.py:334
+#: kram/app/other_updates.py:358
 #, python-brace-format
 msgid "{name}: {n} update"
 msgid_plural "{name}: {n} updates"
@@ -2783,7 +2813,7 @@ msgstr[0] "{name}: {n} aktualizacja"
 msgstr[1] "{name}: {n} aktualizacje"
 msgstr[2] "{name}: {n} aktualizacji"
 
-#: kram/app/other_updates.py:452
+#: kram/app/other_updates.py:476
 msgid ""
 "Nothing of it runs before you turn it on: it does not check, and the tray "
 "icon does not count it."
@@ -2791,7 +2821,7 @@ msgstr ""
 "Dopóki go nie włączysz, nic z niego nie działa: nie sprawdza aktualizacji, a "
 "ikona w zasobniku go nie liczy."
 
-#: kram/app/other_updates.py:455
+#: kram/app/other_updates.py:479
 msgid ""
 "Once on, it checks over the network in the background, not on a metered "
 "connection; its settings say how often."
@@ -3229,7 +3259,7 @@ msgstr "Klucz {key_id}: odrzucony"
 msgid "Import key"
 msgstr "Importuj klucz"
 
-#: kram/app/progress.py:311 kram/app/progress.py:430 kram/sources/client.py:74
+#: kram/app/progress.py:311 kram/app/progress.py:430 kram/sources/client.py:75
 msgid "Cancelled."
 msgstr "Anulowano."
 
@@ -3443,31 +3473,36 @@ msgstr "Tego źródła nie można użyć z tą wersją Kram: {reason}"
 
 #: kram/app/settings_window.py:96
 msgctxt "update source"
-msgid "Off"
-msgstr "Wyłączone"
+msgid "On · needs setup"
+msgstr "Włączone · wymaga konfiguracji"
 
-#: kram/app/settings_window.py:96
+#: kram/app/settings_window.py:98
 msgctxt "update source"
 msgid "On"
 msgstr "Włączone"
 
-#: kram/app/settings_window.py:104 kram/app/settings_window.py:109
+#: kram/app/settings_window.py:100
+msgctxt "update source"
+msgid "Off"
+msgstr "Wyłączone"
+
+#: kram/app/settings_window.py:110 kram/app/settings_window.py:115
 msgid "Check for updates"
 msgstr "Sprawdzaj aktualizacje"
 
-#: kram/app/settings_window.py:106 kram/app/settings_window.py:116
+#: kram/app/settings_window.py:112 kram/app/settings_window.py:122
 msgid "Count its updates in the tray icon"
 msgstr "Licz jego aktualizacje w ikonie w zasobniku"
 
-#: kram/app/settings_window.py:110
+#: kram/app/settings_window.py:116
 msgid "Nothing of the source runs while it is off."
 msgstr "Dopóki źródło jest wyłączone, nic z niego nie jest uruchamiane."
 
-#: kram/app/settings_window.py:113
+#: kram/app/settings_window.py:119
 msgid "Check in the background"
 msgstr "Sprawdzaj w tle"
 
-#: kram/app/settings_window.py:114
+#: kram/app/settings_window.py:120
 msgid ""
 "Otherwise only on Reload and when its list is opened; the tray icon then "
 "shows nothing of it."
@@ -3475,7 +3510,7 @@ msgstr ""
 "W przeciwnym razie tylko przy Wczytaj ponownie i po otwarciu jego listy; "
 "ikona w zasobniku nic wtedy o nim nie pokazuje."
 
-#: kram/app/settings_window.py:130
+#: kram/app/settings_window.py:136
 msgid ""
 "Kram checks and applies updates from these sources. Each runs as you, never "
 "with the root helper."
@@ -3483,27 +3518,27 @@ msgstr ""
 "Kram sprawdza i stosuje aktualizacje z tych źródeł. Każde działa jako ty, "
 "nigdy z pomocnikiem roota."
 
-#: kram/app/settings_window.py:137
+#: kram/app/settings_window.py:143
 msgid "Built in: always checked, always counted."
 msgstr "Wbudowane: zawsze sprawdzane, zawsze liczone."
 
-#: kram/app/settings_window.py:137
+#: kram/app/settings_window.py:143
 msgid "Built in: always checked."
 msgstr "Wbudowane: zawsze sprawdzane."
 
-#: kram/app/settings_window.py:161
+#: kram/app/settings_window.py:167
 msgid "Kram's settings, shared by the Qt, GTK and terminal front ends."
 msgstr "Ustawienia Krama, wspólne dla interfejsów Qt, GTK i terminalowego."
 
-#: kram/app/settings_window.py:165
+#: kram/app/settings_window.py:171
 msgid "not created yet: no source has settings"
 msgstr "jeszcze nie utworzony: żadne źródło nie ma ustawień"
 
-#: kram/app/settings_window.py:165
+#: kram/app/settings_window.py:171
 msgid "one file per update source"
 msgstr "jeden plik na źródło aktualizacji"
 
-#: kram/app/settings_window.py:169
+#: kram/app/settings_window.py:175
 msgid ""
 "Sets a page's settings back to how Kram comes. Window sizes and the search "
 "history are kept."
@@ -3511,11 +3546,11 @@ msgstr ""
 "Przywraca ustawienia strony do domyślnych. Rozmiary okien i historia "
 "wyszukiwania zostają."
 
-#: kram/app/settings_window.py:177
+#: kram/app/settings_window.py:183
 msgid "Restore All Defaults?"
 msgstr "Przywrócić wszystkie ustawienia domyślne?"
 
-#: kram/app/settings_window.py:178
+#: kram/app/settings_window.py:184
 msgid ""
 "Every setting of every page goes back to how Kram comes. Window sizes, the "
 "search history and the tray icon are kept."
@@ -3523,7 +3558,7 @@ msgstr ""
 "Każde ustawienie każdej strony wraca do domyślnego. Rozmiary okien, historia "
 "wyszukiwania i ikona w zasobniku zostają."
 
-#: kram/app/settings_window.py:180
+#: kram/app/settings_window.py:186
 msgid ""
 "Every setting of every page goes back to how Kram comes. Panel sizes and the "
 "search history are kept."
@@ -3531,19 +3566,19 @@ msgstr ""
 "Każde ustawienie każdej strony wraca do domyślnego. Rozmiary paneli i "
 "historia wyszukiwania zostają."
 
-#: kram/app/settings_window.py:182
+#: kram/app/settings_window.py:188
 msgid "Restore All"
 msgstr "Przywróć wszystko"
 
-#: kram/app/settings_window.py:186
+#: kram/app/settings_window.py:192
 msgid "Restore All Defaults…"
 msgstr "Przywróć wszystkie ustawienia domyślne…"
 
-#: kram/app/settings_window.py:190
+#: kram/app/settings_window.py:196
 msgid "Restore"
 msgstr "Przywróć"
 
-#: kram/app/settings_window.py:198
+#: kram/app/settings_window.py:204
 #, python-brace-format
 msgid ""
 "These are root's settings: Kram runs with sudo. {user}'s own are not changed "
@@ -3552,7 +3587,7 @@ msgstr ""
 "To ustawienia roota: Kram działa przez sudo. Własne ustawienia {user} nie są "
 "tu zmieniane."
 
-#: kram/app/settings_window.py:202
+#: kram/app/settings_window.py:208
 msgid "Preferences"
 msgstr "Preferencje"
 
@@ -4877,21 +4912,25 @@ msgstr "Główny pasek narzędzi"
 msgid "What's New in Kram"
 msgstr "Co nowego w Kram"
 
-#: kram/sources/client.py:72
+#: kram/sources/client.py:73
 msgid "The update source reported an error."
 msgstr "Źródło aktualizacji zgłosiło błąd."
 
-#: kram/sources/client.py:75
+#: kram/sources/client.py:76
 msgid "The update source did not answer in time."
 msgstr "Źródło aktualizacji nie odpowiedziało na czas."
 
-#: kram/sources/client.py:76
+#: kram/sources/client.py:77
 msgid "The update source stopped unexpectedly."
 msgstr "Źródło aktualizacji nieoczekiwanie się zatrzymało."
 
-#: kram/sources/client.py:77
+#: kram/sources/client.py:78
 msgid "The update source gave an answer Kram cannot read."
 msgstr "Źródło aktualizacji dało odpowiedź, której Kram nie potrafi odczytać."
+
+#: kram/sources/client.py:125
+msgid "The keyring is locked: unlock it, then check again."
+msgstr "Pęk kluczy jest zablokowany: odblokuj go i sprawdź ponownie."
 
 #: kram/sources/known.py:24
 msgid "Flatpak"

@@ -55,6 +55,8 @@ Requires:       polkit
 Requires:       dnf5-plugins
 # the tray update checker's icon: a StatusNotifierItem over Gio D-Bus, lighter than Qt
 Requires:       python3-gobject-base
+# the update sources' secrets (a token) in the desktop's Secret Service, through GObject introspection
+Requires:       libsecret
 # the single kram package before the split has the same files: without this, "dnf install kram-gtk" over it passed
 # the solver and failed in rpm on the file conflicts. kram-qt replaces it (Obsoletes); for GTK, dnf swap kram kram-gtk
 Conflicts:      kram < %{split_version}
