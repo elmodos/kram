@@ -133,7 +133,10 @@ class Feature(Enum):
     SETTINGS_PAGE_UPDATE_SOURCES = "settings_page_update_sources"
     SETTINGS_REGISTRY = "settings_registry"
     SETTINGS_RESTORE_DEFAULTS = "settings_restore_defaults"
+    SETTINGS_SOURCE_FOLDERS = "settings_source_folders"
     SETTINGS_SOURCE_FORM = "settings_source_form"
+    SETTINGS_SOURCE_HELP_LINK = "settings_source_help_link"
+    SETTINGS_SOURCE_SECRET = "settings_source_secret"
     SETTINGS_STATUS_CLICK = "settings_status_click"
     SETTINGS_TOOLBAR_STYLE = "settings_toolbar_style"
     SETTINGS_UPDATE_CHECKS_FEDORA_TIMER = "settings_update_checks_fedora_timer"
@@ -151,8 +154,11 @@ class Feature(Enum):
     SOURCES_APPLY_REVIEW = "sources_apply_review"
     SOURCES_APPLY_RUN = "sources_apply_run"
     SOURCES_CLEANUP = "sources_cleanup"
+    SOURCES_ERROR_ACTIONS = "sources_error_actions"
+    SOURCES_ITEM_WEB_PAGE = "sources_item_web_page"
     SOURCES_LIST = "sources_list"
     SOURCES_MARK = "sources_mark"
+    SOURCES_NEEDS_SETUP = "sources_needs_setup"
     SOURCES_SETTINGS_STATE = "sources_settings_state"
     SOURCES_SHADOWS_WARNING = "sources_shadows_warning"
     SOURCES_SIDEBAR = "sources_sidebar"
@@ -308,9 +314,17 @@ DESCRIPTIONS: dict[Feature, str] = {
     Feature.SETTINGS_RESTORE_DEFAULTS:
         "Restore Defaults per page, and Restore All Defaults… after a question; sizes, the search history and the tray "
         "icon are kept",
+    Feature.SETTINGS_SOURCE_FOLDERS:
+        "A source's folder list setting: Add Folder… (typed in the terminal), Remove, and a Recursive box per folder",
     Feature.SETTINGS_SOURCE_FORM:
         "A source's own page: the common fields (checked, counted in the tray, checked in the background), then the "
         "form from its manifest",
+    Feature.SETTINGS_SOURCE_HELP_LINK:
+        "A source setting's help line under the field, and its link button that opens a web page (the address in the "
+        "terminal)",
+    Feature.SETTINGS_SOURCE_SECRET:
+        "A source's secret setting (a token): a hidden entry with Show, kept in the Secret Service (or a private file "
+        "after a question), where it is kept, Forget",
     Feature.SETTINGS_STATUS_CLICK: 'The setting: clicking the status icon marks the likely action',
     Feature.SETTINGS_TOOLBAR_STYLE: "Toolbar style (Qt's own setting)",
     Feature.SETTINGS_UPDATE_CHECKS_FEDORA_TIMER:
@@ -335,11 +349,17 @@ DESCRIPTIONS: dict[Feature, str] = {
         "source and skips the rest; a summary per source at the end",
     Feature.SOURCES_CLEANUP:
         "The Cleanup dialog has a section per update source: scanned on open, checked by safety, its own Clean button",
+    Feature.SOURCES_ERROR_ACTIONS:
+        "A source's error offers Settings… at the setting to fix (always for a refused credential) and Open Web Page",
+    Feature.SOURCES_ITEM_WEB_PAGE: "Open Web Page in the menu of a source's row that has a page (its release notes)",
     Feature.SOURCES_LIST:
         "An update source's list: name, installed and new version, then the source's own columns, sorted by their type; "
         "a note under a row",
     Feature.SOURCES_MARK:
         "Marking a source's updates as packages are marked, with the updates they require; Mark All Upgrades marks them too",
+    Feature.SOURCES_NEEDS_SETUP:
+        "A source with an empty required setting is not run: it shows Needs Setup with Configure… in the settings and "
+        "in the sidebar",
     Feature.SOURCES_SETTINGS_STATE:
         "The Update Sources page lists the installed sources with their real state: on, off, incompatible and why, not "
         "installed",
@@ -380,7 +400,14 @@ FRONTS_RELEASED: frozenset[str] = frozenset({"qt", "gtk", "tui"})
 
 # features being built on a feature branch: they may be PLANNED in a released front end, but no release is made while
 # this is not empty (scripts/parity_report.py --release). Empty it, by building the features, before the branch is merged.
-IN_DEVELOPMENT: frozenset[Feature] = frozenset()
+IN_DEVELOPMENT: frozenset[Feature] = frozenset({
+    Feature.SETTINGS_SOURCE_FOLDERS,
+    Feature.SETTINGS_SOURCE_HELP_LINK,
+    Feature.SETTINGS_SOURCE_SECRET,
+    Feature.SOURCES_ERROR_ACTIONS,
+    Feature.SOURCES_ITEM_WEB_PAGE,
+    Feature.SOURCES_NEEDS_SETUP,
+})
 
 
 # Every action of the main window (kram.app.actions.action_defs) and every setting of the registry

@@ -2,7 +2,8 @@
 
 The working plan for update sources (Flatpak first, then fwupd, then Plasma add-ons). The design summary is in
 [PLAN.md](PLAN.md) §10 "Update sources", the plugin contract in [SOURCES_PROTOCOL.md](SOURCES_PROTOCOL.md). This
-document is the source of truth for the steps; keep PLAN.md's summary in step with it.
+document is the source of truth for the steps; keep PLAN.md's summary in step with it. The AppImage source has its
+own plan, [APPIMAGE_SOURCE.md](APPIMAGE_SOURCE.md).
 
 **Status (2026-12-04):** designed; the settings window it needs is released (0.17.0); S0 spikes done (§6), S1 parity
 entries in (`IN_DEVELOPMENT`), S2 protocol core in `kram/sources/` (manifest, client, SDK, fake source), S3 conformance test
