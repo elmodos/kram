@@ -164,7 +164,7 @@ def test_an_installed_source_is_turned_on_and_its_form_is_its_manifest(monkeypat
         screen = await open_settings(app, pilot, preferences.UPDATE_SOURCES)
         assert [str(b.label) for b in screen.query_one("#page").query(Button)] == [
             "System packages (dnf)  ·  Built in · always on", "Fake  ·  Off", "future  ·  Cannot be used"]
-        screen.show_page("source:fake")
+        await screen.show_page("source:fake")
         await pilot.pause()
         boxes = list(screen.query_one("#page").query(CheckBox))
         assert [(b.label, b.value, b.enabled) for b in boxes] == [
@@ -173,9 +173,34 @@ def test_an_installed_source_is_turned_on_and_its_form_is_its_manifest(monkeypat
         field(screen, "source:fake/interval_hours").set_value(6, tell=True)
         await pilot.pause()
         assert tomllib.loads(config.path("fake").read_text()) == {"enabled": True, "interval_hours": 6}
-        screen.show_page(preferences.UPDATE_SOURCES)
+        await screen.show_page(preferences.UPDATE_SOURCES)
         await pilot.pause()
         assert "Fake  ·  On" in [str(b.label) for b in screen.query_one("#page").query(Button)]
+    run(test)
+
+
+@pytest.mark.feature(Feature.SETTINGS_WINDOW, front="tui")
+@pytest.mark.feature(Feature.SETTINGS_SOURCE_FORM, front="tui")
+def test_the_cursor_walks_through_every_page_with_two_sources(monkeypatch, sources_dir):
+    """Two source pages in a row have fields of the same ids: the old ones must be gone before the new are mounted."""
+    use_catalog(monkeypatch)
+
+    async def test(app, pilot):
+        await pilot.press("comma")
+        await pilot.pause()
+        screen = app.screen
+        pages = screen.query_one("#pages", OptionList)
+        ids = [page_id for page_id in screen.page_ids if page_id is not None]
+        assert {"source:dnf", "source:fake"} <= set(ids)
+        for key, expected in [("down", i) for i in ids[1:]] + [("up", i) for i in reversed(ids[:-1])]:
+            await pilot.press(key)
+            await pilot.pause()
+            assert screen.page_id == pages.get_option_at_index(pages.highlighted).id == expected
+        for _ in range(2):  # drawn again while it is shown
+            await screen.show_page("source:fake")
+        await pilot.pause()
+        assert [b.label for b in screen.query_one("#page").query(CheckBox)] == [
+            "Check for updates", "Do not check on a metered connection"]
     run(test)
 
 

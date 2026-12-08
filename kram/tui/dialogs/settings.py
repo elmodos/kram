@@ -95,7 +95,7 @@ class SettingsScreen(ModalScreen):
             yield OptionList(id="pages")
             yield VerticalScroll(id="page")
 
-    def on_mount(self) -> None:
+    async def on_mount(self) -> None:
         pages = self.query_one("#pages", OptionList)
         pages.border_title = _("Pages")
         g = self.app.glyphs
@@ -113,7 +113,7 @@ class SettingsScreen(ModalScreen):
                     self.page_ids.append(source.page)
         pages.add_options(options)
         preferences.watch(self._pref_changed)
-        self.show_page(self.page_id)
+        await self.show_page(self.page_id)
         pages.focus()
 
     def on_unmount(self) -> None:
@@ -121,37 +121,39 @@ class SettingsScreen(ModalScreen):
 
     # ---------------------------------------------------------------- the pages
 
-    def show_page(self, page_id: str) -> None:
+    async def show_page(self, page_id: str) -> None:
         pages = self.query_one("#pages", OptionList)
         index = pages.get_option_index(page_id)
         if pages.highlighted != index:
             pages.highlighted = index  # comes back through on_option_list_option_highlighted
-        self._draw(page_id)
+        await self._draw(page_id)
 
-    def on_option_list_option_highlighted(self, event: OptionList.OptionHighlighted) -> None:
+    async def on_option_list_option_highlighted(self, event: OptionList.OptionHighlighted) -> None:
         event.stop()
         if event.option.id != self.page_id or not self.query_one("#page").children:
-            self._draw(event.option.id)
+            await self._draw(event.option.id)
 
     def on_option_list_option_selected(self, event: OptionList.OptionSelected) -> None:
         event.stop()
         self.focus_page()
 
-    def _draw(self, page_id: str) -> None:
+    async def _draw(self, page_id: str) -> None:
         self.page_id = page_id
-        self.fields = {}
-        self.common = {}
         page = self.query_one("#page", VerticalScroll)
-        page.remove_children()
-        if page_id.startswith(preferences.SOURCE_PAGE):
-            source = next(s for s in sw.sources() if s.page == page_id)
-            page.border_title = source.name
-            widgets = self._source_page(source)
-        else:
-            page.border_title = preferences.page(page_id).title
-            widgets = {preferences.UPDATE_CHECKS: self._update_checks, preferences.UPDATE_SOURCES: self._sources,
-                       preferences.SETTINGS_FILE: self._settings_file}.get(page_id, lambda: self._prefs(page_id))()
-        page.mount_all(widgets)
+        async with page.batch():  # one draw at a time, nothing painted half done
+            # the old fields must be gone before the new ones are mounted: their ids may be the same
+            await page.remove_children()
+            self.fields = {}
+            self.common = {}
+            if page_id.startswith(preferences.SOURCE_PAGE):
+                source = next(s for s in sw.sources() if s.page == page_id)
+                page.border_title = source.name
+                widgets = self._source_page(source)
+            else:
+                page.border_title = preferences.page(page_id).title
+                widgets = {preferences.UPDATE_CHECKS: self._update_checks, preferences.UPDATE_SOURCES: self._sources,
+                           preferences.SETTINGS_FILE: self._settings_file}.get(page_id, lambda: self._prefs(page_id))()
+            await page.mount_all(widgets)
         self._hints()
 
     def _prefs(self, page_id: str) -> list[Widget]:
@@ -274,7 +276,7 @@ class SettingsScreen(ModalScreen):
         out.append(Button(sw.restore_all_label(), id="restore-all", variant="error", classes="gap"))
         return out
 
-    def on_button_pressed(self, event: Button.Pressed) -> None:
+    async def on_button_pressed(self, event: Button.Pressed) -> None:
         event.stop()
         button_id = event.button.id or ""
         if button_id == "restore-all":
@@ -286,7 +288,7 @@ class SettingsScreen(ModalScreen):
                 button_id.removeprefix("restore-")).title), 3000)
         elif button_id.startswith("open-"):
             page_id = next(s.page for s in sw.sources() if "open-" + field_id(s.page) == button_id)
-            self.show_page(page_id)
+            await self.show_page(page_id)
             self.focus_page()
 
     # ---------------------------------------------------------------- keys
