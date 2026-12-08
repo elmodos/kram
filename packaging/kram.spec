@@ -1,5 +1,5 @@
 %global appid io.github.elmodos.Kram
-%global base_version 0.18.3
+%global base_version 0.18.4
 # the first version that is split into kram-common + kram-qt + kram-gtk; the single kram package before it is
 # obsoleted by kram-qt
 %global split_version 0.12.0
@@ -351,6 +351,9 @@ rm -f "$state"
 %{python3_sitelib}/kram/tui/
 
 %changelog
+* Tue Dec 08 2026 Modo Ltunzher <offnormal@gmail.com> - 0.18.4-1
+- TUI: Preferences no longer crashes when the cursor moves from one update source page to another
+
 * Tue Dec 08 2026 Modo Ltunzher <offnormal@gmail.com> - 0.18.3-1
 - Main window: Other Updates moved from its own sidebar button to the end of the Status view, with each update source under it; choosing it shows how many updates each source has
 - Main window: right-clicking an update source in the sidebar opens its settings instead of offering custom filters

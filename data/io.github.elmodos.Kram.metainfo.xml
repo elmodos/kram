@@ -77,6 +77,13 @@
   <content_rating type="oars-1.1"/>
   <translation type="gettext">kram</translation>
   <releases>
+    <release version="0.18.4" date="2026-12-08">
+      <description>
+        <ul>
+          <li>TUI: Preferences no longer crashes when the cursor moves from one update source page to another.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.18.3" date="2026-12-08">
       <description>
         <ul>
