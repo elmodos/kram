@@ -8,13 +8,15 @@ The pages are drawn from the registry (kram.app.preferences): a SwitchRow per bo
 choice, a SpinRow per int, the columns editor where the columns are. Every row follows its setting, so a change
 elsewhere (the header's menu, the Files tab's switch, Restore Defaults) shows here at once. Changes apply at once.
 """
-from gi.repository import Adw, Gdk, GObject, Gtk
+from gi.repository import Adw, Gdk, GLib, GObject, Gtk
 
 from ...app import preferences
 from ...app import settings_window as sw
+from ...app import source_settings as fields
 from ...app.columns import column_title
 from ...app.preferences import Pref
 from ...i18n import _
+from ...sources import secrets
 from ..ui_port import GtkUi
 from .update_checks import UpdateChecksPage
 
@@ -55,10 +57,15 @@ def _content(title: str, child: Gtk.Widget) -> Adw.NavigationPage:
 
 
 class PrefRows:
-    """The rows of the registry's settings on the pages, each following its setting."""
+    """The rows of the registry's settings on the pages, each following its setting. `ui`: the dialog's port, for a
+    question, the folder chooser and a link."""
 
-    def __init__(self):
+    def __init__(self, ui: GtkUi | None = None):
+        self.ui = ui
         self.refreshers: dict[str, list] = {}
+        self.focus: dict[str, Gtk.Widget] = {}  # key → the widget that takes the focus when the page opens at it
+        self.folder_rows: dict[str, list[Adw.ActionRow]] = {}  # key → a folders field's rows, one per folder
+        self.secret_rows: dict[str, tuple] = {}  # key → a secret's entry, Forget and the note under it
 
     def changed(self, key: str) -> None:
         self.loading = True  # showing a restored value does not write it back
@@ -126,12 +133,102 @@ class PrefRows:
             row.connect("notify::value", set_int)
             self._follow(p, lambda: int(row.get_value()) != preferences.value(p) and row.set_value(preferences.value(p)))
             group.add(row)
+        elif p.kind == "folders":
+            self._folders(group, p)
+        elif p.kind == "secret":
+            self._secret(group, p)
         elif p.kind == "columns":
             editor = ColumnsEditor()
             group.set_description(_("Status, Origin and Package are always shown. Drag a column by its handle, or "
                                     "move it with Alt+↑ and Alt+↓."))
             group.add(editor)
             self._follow(p, editor.load)
+        if p.link and p.kind != "secret":  # a secret's is on its note's row
+            row = Adw.ActionRow(title=p.label)
+            row.add_suffix(self._link(p))
+            group.add(row)
+
+    # feature: SETTINGS_SOURCE_HELP_LINK
+    def _link(self, p: Pref) -> Gtk.Button:
+        button = Gtk.Button(label=fields.link_title(p), valign=Gtk.Align.CENTER, name=p.key + "/link")
+        button.connect("clicked", lambda _b: self.ui is not None and fields.open_link(p, self.ui.open_web_link))
+        return button
+
+    # feature: SETTINGS_SOURCE_FOLDERS
+    def _folders(self, group: Adw.PreferencesGroup, p: Pref) -> None:
+        expander = Adw.ExpanderRow(title=fields.field_label(p), subtitle=p.tip, expanded=True, name=p.key)
+        add = Gtk.Button(label=fields.add_folder_label(), valign=Gtk.Align.CENTER)
+        add.connect("clicked", lambda _b: self.ui is not None and self.ui.choose_folder(
+            fields.add_folder_label(), lambda path: path and fields.add_folder(p, path)))
+        expander.add_suffix(add)
+        group.add(expander)
+        rows: list[Adw.ActionRow] = []
+
+        def load():
+            for row in rows:
+                expander.remove(row)
+            rows.clear()
+            for i, folder in enumerate(fields.folders(p)):
+                row = Adw.ActionRow(title=folder.path, title_lines=1)
+                row.add_prefix(Gtk.Image(icon_name="folder-symbolic"))
+                recursive = Gtk.CheckButton(label=fields.recursive_label(), active=folder.recursive,
+                                            tooltip_text=fields.recursive_tip(), valign=Gtk.Align.CENTER)
+                recursive.connect("toggled", lambda c, i=i: fields.set_recursive(p, i, c.get_active()))
+                remove = Gtk.Button(icon_name="user-trash-symbolic", valign=Gtk.Align.CENTER,
+                                    tooltip_text=fields.remove_folder_label())
+                remove.add_css_class("flat")
+                remove.connect("clicked", lambda _b, i=i: fields.remove_folder(p, i))
+                row.add_suffix(recursive)
+                row.add_suffix(remove)
+                expander.add_row(row)
+                rows.append(row)
+            if not rows:
+                row = Adw.ActionRow(title=fields.no_folders_text())
+                row.add_css_class("dim-label")
+                expander.add_row(row)
+                rows.append(row)
+        load()
+        self.folder_rows[p.key] = rows
+        self._follow(p, load)
+        self.focus[p.key] = add
+
+    # feature: SETTINGS_SOURCE_SECRET
+    def _secret(self, group: Adw.PreferencesGroup, p: Pref) -> None:
+        # the peek icon is its Show; the apply button its Keep
+        entry = Adw.PasswordEntryRow(title=fields.field_label(p), show_apply_button=True, name=p.key)
+        forget = Gtk.Button(label=fields.forget_label(), valign=Gtk.Align.CENTER)
+        forget.add_css_class("flat")
+        entry.add_suffix(forget)
+        note = Adw.ActionRow(title="", subtitle=p.tip, title_lines=0, subtitle_lines=0)
+        note.add_css_class("property")
+        if p.link:
+            note.add_suffix(self._link(p))
+        group.add(entry)
+        group.add(note)
+
+        def load():
+            note.set_title(fields.secret_note(p))
+            forget.set_sensitive(bool(fields.secret_where(p)))
+
+        def keep(file_ok: bool = False) -> None:
+            value = entry.get_text().strip()
+            if not value:
+                return
+            try:
+                fields.keep_secret(p, value, file_ok=file_ok)
+            except secrets.Unavailable:
+                if self.ui is not None:
+                    self.ui.ask(fields.file_question(p), lambda answer: answer == fields.KEEP_IN_FILE and keep(True))
+                return
+            entry.set_text("")
+
+        entry.connect("apply", lambda _e: keep())
+        entry.connect("entry-activated", lambda _e: keep())
+        forget.connect("clicked", lambda _b: fields.forget_secret(p))
+        load()
+        self.secret_rows[p.key] = (entry, forget, note)
+        self._follow(p, load)
+        self.focus[p.key] = entry
 
 
 # feature: SETTINGS_COLUMNS
@@ -217,7 +314,8 @@ class SettingsDialog(Adw.Dialog):
         super().__init__(title=sw.window_title(), content_width=900, content_height=640, width_request=360,
                          height_request=300)
         self.ui = GtkUi(self)
-        self.prefs = PrefRows()
+        self.prefs = PrefRows(self.ui)
+        self.setup_rows: dict[str, Adw.ActionRow] = {}  # source id → its "Needs setup" line
         self.pages: dict[str, Adw.NavigationPage] = {}  # page id → its content page
         self.update_checks: UpdateChecksPage | None = None
         self.content = Adw.NavigationView()
@@ -301,7 +399,10 @@ class SettingsDialog(Adw.Dialog):
             self.main_list.unselect_all()
             self._show(row.page_id)
 
-    def show_page(self, page_id: str) -> None:
+    def show_page(self, page_id: str, focus: str = "") -> None:
+        """`focus`: a setting's key, whose field takes the focus (an error's Settings…, Configure…)."""
+        if (widget := self.prefs.focus.get(focus)) is not None:
+            GLib.idle_add(lambda: widget.grab_focus() and False)  # once the page is on screen
         if page_id in self.source_rows:
             self.main_list.select_row(self.main_rows[preferences.UPDATE_SOURCES])
             self.sources_list.select_row(self.source_rows[page_id])
@@ -320,13 +421,16 @@ class SettingsDialog(Adw.Dialog):
 
     def _pref_changed(self, key: str) -> None:
         self.prefs.changed(key)
-        if source_id := sw.changed_source(key):
-            self._show_state(source_id)
+        if key.startswith(preferences.SOURCE_PAGE):  # turned on or off, or a required setting given
+            self._show_state(key.removeprefix(preferences.SOURCE_PAGE).rpartition("/")[0])
 
     def _show_state(self, source_id: str) -> None:
         """A source turned on or off: its line in the sidebar and in All Sources says so."""
         if (source := sw.source(source_id)) is None:
             return
+        if (setup := self.setup_rows.get(source_id)) is not None:
+            setup.set_title(sw.setup_note(source))
+            setup.set_visible(bool(setup.get_title()))
         if (row := self.source_rows.get(source.page)) is not None and row.subtitle is not None:
             row.subtitle.set_label(source.state_text)
         if (overview := self.overview_rows.get(source.page)) is not None:
@@ -389,6 +493,12 @@ class SettingsDialog(Adw.Dialog):
             group.add(row)
         if note := sw.source_note(source):
             group.add(Adw.ActionRow(title=note, title_lines=0))
+        # feature: SOURCES_NEEDS_SETUP
+        setup = Adw.ActionRow(title=sw.setup_note(source), title_lines=0, visible=bool(sw.setup_note(source)))
+        setup.add_prefix(Gtk.Image(icon_name="dialog-warning-symbolic"))
+        setup.add_css_class("warning")
+        group.add(setup)
+        self.setup_rows[source.id] = setup
         prefs_page.add(group)
         self._prefs(prefs_page, source.page)
         return prefs_page

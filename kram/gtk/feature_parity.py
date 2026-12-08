@@ -21,11 +21,4 @@ UNTESTED = {
     Feature.WINDOW_FRACTIONAL_SCALE: "checked by hand: pixelation at 125 % fixed with vector icons; the user confirms",
 }
 
-PLANNED = {
-    Feature.SETTINGS_SOURCE_FOLDERS: "update source protocol 1.1, docs/APPIMAGE_SOURCE.md step A3",
-    Feature.SETTINGS_SOURCE_HELP_LINK: "update source protocol 1.1, docs/APPIMAGE_SOURCE.md step A3",
-    Feature.SETTINGS_SOURCE_SECRET: "update source protocol 1.1, docs/APPIMAGE_SOURCE.md step A3",
-    Feature.SOURCES_ERROR_ACTIONS: "update source protocol 1.1, docs/APPIMAGE_SOURCE.md step A3",
-    Feature.SOURCES_ITEM_WEB_PAGE: "update source protocol 1.1, docs/APPIMAGE_SOURCE.md step A3",
-    Feature.SOURCES_NEEDS_SETUP: "update source protocol 1.1, docs/APPIMAGE_SOURCE.md step A3",
-}
+PLANNED = {}

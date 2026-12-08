@@ -400,14 +400,7 @@ FRONTS_RELEASED: frozenset[str] = frozenset({"qt", "gtk", "tui"})
 
 # features being built on a feature branch: they may be PLANNED in a released front end, but no release is made while
 # this is not empty (scripts/parity_report.py --release). Empty it, by building the features, before the branch is merged.
-IN_DEVELOPMENT: frozenset[Feature] = frozenset({
-    Feature.SETTINGS_SOURCE_FOLDERS,
-    Feature.SETTINGS_SOURCE_HELP_LINK,
-    Feature.SETTINGS_SOURCE_SECRET,
-    Feature.SOURCES_ERROR_ACTIONS,
-    Feature.SOURCES_ITEM_WEB_PAGE,
-    Feature.SOURCES_NEEDS_SETUP,
-})
+IN_DEVELOPMENT: frozenset[Feature] = frozenset()
 
 
 # Every action of the main window (kram.app.actions.action_defs) and every setting of the registry

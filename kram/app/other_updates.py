@@ -24,7 +24,7 @@ from ..core.filters import FilterEntry
 from ..core.mainloop import Post, Signal
 from ..core.settings import store as settings
 from ..i18n import _, ngettext
-from ..sources import client, config, context, state
+from ..sources import client, config, context, state, validate
 from ..sources.manifest import Column, Manifest, load_all
 from . import preferences
 from .columns import human_size
@@ -127,6 +127,7 @@ class Row:
     warning: str = ""         # what it shadows among the installed system packages (D24)
     requires: list[str] = field(default_factory=list)
     marked: bool = False      # for its update (S7b): applied with the next Apply (S8)
+    url: str = ""             # an https page about the update (protocol 1.1): Open Web Page in the row's menu
 
 
 @dataclass
@@ -146,6 +147,12 @@ class Page:
     warnings: list[str] = field(default_factory=list)  # part of the answer is missing (the source's own lines)
     checked_at: str = ""
     setup: list[str] = field(default_factory=list)  # on, but these required settings are empty (titles): not run
+    setup_key: str = ""       # the first of them: Configure… opens the settings at it
+    # what the error offers (protocol 1.1): Settings… (at `error_key`, a setting's key, or the page's top for ""),
+    # Open Web Page
+    error_settings: bool = False
+    error_key: str = ""
+    error_url: str = ""
 
     @property
     def marked(self) -> int:
@@ -208,7 +215,8 @@ def rows(manifest: Manifest, items: list[dict], installed_names: set[str]) -> li
             keys=[sort_key(c, v) for c, v in zip(columns, values, strict=True)],
             severity=str(item.get("severity", "low")), note=str(item.get("note", "") or ""),
             warning=shadow_warning(item, installed_names),
-            requires=[r for r in item.get("requires", []) if isinstance(r, str)]))
+            requires=[r for r in item.get("requires", []) if isinstance(r, str)],
+            url=item["url"] if validate.https(item.get("url")) else ""))
     return out
 
 
@@ -324,6 +332,7 @@ class OtherUpdates:
             return page
         if missing := config.missing(m):
             page.setup = [m.translate(s.title) for s in missing]
+            page.setup_key = preferences.source_key(source_id, missing[0].id)
             self.marks.pop(source_id, None)
             return page
         kept = state.read(m.id)
@@ -333,6 +342,11 @@ class OtherUpdates:
             r.marked = r.id in marked
         page.checking = source_id in self._checking
         page.error, page.checked_at = kept.get("error", ""), kept.get("checked_at", "")
+        if page.error:
+            setting = kept.get("error_setting", "")
+            page.error_settings = bool(setting) or kept.get("error_code") == "auth"  # a refused credential: always
+            page.error_key = preferences.source_key(source_id, setting) if setting else ""
+            page.error_url = kept.get("error_url", "") if validate.https(kept.get("error_url")) else ""
         page.warnings = [w for w in kept.get("warnings", []) if isinstance(w, str)]
         return page
 

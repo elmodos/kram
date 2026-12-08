@@ -87,7 +87,8 @@ class Pref:
     key: str                                    # the settings key
     # "text": kept as the front end writes it (JSON, …); "columns": the package list's columns, drawn by the
     # front end (`shown_columns`)
-    kind: Literal["bool", "choice", "int", "text", "columns"]
+    # "folders", "secret": an update source's (protocol 1.1), drawn with kram.app.source_settings
+    kind: Literal["bool", "choice", "int", "text", "columns", "folders", "secret"]
     default: Any
     label: str                                  # translated, as the settings window shows it
     tip: str = ""                               # shown under it
@@ -99,6 +100,8 @@ class Pref:
     group: str = ""                             # translated heading over it on its page, "" for none
     store: str = KRAM_CONF                      # where the value lives (see the module's text)
     suffix: Callable[[int], str] | None = None  # the unit after an "int" ("7 days")
+    link: tuple[str, str] | None = None         # (translated title, https address): a button beside the field
+    required: bool = False                      # an update source's: empty, the source needs setup
 
 
 def _on_fedora() -> bool:
@@ -244,10 +247,12 @@ def source_prefs() -> tuple[Pref, ...]:
 def _manifest_prefs(m: Manifest) -> list[Pref]:
     out = []
     for s in m.settings:
-        if s.type in ("text", "folders", "secret"):
-            continue  # no front end draws these fields yet (folders and secret: APPIMAGE_SOURCE.md step A3)
+        if s.type == "text":
+            continue  # no front end draws a text field yet, and no source declares one
         out.append(Pref(
             source_key(m.id, s.id), "choice" if s.type == "choice" else s.type, s.default, m.translate(s.title),
+            tip=m.translate(s.help), link=(m.translate(s.link.title), s.link.url) if s.link else None,
+            required=s.required,
             choices=tuple((k, m.translate(v)) for k, v in s.values.items()),
             range=(s.min if s.min is not None else 0, s.max if s.max is not None else 2**31 - 1) if s.type == "int"
             else (0, 0),

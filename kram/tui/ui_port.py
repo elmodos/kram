@@ -69,6 +69,9 @@ class TuiUi:
                          done: Callable[[str | None], None]) -> None:
         self.app.push_screen(PathDialog(title, start_path, "save", filters), done)
 
+    def choose_folder(self, title: str, done: Callable[[str | None], None]) -> None:
+        self.app.push_screen(PathDialog(title, "~/", "folder"), done)
+
     # ---------------------------------------------------------------- the desktop
 
     # feature-partial: SYSTEM_WEB_LINKS -- only with a desktop; else the address is copied

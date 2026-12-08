@@ -549,9 +549,10 @@ class MainWindow:
                                            self.ui))
 
     # feature: SETTINGS_WINDOW
-    def open_preferences(self, page: str = preferences.GENERAL) -> None:
-        """Settings → Preferences… (`,`): the settings window over the whole screen."""
-        self.app.push_screen(SettingsScreen(page))
+    def open_preferences(self, page: str = preferences.GENERAL, focus: str = "") -> None:
+        """Settings → Preferences… (`,`): the settings window over the whole screen; at a setting's field with
+        `focus`."""
+        self.app.push_screen(SettingsScreen(page or preferences.GENERAL, focus))
 
     def open_cache(self) -> None:
         """Settings → Cleanup… (kram.gtk.window.open_cache)."""

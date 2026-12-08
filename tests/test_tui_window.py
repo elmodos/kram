@@ -892,3 +892,101 @@ def test_the_progress_runs_the_sources_and_sums_them_up(monkeypatch, source_chec
         await pilot.pause()
         assert finished == [True]
     run(test)
+
+
+# ---------------------------------------------------------------- update source protocol 1.1 (APPIMAGE_SOURCE.md A3)
+
+@pytest.mark.feature(Feature.SOURCES_NEEDS_SETUP, front="tui")
+def test_a_source_that_needs_setup_offers_configure(monkeypatch, source_checks, sources_dir, keyring):
+    from source_kit import TOKEN, require
+
+    from kram.app import preferences
+    from kram.sources import secrets
+    from kram.tui.dialogs.settings import SettingsScreen, field_id
+    require(sources_dir)
+    use_catalog(monkeypatch)
+
+    async def test(app, pilot):
+        main = app.main
+        assert any(line.strip().startswith("Fake — needs setup") for line in sidebar_lines(app))
+        main.sidebar.model.select("status", "source:fake")
+        await pilot.pause()
+        pane = main.source_pane
+        text = str(pane.text.render())
+        assert "Needs setup: Access token" in text and "configure" in text and "turn on" not in text
+        assert not [o for o, s in source_checks if o is main.browser.other]
+        pane.focus()
+        await pilot.press("o")
+        await pilot.pause()
+        screen = app.screen
+        assert isinstance(screen, SettingsScreen) and screen.page_id == "source:fake"
+        assert screen.focused is screen.query_one("#" + field_id(TOKEN))  # at the field it waits for
+        setup = list(screen.query(".setup"))
+        assert setup and str(setup[0].render()).endswith("Access token")
+        manifest = main.browser.other.manifest("fake")
+        secrets.store(manifest, next(s for s in manifest.settings if s.id == "token"), "ghp_1")
+        preferences.changed.emit(TOKEN)  # what Keep says
+        await pilot.pause()
+        assert not list(screen.query(".setup"))
+        assert [s for o, s in source_checks if o is main.browser.other] == ["fake"]
+        assert pane.table.display
+    run(test)
+
+
+@pytest.mark.feature(Feature.SOURCES_ERROR_ACTIONS, front="tui")
+def test_a_source_s_error_offers_settings_and_its_page(monkeypatch, source_checks):
+    from source_kit import ERROR_URL, TOKEN, fail_check
+    fail_check()
+    use_catalog(monkeypatch)
+
+    async def test(app, pilot):
+        main = app.main
+        opened, pages = [], []
+        monkeypatch.setattr(main, "open_preferences", lambda page="", focus="": opened.append((page, focus)))
+        app.ui.open_web_link = lambda url: pages.append(url) or True
+        main.sidebar.model.select("status", "source:fake")
+        await pilot.pause()
+        pane = main.source_pane
+        notice = str(pane.notice.render())
+        assert notice.startswith("The last check failed: The token was refused.")
+        assert "settings" in notice and "web page" in notice
+        pane.table.focus()
+        await pilot.press("o", "w")
+        await pilot.pause()
+        assert opened == [("source:fake", TOKEN)] and pages == [ERROR_URL]
+        fail_check(setting="", url="", code="network")  # nothing to offer
+        main.browser.other._done("fake")
+        await pilot.pause()
+        assert "web page" not in str(pane.notice.render())
+        await pilot.press("w")
+        assert pages == [ERROR_URL]
+    run(test)
+
+
+@pytest.mark.feature(Feature.SOURCES_ITEM_WEB_PAGE, front="tui")
+def test_a_source_s_row_with_a_page_offers_open_web_page(monkeypatch, source_checks):
+    from source_kit import ROW_URL, give_pages
+
+    from kram.tui.widgets import PopupMenu
+    give_pages()
+    use_catalog(monkeypatch)
+
+    async def test(app, pilot):
+        main = app.main
+        pages = []
+        app.ui.open_web_link = lambda url: pages.append(url) or True
+        main.sidebar.model.select("status", "source:fake")
+        await pilot.pause()
+        pane = main.source_pane
+        pane.table.focus()
+        pane.table.go(pane.table.keys.index(("row", "platform")))
+        assert pane.row_menu_items() == [("Open Web Page", False)]
+        pane.table.go(0)
+        assert pane.row_menu_items() == [("Open Web Page", True)]
+        await pilot.press("full_stop")
+        await pilot.pause()
+        assert isinstance(app.screen, PopupMenu) and app.screen.title_text == "One"
+        await pilot.press("enter")
+        await pilot.pause()
+        assert pages == [ROW_URL]
+    run(test)

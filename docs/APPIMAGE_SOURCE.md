@@ -10,8 +10,10 @@ manifest's `folders` and `secret` types and `help`, `required`, `link` keys; `sd
 `sdk.secrets`; the conformance test's secret-leak check; an item's `url` validated) and A2 (`kram/sources/secrets.py`:
 the Secret Service through libsecret, the file fallback, Forget; `secrets` in every request, a locked keyring never
 prompted in the background; *needs setup* in the settings window's list, Other Updates and the background check;
-`scripts/secrets_check.sh` runs the tests against GNOME Keyring in a container) on branch `feature/appimage-source`.
-Next: A3.
+`scripts/secrets_check.sh` runs the tests against GNOME Keyring in a container) and A3 (the three front ends: the
+folders, secret and help-with-link fields, needs setup with Configure… on the source's page and the settings window,
+an error's settings and web page, a row's Open Web Page; the six features out of `IN_DEVELOPMENT`) on branch
+`feature/appimage-source`. Next: A4.
 
 ## 1. Decisions
 

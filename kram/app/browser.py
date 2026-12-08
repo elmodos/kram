@@ -688,6 +688,10 @@ class Browser:
                                 lambda: self.view.open_preferences(preferences.UPDATE_SOURCES), "configure")]
         m = self.other.manifest(source_id)
         name = m.translate(m.name) if m is not None else source_id
+        page = self.other.page(source_id)
+        if page is not None and page.setup:  # needs setup: straight to what it waits for
+            return [DynamicItem(_("Configure…"), lambda: self.view.open_preferences(
+                preferences.SOURCE_PAGE + source_id, page.setup_key), "configure")]
         return [DynamicItem(_("{name} Settings…").format(name=name),
                             lambda: self.view.open_preferences(preferences.SOURCE_PAGE + source_id), "configure")]
 

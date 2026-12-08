@@ -39,13 +39,23 @@ def record(manifest: Manifest, out: Outcome, trigger: str) -> dict:
         warnings = out.data.get("warnings", [])
         entry.update(items=items, checked_at=out.data.get("checked_at", ""), cached=out.data.get("cached") is True,
                      warnings=[w for w in warnings if isinstance(w, str)] if isinstance(warnings, list) else [],
-                     error="", error_code="")
+                     error="", error_code="", error_setting="", error_url="")
     else:
         entry.update(items=previous.get("items", []), checked_at=previous.get("checked_at", ""),
                      cached=previous.get("cached", False), warnings=previous.get("warnings", []),
-                     error=out.message, error_code=out.code)
+                     error=out.message, error_code=out.code, **_error_actions(manifest, out))
     _write(path(manifest.id), entry)
     return entry
+
+
+def _error_actions(manifest: Manifest, out: Outcome) -> dict:
+    """What an error offers (protocol 1.1, SOURCES_PROTOCOL.md §6): the setting to fix, if the manifest has it, and
+    an https page."""
+    data = out.data if out.kind == "error" else {}
+    setting = data.get("setting")
+    url = data.get("url")
+    return {"error_setting": setting if any(s.id == setting for s in manifest.settings) else "",
+            "error_url": url if validate.https(url) else ""}
 
 
 def summary(entry: dict) -> dict:

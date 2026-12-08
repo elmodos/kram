@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kram\n"
 "Report-Msgid-Bugs-To: https://github.com/elmodos/kram/issues\n"
-"POT-Creation-Date: 2026-12-08 13:00+0200\n"
+"POT-Creation-Date: 2026-12-08 13:31+0200\n"
 "PO-Revision-Date: 2026-11-03 21:09+0200\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -229,7 +229,7 @@ msgstr "Копіювати назву"
 msgid "Copy name-version-release.arch"
 msgstr "Копіювати name-version-release.arch"
 
-#: kram/app/actions.py:106 kram/qt/settings_dialog.py:428
+#: kram/app/actions.py:106 kram/qt/settings_dialog.py:571
 msgid "Mark for Installation"
 msgstr "Позначити для встановлення"
 
@@ -241,7 +241,7 @@ msgstr "Позначити для оновлення"
 msgid "Mark for Reinstallation"
 msgstr "Позначити для перевстановлення"
 
-#: kram/app/actions.py:109 kram/app/browser.py:925
+#: kram/app/actions.py:109 kram/app/browser.py:929
 msgid "Mark for Removal"
 msgstr "Позначити для видалення"
 
@@ -294,7 +294,7 @@ msgid ""
 msgstr ""
 "Показати на вкладці «Залежності», чому нову версію зараз не можна встановити"
 
-#: kram/app/actions.py:126 kram/gtk/source_page.py:49
+#: kram/app/actions.py:126 kram/gtk/source_page.py:51
 msgid "Unmark"
 msgstr "Зняти позначку"
 
@@ -572,7 +572,7 @@ msgstr[0] "+{size}, {n} пакунок"
 msgstr[1] "+{size}, {n} пакунки"
 msgstr[2] "+{size}, {n} пакунків"
 
-#: kram/app/apply_review.py:374 kram/app/browser.py:825 kram/app/browser.py:832
+#: kram/app/apply_review.py:374 kram/app/browser.py:829 kram/app/browser.py:836
 #: kram/app/install.py:304 kram/app/install.py:338 kram/app/install.py:398
 msgid "Resolving dependencies…"
 msgstr "Розрахунок залежностей…"
@@ -581,7 +581,7 @@ msgstr "Розрахунок залежностей…"
 msgid "These choices cannot be carried out:"
 msgstr "Такий вибір неможливо виконати:"
 
-#: kram/app/apply_review.py:387 kram/app/browser.py:839 kram/app/install.py:385
+#: kram/app/apply_review.py:387 kram/app/browser.py:843 kram/app/install.py:385
 #: kram/app/install.py:419
 #, python-brace-format
 msgid ""
@@ -614,7 +614,7 @@ msgstr[2] "{n} позначених змін не застосовано. Все
 msgid "Loading metadata…"
 msgstr "Завантаження метаданих…"
 
-#: kram/app/browser.py:304 kram/app/empty_list.py:58 kram/tui/window.py:608
+#: kram/app/browser.py:304 kram/app/empty_list.py:58 kram/tui/window.py:609
 msgid "Loading the package catalog…"
 msgstr "Завантаження каталогу пакунків…"
 
@@ -700,12 +700,17 @@ msgstr "Очистити історію пошуку"
 msgid "Update Sources Settings…"
 msgstr "Налаштування джерел оновлень…"
 
-#: kram/app/browser.py:691
+#: kram/app/browser.py:693 kram/gtk/source_page.py:155
+#: kram/qt/source_page.py:142
+msgid "Configure…"
+msgstr "Налаштувати…"
+
+#: kram/app/browser.py:695
 #, python-brace-format
 msgid "{name} Settings…"
 msgstr "Налаштування {name}…"
 
-#: kram/app/browser.py:743
+#: kram/app/browser.py:747
 #, python-brace-format
 msgid "{n} marking saved to {path}"
 msgid_plural "{n} markings saved to {path}"
@@ -713,11 +718,11 @@ msgstr[0] "{n} позначку збережено в {path}"
 msgstr[1] "{n} позначки збережено в {path}"
 msgstr[2] "{n} позначок збережено в {path}"
 
-#: kram/app/browser.py:751
+#: kram/app/browser.py:755
 msgid "Export List as CSV"
 msgstr "Експортувати список у CSV"
 
-#: kram/app/browser.py:762 kram/app/markings.py:35
+#: kram/app/browser.py:766 kram/app/markings.py:35
 #, python-brace-format
 msgid ""
 "Could not save {path}:\n"
@@ -728,7 +733,7 @@ msgstr ""
 "\n"
 "{error}"
 
-#: kram/app/browser.py:765
+#: kram/app/browser.py:769
 #, python-brace-format
 msgid "{n} package exported to {path}"
 msgid_plural "{n} packages exported to {path}"
@@ -736,11 +741,11 @@ msgstr[0] "{n} пакунок експортовано в {path}"
 msgstr[1] "{n} пакунки експортовано в {path}"
 msgstr[2] "{n} пакунків експортовано в {path}"
 
-#: kram/app/browser.py:768
+#: kram/app/browser.py:772
 msgid "CSV files (*.csv);;All files (*)"
 msgstr "Файли CSV (*.csv);;Усі файли (*)"
 
-#: kram/app/browser.py:787
+#: kram/app/browser.py:791
 #, python-brace-format
 msgid ""
 "{n} upgrade or downgrade unmarked: the version lock keeps the installed "
@@ -758,7 +763,7 @@ msgstr[2] ""
 "Знято {n} позначок оновлення або пониження: блокування зберігає встановлені "
 "версії"
 
-#: kram/app/browser.py:790
+#: kram/app/browser.py:794
 #, python-brace-format
 msgid "Locking the version of {n} package"
 msgid_plural "Locking the versions of {n} packages"
@@ -766,7 +771,7 @@ msgstr[0] "Блокування версії {n} пакунка"
 msgstr[1] "Блокування версій {n} пакунків"
 msgstr[2] "Блокування версій {n} пакунків"
 
-#: kram/app/browser.py:792
+#: kram/app/browser.py:796
 #, python-brace-format
 msgid "Unlocking the version of {n} package"
 msgid_plural "Unlocking the versions of {n} packages"
@@ -774,11 +779,11 @@ msgstr[0] "Розблокування версії {n} пакунка"
 msgstr[1] "Розблокування версій {n} пакунків"
 msgstr[2] "Розблокування версій {n} пакунків"
 
-#: kram/app/browser.py:878 kram/app/browser.py:893
+#: kram/app/browser.py:882 kram/app/browser.py:897
 msgid "Applying changes"
 msgstr "Застосування змін"
 
-#: kram/app/browser.py:918
+#: kram/app/browser.py:922
 #, python-brace-format
 msgid ""
 "This removes the front end of Kram you are using ({package}). Kram closes "
@@ -787,11 +792,11 @@ msgstr ""
 "Це видаляє інтерфейс Kram, яким ви зараз користуєтеся ({package}). Після "
 "застосування змін Kram закриється; запустіть його знову."
 
-#: kram/app/browser.py:921
+#: kram/app/browser.py:925
 msgid "Conflicting packages"
 msgstr "Конфліктні пакунки"
 
-#: kram/app/browser.py:922
+#: kram/app/browser.py:926
 #, python-brace-format
 msgid ""
 "{n} installed package conflicts with the marked changes and has to be "
@@ -809,7 +814,7 @@ msgstr[2] ""
 "{n} встановлених пакунків конфліктують з позначеними змінами і мають бути "
 "видалені, щоб їх застосувати:"
 
-#: kram/app/browser.py:951
+#: kram/app/browser.py:955
 #, python-brace-format
 msgid ""
 "The changes are applied. They removed the front end of Kram you are using "
@@ -818,7 +823,7 @@ msgstr ""
 "Зміни застосовано. Вони видалили інтерфейс Kram, яким ви користуєтеся "
 "({package}), тож Kram зараз закриється. Запустіть його знову."
 
-#: kram/app/browser.py:960
+#: kram/app/browser.py:964
 msgid ""
 "Undoing the whole transaction needs versions the repositories no longer "
 "have. What is still possible can be undone without them."
@@ -826,11 +831,11 @@ msgstr ""
 "Для повного скасування транзакції потрібні версії, яких у репозиторіях уже "
 "немає. Те, що ще можливо, можна скасувати без них."
 
-#: kram/app/browser.py:962
+#: kram/app/browser.py:966
 msgid "Undo What Is Possible…"
 msgstr "Скасувати те, що можливо…"
 
-#: kram/app/browser.py:964
+#: kram/app/browser.py:968
 msgid ""
 "They need a version the version lock excludes. Unlock the package (Package → "
 "Unlock Version) or unmark the change."
@@ -838,35 +843,35 @@ msgstr ""
 "Їм потрібна версія, яку виключає блокування версій. Розблокуйте пакунок "
 "(Пакунок → Розблокувати версію) або зніміть позначку зі зміни."
 
-#: kram/app/browser.py:966
+#: kram/app/browser.py:970
 msgid "Show Locked Packages"
 msgstr "Показати заблоковані пакунки"
 
-#: kram/app/browser.py:967
+#: kram/app/browser.py:971
 msgid "Cannot apply changes"
 msgstr "Неможливо застосувати зміни"
 
-#: kram/app/browser.py:968
+#: kram/app/browser.py:972
 msgid "The marked changes cannot be carried out. Unmark or change them."
 msgstr "Позначені зміни неможливо виконати. Зніміть або змініть позначки."
 
-#: kram/app/browser.py:969
+#: kram/app/browser.py:973
 msgid "This change cannot be carried out."
 msgstr "Цю зміну неможливо виконати."
 
-#: kram/app/browser.py:1014 kram/app/browser.py:1019
+#: kram/app/browser.py:1018 kram/app/browser.py:1023
 msgid "Refreshing metadata"
 msgstr "Оновлення метаданих"
 
-#: kram/app/browser.py:1025
+#: kram/app/browser.py:1029
 msgid "Downloading metadata again"
 msgstr "Повторне завантаження метаданих"
 
-#: kram/app/browser.py:1027
+#: kram/app/browser.py:1031
 msgid "Cleaning the package cache"
 msgstr "Очищення кешу пакунків"
 
-#: kram/app/browser.py:1045
+#: kram/app/browser.py:1049
 #, python-brace-format
 msgid ""
 "Could not read the repositories:\n"
@@ -877,11 +882,11 @@ msgstr ""
 "\n"
 "{error}"
 
-#: kram/app/browser.py:1054
+#: kram/app/browser.py:1058
 msgid "Changing repositories"
 msgstr "Зміна репозиторіїв"
 
-#: kram/app/browser.py:1060
+#: kram/app/browser.py:1064
 #, python-brace-format
 msgid "Removing {n} repository"
 msgid_plural "Removing {n} repositories"
@@ -889,28 +894,28 @@ msgstr[0] "Видалення {n} репозиторію"
 msgstr[1] "Видалення {n} репозиторіїв"
 msgstr[2] "Видалення {n} репозиторіїв"
 
-#: kram/app/browser.py:1089
+#: kram/app/browser.py:1093
 msgid "Changing the mirror"
 msgstr "Зміна дзеркала"
 
-#: kram/app/browser.py:1089
+#: kram/app/browser.py:1093
 msgid "Changing the mirror settings"
 msgstr "Зміна налаштувань дзеркал"
 
-#: kram/app/browser.py:1106 kram/app/browser.py:1136
+#: kram/app/browser.py:1110 kram/app/browser.py:1140
 #, python-brace-format
 msgid "Undo Transaction {id}"
 msgstr "Відкат транзакції {id}"
 
-#: kram/app/browser.py:1107
+#: kram/app/browser.py:1111
 msgid "The groups this transaction changed could not be read."
 msgstr "Не вдалося прочитати групи, які змінила ця транзакція."
 
-#: kram/app/browser.py:1121
+#: kram/app/browser.py:1125
 msgid "cannot be marked"
 msgstr "не вдалося позначити"
 
-#: kram/app/browser.py:1132
+#: kram/app/browser.py:1136
 #, python-brace-format
 msgid ""
 "Could not read what the transaction changed:\n"
@@ -921,11 +926,11 @@ msgstr ""
 "\n"
 "{error}"
 
-#: kram/app/browser.py:1132
+#: kram/app/browser.py:1136
 msgid "Undo Transaction"
 msgstr "Скасувати транзакцію"
 
-#: kram/app/browser.py:1137
+#: kram/app/browser.py:1141
 #, python-brace-format
 msgid "{n} change marked to undo transaction {id}."
 msgid_plural "{n} changes marked to undo transaction {id}."
@@ -933,22 +938,22 @@ msgstr[0] "Позначено {n} зміну для відкату транза�
 msgstr[1] "Позначено {n} зміни для відкату транзакції {id}."
 msgstr[2] "Позначено {n} змін для відкату транзакції {id}."
 
-#: kram/app/browser.py:1139
+#: kram/app/browser.py:1143
 #, python-brace-format
 msgid "{package}: installs {version}, {old} is no longer in the repositories"
 msgstr ""
 "{package}: буде встановлено {version}, бо {old} у репозиторіях уже немає"
 
-#: kram/app/browser.py:1144
+#: kram/app/browser.py:1148
 msgid "Review them, then apply."
 msgstr "Перегляньте їх і застосуйте."
 
-#: kram/app/browser.py:1147
+#: kram/app/browser.py:1151
 #, python-brace-format
 msgid "Nothing of transaction {id} can be undone."
 msgstr "З транзакції {id} нічого не вдається відкотити."
 
-#: kram/app/browser.py:1151
+#: kram/app/browser.py:1155
 #, python-brace-format
 msgid "{n} package cannot be undone:"
 msgid_plural "{n} packages cannot be undone:"
@@ -956,7 +961,7 @@ msgstr[0] "{n} пакунок не вдається відкотити:"
 msgstr[1] "{n} пакунки не вдається відкотити:"
 msgstr[2] "{n} пакунків не вдається відкотити:"
 
-#: kram/app/browser.py:1155
+#: kram/app/browser.py:1159
 #, python-brace-format
 msgid "{n} package comes back in another version:"
 msgid_plural "{n} packages come back in another version:"
@@ -1387,6 +1392,7 @@ msgstr[2] ""
 "отримуватимуть оновлень (стануть осиротілими)."
 
 #: kram/app/copr.py:127 kram/app/repos.py:206 kram/app/source_cleanup.py:176
+#: kram/app/source_settings.py:118
 msgid "Remove"
 msgstr "Видалити"
 
@@ -1492,7 +1498,7 @@ msgstr "Бюлетені"
 msgid "Description"
 msgstr "Опис"
 
-#: kram/app/details.py:30 kram/app/preferences.py:110
+#: kram/app/details.py:30 kram/app/preferences.py:113
 msgid "General"
 msgstr "Загальне"
 
@@ -2608,7 +2614,7 @@ msgstr ""
 "Вимкнено: dnf-makecache.timer вимкнений, тож Kram бачить нові оновлення лише "
 "після «Перечитати»."
 
-#: kram/app/notifier.py:100 kram/app/preferences.py:113
+#: kram/app/notifier.py:100 kram/app/preferences.py:116
 msgid "Update Checks"
 msgstr "Перевірка оновлень"
 
@@ -2637,24 +2643,24 @@ msgstr "Ні"
 msgid "Yes"
 msgstr "Так"
 
-#: kram/app/other_updates.py:159
+#: kram/app/other_updates.py:166
 #, python-brace-format
 msgid "Needs setup: {settings}"
 msgstr "Потребує налаштування: {settings}"
 
-#: kram/app/other_updates.py:161
+#: kram/app/other_updates.py:168
 msgid "Checking for updates…"
 msgstr "Пошук оновлень…"
 
-#: kram/app/other_updates.py:162
+#: kram/app/other_updates.py:169
 msgid "No updates"
 msgstr "Оновлень немає"
 
-#: kram/app/other_updates.py:162
+#: kram/app/other_updates.py:169
 msgid "Not checked yet"
 msgstr "Ще не перевірено"
 
-#: kram/app/other_updates.py:168 kram/tui/dialogs/apply.py:343
+#: kram/app/other_updates.py:175 kram/tui/dialogs/apply.py:343
 #, python-brace-format
 msgid "{n} update of other sources"
 msgid_plural "{n} updates of other sources"
@@ -2662,22 +2668,22 @@ msgstr[0] "{n} оновлення інших джерел"
 msgstr[1] "{n} оновлення інших джерел"
 msgstr[2] "{n} оновлень інших джерел"
 
-#: kram/app/other_updates.py:171
+#: kram/app/other_updates.py:178
 #, python-brace-format
 msgid "{name} is off"
 msgstr "{name} вимкнено"
 
-#: kram/app/other_updates.py:173
+#: kram/app/other_updates.py:180
 #, python-brace-format
 msgid "{name} needs setup"
 msgstr "{name} потребує налаштування"
 
-#: kram/app/other_updates.py:175
+#: kram/app/other_updates.py:182
 #, python-brace-format
 msgid "Checking {name} for updates…"
 msgstr "Пошук оновлень {name}…"
 
-#: kram/app/other_updates.py:177
+#: kram/app/other_updates.py:184
 #, python-brace-format
 msgid "{n} update"
 msgid_plural "{n} updates"
@@ -2685,12 +2691,12 @@ msgstr[0] "{n} оновлення"
 msgstr[1] "{n} оновлення"
 msgstr[2] "{n} оновлень"
 
-#: kram/app/other_updates.py:179
+#: kram/app/other_updates.py:186
 #, python-brace-format
 msgid "checked {when}"
 msgstr "перевірено {when}"
 
-#: kram/app/other_updates.py:181
+#: kram/app/other_updates.py:188
 #, python-brace-format
 msgid "{n} marked"
 msgid_plural "{n} marked"
@@ -2698,7 +2704,7 @@ msgstr[0] "{n} позначено"
 msgstr[1] "{n} позначено"
 msgstr[2] "{n} позначено"
 
-#: kram/app/other_updates.py:190
+#: kram/app/other_updates.py:197
 #, python-brace-format
 msgid ""
 "Takes precedence over the system package {names}: updating it may change how "
@@ -2716,44 +2722,44 @@ msgstr[2] ""
 "Має перевагу над системними пакунками {names}: його оновлення може змінити "
 "поведінку програм із системних пакунків"
 
-#: kram/app/other_updates.py:286 kram/app/other_updates.py:359
+#: kram/app/other_updates.py:294 kram/app/other_updates.py:373
 msgid "Other Updates"
 msgstr "Інші оновлення"
 
-#: kram/app/other_updates.py:288 kram/gtk/sidebar.py:124 kram/qt/sidebar.py:155
+#: kram/app/other_updates.py:296 kram/gtk/sidebar.py:124 kram/qt/sidebar.py:155
 msgid "New: an update source was installed"
 msgstr "Нове: встановлено джерело оновлень"
 
-#: kram/app/other_updates.py:289
+#: kram/app/other_updates.py:297
 msgid "Updates of what other software installed, such as Flatpak"
 msgstr "Оновлення того, що встановили інші програми, як-от Flatpak"
 
-#: kram/app/other_updates.py:294
+#: kram/app/other_updates.py:302
 #, python-brace-format
 msgid "{name} — off"
 msgstr "{name} — вимкнено"
 
-#: kram/app/other_updates.py:295
+#: kram/app/other_updates.py:303
 msgid "Turned off: nothing of it runs until you turn it on"
 msgstr "Вимкнено: нічого з нього не запускається, доки ви його не ввімкнете"
 
-#: kram/app/other_updates.py:298
+#: kram/app/other_updates.py:306
 #, python-brace-format
 msgid "{name} — needs setup"
 msgstr "{name} — потребує налаштування"
 
-#: kram/app/other_updates.py:300
+#: kram/app/other_updates.py:308
 #, python-brace-format
 msgid "Not checked until its settings are given: {settings}"
 msgstr "Не перевіряється, доки не задано налаштування: {settings}"
 
-#: kram/app/other_updates.py:304 kram/gtk/source_page.py:129
-#: kram/qt/source_page.py:123 kram/tui/source_page.py:102
+#: kram/app/other_updates.py:312 kram/gtk/source_page.py:160
+#: kram/qt/source_page.py:146 kram/tui/source_page.py:112
 #, python-brace-format
 msgid "The last check failed: {error}"
 msgstr "Остання перевірка не вдалася: {error}"
 
-#: kram/app/other_updates.py:341
+#: kram/app/other_updates.py:355
 msgid ""
 "Kram also updates what other software installed. Each source below is a plug-"
 "in of its own; choose one to see its updates, or to turn it on."
@@ -2762,27 +2768,27 @@ msgstr ""
 "окремий плагін; виберіть його, щоб побачити його оновлення або ввімкнути "
 "його."
 
-#: kram/app/other_updates.py:346
+#: kram/app/other_updates.py:360
 #, python-brace-format
 msgid "{name}: off"
 msgstr "{name}: вимкнено"
 
-#: kram/app/other_updates.py:349
+#: kram/app/other_updates.py:363
 #, python-brace-format
 msgid "{name}: needs setup"
 msgstr "{name}: потребує налаштування"
 
-#: kram/app/other_updates.py:353 kram/notifier/tray.py:248
+#: kram/app/other_updates.py:367 kram/notifier/tray.py:248
 #, python-brace-format
 msgid "{name}: the last check failed"
 msgstr "{name}: остання перевірка не вдалася"
 
-#: kram/app/other_updates.py:355
+#: kram/app/other_updates.py:369
 #, python-brace-format
 msgid "{name}: not checked yet"
 msgstr "{name}: ще не перевірено"
 
-#: kram/app/other_updates.py:358
+#: kram/app/other_updates.py:372
 #, python-brace-format
 msgid "{name}: {n} update"
 msgid_plural "{name}: {n} updates"
@@ -2790,7 +2796,7 @@ msgstr[0] "{name}: {n} оновлення"
 msgstr[1] "{name}: {n} оновлення"
 msgstr[2] "{name}: {n} оновлень"
 
-#: kram/app/other_updates.py:476
+#: kram/app/other_updates.py:490
 msgid ""
 "Nothing of it runs before you turn it on: it does not check, and the tray "
 "icon does not count it."
@@ -2798,7 +2804,7 @@ msgstr ""
 "Доки ви його не ввімкнете, нічого з нього не запускається: воно не перевіряє "
 "оновлень, і значок у треї його не враховує."
 
-#: kram/app/other_updates.py:479
+#: kram/app/other_updates.py:493
 msgid ""
 "Once on, it checks over the network in the background, not on a metered "
 "connection; its settings say how often."
@@ -2806,35 +2812,35 @@ msgstr ""
 "Увімкнене, воно перевіряє через мережу у фоні, але не на лімітному "
 "з'єднанні; як часто — кажуть його налаштування."
 
-#: kram/app/preferences.py:111
+#: kram/app/preferences.py:114
 msgid "Appearance"
 msgstr "Вигляд"
 
-#: kram/app/preferences.py:112
+#: kram/app/preferences.py:115
 msgid "The look, the package list's columns, the Files tab"
 msgstr "Вигляд, стовпці списку пакунків, вкладка «Файли»"
 
-#: kram/app/preferences.py:114
+#: kram/app/preferences.py:117
 msgid "The tray icon stays as it is: turn it off there"
 msgstr "Іконка в треї лишається як є: вимикайте її там"
 
-#: kram/app/preferences.py:115
+#: kram/app/preferences.py:118
 msgid "Update Sources"
 msgstr "Джерела оновлень"
 
-#: kram/app/preferences.py:116
+#: kram/app/preferences.py:119
 msgid "Every source's own settings"
 msgstr "Власні налаштування кожного джерела"
 
-#: kram/app/preferences.py:117
+#: kram/app/preferences.py:120
 msgid "Settings File"
 msgstr "Файл налаштувань"
 
-#: kram/app/preferences.py:123
+#: kram/app/preferences.py:126
 msgid "Fedora"
 msgstr "Fedora"
 
-#: kram/app/preferences.py:123 kram/gtk/dialogs/copr.py:52
+#: kram/app/preferences.py:126 kram/gtk/dialogs/copr.py:52
 #: kram/gtk/dialogs/repos.py:158 kram/qt/copr_dialog.py:53
 #: kram/qt/repos_dialog.py:70 kram/tui/app.py:377 kram/tui/app.py:618
 #: kram/tui/dialogs/copr.py:49 kram/tui/dialogs/copr.py:120
@@ -2843,11 +2849,11 @@ msgstr "Fedora"
 msgid "Packages"
 msgstr "Пакунки"
 
-#: kram/app/preferences.py:126
+#: kram/app/preferences.py:129
 msgid "Clicking the status icon marks the likely action"
 msgstr "Клік по значку стану позначає очікувану дію"
 
-#: kram/app/preferences.py:127
+#: kram/app/preferences.py:130
 msgid ""
 "A click on the status icon unmarks a marked package, marks one that is not "
 "installed for installation and one with an upgrade for upgrade. Otherwise it "
@@ -2857,144 +2863,144 @@ msgstr ""
 "невстановлений для встановлення, а той, що має оновлення, — для оновлення. "
 "Інакше відкриває меню дій, як правий клік."
 
-#: kram/app/preferences.py:130
+#: kram/app/preferences.py:133
 msgid "Close the progress window when finished successfully"
 msgstr "Закривати вікно поступу після успішного завершення"
 
-#: kram/app/preferences.py:132
+#: kram/app/preferences.py:135
 msgid "Watch Fedora Releases"
 msgstr "Стежити за релізами Fedora"
 
-#: kram/app/preferences.py:133
+#: kram/app/preferences.py:136
 msgid "On Reload, ask Fedora's Bodhi service whether a new release is out"
 msgstr ""
 "Під час «Перечитати» запитувати в сервісу Bodhi від Fedora, чи вийшов новий "
 "реліз"
 
-#: kram/app/preferences.py:135
+#: kram/app/preferences.py:138
 msgid "Ask before quitting with changes not applied"
 msgstr "Питати перед виходом, якщо зміни не застосовано"
 
-#: kram/app/preferences.py:136
+#: kram/app/preferences.py:139
 msgid "Quitting"
 msgstr "Вихід"
 
-#: kram/app/preferences.py:137
+#: kram/app/preferences.py:140
 msgid "Toolbar"
 msgstr "Панель інструментів"
 
-#: kram/app/preferences.py:138
+#: kram/app/preferences.py:141
 msgid "Follow System Settings"
 msgstr "Як у системних налаштуваннях"
 
-#: kram/app/preferences.py:139
+#: kram/app/preferences.py:142
 msgid "Text Under Icons"
 msgstr "Підписи під піктограмами"
 
-#: kram/app/preferences.py:140
+#: kram/app/preferences.py:143
 msgid "Compact: Text Beside Icons"
 msgstr "Компактно: підписи біля піктограм"
 
-#: kram/app/preferences.py:141
+#: kram/app/preferences.py:144
 msgid "Icons Only"
 msgstr "Лише піктограми"
 
-#: kram/app/preferences.py:143
+#: kram/app/preferences.py:146
 msgid "Show Menu Bar"
 msgstr "Показувати смужку меню"
 
-#: kram/app/preferences.py:143
+#: kram/app/preferences.py:146
 msgid "The menu bar instead of the menu button in the header"
 msgstr "Смужка меню замість кнопки меню в заголовку"
 
-#: kram/app/preferences.py:146
+#: kram/app/preferences.py:149
 msgid "Columns"
 msgstr "Стовпці"
 
-#: kram/app/preferences.py:147
+#: kram/app/preferences.py:150
 msgid "Package list"
 msgstr "Список пакунків"
 
-#: kram/app/preferences.py:149
+#: kram/app/preferences.py:152
 msgid "Show the files as"
 msgstr "Показувати файли як"
 
-#: kram/app/preferences.py:150
+#: kram/app/preferences.py:153
 msgid "Files tab"
 msgstr "Вкладка «Файли»"
 
-#: kram/app/preferences.py:150
+#: kram/app/preferences.py:153
 msgid "Folder tree"
 msgstr "Дерево тек"
 
-#: kram/app/preferences.py:150
+#: kram/app/preferences.py:153
 msgid "List of paths"
 msgstr "Список шляхів"
 
-#: kram/app/preferences.py:151
+#: kram/app/preferences.py:154
 msgid "Warn when the package information is older than:"
 msgstr "Попереджати, якщо інформація про пакунки старша за:"
 
-#: kram/app/preferences.py:152
+#: kram/app/preferences.py:155
 msgid "day"
 msgid_plural "days"
 msgstr[0] "день"
 msgstr[1] "дні"
 msgstr[2] "днів"
 
-#: kram/app/preferences.py:160
+#: kram/app/preferences.py:163
 msgid "Colour scheme"
 msgstr "Колірна схема"
 
-#: kram/app/preferences.py:161
+#: kram/app/preferences.py:164
 msgid "Terminal: 16 colours, follows the terminal"
 msgstr "Термінал: 16 кольорів, як у терміналі"
 
-#: kram/app/preferences.py:162
+#: kram/app/preferences.py:165
 msgid "Turbo: 16 colours, blue"
 msgstr "Turbo: 16 кольорів, синя"
 
-#: kram/app/preferences.py:163
+#: kram/app/preferences.py:166
 msgid "Console: 16 colours, black"
 msgstr "Консоль: 16 кольорів, чорна"
 
-#: kram/app/preferences.py:178
+#: kram/app/preferences.py:181
 msgid "Status glyphs"
 msgstr "Позначки стану"
 
-#: kram/app/preferences.py:179
+#: kram/app/preferences.py:182
 msgid "Symbols, or letters when the terminal is not UTF-8"
 msgstr "Символи, або літери, коли термінал не UTF-8"
 
-#: kram/app/preferences.py:180
+#: kram/app/preferences.py:183
 msgid "Letters"
 msgstr "Літери"
 
-#: kram/app/preferences.py:182
+#: kram/app/preferences.py:185
 msgid "Centre the cursor when scrolling"
 msgstr "Тримати курсор посередині під час прокручування"
 
-#: kram/app/preferences.py:189
+#: kram/app/preferences.py:192
 msgid "Sidebar width"
 msgstr "Ширина бічної панелі"
 
-#: kram/app/preferences.py:190
+#: kram/app/preferences.py:193
 msgid "Details height"
 msgstr "Висота панелі подробиць"
 
-#: kram/app/preferences.py:192
+#: kram/app/preferences.py:195
 msgid "Pinned panels"
 msgstr "Закріплені панелі"
 
-#: kram/app/preferences.py:193
+#: kram/app/preferences.py:196
 msgid "Sidebar and details"
 msgstr "Бічна панель і подробиці"
 
-#: kram/app/preferences.py:194 kram/tui/app.py:305
+#: kram/app/preferences.py:197 kram/tui/app.py:305
 msgid "Sidebar"
 msgstr "Бічна панель"
 
-#: kram/app/preferences.py:195 kram/gtk/dialogs/install.py:106
+#: kram/app/preferences.py:198 kram/gtk/dialogs/install.py:106
 #: kram/gtk/dialogs/progress.py:67 kram/gtk/ui_port.py:32
 #: kram/qt/install_dialog.py:125 kram/qt/progress_dialog.py:63
 #: kram/tui/app.py:306 kram/tui/app.py:378 kram/tui/dialogs/install.py:179
@@ -3003,7 +3009,7 @@ msgstr "Бічна панель"
 msgid "Details"
 msgstr "Подробиці"
 
-#: kram/app/preferences.py:196
+#: kram/app/preferences.py:199
 msgid "Neither"
 msgstr "Жодної"
 
@@ -3461,23 +3467,28 @@ msgctxt "update source"
 msgid "Off"
 msgstr "Вимкнено"
 
-#: kram/app/settings_window.py:110 kram/app/settings_window.py:115
+#: kram/app/settings_window.py:110
+#, python-brace-format
+msgid "Needs setup: Kram does not check it until these are given: {settings}"
+msgstr "Потребує налаштування: Kram не перевіряє його, доки не задано: {settings}"
+
+#: kram/app/settings_window.py:118 kram/app/settings_window.py:123
 msgid "Check for updates"
 msgstr "Перевіряти оновлення"
 
-#: kram/app/settings_window.py:112 kram/app/settings_window.py:122
+#: kram/app/settings_window.py:120 kram/app/settings_window.py:130
 msgid "Count its updates in the tray icon"
 msgstr "Враховувати його оновлення в іконці в треї"
 
-#: kram/app/settings_window.py:116
+#: kram/app/settings_window.py:124
 msgid "Nothing of the source runs while it is off."
 msgstr "Поки джерело вимкнене, нічого з нього не запускається."
 
-#: kram/app/settings_window.py:119
+#: kram/app/settings_window.py:127
 msgid "Check in the background"
 msgstr "Перевіряти у фоні"
 
-#: kram/app/settings_window.py:120
+#: kram/app/settings_window.py:128
 msgid ""
 "Otherwise only on Reload and when its list is opened; the tray icon then "
 "shows nothing of it."
@@ -3485,7 +3496,7 @@ msgstr ""
 "Інакше лише під час «Перечитати» та коли відкрито його список; значок у треї "
 "тоді нічого про нього не показує."
 
-#: kram/app/settings_window.py:136
+#: kram/app/settings_window.py:144
 msgid ""
 "Kram checks and applies updates from these sources. Each runs as you, never "
 "with the root helper."
@@ -3493,27 +3504,27 @@ msgstr ""
 "Kram перевіряє й застосовує оновлення з цих джерел. Кожне працює від вашого "
 "імені, ніколи — через root-помічника."
 
-#: kram/app/settings_window.py:143
+#: kram/app/settings_window.py:151
 msgid "Built in: always checked, always counted."
 msgstr "Вбудоване: завжди перевіряється, завжди враховується."
 
-#: kram/app/settings_window.py:143
+#: kram/app/settings_window.py:151
 msgid "Built in: always checked."
 msgstr "Вбудоване: завжди перевіряється."
 
-#: kram/app/settings_window.py:167
+#: kram/app/settings_window.py:175
 msgid "Kram's settings, shared by the Qt, GTK and terminal front ends."
 msgstr "Налаштування Kram, спільні для інтерфейсів Qt, GTK і терміналу."
 
-#: kram/app/settings_window.py:171
+#: kram/app/settings_window.py:179
 msgid "not created yet: no source has settings"
 msgstr "ще не створено: жодне джерело не має налаштувань"
 
-#: kram/app/settings_window.py:171
+#: kram/app/settings_window.py:179
 msgid "one file per update source"
 msgstr "по файлу на кожне джерело оновлень"
 
-#: kram/app/settings_window.py:175
+#: kram/app/settings_window.py:183
 msgid ""
 "Sets a page's settings back to how Kram comes. Window sizes and the search "
 "history are kept."
@@ -3521,11 +3532,11 @@ msgstr ""
 "Повертає налаштування сторінки до типових. Розміри вікон та історія пошуку "
 "лишаються."
 
-#: kram/app/settings_window.py:183
+#: kram/app/settings_window.py:191
 msgid "Restore All Defaults?"
 msgstr "Відновити всі типові налаштування?"
 
-#: kram/app/settings_window.py:184
+#: kram/app/settings_window.py:192
 msgid ""
 "Every setting of every page goes back to how Kram comes. Window sizes, the "
 "search history and the tray icon are kept."
@@ -3533,7 +3544,7 @@ msgstr ""
 "Усі налаштування всіх сторінок повернуться до типових. Розміри вікон, "
 "історія пошуку та іконка в треї лишаються."
 
-#: kram/app/settings_window.py:186
+#: kram/app/settings_window.py:194
 msgid ""
 "Every setting of every page goes back to how Kram comes. Panel sizes and the "
 "search history are kept."
@@ -3541,19 +3552,19 @@ msgstr ""
 "Усі налаштування всіх сторінок повернуться до типових. Розміри панелей та "
 "історія пошуку лишаються."
 
-#: kram/app/settings_window.py:188
+#: kram/app/settings_window.py:196
 msgid "Restore All"
 msgstr "Відновити все"
 
-#: kram/app/settings_window.py:192
+#: kram/app/settings_window.py:200
 msgid "Restore All Defaults…"
 msgstr "Відновити всі типові налаштування…"
 
-#: kram/app/settings_window.py:196
+#: kram/app/settings_window.py:204
 msgid "Restore"
 msgstr "Відновити"
 
-#: kram/app/settings_window.py:204
+#: kram/app/settings_window.py:212
 #, python-brace-format
 msgid ""
 "These are root's settings: Kram runs with sudo. {user}'s own are not changed "
@@ -3562,7 +3573,7 @@ msgstr ""
 "Це налаштування root: Kram запущено через sudo. Власні налаштування {user} "
 "тут не змінюються."
 
-#: kram/app/settings_window.py:208
+#: kram/app/settings_window.py:216
 msgid "Preferences"
 msgstr "Параметри"
 
@@ -3720,6 +3731,80 @@ msgstr ""
 #, python-brace-format
 msgid "Cleaning up {source}"
 msgstr "Очищення {source}"
+
+#: kram/app/source_settings.py:48
+#, python-brace-format
+msgid "{title} (required)"
+msgstr "{title} (обов’язково)"
+
+#: kram/app/source_settings.py:114
+msgid "Add Folder…"
+msgstr "Додати теку…"
+
+#: kram/app/source_settings.py:122
+msgid "Recursive"
+msgstr "Рекурсивно"
+
+#: kram/app/source_settings.py:126
+msgid "Also look in the folders inside it"
+msgstr "Шукати також у вкладених теках"
+
+#: kram/app/source_settings.py:130
+msgid "No folders"
+msgstr "Немає тек"
+
+#: kram/app/source_settings.py:143
+msgid "Kept in the desktop's keyring."
+msgstr "Зберігається у сховищі паролів стільниці."
+
+#: kram/app/source_settings.py:144
+#, python-brace-format
+msgid "Kept in {path}, readable only by you: no keyring answered."
+msgstr "Зберігається в {path}, доступний лише вам: жодне сховище паролів не відповіло."
+
+#: kram/app/source_settings.py:146
+msgid "Not set."
+msgstr "Не задано."
+
+#: kram/app/source_settings.py:150
+msgid "Type a new one to replace it"
+msgstr "Введіть новий, щоб замінити"
+
+#: kram/app/source_settings.py:169
+msgid "Keep It in a File?"
+msgstr "Зберегти у файлі?"
+
+#: kram/app/source_settings.py:170
+#, python-brace-format
+msgid "No keyring answered, so {title} cannot be kept there."
+msgstr "Жодне сховище паролів не відповіло, тож {title} не можна зберегти там."
+
+#: kram/app/source_settings.py:171
+msgid "Keep in a File"
+msgstr "Зберегти у файлі"
+
+#: kram/app/source_settings.py:172
+#, python-brace-format
+msgid ""
+"It would be kept in {path}, readable only by you. Kram says so beside the "
+"field, and Forget removes it."
+msgstr "Його буде збережено в {path}, доступним лише вам. Kram покаже це біля поля, а «Забути» його видалить."
+
+#: kram/app/source_settings.py:178
+msgid "Keep"
+msgstr "Зберегти"
+
+#: kram/app/source_settings.py:182
+msgid "Show"
+msgstr "Показати"
+
+#: kram/app/source_settings.py:186
+msgid "Hide"
+msgstr "Сховати"
+
+#: kram/app/source_settings.py:190
+msgid "Forget"
+msgstr "Забути"
 
 #: kram/app/status.py:8
 msgid "Metadata: unknown age"
@@ -4593,7 +4678,7 @@ msgstr "Видалити репозиторій…"
 msgid "Copy Path"
 msgstr "Копіювати шлях"
 
-#: kram/gtk/dialogs/settings.py:131
+#: kram/gtk/dialogs/settings.py:142
 msgid ""
 "Status, Origin and Package are always shown. Drag a column by its handle, or "
 "move it with Alt+↑ and Alt+↓."
@@ -4601,25 +4686,25 @@ msgstr ""
 "Статус, Походження й Пакунок показано завжди. Перетягніть стовпець за ручку "
 "або пересуньте його клавішами Alt+↑ і Alt+↓."
 
-#: kram/gtk/dialogs/settings.py:160
+#: kram/gtk/dialogs/settings.py:257
 msgid "Drag to move"
 msgstr "Перетягніть, щоб пересунути"
 
-#: kram/gtk/dialogs/settings.py:247
+#: kram/gtk/dialogs/settings.py:345
 msgid "All Sources"
 msgstr "Усі джерела"
 
-#: kram/gtk/dialogs/settings.py:398 kram/qt/settings_dialog.py:443
-#: kram/tui/dialogs/settings.py:258
+#: kram/gtk/dialogs/settings.py:508 kram/qt/settings_dialog.py:586
+#: kram/tui/dialogs/settings.py:385
 msgid "Settings file"
 msgstr "Файл налаштувань"
 
-#: kram/gtk/dialogs/settings.py:401 kram/qt/settings_dialog.py:457
+#: kram/gtk/dialogs/settings.py:511 kram/qt/settings_dialog.py:600
 msgid "Open Folder"
 msgstr "Відкрити теку"
 
-#: kram/gtk/dialogs/settings.py:407 kram/qt/settings_dialog.py:464
-#: kram/tui/dialogs/settings.py:266
+#: kram/gtk/dialogs/settings.py:517 kram/qt/settings_dialog.py:607
+#: kram/tui/dialogs/settings.py:393
 msgid "Restore defaults"
 msgstr "Відновлення типових налаштувань"
 
@@ -4740,19 +4825,27 @@ msgstr "Список відфільтровано за текстом пошук
 msgid "new"
 msgstr "нове"
 
-#: kram/gtk/source_page.py:49
+#: kram/gtk/source_page.py:51
 msgid "Mark for update"
 msgstr "Позначити для оновлення"
 
-#: kram/gtk/source_page.py:107 kram/qt/source_page.py:98
-#: kram/tui/source_page.py:61
-msgid "Turn On"
-msgstr "Увімкнути"
-
-#: kram/gtk/source_page.py:111 kram/qt/source_page.py:100
-#: kram/tui/source_page.py:62
+#: kram/gtk/source_page.py:95 kram/gtk/source_page.py:136
+#: kram/gtk/source_page.py:155 kram/qt/source_page.py:74
+#: kram/qt/source_page.py:119 kram/qt/source_page.py:142
+#: kram/tui/source_page.py:65
 msgid "Settings…"
 msgstr "Налаштування…"
+
+#: kram/gtk/source_page.py:98 kram/gtk/source_page.py:200
+#: kram/qt/source_page.py:77 kram/qt/source_page.py:160
+#: kram/tui/source_page.py:68 kram/tui/source_page.py:219
+msgid "Open Web Page"
+msgstr "Відкрити вебсторінку"
+
+#: kram/gtk/source_page.py:132 kram/qt/source_page.py:117
+#: kram/tui/source_page.py:64
+msgid "Turn On"
+msgstr "Увімкнути"
 
 #. TRANSLATORS: the badge in the header of the GTK window when Kram runs as root
 #. TRANSLATORS: the badge on the top line of the terminal front end when it runs as root
@@ -4772,15 +4865,15 @@ msgstr "Менеджер пакунків"
 msgid "Clear Search"
 msgstr "Очистити пошук"
 
-#: kram/gtk/window.py:579 kram/qt/main_window.py:645
+#: kram/gtk/window.py:581 kram/qt/main_window.py:645
 msgid "Open Package File"
 msgstr "Відкрити файл пакунка"
 
-#: kram/gtk/window.py:580 kram/qt/main_window.py:646 kram/tui/window.py:507
+#: kram/gtk/window.py:582 kram/qt/main_window.py:646 kram/tui/window.py:507
 msgid "RPM packages (*.rpm)"
 msgstr "Пакунки RPM (*.rpm)"
 
-#: kram/gtk/window.py:664 kram/qt/main_window.py:522
+#: kram/gtk/window.py:666 kram/qt/main_window.py:522
 #: kram/tui/dialogs/about.py:72
 msgid "A Synaptic-style package manager for Fedora."
 msgstr "Менеджер пакунків для Fedora в дусі Synaptic."
@@ -4847,20 +4940,20 @@ msgstr "Поширюється за ліцензією MIT."
 
 #: kram/qt/progress_dialog.py:87 kram/qt/upgrade_dialog.py:56
 #: kram/tui/dialogs/apply.py:313 kram/tui/dialogs/filters.py:227
-#: kram/tui/dialogs/path.py:85 kram/tui/dialogs/progress.py:166
+#: kram/tui/dialogs/path.py:88 kram/tui/dialogs/progress.py:166
 #: kram/tui/dialogs/question.py:22 kram/tui/dialogs/upgrade.py:134
 msgid "Cancel"
 msgstr "Скасувати"
 
-#: kram/qt/settings_dialog.py:192
+#: kram/qt/settings_dialog.py:319
 msgid "Move Up"
 msgstr "Вище"
 
-#: kram/qt/settings_dialog.py:193
+#: kram/qt/settings_dialog.py:320
 msgid "Move Down"
 msgstr "Нижче"
 
-#: kram/qt/settings_dialog.py:207
+#: kram/qt/settings_dialog.py:334
 msgid ""
 "Status, Origin and Package are always shown. Widths are set by dragging the "
 "titles; right-clicking them shows and hides columns too."
@@ -4966,7 +5059,7 @@ msgctxt "column width"
 msgid "Width"
 msgstr "Ширина"
 
-#: kram/tui/columns_editor.py:78 kram/tui/dialogs/settings.py:297
+#: kram/tui/columns_editor.py:78 kram/tui/dialogs/settings.py:426
 #: kram/tui/menu.py:142
 msgid "move"
 msgstr "перейти"
@@ -5089,7 +5182,7 @@ msgstr "Цього файлу немає в системі: його пакун�
 msgid "Terminal front end, Textual {version}"
 msgstr "Термінальний інтерфейс, Textual {version}"
 
-#: kram/tui/dialogs/about.py:68 kram/tui/dialogs/path.py:79
+#: kram/tui/dialogs/about.py:68 kram/tui/dialogs/path.py:81
 #: kram/tui/dialogs/question.py:59
 msgid "choose"
 msgstr "вибрати"
@@ -5100,7 +5193,7 @@ msgstr "вибрати"
 #: kram/tui/dialogs/install.py:205 kram/tui/dialogs/keys.py:87
 #: kram/tui/dialogs/mirrors.py:80 kram/tui/dialogs/progress.py:53
 #: kram/tui/dialogs/progress.py:234 kram/tui/dialogs/question.py:60
-#: kram/tui/dialogs/repos.py:115 kram/tui/dialogs/settings.py:297
+#: kram/tui/dialogs/repos.py:115 kram/tui/dialogs/settings.py:426
 #: kram/tui/dialogs/upgrade.py:210 kram/tui/menu.py:142 kram/tui/search.py:188
 #: kram/tui/widgets.py:287 kram/tui/widgets.py:554
 msgid "close"
@@ -5143,7 +5236,7 @@ msgid "tick"
 msgstr "позначити"
 
 #: kram/tui/dialogs/apply.py:292 kram/tui/dialogs/filters.py:203
-#: kram/tui/dialogs/path.py:79 kram/tui/dialogs/progress.py:238
+#: kram/tui/dialogs/path.py:81 kram/tui/dialogs/progress.py:238
 #: kram/tui/dialogs/question.py:60
 msgid "cancel"
 msgstr "скасувати"
@@ -5256,39 +5349,43 @@ msgstr "Використати вибране дзеркало"
 msgid "Stop"
 msgstr "Зупинити"
 
-#: kram/tui/dialogs/path.py:79
+#: kram/tui/dialogs/path.py:81
 msgid "complete"
 msgstr "доповнити"
 
-#: kram/tui/dialogs/path.py:84
+#: kram/tui/dialogs/path.py:86
+msgid "Choose"
+msgstr "Вибрати"
+
+#: kram/tui/dialogs/path.py:86
 msgid "Open"
 msgstr "Відкрити"
 
-#: kram/tui/dialogs/path.py:84
+#: kram/tui/dialogs/path.py:86
 msgid "Save"
 msgstr "Зберегти"
 
-#: kram/tui/dialogs/path.py:124
-#, python-brace-format
-msgid "“{name}” is a folder"
-msgstr "«{name}» — тека"
-
-#: kram/tui/dialogs/path.py:128
-#, python-brace-format
-msgid "No such file: {path}"
-msgstr "Немає такого файлу: {path}"
-
-#: kram/tui/dialogs/path.py:133
+#: kram/tui/dialogs/path.py:128 kram/tui/dialogs/path.py:142
 #, python-brace-format
 msgid "No such folder: {path}"
 msgstr "Немає такої теки: {path}"
 
-#: kram/tui/dialogs/path.py:138
+#: kram/tui/dialogs/path.py:133
+#, python-brace-format
+msgid "“{name}” is a folder"
+msgstr "«{name}» — тека"
+
+#: kram/tui/dialogs/path.py:137
+#, python-brace-format
+msgid "No such file: {path}"
+msgstr "Немає такого файлу: {path}"
+
+#: kram/tui/dialogs/path.py:147
 #, python-brace-format
 msgid "“{name}” already exists. Replace it?"
 msgstr "«{name}» уже існує. Замінити?"
 
-#: kram/tui/dialogs/path.py:139
+#: kram/tui/dialogs/path.py:148
 msgid "Replace"
 msgstr "Замінити"
 
@@ -5383,11 +5480,11 @@ msgstr "Зміни в репозиторіях ще не застосовано.
 msgid "Close without applying"
 msgstr "Закрити без застосування"
 
-#: kram/tui/dialogs/settings.py:100
+#: kram/tui/dialogs/settings.py:110
 msgid "Pages"
 msgstr "Сторінки"
 
-#: kram/tui/dialogs/settings.py:230
+#: kram/tui/dialogs/settings.py:354
 msgid ""
 "The top line says so when the package information is older; Reload refreshes "
 "it."
@@ -5395,16 +5492,16 @@ msgstr ""
 "Верхній рядок повідомляє, коли інформація про пакунки старша; «Перечитати» "
 "оновлює її."
 
-#: kram/tui/dialogs/settings.py:285
+#: kram/tui/dialogs/settings.py:414
 #, python-brace-format
 msgid "Restored: {page}"
 msgstr "Відновлено: {page}"
 
-#: kram/tui/dialogs/settings.py:296
+#: kram/tui/dialogs/settings.py:425
 msgid "page"
 msgstr "сторінка"
 
-#: kram/tui/dialogs/settings.py:296
+#: kram/tui/dialogs/settings.py:425
 msgid "pages"
 msgstr "сторінки"
 
@@ -5448,7 +5545,7 @@ msgctxt "short column header"
 msgid "Download"
 msgstr "Завантаження"
 
-#: kram/tui/package_list.py:341 kram/tui/source_page.py:63
+#: kram/tui/package_list.py:341 kram/tui/source_page.py:66
 msgid "Sort"
 msgstr "Сортувати"
 
@@ -5468,7 +5565,7 @@ msgstr "Позначити для встановлення або оновлен
 msgid "Lock or unlock the version"
 msgstr "Заблокувати або розблокувати версію"
 
-#: kram/tui/package_list.py:354
+#: kram/tui/package_list.py:354 kram/tui/source_page.py:69
 msgid "Context menu"
 msgstr "Контекстне меню"
 
@@ -5605,31 +5702,40 @@ msgctxt "sidebar key hint"
 msgid "all"
 msgstr "усі"
 
-#: kram/tui/source_page.py:64
+#: kram/tui/source_page.py:67
 msgid "Mark or unmark"
 msgstr "Позначити або зняти позначку"
 
-#: kram/tui/source_page.py:99 kram/tui/window.py:345
+#: kram/tui/source_page.py:106
+msgid "configure"
+msgstr "налаштувати"
+
+#: kram/tui/source_page.py:109 kram/tui/source_page.py:115
+#: kram/tui/window.py:345
 msgid "settings"
 msgstr "налаштування"
 
-#: kram/tui/source_page.py:99 kram/tui/window.py:345
+#: kram/tui/source_page.py:109 kram/tui/window.py:345
 msgid "turn on"
 msgstr "увімкнути"
 
-#: kram/tui/source_page.py:199 kram/tui/window.py:709
+#: kram/tui/source_page.py:115
+msgid "web page"
+msgstr "вебсторінка"
+
+#: kram/tui/source_page.py:249 kram/tui/window.py:710
 msgid "Sort by"
 msgstr "Сортувати за"
 
-#: kram/tui/ui_port.py:80
+#: kram/tui/ui_port.py:83
 msgid "No desktop to open it in: the address is copied"
 msgstr "Немає робочого середовища, щоб відкрити: адресу скопійовано"
 
-#: kram/tui/ui_port.py:88
+#: kram/tui/ui_port.py:91
 msgid "No desktop to show it in: the path is copied"
 msgstr "Немає робочого середовища, щоб показати: шлях скопійовано"
 
-#: kram/tui/ui_port.py:92
+#: kram/tui/ui_port.py:95
 msgid "Copied"
 msgstr "Скопійовано"
 
@@ -5676,31 +5782,31 @@ msgstr "очистити пошук"
 msgid "Open package file"
 msgstr "Відкрити файл пакунка"
 
-#: kram/tui/window.py:612
+#: kram/tui/window.py:613
 msgid "Nothing is marked"
 msgstr "Нічого не позначено"
 
-#: kram/tui/window.py:614
+#: kram/tui/window.py:615
 msgid "No package has an upgrade"
 msgstr "Жоден пакунок не має оновлення"
 
-#: kram/tui/window.py:616
+#: kram/tui/window.py:617
 msgid "No upgrade of this kind"
 msgstr "Немає оновлень такого виду"
 
-#: kram/tui/window.py:618
+#: kram/tui/window.py:619
 msgid "No unneeded dependencies"
 msgstr "Немає непотрібних залежностей"
 
-#: kram/tui/window.py:620
+#: kram/tui/window.py:621
 msgid "Only for one package at a time"
 msgstr "Лише для одного пакунка за раз"
 
-#: kram/tui/window.py:621 kram/tui/window.py:624
+#: kram/tui/window.py:622 kram/tui/window.py:625
 msgid "Not for this package"
 msgstr "Не для цього пакунка"
 
-#: kram/tui/window.py:623
+#: kram/tui/window.py:624
 msgid "Not marked"
 msgstr "Не позначено"
 

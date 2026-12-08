@@ -55,7 +55,7 @@ def test_the_background_default_comes_from_the_manifest(sources_dir):
 
 
 def test_the_manifest_settings_are_prefs_of_the_source_s_page(sources_dir):
-    interval, metered = preferences.prefs_for("qt", "source:fake")
+    interval, metered, _folders, _token = preferences.prefs_for("qt", "source:fake")
     assert (interval.key, interval.kind, interval.default, interval.range) == ("source:fake/interval_hours", "int", 24,
                                                                               (1, 168))
     assert preferences.suffix(interval, 6) == " hours"
@@ -111,5 +111,12 @@ def test_folders_are_written_as_an_array_of_tables(sources_dir):
     assert config.read("fake") == {}  # not a list of folders: dropped
 
 
-def test_the_new_setting_types_are_not_in_the_registry_yet(sources_dir):
-    assert [p.key for p in preferences.source_prefs()] == ["source:fake/interval_hours", "source:fake/skip_metered"]
+def test_folders_and_secrets_are_in_the_registry_with_their_help_and_link(sources_dir):
+    prefs = {p.key: p for p in preferences.source_prefs()}
+    assert list(prefs) == ["source:fake/interval_hours", "source:fake/skip_metered", "source:fake/folders",
+                           "source:fake/token"]
+    folders, token = prefs["source:fake/folders"], prefs["source:fake/token"]
+    assert (folders.kind, folders.tip, folders.link, folders.required) == ("folders", "Where to look for files.",
+                                                                          None, False)
+    assert (token.kind, token.tip, token.link) == ("secret", "Kept in the desktop's keyring.",
+                                                   ("Create a token…", "https://example.org/tokens"))

@@ -7,7 +7,7 @@ choice, a number field per int, the columns editor where the columns are. Every 
 change elsewhere (the header's menu, the Files tab's switch, Restore Defaults) shows here at once.
 """
 import shiboken6
-from PySide6.QtCore import QEvent, QSignalBlocker, QSize, Qt
+from PySide6.QtCore import QEvent, QSignalBlocker, QSize, Qt, QUrl
 from PySide6.QtGui import QFont, QIcon, QPalette
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -16,9 +16,11 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
+    QFileDialog,
     QFrame,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QListWidget,
     QListWidgetItem,
     QMessageBox,
@@ -36,10 +38,13 @@ from PySide6.QtWidgets import (
 
 from ..app import preferences
 from ..app import settings_window as sw
+from ..app import source_settings as fields
 from ..app.columns import column_title
 from ..app.preferences import Pref
 from ..i18n import _
+from ..sources import secrets
 from .files import show_in_file_manager
+from .links import open_web_link
 from .update_checks import UpdateChecksPage
 
 TOOLKIT = "qt"
@@ -82,10 +87,13 @@ def _indented(widget: QWidget, by: int = 24) -> QHBoxLayout:
 
 
 class PrefWidgets:
-    """The widgets of the registry's settings on a page, each following its setting."""
+    """The widgets of the registry's settings on a page, each following its setting. `parent`: the dialog, over
+    which a question or a folder chooser opens."""
 
-    def __init__(self):
+    def __init__(self, parent: QWidget | None = None):
+        self.parent = parent
         self.refreshers: dict[str, list] = {}  # key → functions that show the setting's value again
+        self.focus: dict[str, QWidget] = {}     # key → the widget that takes the focus when the page opens at it
 
     def add(self, lay: QVBoxLayout, p: Pref) -> None:
         if p.kind == "bool":
@@ -94,12 +102,25 @@ class PrefWidgets:
             self._choice(lay, p)
         elif p.kind == "int":
             self._int(lay, p)
+        elif p.kind == "folders":
+            self._folders(lay, p)
+        elif p.kind == "secret":
+            self._secret(lay, p)
         elif p.kind == "columns":
             editor = ColumnsEditor()
             lay.addWidget(editor)
             self.refreshers.setdefault(p.key, []).append(editor.load)
         if p.tip and p.kind != "bool":
+            # feature: SETTINGS_SOURCE_HELP_LINK
             lay.addWidget(_dimmed(p.tip))
+        if p.link:
+            button = QPushButton(QIcon.fromTheme("internet-web-browser"), fields.link_title(p))
+            button.setObjectName(p.key + "/link")
+            button.clicked.connect(lambda: fields.open_link(p, lambda url: open_web_link(QUrl(url))))
+            row = QHBoxLayout()
+            row.addWidget(button)
+            row.addStretch(1)
+            lay.addLayout(row)
 
     def changed(self, key: str) -> None:
         for refresh in self.refreshers.get(key, ()):
@@ -157,6 +178,112 @@ class PrefWidgets:
                 with QSignalBlocker(combo):
                     combo.setCurrentIndex(index)
         self.refreshers.setdefault(p.key, []).append(load)
+
+    # feature: SETTINGS_SOURCE_FOLDERS
+    def _folders(self, lay: QVBoxLayout, p: Pref) -> None:
+        lay.addWidget(QLabel(fields.field_label(p) + ":"))
+        tree = QTreeWidget()
+        tree.setObjectName(p.key)
+        tree.setColumnCount(2)
+        tree.setHeaderHidden(True)
+        tree.setRootIsDecorated(False)
+        tree.setMaximumHeight(140)
+        lay.addWidget(tree)
+        add = QPushButton(QIcon.fromTheme("list-add"), fields.add_folder_label())
+        remove = QPushButton(QIcon.fromTheme("list-remove"), fields.remove_folder_label())
+        row = QHBoxLayout()
+        row.addWidget(add)
+        row.addWidget(remove)
+        row.addStretch(1)
+        lay.addLayout(row)
+        filling = []
+
+        def load():
+            filling.append(True)
+            tree.clear()
+            for folder in fields.folders(p):
+                item = QTreeWidgetItem([folder.path, fields.recursive_label()])
+                item.setIcon(0, QIcon.fromTheme("folder"))
+                item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+                item.setCheckState(1, Qt.CheckState.Checked if folder.recursive else Qt.CheckState.Unchecked)
+                item.setToolTip(1, fields.recursive_tip())
+                tree.addTopLevelItem(item)
+            tree.resizeColumnToContents(0)
+            remove.setEnabled(bool(tree.selectedItems()))
+            filling.pop()
+
+        def ticked(item: QTreeWidgetItem, column: int) -> None:
+            if not filling and column == 1:
+                fields.set_recursive(p, tree.indexOfTopLevelItem(item), item.checkState(1) == Qt.CheckState.Checked)
+
+        def choose() -> None:
+            path = QFileDialog.getExistingDirectory(self.parent, fields.add_folder_label())
+            if path:
+                fields.add_folder(p, path)
+
+        tree.itemChanged.connect(ticked)
+        tree.itemSelectionChanged.connect(lambda: remove.setEnabled(bool(tree.selectedItems())))
+        add.clicked.connect(choose)
+        remove.clicked.connect(lambda: tree.currentItem() and fields.remove_folder(
+            p, tree.indexOfTopLevelItem(tree.currentItem())))
+        load()
+        self.refreshers.setdefault(p.key, []).append(load)
+        self.focus[p.key] = add
+
+    # feature: SETTINGS_SOURCE_SECRET
+    def _secret(self, lay: QVBoxLayout, p: Pref) -> None:
+        lay.addWidget(QLabel(fields.field_label(p) + ":"))
+        entry = QLineEdit()
+        entry.setObjectName(p.key)
+        entry.setEchoMode(QLineEdit.EchoMode.Password)
+        show = QPushButton(fields.show_label())
+        show.setCheckable(True)
+        keep = QPushButton(QIcon.fromTheme("document-save"), fields.keep_label())
+        forget = QPushButton(QIcon.fromTheme("edit-delete"), fields.forget_label())
+        row = QHBoxLayout()
+        for widget in (entry, show, keep, forget):
+            row.addWidget(widget, 1 if widget is entry else 0)
+        lay.addLayout(row)
+        note = _dimmed("")
+        lay.addWidget(note)
+
+        def load():
+            note.setText(fields.secret_note(p))
+            entry.setPlaceholderText(fields.secret_placeholder(p))
+            forget.setEnabled(bool(fields.secret_where(p)))
+            keep.setEnabled(bool(entry.text().strip()))
+
+        def shown(on: bool) -> None:
+            entry.setEchoMode(QLineEdit.EchoMode.Normal if on else QLineEdit.EchoMode.Password)
+            show.setText(fields.hide_label() if on else fields.show_label())
+
+        def save() -> None:
+            value = entry.text().strip()
+            if not value:
+                return
+            try:
+                fields.keep_secret(p, value)
+            except secrets.Unavailable:
+                question = fields.file_question(p)
+                box = QMessageBox(QMessageBox.Icon.Warning, question.title, question.text,
+                                  QMessageBox.StandardButton.Cancel, self.parent)
+                box.setInformativeText(question.informative)
+                in_file = box.addButton(question.buttons[0].label, QMessageBox.ButtonRole.AcceptRole)
+                box.setDefaultButton(QMessageBox.StandardButton.Cancel)
+                box.exec()
+                if box.clickedButton() is not in_file:
+                    return
+                fields.keep_secret(p, value, file_ok=True)
+            entry.clear()
+
+        show.toggled.connect(shown)
+        entry.textChanged.connect(lambda text: keep.setEnabled(bool(text.strip())))
+        entry.returnPressed.connect(save)
+        keep.clicked.connect(save)
+        forget.clicked.connect(lambda: fields.forget_secret(p))
+        load()
+        self.refreshers.setdefault(p.key, []).append(load)
+        self.focus[p.key] = entry
 
     def _int(self, lay: QVBoxLayout, p: Pref) -> None:
         row = QHBoxLayout()
@@ -280,7 +407,7 @@ class SettingsDialog(QDialog):
         self.setWindowTitle(sw.window_title())
         self.resize(820, 600)
         self.mark_package = mark_package
-        self.prefs = PrefWidgets()
+        self.prefs = PrefWidgets(self)
         self.nav = QTreeWidget()
         self.nav.setHeaderHidden(True)
         self.nav.setIconSize(QSize(22, 22))
@@ -291,6 +418,7 @@ class SettingsDialog(QDialog):
         self.pages: dict[str, QWidget] = {}         # page id → its widget in the stack
         self.items: dict[str, QTreeWidgetItem] = {}  # page id → its entry in the tree
         self.update_checks: UpdateChecksPage | None = None
+        self.setup_notes: dict[str, QLabel] = {}  # source id → its "Needs setup" line
 
         # feature: SETTINGS_WINDOW
         for page in preferences.pages_for(TOOLKIT):
@@ -325,8 +453,14 @@ class SettingsDialog(QDialog):
         self.pages[page_id] = widget
         self.stack.addWidget(widget)
 
-    def show_page(self, page_id: str) -> None:
+    def show_page(self, page_id: str, focus: str = "") -> None:
+        """`focus`: a setting's key, whose field takes the focus (an error's Settings…, Configure…)."""
         self.nav.setCurrentItem(self.items[page_id])
+        if (widget := self.prefs.focus.get(focus)) is not None:
+            page = self.pages[page_id]
+            if isinstance(page, QScrollArea):
+                page.ensureWidgetVisible(widget)
+            widget.setFocus()
 
     def current_page(self) -> str:
         return self.nav.currentItem().data(0, Qt.ItemDataRole.UserRole)
@@ -342,12 +476,15 @@ class SettingsDialog(QDialog):
     def _pref_changed(self, key: str) -> None:
         if shiboken6.isValid(self):
             self.prefs.changed(key)
-            if source_id := sw.changed_source(key):
-                self._show_state(source_id)
+            if key.startswith(preferences.SOURCE_PAGE):  # turned on or off, or a required setting given
+                self._show_state(key.removeprefix(preferences.SOURCE_PAGE).rpartition("/")[0])
 
     def _show_state(self, source_id: str) -> None:
         """A source turned on or off: its line in the Update Sources list says so."""
         source = sw.source(source_id)
+        if source is not None and (note := self.setup_notes.get(source_id)) is not None:
+            note.setText(sw.setup_note(source))
+            note.setVisible(bool(note.text()))
         for i in range(self.source_list.topLevelItemCount()):
             item = self.source_list.topLevelItem(i)
             if source is not None and item.data(0, Qt.ItemDataRole.UserRole) == source.page:
@@ -424,6 +561,12 @@ class SettingsDialog(QDialog):
                 lay.addWidget(_dimmed(field.tip))
         if note := sw.source_note(source):
             lay.addWidget(_dimmed(note))
+        # feature: SOURCES_NEEDS_SETUP
+        self.setup_notes[source.id] = setup = QLabel(sw.setup_note(source))
+        setup.setWordWrap(True)
+        setup.setStyleSheet("color: palette(link); font-weight: bold;")
+        setup.setVisible(bool(setup.text()))
+        lay.addWidget(setup)
         if source.state == "missing" and self.mark_package is not None:
             button = QPushButton(QIcon.fromTheme("list-add"), _("Mark for Installation"))
             button.clicked.connect(lambda: self.mark_package(source.package))

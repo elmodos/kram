@@ -1253,3 +1253,165 @@ def test_the_cleanup_dialog_has_a_section_per_source_that_cleans_up(monkeypatch,
     part.clean.emit("clicked")
     [(request, title, run)] = ran
     assert request is None and title == "Cleaning up Fake" and run.jobs[0].command == "cleanup"
+
+
+# ---------------------------------------------------------------- update source protocol 1.1 (APPIMAGE_SOURCE.md A3)
+
+def named(dialog, page_id, name, kind=Gtk.Widget):
+    [widget] = [w for w in page_rows(dialog, page_id, kind) if w.get_name() == name]
+    return widget
+
+
+@pytest.mark.feature(Feature.SETTINGS_SOURCE_FOLDERS, front="gtk")
+def test_a_source_s_folders_are_added_removed_and_recursive(make_window, sources_dir, monkeypatch, tmp_path):
+    from source_kit import FOLDERS
+
+    from kram.gtk.dialogs.settings import SettingsDialog
+    from kram.gtk.ui_port import GtkUi
+    from kram.sources import config
+    make_window()
+    chosen = [str(tmp_path / "apps"), str(tmp_path / "apps"), None]
+    monkeypatch.setattr(GtkUi, "choose_folder", lambda self, title, done: done(chosen.pop(0)))
+    dialog = SettingsDialog()
+    expander = named(dialog, "source:fake", FOLDERS, Adw.ExpanderRow)
+    rows = dialog.prefs.folder_rows[FOLDERS]
+    assert expander.get_title() == "Folders" and expander.get_subtitle() == "Where to look for files."
+    assert [r.get_title() for r in rows] == ["~/Applications"]
+    recursive = [w for w in _walk(rows[0]) if isinstance(w, Gtk.CheckButton)][0]
+    recursive.set_active(True)
+    assert config.read("fake")["folders"] == [{"path": "~/Applications", "recursive": True}]
+    add = dialog.prefs.focus[FOLDERS]
+    for _i in range(3):  # a folder, the same one again, the chooser dismissed
+        add.emit("clicked")
+    assert [r.get_title() for r in rows] == ["~/Applications", str(tmp_path / "apps")]
+    remove = [w for w in _walk(rows[0]) if isinstance(w, Gtk.Button) and w.get_tooltip_text() == "Remove"][0]
+    remove.emit("clicked")
+    assert config.read("fake")["folders"] == [{"path": str(tmp_path / "apps"), "recursive": False}]
+    remove = [w for w in _walk(rows[0]) if isinstance(w, Gtk.Button) and w.get_tooltip_text() == "Remove"][0]
+    remove.emit("clicked")
+    assert [r.get_title() for r in rows] == ["No folders"]
+
+
+@pytest.mark.feature(Feature.SETTINGS_SOURCE_SECRET, front="gtk")
+def test_a_source_s_secret_is_kept_hidden_and_forgotten(make_window, sources_dir, keyring, monkeypatch):
+    from source_kit import TOKEN
+
+    from kram.gtk.dialogs.settings import SettingsDialog
+    from kram.sources import config, secrets
+    make_window()
+    dialog = SettingsDialog()
+    entry, forget, note = dialog.prefs.secret_rows[TOKEN]
+    assert isinstance(entry, Adw.PasswordEntryRow) and entry.get_title() == "Access token"  # its peek icon: Show
+    assert note.get_title() == "Not set." and not forget.get_sensitive()
+    entry.set_text("ghp_1")
+    entry.emit("apply")
+    assert keyring.values[("fake", "token")][1] == "ghp_1" and entry.get_text() == ""
+    assert note.get_title() == "Kept in the desktop's keyring." and forget.get_sensitive()
+    assert "token" not in config.read("fake")
+    forget.emit("clicked")
+    assert keyring.values == {} and note.get_title() == "Not set."
+
+    keyring.available_ = False  # no Secret Service: the file, after a question
+    asked = answer_alerts(monkeypatch, "cancel", "file")
+    entry.set_text("ghp_2")
+    entry.emit("entry-activated")
+    assert secrets.where("fake", "token") == "" and entry.get_text() == "ghp_2"
+    entry.emit("apply")
+    assert secrets.where("fake", "token") == secrets.FILE and entry.get_text() == ""
+    assert asked[0]["heading"] == "Keep It in a File?" and asked[0]["responses"]["file"] == "Keep in a File"
+    assert note.get_title().endswith("readable only by you: no keyring answered.")
+
+
+@pytest.mark.feature(Feature.SETTINGS_SOURCE_HELP_LINK, front="gtk")
+def test_a_source_setting_s_help_and_link(make_window, sources_dir, monkeypatch):
+    from source_kit import TOKEN
+
+    from kram.gtk.dialogs.settings import SettingsDialog
+    from kram.gtk.ui_port import GtkUi
+    opened = []
+    monkeypatch.setattr(GtkUi, "open_web_link", lambda self, url: opened.append(url) or True)
+    make_window()
+    dialog = SettingsDialog()
+    _entry, _forget, note = dialog.prefs.secret_rows[TOKEN]
+    assert note.get_subtitle() == "Kept in the desktop's keyring."  # the manifest's help line
+    link = named(dialog, "source:fake", TOKEN + "/link", Gtk.Button)
+    assert link.get_label() == "Create a token…"
+    link.emit("clicked")
+    assert opened == ["https://example.org/tokens"]
+
+
+@pytest.mark.feature(Feature.SOURCES_NEEDS_SETUP, front="gtk")
+def test_a_source_that_needs_setup_offers_configure(make_window, source_checks, sources_dir, keyring, monkeypatch):
+    from source_kit import TOKEN, require
+
+    from kram.gtk.dialogs.settings import SettingsDialog
+    from kram.sources import secrets
+    require(sources_dir)
+    win = make_window()
+    opened = []
+    monkeypatch.setattr(win, "open_preferences", lambda page="", focus="": opened.append((page, focus)))
+    win.sidebar.model.select("status", "source:fake")
+    spin(seconds=0.1)
+    page = win.source_page
+    assert page.get_visible_child_name() == "off" and page.off.get_description().endswith("Needs setup: Access token")
+    assert not page.turn_on.get_visible() and page.settings.get_label() == "Configure…"
+    assert source_checks_of(win, source_checks) == []
+    page.settings.emit("clicked")
+    assert opened == [("source:fake", TOKEN)]
+
+    dialog = SettingsDialog()
+    rows = page_rows(dialog, preferences.UPDATE_SOURCES, Adw.ActionRow)
+    assert ("Fake", "On · needs setup") in [(r.get_title(), r.get_subtitle()) for r in rows]
+    setup = dialog.setup_rows["fake"]
+    assert setup.get_visible() and setup.get_title().endswith("Access token")
+    dialog.show_page("source:fake", TOKEN)
+    assert dialog.current_page() == "source:fake"
+    m = win.browser.other.manifest("fake")
+    secrets.store(m, next(s for s in m.settings if s.id == "token"), "ghp_1")
+    preferences.changed.emit(TOKEN)  # what Keep says
+    assert not setup.get_visible() and dialog.source_rows["source:fake"].subtitle.get_label() == "On"
+    assert source_checks_of(win, source_checks) == ["fake"] and page.get_visible_child_name() == "on"
+
+
+@pytest.mark.feature(Feature.SOURCES_ERROR_ACTIONS, front="gtk")
+def test_a_source_s_error_offers_settings_and_its_page(make_window, source_checks, monkeypatch):
+    from source_kit import ERROR_URL, TOKEN, fail_check
+
+    from kram.gtk.ui_port import GtkUi
+    fail_check()
+    opened, pages = [], []
+    monkeypatch.setattr(GtkUi, "open_web_link", lambda self, url: pages.append(url) or True)
+    win = make_window()
+    monkeypatch.setattr(win, "open_preferences", lambda page="", focus="": opened.append((page, focus)))
+    win.sidebar.model.select("status", "source:fake")
+    spin(seconds=0.1)
+    page = win.source_page
+    assert page.notice.get_title().startswith("The last check failed: The token was refused.")
+    assert page.error_actions.get_visible() and page.error_web.get_visible()
+    page.error_settings.emit("clicked")
+    page.error_web.emit("clicked")
+    assert opened == [("source:fake", TOKEN)] and pages == [ERROR_URL]
+    fail_check(setting="", url="", code="network")
+    win.browser.other._done("fake")
+    assert not page.error_actions.get_visible()
+
+
+@pytest.mark.feature(Feature.SOURCES_ITEM_WEB_PAGE, front="gtk")
+def test_a_source_s_row_with_a_page_offers_open_web_page(make_window, source_checks, monkeypatch):
+    from source_kit import ROW_URL, give_pages
+
+    from kram.gtk.ui_port import GtkUi
+    give_pages()
+    pages = []
+    monkeypatch.setattr(GtkUi, "open_web_link", lambda self, url: pages.append(url) or True)
+    win = make_window()
+    win.sidebar.model.select("status", "source:fake")
+    spin(seconds=0.1)
+    page = win.source_page
+    one, platform = page.sorted.get_item(0), page.sorted.get_item(1)
+    assert menu_items(page.row_menu(platform)) == [("Open Web Page", "source-row.web")]
+    assert not page.web_action.get_enabled()
+    page.row_menu(one)
+    assert page.web_action.get_enabled()
+    page.web_action.activate(None)
+    assert pages == [ROW_URL]

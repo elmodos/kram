@@ -195,7 +195,9 @@ class MainWindow(Adw.ApplicationWindow):
         self.source_page = SourcePage()
         self.source_page.on_turn_on = b.other.turn_on
         self.source_page.on_toggle = b.other.toggle
-        self.source_page.on_settings = lambda source_id: self.open_preferences(preferences.SOURCE_PAGE + source_id)
+        self.source_page.on_settings = lambda source_id, key="": self.open_preferences(preferences.SOURCE_PAGE
+                                                                                       + source_id, key)
+        self.source_page.ui = self.ui
         self.list_stack = Gtk.Stack(vexpand=True)
         self.list_stack.add_named(list_box, "packages")
         self.list_stack.add_named(self.source_page, "source")
@@ -613,11 +615,11 @@ class MainWindow(Adw.ApplicationWindow):
         CacheDialog(self.dnf, b.clean_cache, helper=b.run_helper, other=b.other).present(self)
 
     # feature: SETTINGS_WINDOW
-    def open_preferences(self, page: str = "") -> SettingsDialog:
-        """Settings → Preferences… (Ctrl+,), over the dialog open now, if any."""
+    def open_preferences(self, page: str = "", focus: str = "") -> SettingsDialog:
+        """Settings → Preferences… (Ctrl+,), over the dialog open now, if any; at a setting's field with `focus`."""
         dialog = SettingsDialog()
         if page:
-            dialog.show_page(page)
+            dialog.show_page(page, focus)
         dialog.present(self)  # libadwaita stacks it over a dialog that is open
         return dialog
 

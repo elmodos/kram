@@ -16,13 +16,15 @@ from textual.binding import Binding
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen
 from textual.widget import Widget
-from textual.widgets import OptionList, Static
+from textual.widgets import Input, OptionList, Static
 from textual.widgets.option_list import Option
 
 from ...app import preferences
 from ...app import settings_window as sw
+from ...app import source_settings as fields
 from ...app.preferences import Pref
 from ...i18n import _
+from ...sources import secrets
 from ..columns_editor import ColumnsEditor, ColumnsTable
 from ..palette import schemes
 from ..widgets import Button, CheckBox, Choice, Radio, Stepper, hint
@@ -77,14 +79,22 @@ class SettingsScreen(ModalScreen):
     SettingsScreen .gap { margin-top: 1; }
     SettingsScreen .restore-row { height: auto; width: 100%; }
     SettingsScreen .restore-note { width: 1fr; padding-left: 2; }
+    SettingsScreen .setup { color: $warning; text-style: bold; margin-top: 1; }
+    SettingsScreen .folder { height: 1; width: 100%; padding-left: 2; }
+    SettingsScreen .folder > .path { width: 1fr; padding: 0 2; }
+    SettingsScreen .secret { height: 1; width: 100%; }
+    SettingsScreen .secret > Input { width: 1fr; height: 1; border: none; padding: 0 1; }
+    SettingsScreen .secret > Button { margin-left: 1; }
     App:ansi SettingsScreen .note, App:ansi SettingsScreen .text { color: $foreground; text-style: dim; }
     App:ansi SettingsScreen #pages { background: $background; }
     """
 
-    def __init__(self, page: str = preferences.GENERAL):
+    def __init__(self, page: str = preferences.GENERAL, focus: str = ""):
         super().__init__()
         self.page_ids: list[str | None] = []     # the page list's lines, None for its rule
         self.page_id = page
+        self.focus_key = focus  # a setting's key whose field takes the focus first (an error's Settings…, Configure…)
+        self.actions: dict[str, tuple] = {}  # a button's or a box's id → (what it does, Pref, index): the 1.1 fields
         self.fields: dict[str, tuple[Pref, Widget]] = {}  # field id → its setting and widget
         self.common: dict[str, tuple[sw.Source, str]] = {}  # a source's common field: checkbox id → (source, key)
 
@@ -115,6 +125,17 @@ class SettingsScreen(ModalScreen):
         preferences.watch(self._pref_changed)
         self.show_page(self.page_id)
         pages.focus()
+        if self.focus_key:
+            self.call_after_refresh(self.focus_field, self.focus_key)
+
+    def focus_field(self, key: str) -> None:
+        """The field of a setting (a folder list: its Add Folder…), on screen and focused."""
+        fid = field_id(key)
+        found = [w for w in self.page_fields() if w.id in (fid, fid + "-add")]
+        if found:
+            found[0].focus()
+            found[0].scroll_visible()
+            self._hints()
 
     def on_unmount(self) -> None:
         preferences.unwatch(self._pref_changed)
@@ -141,6 +162,7 @@ class SettingsScreen(ModalScreen):
         self.page_id = page_id
         self.fields = {}
         self.common = {}
+        self.actions = {}
         page = self.query_one("#page", VerticalScroll)
         page.remove_children()
         if page_id.startswith(preferences.SOURCE_PAGE):
@@ -172,6 +194,11 @@ class SettingsScreen(ModalScreen):
         if p.kind == "bool":
             widget: Widget = CheckBox(p.label, bool(value), id=fid)
             out: list[Widget] = [widget]
+        elif p.kind == "folders":
+            out = self._folders(p, fid)
+            widget = out[-1]
+        elif p.kind == "secret":
+            out, widget = self._secret(p, fid)
         elif p.kind == "columns":
             main = getattr(self.app, "main", None)
 
@@ -193,15 +220,112 @@ class SettingsScreen(ModalScreen):
             out = [Horizontal(Static(p.label, classes="label"), widget, classes="row")]
         self.fields[fid] = (p, widget)
         if p.tip:
+            # feature: SETTINGS_SOURCE_HELP_LINK
             out.append(Static(p.tip, classes="note"))
+        if p.link:  # the address too: a terminal without a desktop copies it
+            out.append(Horizontal(Button(fields.link_title(p), id=fid + "-link"),
+                                  Static(p.link[1], classes="text restore-note"), classes="restore-row"))
+            self.actions[fid + "-link"] = ("link", p, 0)
         return out
+
+    # feature: SETTINGS_SOURCE_FOLDERS
+    def _folders(self, p: Pref, fid: str) -> list[Widget]:
+        out: list[Widget] = [Static(fields.field_label(p) + ":", classes="row")]
+        found = fields.folders(p)
+        for i, folder in enumerate(found):
+            box = CheckBox(fields.recursive_label(), folder.recursive, id=f"{fid}-rec-{i}")
+            remove = Button(fields.remove_folder_label(), id=f"{fid}-del-{i}")
+            out.append(Horizontal(box, Static(folder.path, classes="path", markup=False), remove, classes="folder"))
+            self.actions[box.id] = ("recursive", p, i)
+            self.actions[remove.id] = ("remove", p, i)
+        if not found:
+            out.append(Static(fields.no_folders_text(), classes="note"))
+        add = Button(fields.add_folder_label(), id=fid + "-add")
+        self.actions[add.id] = ("add", p, 0)
+        return out + [add]
+
+    # feature: SETTINGS_SOURCE_SECRET
+    def _secret(self, p: Pref, fid: str) -> tuple[list[Widget], Input]:
+        entry = Input(password=True, placeholder=fields.secret_placeholder(p), id=fid)
+        buttons = [Button(fields.show_label(), id=fid + "-show"), Button(fields.keep_label(), id=fid + "-keep"),
+                   Button(fields.forget_label(), id=fid + "-forget", disabled=not fields.secret_where(p))]
+        for button, what in zip(buttons, ("show", "keep", "forget"), strict=True):
+            self.actions[button.id] = (what, p, 0)
+        return [Static(fields.field_label(p) + ":", classes="row"),
+                Horizontal(entry, *buttons, classes="secret"),
+                Static(fields.secret_note(p), id=fid + "-note", classes="note")], entry
+
+    def _press(self, what: str, p: Pref, index: int) -> None:
+        """A button of the 1.1 fields."""
+        fid = field_id(p.key)
+        if what == "link":
+            fields.open_link(p, self.app.ui.open_web_link)
+        elif what == "add":
+            self.app.ui.choose_folder(fields.add_folder_label(), lambda path: path and fields.add_folder(p, path))
+        elif what == "remove":
+            fields.remove_folder(p, index)
+        elif what == "show":
+            entry = self.query_one("#" + fid, Input)
+            entry.password = not entry.password
+            self.query_one("#" + fid + "-show", Button).set_label(
+                fields.show_label() if entry.password else fields.hide_label())
+        elif what == "keep":
+            self._keep(p)
+        elif what == "forget":
+            fields.forget_secret(p)
+
+    def _keep(self, p: Pref, file_ok: bool = False) -> None:
+        entry = self.query_one("#" + field_id(p.key), Input)
+        value = entry.value.strip()
+        if not value:
+            return
+        try:
+            fields.keep_secret(p, value, file_ok=file_ok)
+        except secrets.Unavailable:
+            self.app.ui.ask(fields.file_question(p), lambda answer: answer == fields.KEEP_IN_FILE and self._keep(p, True))
+            return
+        entry.value = ""
+
+    def on_input_submitted(self, event: Input.Submitted) -> None:
+        field = self.fields.get(event.input.id or "")
+        if field is not None and field[0].kind == "secret":
+            event.stop()
+            self._keep(field[0])
 
     def _pref_changed(self, key: str) -> None:
         for p, widget in self.fields.values():
             if p.key == key and isinstance(widget, (CheckBox, Choice, Radio, Stepper)):
                 widget.set_value(bool(preferences.value(p)) if p.kind == "bool" else preferences.value(p))
+        # a folder list, a secret, a required setting or turning on (the needs setup line): the page drawn again, the
+        # focus kept
+        shown = [p for p, _w in self.fields.values()]
+        redraw = any(p.key == key and (p.kind in ("folders", "secret") or p.required) for p in shown)
+        if redraw or (key == self.page_id + "/enabled" and any(p.required for p in shown)):
+            focused = self.focused.id if self.focused is not None and self.query_one("#page").has_focus_within else None
+            self.call_later(self._redraw, self.page_id, focused)
+
+    async def _redraw(self, page_id: str, focused: str | None) -> None:
+        """The page drawn again where it is: its widgets gone first, as the new ones have their ids."""
+        if page_id != self.page_id:
+            return
+        await self.query_one("#page").remove_children()
+        self._draw(page_id)
+        if focused:
+            self.call_after_refresh(self._refocus, focused)
+
+    def _refocus(self, widget_id: str) -> None:
+        found = [w for w in self.page_fields() if w.id == widget_id]
+        if not found and "-" in widget_id:  # a folder's Remove that went: the field's Add Folder…
+            stem = widget_id.rsplit("-", 2)[0]
+            found = [w for w in self.page_fields() if w.id == stem + "-add"]
+        if found:
+            found[0].focus()
 
     def on_check_box_changed(self, event: CheckBox.Changed) -> None:
+        if (action := self.actions.get(event.control.id or "")) is not None:  # a folder's Recursive
+            event.stop()
+            fields.set_recursive(action[1], action[2], event.value)
+            return
         if (common := self.common.get(event.control.id or "")) is not None:
             event.stop()
             sw.set_common(*common, event.value)
@@ -250,6 +374,9 @@ class SettingsScreen(ModalScreen):
                 out.append(Static(field.tip, classes="note"))
         if note := sw.source_note(source, tray=False):
             out.append(Static(note, classes="note"))
+        if setup := sw.setup_note(source):
+            # feature: SOURCES_NEEDS_SETUP
+            out.append(Static(setup, classes="setup"))
         out += self._prefs(source.page)
         return out
 
@@ -277,7 +404,9 @@ class SettingsScreen(ModalScreen):
     def on_button_pressed(self, event: Button.Pressed) -> None:
         event.stop()
         button_id = event.button.id or ""
-        if button_id == "restore-all":
+        if (action := self.actions.get(button_id)) is not None:
+            self._press(*action)
+        elif button_id == "restore-all":
             self.app.ui.ask(sw.restore_all_question(tray=False),
                             lambda answer: answer == sw.RESTORE and preferences.restore_all(TOOLKIT))
         elif button_id.startswith("restore-"):

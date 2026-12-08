@@ -204,8 +204,8 @@ class MainWindow(QMainWindow):
         self.source_page = SourcePage()
         self.source_page.turnOn.connect(b.other.turn_on)
         self.source_page.toggled.connect(b.other.toggle)
-        self.source_page.openSettings.connect(lambda source_id: self.open_preferences(preferences.SOURCE_PAGE
-                                                                                      + source_id))
+        self.source_page.openSettings.connect(
+            lambda source_id, key: self.open_preferences(preferences.SOURCE_PAGE + source_id, key))
         self.list_stack = QStackedWidget()
         self.list_stack.addWidget(list_box)
         self.list_stack.addWidget(self.source_page)
@@ -591,11 +591,11 @@ class MainWindow(QMainWindow):
             self.open_history(rows[0].name)
 
     # feature: SETTINGS_WINDOW
-    def open_preferences(self, page: str = "") -> None:
-        """Settings → Preferences… (Ctrl+,): over the dialog open now, if any."""
+    def open_preferences(self, page: str = "", focus: str = "") -> None:
+        """Settings → Preferences… (Ctrl+,): over the dialog open now, if any; at a setting's field with `focus`."""
         dlg = SettingsDialog(QApplication.activeModalWidget() or self)
         if page:
-            dlg.show_page(page)
+            dlg.show_page(page, focus)
         dlg.exec()
         dlg.deleteLater()
 

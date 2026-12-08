@@ -2,9 +2,10 @@
 view with the source's own columns, or, while it is off, what it does and Turn On (UPDATE_SOURCES.md S7, D21)."""
 from collections.abc import Callable
 
-from gi.repository import Adw, Gio, Gtk, Pango
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango
 
 from ..app.other_updates import Page, Row
+from ..app.ports import is_web_link
 from ..i18n import _
 from .dialogs.common import Node, column, label, wrapped
 from .icons import set_image
@@ -43,6 +44,7 @@ def _bind_name(box: Gtk.Box, node: Node) -> None:
     check = top.get_first_child()
     image, name = check.get_next_sibling(), top.get_last_child()
     check.kram_node = node
+    box.kram_node = node  # a right click finds its row
     check.kram_binding = True  # showing the mark is not marking
     check.set_active(row.marked)
     check.kram_binding = False
@@ -61,6 +63,7 @@ def _bind_name(box: Gtk.Box, node: Node) -> None:
 def _cell(index: int) -> Callable[[Gtk.Label, Node], None]:
     def bind(widget: Gtk.Label, node: Node) -> None:
         widget.set_text(node.data.cells[index])
+        widget.kram_node = node  # a right click finds its row
     return bind
 
 
@@ -73,19 +76,32 @@ def _sorter(index: int) -> Gtk.CustomSorter:
 
 # feature: SOURCES_LIST
 class SourcePage(Gtk.Stack):
-    """`on_turn_on(source_id)` and `on_settings(source_id)` are set by the window."""
+    """`on_turn_on(source_id)`, `on_settings(source_id, key)` (at a setting's field for a `key`: Configure…, an
+    error's Settings…) and `ui` (Open Web Page) are set by the window."""
 
     def __init__(self):
         super().__init__(vexpand=True, hexpand=True)
         self.page: Page | None = None
+        self.ui = None
         self.on_turn_on: Callable[[str], None] = lambda _id: None
-        self.on_settings: Callable[[str], None] = lambda _id: None
+        self.on_settings: Callable[[str, str], None] = lambda _id, _key: None
         self.on_toggle: Callable[[str, str], None] = lambda _source, _item: None
 
         # a source that is on: its updates
         listing = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.notice = Adw.Banner(use_markup=False, revealed=False)
         listing.append(self.notice)
+        # feature: SOURCES_ERROR_ACTIONS
+        self.error_settings = Gtk.Button(label=_("Settings…"))
+        self.error_settings.connect("clicked", lambda _b: self.page and self.on_settings(self.page.source_id,
+                                                                                          self.page.error_key))
+        self.error_web = Gtk.Button(label=_("Open Web Page"))
+        self.error_web.connect("clicked", lambda _b: self.page and self._open(self.page.error_url))
+        self.error_actions = Gtk.Box(spacing=6, margin_start=12, margin_end=12, margin_top=6, margin_bottom=6,
+                                     visible=False)
+        self.error_actions.append(self.error_settings)
+        self.error_actions.append(self.error_web)
+        listing.append(self.error_actions)
         self.store = Gio.ListStore(item_type=Node)
         self.sorted = Gtk.SortListModel(model=self.store)
         self.selection = Gtk.SingleSelection(model=self.sorted, autoselect=False)
@@ -93,6 +109,15 @@ class SourcePage(Gtk.Stack):
         # feature: SOURCES_MARK
         self.table.connect("activate", lambda _t, pos: self._toggle(self.sorted.get_item(pos)))  # Enter, a double click
         self.sorted.set_sorter(self.table.get_sorter())
+        click = Gtk.GestureClick(button=3)
+        click.connect("pressed", self._right_click)
+        self.table.add_controller(click)
+        self.web_action = Gio.SimpleAction.new("web", None)
+        self.web_action.connect("activate", lambda _a, _p: self._menu_node and self._open(self._menu_node.data.url))
+        actions = Gio.SimpleActionGroup()
+        actions.add_action(self.web_action)
+        self.insert_action_group("source-row", actions)
+        self._menu_node: Node | None = None
         self.empty = Adw.StatusPage(vexpand=True)
         self.empty.add_css_class("compact")
         self.list_stack = Gtk.Stack(vexpand=True)
@@ -110,7 +135,8 @@ class SourcePage(Gtk.Stack):
         self.turn_on.connect("clicked", lambda _b: self.page and self.on_turn_on(self.page.source_id))
         self.settings = Gtk.Button(label=_("Settings…"))
         self.settings.add_css_class("pill")
-        self.settings.connect("clicked", lambda _b: self.page and self.on_settings(self.page.source_id))
+        self.settings.connect("clicked", lambda _b: self.page and self.on_settings(self.page.source_id,
+                                                                                    self.page.setup_key))
         buttons.append(self.turn_on)
         buttons.append(self.settings)
         self.off.set_child(buttons)
@@ -119,16 +145,24 @@ class SourcePage(Gtk.Stack):
 
     def show_page(self, page: Page, off_text: str = "") -> None:
         self.page = page
-        if not page.on:
+        if not page.on or page.setup:
+            # feature: SOURCES_NEEDS_SETUP
+            text = page.empty_text if page.setup else off_text
             self.off.set_title(page.name)
-            self.off.set_description("\n\n".join(t for t in (page.description, off_text) if t))
+            self.off.set_description("\n\n".join(t for t in (page.description, text) if t))
             self.off.get_child().set_visible(not page.overview)  # the overview (D25): nothing to turn on
+            self.turn_on.set_visible(not page.on)
+            self.settings.set_label(_("Configure…") if page.setup else _("Settings…"))
+            self.settings.set_css_classes(["pill", "suggested-action"] if page.setup else ["pill"])
             self.set_visible_child_name("off")
             return
         self.set_visible_child_name("on")
         lines = ([_("The last check failed: {error}").format(error=page.error)] if page.error else []) + page.warnings
         self.notice.set_title(" · ".join(lines))
         self.notice.set_revealed(bool(lines))
+        self.error_settings.set_visible(page.error_settings)
+        self.error_web.set_visible(bool(page.error_url))
+        self.error_actions.set_visible(page.error_settings or bool(page.error_url))
         if self._columns_of != page.source_id:
             self._set_columns(page)
         if not self._update(page):
@@ -150,6 +184,36 @@ class SourcePage(Gtk.Stack):
                     self.selection.set_selected(pos)
                     break
         return True
+
+    def _open(self, url: str) -> None:
+        if url and is_web_link(url) and self.ui is not None:
+            self.ui.open_web_link(url)
+
+    # feature: SOURCES_ITEM_WEB_PAGE
+    def row_menu(self, node: Node | None) -> Gio.Menu | None:
+        """A row's menu: Open Web Page, when the source gave the update a page (the action is off otherwise)."""
+        self._menu_node = node
+        if node is None:
+            return None
+        self.web_action.set_enabled(bool(node.data.url))
+        menu = Gio.Menu()
+        menu.append(_("Open Web Page"), "source-row.web")
+        return menu
+
+    def _right_click(self, gesture: Gtk.GestureClick, _n: int, x: float, y: float) -> None:
+        widget = self.table.pick(x, y, Gtk.PickFlags.DEFAULT)
+        while widget is not None and getattr(widget, "kram_node", None) is None:
+            widget = widget.get_parent()
+        if widget is None or (menu := self.row_menu(widget.kram_node)) is None:
+            return
+        gesture.set_state(Gtk.EventSequenceState.CLAIMED)
+        popover = Gtk.PopoverMenu(menu_model=menu, has_arrow=False)
+        popover.set_parent(self.table)
+        rect = Gdk.Rectangle()
+        rect.x, rect.y, rect.width, rect.height = int(x), int(y), 1, 1
+        popover.set_pointing_to(rect)
+        popover.connect("closed", lambda p: GLib.idle_add(p.unparent))
+        popover.popup()
 
     def _toggle(self, node: Node | None) -> None:
         if node is not None and self.page is not None:

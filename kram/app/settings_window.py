@@ -102,6 +102,14 @@ def _installed(found: Manifest | Incompatible) -> Source:
                   found.translate(found.description), found.package, found)
 
 
+def setup_note(source: Source) -> str:
+    """On the page of a source that needs setup: what it waits for."""
+    if source.state != "setup" or source.manifest is None:
+        return ""
+    missing = ", ".join(source.manifest.translate(s.title) for s in config.missing(source.manifest))
+    return _("Needs setup: Kram does not check it until these are given: {settings}").format(settings=missing)
+
+
 def common_fields(source: Source, tray: bool = True) -> list[CommonField]:
     """Whether the source is on, checked in the background and counted in the tray icon; the system's packages always
     are. `tray` False: a front end without a tray (the terminal) says nothing of the tray or the background."""
