@@ -244,8 +244,8 @@ def source_prefs() -> tuple[Pref, ...]:
 def _manifest_prefs(m: Manifest) -> list[Pref]:
     out = []
     for s in m.settings:
-        if s.type == "text":
-            continue  # no front end draws a text field yet, and no source declares one
+        if s.type in ("text", "folders", "secret"):
+            continue  # no front end draws these fields yet (folders and secret: APPIMAGE_SOURCE.md step A3)
         out.append(Pref(
             source_key(m.id, s.id), "choice" if s.type == "choice" else s.type, s.default, m.translate(s.title),
             choices=tuple((k, m.translate(v)) for k, v in s.values.items()),

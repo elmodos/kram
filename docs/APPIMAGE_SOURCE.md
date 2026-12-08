@@ -5,8 +5,10 @@ contract in [SOURCES_PROTOCOL.md](SOURCES_PROTOCOL.md)) that updates AppImage fi
 folders. It answers [issue #9](https://github.com/elmodos/kram/issues/9). This document is the source of truth for the
 steps.
 
-**Status (2026-12-08):** designed; A0 (this document, the protocol 1.1 additions, the parity entries) on branch
-`feature/appimage-source`. Nothing built yet.
+**Status (2026-12-08):** designed; A0 (this document, the protocol 1.1 additions, the parity entries) and A1 (the
+manifest's `folders` and `secret` types and `help`, `required`, `link` keys; `sdk.settings` expands folders,
+`sdk.secrets`; the conformance test's secret-leak check; an item's `url` validated) on branch
+`feature/appimage-source`. Next: A2.
 
 ## 1. Decisions
 

@@ -11,6 +11,10 @@ FAKE = Path(__file__).parent / "data" / "sources" / "fake" / "fake.toml"
 MINIMAL = 'id = "src"\nname = "Src"\nexec = "/usr/libexec/kram/sources/src"\nprotocol = 1\ncommands = ["check", "apply"]\n'
 
 
+def _setting(kind: str, rest: str) -> str:
+    return f'[[settings]]\nid = "x"\ntitle = "X"\ntype = "{kind}"\n{rest}\n'
+
+
 def write(folder: Path, text: str, name: str = "src") -> Path:
     path = folder / f"{name}.toml"
     path.write_text(text)
@@ -24,7 +28,8 @@ def test_the_fake_manifest_is_read_whole():
     assert m.commands == ("check", "apply", "cleanup-scan", "cleanup") and m.supports("cleanup-scan")
     assert [(c.id, c.type) for c in m.columns] == [("branch", "text"), ("installation", "enum"), ("download", "bytes")]
     assert m.columns[1].values == {"system": "System", "user": "User"}
-    assert m.defaults() == {"interval_hours": 24, "skip_metered": True}
+    assert m.defaults() == {"interval_hours": 24, "skip_metered": True,
+                            "folders": [{"path": "~/Applications", "recursive": False}]}  # a secret: never in a file
     assert (m.settings[0].min, m.settings[0].max, m.settings[0].suffix) == (1, 168, "hours")
 
 
@@ -70,6 +75,26 @@ def test_unknown_keys_and_commands_are_ignored(tmp_path):
     (lambda t: t + '[[settings]]\nid = "x"\ntitle = "X"\ntype = "choice"\ndefault = "c"\nvalues = { a = "A" }\n',
      "does not fit"),
     (lambda t: t + '[[settings]]\nid = "enabled"\ntitle = "On"\ntype = "bool"\ndefault = true\n', "do not declare"),
+    # protocol 1.1: folders, secret, help, required, link
+    (lambda t: t + _setting("folders", 'default = "~/Apps"'), "the default must be an array of tables"),
+    (lambda t: t + _setting("folders", 'default = [{ recursive = true }]'), "a folder's path must be a non-empty"),
+    (lambda t: t + _setting("folders", 'default = [{ path = "" }]'), "a folder's path must be a non-empty"),
+    (lambda t: t + _setting("folders", 'default = [{ path = "~/A", recursive = "yes" }]'),
+     "the folder '~/A': recursive must be true or false"),
+    (lambda t: t + _setting("folders", 'default = [{ path = "~/A" }, { path = "~/A", recursive = true }]'),
+     "a folder is listed twice"),
+    (lambda t: t + _setting("secret", 'default = "ghp_123"'), 'the default of a secret must be ""'),
+    (lambda t: t + _setting("secret", "default = 0"), 'the default of a secret must be ""'),
+    (lambda t: t + _setting("secret", 'default = ""\nrequired = "yes"'), "required must be true or false"),
+    (lambda t: t + _setting("secret", 'default = ""\nhelp = 1'), "help must be a string"),
+    (lambda t: t + _setting("secret", 'default = ""\nlink = "https://example.org"'), "link must be a table"),
+    (lambda t: t + _setting("secret", 'default = ""\nlink = { url = "https://example.org" }'),
+     "link: title must be a non-empty string"),
+    (lambda t: t + _setting("secret", 'default = ""\nlink = { title = "T" }'), "link: url must be a non-empty"),
+    (lambda t: t + _setting("secret", 'default = ""\nlink = { title = "T", url = "http://example.org" }'),
+     "link url 'http://example.org' is not an https address"),
+    (lambda t: t + _setting("secret", 'default = ""\nlink = { title = "T", url = "https:/tokens" }'),
+     "is not an https address"),
 ])
 def test_why_a_manifest_is_incompatible(tmp_path, change, reason):
     with pytest.raises(ManifestError) as caught:
@@ -93,3 +118,26 @@ def test_no_folder_no_sources(tmp_path):
 
 def test_a_source_checked_only_on_reload(tmp_path):
     assert manifest.load(write(tmp_path, MINIMAL + "background_check = false\n")).background_check is False
+
+
+def test_the_settings_of_protocol_1_1(tmp_path):
+    m = manifest.load(FAKE)
+    folders, token = m.settings[2:]
+    assert (folders.type, folders.default, folders.help, folders.required, folders.link) == (
+        "folders", [{"path": "~/Applications", "recursive": False}], "Where to look for files.", False, None)
+    assert (token.type, token.default, token.required) == ("secret", "", False)
+    assert token.link == manifest.Link("Create a token…", "https://example.org/tokens")
+    text = MINIMAL + _setting("folders", 'default = []\nrequired = true') + _setting(
+        "secret", 'default = ""\nrequired = true').replace('"x"', '"token"')
+    m = manifest.load(write(tmp_path, text))
+    assert [(s.type, s.default, s.required) for s in m.settings] == [("folders", [], True), ("secret", "", True)]
+
+
+def test_a_folder_default_may_omit_recursive_and_newer_keys_are_dropped(tmp_path):
+    m = manifest.load(write(tmp_path, MINIMAL + _setting("folders", 'default = [{ path = "~/A", hidden = true }]')))
+    assert m.settings[0].default == [{"path": "~/A", "recursive": False}]
+
+
+def test_texts_include_the_help_and_the_link_title():
+    assert manifest.load(FAKE).texts()[-5:] == ["Folders", "Where to look for files.", "Access token",
+                                                "Kept in the desktop's keyring.", "Create a token…"]

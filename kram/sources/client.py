@@ -103,9 +103,11 @@ def environment() -> dict[str, str]:
 def run(manifest: Manifest, command: str, context: Context, *, ids: Sequence[str] = (),
         on_event: Callable[[dict], None] | None = None, timeout: float | None = None,
         cancel: threading.Event | None = None, env: dict[str, str] | None = None,
-        term_grace: float = TERM_GRACE, extra: dict | None = None) -> Outcome:
+        term_grace: float = TERM_GRACE, extra: dict | None = None,
+        on_stdout: Callable[[bytes], None] | None = None) -> Outcome:
     """Runs `command` of the source and returns how it ended. `cancel` set stops it (SIGTERM, later SIGKILL).
-    `extra` is merged into the request: the conformance test's unknown field and wrong protocol."""
+    `extra` is merged into the request: the conformance test's unknown field, wrong protocol and made-up secrets.
+    `on_stdout` sees every line of stdout as it came, from a reader thread: the conformance test looks for a leak."""
     req = {**request(manifest, command, context, ids), **(extra or {})}
     Path(req["state_dir"]).mkdir(parents=True, exist_ok=True)
     try:
@@ -114,13 +116,14 @@ def run(manifest: Manifest, command: str, context: Context, *, ids: Sequence[str
                                 start_new_session=True)
     except OSError as e:
         return Outcome("crashed", detail=f"cannot start {manifest.exec}: {e}")
-    return _Run(proc, on_event, timeout, cancel, term_grace).wait(req)
+    return _Run(proc, on_event, timeout, cancel, term_grace, on_stdout).wait(req)
 
 
 class _Run:
-    def __init__(self, proc: subprocess.Popen, on_event, timeout, cancel, term_grace) -> None:
+    def __init__(self, proc: subprocess.Popen, on_event, timeout, cancel, term_grace, on_stdout=None) -> None:
         self.proc = proc
         self.on_event = on_event
+        self.on_stdout = on_stdout
         self.deadline = None if timeout is None else time.monotonic() + timeout
         self.cancel = cancel or threading.Event()
         self.term_grace = term_grace
@@ -132,7 +135,8 @@ class _Run:
         self.timed_out = False
 
     def wait(self, req: dict) -> Outcome:
-        threading.Thread(target=self._read_stdout, daemon=True, name="kram-source-stdout").start()
+        out = threading.Thread(target=self._read_stdout, daemon=True, name="kram-source-stdout")
+        out.start()
         err = threading.Thread(target=self._read_stderr, daemon=True, name="kram-source-stderr")
         err.start()
         try:
@@ -145,6 +149,8 @@ class _Run:
             self._stop()
         returncode = self._reap()
         err.join(timeout=1)
+        if self.on_stdout:
+            out.join(timeout=1)  # every line seen, also those after a garbage one
         return self._outcome(last, garbage, returncode)
 
     def _read_answer(self) -> tuple[dict | None, str]:
@@ -214,6 +220,8 @@ class _Run:
 
     def _read_stdout(self) -> None:
         for line in self.proc.stdout:
+            if self.on_stdout:
+                self.on_stdout(line)
             self.lines.put(line)
         self.lines.put(None)
 

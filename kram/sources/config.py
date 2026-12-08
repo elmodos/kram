@@ -1,8 +1,9 @@
 """A source's settings file, `~/.config/kram/sources/<id>.toml` (SOURCES_PROTOCOL.md §4): written by Kram's settings
 window, read by the source on every run and by Kram for the common settings.
 
-Flat TOML: the manifest's setting ids and the common `enabled`, `tray` and `background`, each a bool, an integer or a
-string. A key Kram does not know is kept as it is; a file that does not parse is read as empty and replaced by the
+Flat TOML: the manifest's setting ids and the common `enabled`, `tray` and `background`, each a bool, an integer, a
+string or (a `folders` setting, protocol 1.1) an array of tables `{ path = "~/…", recursive = false }`. A `secret` is
+never here. A key Kram does not know is kept as it is; a file that does not parse is read as empty and replaced by the
 next write (the source falls back to its defaults meanwhile, as it would without the file).
 """
 import json
@@ -31,7 +32,7 @@ def read(source_id: str) -> dict[str, object]:
         data = tomllib.loads(path(source_id).read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError):
         return {}
-    return {k: v for k, v in data.items() if type(v) in (bool, int, str)}
+    return {k: v for k, v in data.items() if type(v) in (bool, int, str) or _is_folders(v)}
 
 
 def write(source_id: str, values: dict[str, object]) -> None:
@@ -79,6 +80,12 @@ def common(manifest: Manifest) -> dict[str, bool]:
     return {key: values[key] if type(values.get(key)) is bool else default for key, default in defaults.items()}
 
 
+def _is_folders(value: object) -> bool:
+    return isinstance(value, list) and all(
+        isinstance(f, dict) and isinstance(f.get("path"), str) and type(f.get("recursive", False)) is bool
+        for f in value)
+
+
 def _toml(value: object) -> str:
     if type(value) is bool:
         return "true" if value else "false"
@@ -86,4 +93,7 @@ def _toml(value: object) -> str:
         return str(value)
     if isinstance(value, str):
         return json.dumps(value, ensure_ascii=False)  # a JSON string is a TOML basic string
-    raise TypeError(f"a source setting is a bool, an integer or a string, not {type(value).__name__}")
+    if _is_folders(value):
+        return "[" + ", ".join(f"{{ path = {_toml(f['path'])}, recursive = {_toml(f.get('recursive', False))} }}"
+                               for f in value) + "]"
+    raise TypeError(f"a source setting is a bool, an integer, a string or a list of folders, not {type(value).__name__}")

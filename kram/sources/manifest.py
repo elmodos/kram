@@ -7,6 +7,7 @@ import re
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from kram.i18n import domain_translation
 
@@ -17,7 +18,7 @@ ENV_DIR = "KRAM_SOURCES_DIR"  # tests and development: the manifests are read fr
 
 ID = re.compile(r"[a-z][a-z0-9-]*")
 COLUMN_TYPES = ("text", "version", "bytes", "date", "enum", "bool")
-SETTING_TYPES = ("bool", "int", "choice", "text")
+SETTING_TYPES = ("bool", "int", "choice", "text", "folders", "secret")  # folders and secret: protocol 1.1
 COMMANDS = ("check", "apply", "cleanup-scan", "cleanup")
 REQUIRED_COMMANDS = ("check", "apply")
 FIXED_COLUMNS = ("name", "installed", "available")  # every source has them, before its own
@@ -37,6 +38,13 @@ class Column:
 
 
 @dataclass(frozen=True)
+class Link:
+    """A setting's button that opens a web page (protocol 1.1): an https address only."""
+    title: str
+    url: str
+
+
+@dataclass(frozen=True)
 class Setting:
     id: str
     title: str
@@ -46,6 +54,9 @@ class Setting:
     max: int | None = None
     suffix: str = ""
     values: dict[str, str] = field(default_factory=dict)  # choice: key -> title
+    help: str = ""             # one line under the field (1.1)
+    required: bool = False     # an empty value means the source cannot work yet (1.1)
+    link: Link | None = None   # a button beside the field (1.1)
 
 
 @dataclass(frozen=True)
@@ -79,14 +90,16 @@ class Manifest:
         for column in self.columns:
             found += [column.title, *column.values.values()]
         for setting in self.settings:
-            found += [setting.title, setting.suffix, *setting.values.values()]
+            found += [setting.title, setting.suffix, *setting.values.values(), setting.help,
+                      setting.link.title if setting.link else ""]
         return [t for t in dict.fromkeys(found) if t]
 
     def supports(self, command: str) -> bool:
         return command in self.commands
 
     def defaults(self) -> dict[str, object]:
-        return {s.id: s.default for s in self.settings}
+        """What `settings_file` holds when the user has changed nothing: a `secret` is never there."""
+        return {s.id: s.default for s in self.settings if s.type != "secret"}
 
 
 @dataclass(frozen=True)
@@ -184,14 +197,58 @@ def _setting(data: dict) -> Setting:
         low, high = data.get("min"), data.get("max")
         if any(v is not None and type(v) is not int for v in (low, high)):
             raise ManifestError(f"{where}: min and max must be integers")
+    if kind == "folders":
+        default = _folders(default, where)
+    elif kind == "secret" and default != "":
+        raise ManifestError(f'{where}: the default of a secret must be "" (the value never lives in a file)')
     fits = {"bool": lambda v: type(v) is bool,
             "int": lambda v: type(v) is int and (low is None or v >= low) and (high is None or v <= high),
             "choice": lambda v: v in values,
-            "text": lambda v: isinstance(v, str)}[kind]
+            "text": lambda v: isinstance(v, str),
+            "folders": lambda v: True,   # checked by _folders
+            "secret": lambda v: True}[kind]
     if not fits(default):
         raise ManifestError(f"{where}: the default {default!r} does not fit its type {kind}")
+    required = data.get("required", False)
+    if type(required) is not bool:
+        raise ManifestError(f"{where}: required must be true or false")
     return Setting(ident, _str(data, "title", required=True, where=where), kind, default, low, high,
-                   _str(data, "suffix", where=where), values)
+                   _str(data, "suffix", where=where), values, help=_str(data, "help", where=where),
+                   required=required, link=_link(data, where))
+
+
+def _folders(value: object, where: str) -> list[dict]:
+    """A `folders` value: an array of tables { path = "~/…", recursive = false }, each path once. `recursive` may be
+    left out (false); other keys are a newer Kram's additions: dropped. The paths are kept as written: the source expands
+    `~`."""
+    if not isinstance(value, list) or not all(isinstance(v, dict) for v in value):
+        raise ManifestError(f'{where}: the default must be an array of tables, [{{ path = "~/…", recursive = false }}]')
+    folders = []
+    for entry in value:
+        path, recursive = entry.get("path"), entry.get("recursive", False)
+        if not isinstance(path, str) or not path:
+            raise ManifestError(f"{where}: a folder's path must be a non-empty string")
+        if type(recursive) is not bool:
+            raise ManifestError(f"{where}: the folder {path!r}: recursive must be true or false")
+        folders.append({"path": path, "recursive": recursive})
+    paths = [f["path"] for f in folders]
+    if len(paths) != len(set(paths)):
+        raise ManifestError(f"{where}: a folder is listed twice")
+    return folders
+
+
+def _link(data: dict, where: str) -> Link | None:
+    if "link" not in data:
+        return None
+    link = data["link"]
+    if not isinstance(link, dict):
+        raise ManifestError(f'{where}: link must be a table, {{ title = "…", url = "https://…" }}')
+    title = _str(link, "title", required=True, where=f"{where}: link")
+    url = _str(link, "url", required=True, where=f"{where}: link")
+    parts = urlsplit(url)
+    if parts.scheme != "https" or not parts.netloc:
+        raise ManifestError(f"{where}: link url {url!r} is not an https address")
+    return Link(title, url)
 
 
 def _str(data: dict, key: str, required: bool = False, where: str = "") -> str:

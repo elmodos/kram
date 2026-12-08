@@ -100,3 +100,16 @@ def test_a_known_source_not_installed_is_offered_where_its_program_is(monkeypatc
         "flatpak", "missing", "Not installed", "kram-source-flatpak")
     monkeypatch.setattr(known.shutil, "which", lambda name: None)
     assert [s.id for s in sw.sources()] == ["dnf"]
+
+
+def test_folders_are_written_as_an_array_of_tables(sources_dir):
+    folders = [{"path": "~/Applications", "recursive": False}, {"path": '/opt/"apps"', "recursive": True}]
+    config.set_value("fake", "folders", folders)
+    assert tomllib.loads(config.path("fake").read_text())["folders"] == folders
+    assert config.read("fake")["folders"] == folders
+    config.path("fake").write_text('folders = [1, 2]\nlist = ["a"]\n')
+    assert config.read("fake") == {}  # not a list of folders: dropped
+
+
+def test_the_new_setting_types_are_not_in_the_registry_yet(sources_dir):
+    assert [p.key for p in preferences.source_prefs()] == ["source:fake/interval_hours", "source:fake/skip_metered"]

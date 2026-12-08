@@ -41,3 +41,18 @@ id = "skip_metered"
 title = "Do not check on a metered connection"
 type = "bool"
 default = true
+
+[[settings]]
+id = "folders"
+title = "Folders"
+type = "folders"
+default = [{ path = "~/Applications", recursive = false }]
+help = "Where to look for files."
+
+[[settings]]
+id = "token"
+title = "Access token"
+type = "secret"
+default = ""
+help = "Kept in the desktop's keyring."
+link = { title = "Create a token…", url = "https://example.org/tokens" }

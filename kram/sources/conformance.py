@@ -11,6 +11,7 @@ import os
 import sys
 import threading
 import time
+import uuid
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -52,6 +53,41 @@ def _describe(out: Outcome) -> str:
     return text
 
 
+class _Leaks:
+    """The made-up value of every `secret` setting, passed in `secrets` on every run, and what the runs wrote where
+    one could turn up (§3: never on stdout, stderr or in state_dir)."""
+    def __init__(self, manifest: Manifest) -> None:
+        token = uuid.uuid4().hex[:12]
+        self.secrets = {s.id: f"conformance-{s.id}-{token}" for s in manifest.settings if s.type == "secret"}
+        self.state_dir = client.state_root() / manifest.id
+        self.stdout: list[bytes] = []
+        self.stderr: list[str] = []
+
+    def check(self) -> Check:
+        name = "the secrets appear nowhere in stdout, stderr or state_dir"
+        found = []
+        for ident, value in self.secrets.items():
+            where = [w for w, text in (("stdout", b"".join(self.stdout).decode(errors="replace")),
+                                       ("stderr", "".join(self.stderr))) if value in text]
+            where += [str(f.relative_to(self.state_dir)) for f in _files(self.state_dir) if _holds(f, value)]
+            if where:
+                found.append(f"{ident} in {', '.join(where)}")
+        return Check(name, not found, "; ".join(found) or f"{len(self.secrets)} secret(s), {len(self.stdout)} lines")
+
+
+def _files(folder: Path) -> list[Path]:
+    return sorted(Path(root) / name for root, dirs, files in os.walk(folder) for name in dirs + files)
+
+
+def _holds(path: Path, value: str) -> bool:
+    if value in path.name:
+        return True
+    try:
+        return path.is_file() and not path.is_symlink() and value.encode() in path.read_bytes()
+    except OSError:
+        return False
+
+
 def run_checks(path: Path, *, destructive: bool = False, env: dict[str, str] | None = None,
                check_limit: float = CHECK_LIMIT, term_limit: float = TERM_LIMIT) -> list[Check]:
     """Every check of §8 on the source of the manifest at `path`, in order. `env` is the source's environment
@@ -63,13 +99,27 @@ def run_checks(path: Path, *, destructive: bool = False, env: dict[str, str] | N
     checks = [Check("the manifest validates", True, f"{manifest.id}, {manifest.exec}")]
     if not os.access(manifest.exec, os.X_OK):
         return checks + [Check("the program can be run", False, f"{manifest.exec} is not an executable file")]
+    leaks = _Leaks(manifest)
 
-    def run(command: str, context: Context = OFFLINE, **kw) -> tuple[Outcome, _Events, float]:
+    def run(command: str, context: Context = OFFLINE, *, extra: dict | None = None,
+            **kw) -> tuple[Outcome, _Events, float]:
         events = _Events()
         started = time.monotonic()
-        out = client.run(manifest, command, context, on_event=events, env=env, term_grace=term_limit, **kw)
+        if leaks.secrets:
+            extra = {"secrets": leaks.secrets, **(extra or {})}
+        out = client.run(manifest, command, context, on_event=events, env=env, term_grace=term_limit, extra=extra,
+                         on_stdout=leaks.stdout.append, **kw)
+        leaks.stderr.append(out.stderr)
         return out, events, time.monotonic() - started
 
+    checks += _runs(manifest, run, destructive, check_limit, term_limit)
+    if leaks.secrets:
+        checks.append(leaks.check())
+    return checks
+
+
+def _runs(manifest: Manifest, run, destructive: bool, check_limit: float, term_limit: float) -> list[Check]:
+    checks = []
     first, events, took = run("check", timeout=check_limit)
     checks.append(_answered("check answers offline", first, events, took, check_limit))
     if not first.ok:
