@@ -77,6 +77,14 @@
   <content_rating type="oars-1.1"/>
   <translation type="gettext">kram</translation>
   <releases>
+    <release version="0.18.3" date="2026-12-08">
+      <description>
+        <ul>
+          <li>Main window: Other Updates moved from its own sidebar button to the end of the Status view, with each update source under it; choosing it shows how many updates each source has.</li>
+          <li>Main window: right-clicking an update source in the sidebar opens its settings instead of offering custom filters.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.18.2" date="2026-12-06">
       <description>
         <ul>
