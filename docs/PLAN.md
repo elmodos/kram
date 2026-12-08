@@ -848,6 +848,30 @@ Notifications dialog. Changes apply at once (no OK/Cancel, only Close), as the m
   `SETTINGS_SOURCE_FORM`, `SETTINGS_PAGE_FILE`, `SETTINGS_RESTORE_DEFAULTS`; the `DIALOG_NOTIFICATIONS_*` entries
   move to the Update Checks page.
 
+**Metadata refresh failures read as success** (bug, analysed 2026-12-08, not fixed yet). Reload with no network
+(or a repository whose server is down) ends with "Done." in bold: the log has a dozen "Mirror unavailable: …" lines and
+"Download failed: Usable URL not found, …", nothing in the error colour, and Details is not opened by itself.
+- **Cause, helper**: `refresh()` expires the repos, calls `load_repos()` and always sends `done ok=True`. Fedora
+  ships `skip_if_unavailable=True` (`/usr/share/dnf5/libdnf.conf.d/20-fedora-defaults.conf`, and every COPR
+  `.repo`), so libdnf5 skips a repository it cannot download instead of raising: the helper never learns which
+  repositories failed. The same holds for `load_metadata()` (after enabling a repository, adding a COPR, …) and for
+  the metadata loading before a transaction.
+- **Cause, presenter** (`kram/app/progress.py`, shared by all three front ends): a `download` event that ends with
+  `ok=False` only appends "Download failed: {error}" — without the repository's name (`add_new_download` sent it as
+  `name`, it is not kept by id) and without `reveal_log()`; `_finish()` only knows the helper's `ok`.
+- **Proposed**: the helper collects the failed metadata downloads (id → name from `DownloadProgress`, or after
+  `load_repos()` the repos still `is_expired()`; check in the container which one libdnf5 5.4 makes reliable, and
+  whether a skipped repo keeps its old cache) and sends them in `done` (`failed_repos: [{id, name, error}]`).
+  `ok` stays True (the rest refreshed, as dnf5 says "Ignoring repositories: …"), but the stage becomes a warning:
+  "Done with errors." / "Could not refresh {n} repositories: fedora, updates…", Details opens, the failed line names
+  its repository, and "Close after success" does not close the window. Everything offline: "No network connection:
+  repository metadata was not refreshed." For a transaction the same list goes into the log before the resolve, so
+  "nothing provides …" from a skipped repository is explainable.
+- **Open**: a new `Stage` kind "warning" (its colour in Qt/GTK/TUI) or "done" with the error colour for the detail;
+  whether the tray checker's own refresh shows it too; parity entry and translations of the new strings.
+- **Tests**: a helper test with `skip_if_unavailable` and an unreachable `baseurl` in the container; presenter tests
+  for `done` with `failed_repos` (stage, reveal, no auto-close).
+
 **Reasonable, but not planned unless users ask for it** (2026-11-06): moving transactions from our helper to
 dnf5daemon, or supporting both. For: no root code of our own, standard dnf polkit actions, local .rpm and
 offline upgrades come almost for free. Against: dnf5daemon 5.4 has no `mark` (install reason) and cannot add
