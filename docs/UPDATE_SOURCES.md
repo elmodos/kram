@@ -274,6 +274,16 @@ Each step is one commit on the branch (or a few), with tests; parity markers as 
   PLAN.md §9 and §10. FEATURES.md, the %changelog entry and the metainfo `<release>` come from `scripts/release.sh`
   (parity report, `Changelog:` trailers) when the release is made.
 
+Follow-ups after the release:
+
+- **High priority — the context menu of a source's entry** (asked 2026-12-08): right-clicking an entry of Other
+  Updates ("Flatpak (12)", ids `source:<id>`) shows today the generic tail of `Browser.sidebar_menu` (New Filter
+  from Current View…, Custom Filters…), which means nothing for a source's list (it is not a package view, the
+  search does not filter it). For a source entry drop both and offer instead "<name> Settings…", which opens the
+  settings window at that source's page (the same as the Settings… button of its off page). The menu is built once
+  in `kram/app/browser.py` and drawn by all three front ends, so the change belongs there; check whether the section
+  header itself (no entry) should lose the filter items too. Parity: an entry or a note under `SOURCES_SIDEBAR`.
+
 Later, each its own branch: **fwupd** (Fwupd-2.0 GI, `fwupd-refresh.timer` instead of the network setting,
 `needs reboot` notes, severity from LVFS urgency), **Plasma add-ons** (C++ on KNewStuffCore, `.knsregistry`,
 a warning that store.kde.org content is unreviewed).
