@@ -1006,9 +1006,15 @@ def test_other_updates_says_new_until_it_is_opened(window, source_checks):
     window.sidebar.set_view("origin")
     assert status.accessibleName() == "Status, new" and status.toolTip()
     window.sidebar.select("status", "source:")
-    QApplication.processEvents()
-    parent = window.sidebar.item_of("source:")
-    assert parent.data(0, Qt.ItemDataRole.AccessibleTextRole) is None and status.accessibleName() == ""
+    from PySide6.QtTest import QTest
+
+    def seen() -> bool:  # the list is drawn again from a 0 ms timer, after the selection's own signal
+        return window.sidebar.item_of("source:").data(0, Qt.ItemDataRole.AccessibleTextRole) is None
+    for _ in range(200):
+        if seen():
+            break
+        QTest.qWait(10)
+    assert seen() and status.accessibleName() == ""
 
 
 @pytest.mark.feature(Feature.SOURCES_APPLY_REVIEW, front="qt")
