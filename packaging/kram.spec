@@ -16,6 +16,9 @@ URL:            https://github.com/elmodos/kram
 # COPR leaves Packager unset (Vendor is "Fedora Copr - user elmodos"); name the person who packages Kram
 Packager:       Modo Ltunzher <offnormal@gmail.com>
 Source0:        %{url}/archive/v%{base_version}/%{name}-%{base_version}.tar.gz
+# the AppImage source's index (docs/APPIMAGE_SOURCE.md §2), built from AM's database by
+# scripts/build_appimage_index.py when .copr/Makefile makes the SRPM
+Source1:        appimage-index.json
 
 BuildArch:      noarch
 

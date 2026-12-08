@@ -3,16 +3,19 @@
 # (kram-0.1.0-2); any other commit as a snapshot, kram-0.1.0^20261104153012git1a2b3c4-2, so every build sorts newer.
 # The commit time (UTC) down to the second: with the date alone, two snapshots of one day were ordered by their
 # hashes, and a later one could sort older ("already installed").
+# The AppImage source's index (docs/APPIMAGE_SOURCE.md §2) is built here from AM's database and goes into the SRPM
+# as Source1: an index that cannot be built or fails its checks fails make, and so the build.
 # Local use: make -f .copr/Makefile srpm outdir=/tmp/kram-srpm
 spec ?= packaging/kram.spec
 outdir ?= $(CURDIR)/dist
 version := $(shell sed -n 's/^%global base_version[[:space:]]*//p' $(spec))
 
 srpm:
-	dnf -y install git-core rpm-build >/dev/null || true
+	dnf -y install git-core rpm-build python3 >/dev/null || true
 	git config --global --add safe.directory '*'
 	mkdir -p $(outdir)
 	git archive --format=tar.gz --prefix=kram-$(version)/ -o $(outdir)/kram-$(version).tar.gz HEAD
+	python3 scripts/build_appimage_index.py --output $(outdir)/appimage-index.json
 	# written into the SRPM's spec (a --define would be lost when COPR rebuilds the SRPM)
 	if git describe --exact-match --tags --match "v$(version)" HEAD >/dev/null 2>&1; then \
 		cp $(spec) $(outdir)/kram.spec; \

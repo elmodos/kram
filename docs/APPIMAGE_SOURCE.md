@@ -13,7 +13,11 @@ prompted in the background; *needs setup* in the settings window's list, Other U
 `scripts/secrets_check.sh` runs the tests against GNOME Keyring in a container) and A3 (the three front ends: the
 folders, secret and help-with-link fields, needs setup with Configure… on the source's page and the settings window,
 an error's settings and web page, a row's Open Web Page; the six features out of `IN_DEVELOPMENT`) on branch
-`feature/appimage-source`. Next: A4.
+`feature/appimage-source`; A4 in part: `scripts/build_appimage_index.py` with its checks and tests, the
+`appimage-index` job of `tests.yml`, `.copr/Makefile` putting the index into the SRPM as `Source1`, and
+`.github/workflows/appimage-index.yml`. Still to do for A4: the workflow's first run and the first `appimage-index`
+release (both need the workflow on `main`: GitHub runs scheduled and manually started workflows only from the default
+branch), and a COPR snapshot build. Next: A5.
 
 ## 1. Decisions
 
@@ -50,7 +54,8 @@ an error's settings and web page, a row's Open Web Page; the six features out of
 - `keys`: a name brought to one form (lower case, without `-`, `_`, `.` and spaces) → the app names that have it, so
   "OpenIDEA" from a `.desktop` file finds `openidea`.
 - `schema` changes only when the meaning of a field changes; new kinds and new fields do not change it.
-- Measured 2026-12-08: 9323 apps, about 350 KB of JSON, about 70 KB compressed.
+- Measured 2026-12-08: 9323 apps, about 350 KB of JSON, about 70 KB compressed (an estimate). The first build
+  (2026-12-08, AM f932118): 9529 apps, 1.07 MB of JSON, 229 KB compressed; its rule also takes `releases/latest`.
 
 ### Building it
 
