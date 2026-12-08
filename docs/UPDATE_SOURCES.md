@@ -43,6 +43,7 @@ three front ends.
 | D22 | A common `background` setting per source (checked in the background, or only on Reload / opening its view), its default from the manifest's `background_check`; for a source that is not checked in the background the tray shows nothing. For pip, npm, go and the like. | 2026-12-03 |
 | D23 | Reload ignores `skip_metered`: it is the user's own request; only background runs skip metered connections. | 2026-12-03 |
 | D24 | Generic per-user package managers: an item may say which system packages it shadows (`shadows`); Kram warns on the row. Such sources list only what the user installed. | 2026-12-03 |
+| D25 | Other Updates moves into the Status view: a parent entry "Other Updates" after "Marked", the sources as its children (as "Upgradable" has its advisories); the separate view button goes. Revises D11, D16, D21. Not built yet. | 2026-12-08 |
 
 ## 2. What is already there
 
@@ -283,6 +284,23 @@ Follow-ups after the release:
   settings window at that source's page (the same as the Settings… button of its off page). The menu is built once
   in `kram/app/browser.py` and drawn by all three front ends, so the change belongs there; check whether the section
   header itself (no entry) should lose the filter items too. Parity: an entry or a note under `SOURCES_SIDEBAR`.
+- **Other Updates inside the Status view** (asked 2026-12-08; revises D11, D16, D21): drop the separate "Other
+  Updates" view button and show the sources' entries in the Status view, after "Marked". Two shapes the author
+  offered:
+  1. the sources as top-level entries after "Marked", with a separator between the package entries and them;
+  2. one parent entry "Other Updates" after "Marked", the sources as its children, as "Upgradable" has "Security" and
+     "Bug Fix" under it.
+
+  What exists today: every front end already draws children of the entry above them (`FilterEntry.indent`,
+  `Listing.parents` in `kram/app/sidebar.py`; Qt a `QTreeWidget`, GTK a `Gtk.TreeListModel`, TUI its own lines),
+  so shape 2 needs no new widget code. No front end has a separator in the sidebar list: shape 1 needs a new kind
+  of row in all three (a `QTreeWidget` has no separator item; GTK a header or a styled row; TUI a line that the
+  cursor skips). **Decided 2026-12-08: shape 2, the subtree** (D25). Still to settle: what choosing the parent itself
+  shows (a summary of every source with its count, or the first source's list); whether the parent's count is the
+  sum of the sources' updates; where the attention indicator (D21) goes now that there is no button (on the parent
+  entry, and on the Status button while that view is not shown?); the TUI's `[ ]`/`v` view list loses an entry;
+  `sidebar/view` saved as `other` must map to `status` on start. Parity: `SOURCES_SIDEBAR`,
+  `SOURCES_SIDEBAR_INDICATOR` change in all three front ends.
 
 Later, each its own branch: **fwupd** (Fwupd-2.0 GI, `fwupd-refresh.timer` instead of the network setting,
 `needs reboot` notes, severity from LVFS urgency), **Plasma add-ons** (C++ on KNewStuffCore, `.knsregistry`,
