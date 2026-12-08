@@ -110,7 +110,11 @@ class Sidebar(QWidget):
             item = QTreeWidgetItem([entry_text(e)])
             item.setData(0, INDEX_ROLE, i)
             if (ref := entry_icon(e)) is not None:
-                item.setIcon(0, icon(ref))
+                item.setIcon(0, with_attention_dot(icon(ref)) if e.attention else icon(ref))
+            # feature: SOURCES_SIDEBAR_INDICATOR
+            if e.attention:  # never the dot alone (D21)
+                item.setData(0, Qt.ItemDataRole.AccessibleTextRole,
+                             _("{section}, new").format(section=entry_text(e)))
             if e.tip:
                 item.setToolTip(0, e.tip)
             bold, italic = entry_font(e)

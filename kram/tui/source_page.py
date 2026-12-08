@@ -93,8 +93,10 @@ class SourcePane(Vertical, can_focus=True):
         self.page = page
         if not page.on:
             text = Text(page.name, "bold")
-            text.append("\n\n" + page.description + "\n\n" + off_text + "\n\n")
-            text.append_text(hint(("t", _("turn on")), ("o", _("settings"))))
+            text.append("\n\n" + "\n\n".join(t for t in (page.description, off_text) if t))
+            if not page.overview:  # Other Updates itself (D25): nothing to turn on
+                text.append("\n\n")
+                text.append_text(hint(("t", _("turn on")), ("o", _("settings"))))
             self._show(text=text)
             return
         lines = ([_("The last check failed: {error}").format(error=page.error)] if page.error else []) + page.warnings
@@ -155,7 +157,9 @@ class SourcePane(Vertical, can_focus=True):
     def check_action(self, action: str, parameters: tuple[object, ...]) -> bool | None:
         page = self.page
         if action == "turn_on":
-            return page is not None and not page.on
+            return page is not None and not page.on and not page.overview
+        if action == "settings":
+            return page is not None and not page.overview
         if action in ("sort", "toggle"):
             return page is not None and page.on and bool(page.rows)
         return True
@@ -174,11 +178,11 @@ class SourcePane(Vertical, can_focus=True):
             self.action_toggle()
 
     def action_turn_on(self) -> None:
-        if self.page is not None and not self.page.on:
+        if self.page is not None and not self.page.on and not self.page.overview:
             self.main.browser.other.turn_on(self.page.source_id)
 
     def action_settings(self) -> None:
-        if self.page is not None:
+        if self.page is not None and not self.page.overview:
             self.main.open_preferences(preferences.SOURCE_PAGE + self.page.source_id)
 
     def action_sort(self) -> None:

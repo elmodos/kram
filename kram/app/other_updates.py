@@ -1,10 +1,11 @@
-"""Other Updates: the sidebar's section for the update sources and the list of a source's updates (UPDATE_SOURCES.md
-S7; D11, D16, D21, D22, D24).
+"""Other Updates: the update sources in the sidebar and the list of a source's updates (UPDATE_SOURCES.md S7; D11,
+D16, D21, D22, D24, D25).
 
-The section is there as soon as a source is installed (D21), with an entry per installed source that can be used:
-its count when it is on, "off" when it is not. Choosing an entry shows, in place of the package list, the source's
-list (its rows, the three fixed columns and its own, sorted by their type) or, for a source that is off, what it does
-and Turn On (`Page`). Toolkit-free: each front end draws the `Page`.
+As soon as a source is installed (D21), the Status view ends with an entry "Other Updates" and, as its children, an
+entry per installed source that can be used (D25): its count when it is on, "off" when it is not. Choosing a source
+shows, in place of the package list, its list (its rows, the three fixed columns and its own, sorted by their type)
+or, for a source that is off, what it does and Turn On; choosing "Other Updates" itself shows what the sources are
+and what each has (`Page`). Toolkit-free: each front end draws the `Page`.
 
 The counts come from Kram's record of each source's last check (`kram.sources.state`) at start; a source's list,
 when it is first opened in a run, and every source that is on, on Reload, are checked again in a thread of their own
@@ -28,12 +29,12 @@ from . import preferences
 from .columns import human_size
 from .source_apply import SourceJob, SourceRun
 
-VIEW_ID = "other"
 ENTRY_PREFIX = "source:"
+PARENT_ID = ENTRY_PREFIX  # "Other Updates" itself: the source "" (`source_of`), its page the overview
 # a puzzle piece (D16): Breeze has the first, Adwaita and Papirus the second
 VIEW_ICON_NAMES = ("plugins-symbolic", "application-x-addon-symbolic")
 SOURCE_ICON_FALLBACK = ("application-x-addon", "package-x-generic")
-SEEN_KEY = "sidebar/sources_seen"  # the installed sources the user has seen in the section: state, not a setting
+SEEN_KEY = "sidebar/sources_seen"  # the installed sources the user has seen in the sidebar: state, not a setting
 FIXED = (Column("name", _("Name"), "text"), Column("installed", _("Installed"), "version"),
          Column("available", _("Available"), "version"))
 
@@ -43,7 +44,7 @@ def entry_id(source_id: str) -> str:
 
 
 def source_of(entry: FilterEntry | str | None) -> str | None:
-    """The source an entry of the section stands for; None for any other entry."""
+    """The source an entry of Other Updates stands for: "" for "Other Updates" itself; None for any other entry."""
     ident = entry.id if isinstance(entry, FilterEntry) else entry
     return ident[len(ENTRY_PREFIX):] if ident and ident.startswith(ENTRY_PREFIX) else None
 
@@ -129,11 +130,14 @@ class Row:
 
 @dataclass
 class Page:
-    """What the main area shows for an entry of the section."""
+    """What the main area shows for an entry of Other Updates. The overview (`source_id` "") is drawn as a source
+    that is off, without its buttons."""
     source_id: str
     name: str
     description: str
     on: bool
+    overview: bool = False
+    total: int = 0            # the overview: the updates of every source that is on
     columns: list[str] = field(default_factory=list)  # titles
     rows: list[Row] = field(default_factory=list)
     checking: bool = False
@@ -156,6 +160,9 @@ class Page:
     @property
     def status(self) -> str:
         """The line under the list: how many updates and how fresh."""
+        if self.overview:
+            return ngettext("{n} update of other sources", "{n} updates of other sources",
+                            self.total).format(n=self.total)
         if not self.on:
             return _("{name} is off").format(name=self.name)
         if self.checking:
@@ -244,14 +251,17 @@ class OtherUpdates:
     # ---------------------------------------------------------------- the sidebar
 
     def attention(self) -> bool:
-        """An installed source the user has not seen in the section yet: its button says "new" (D21)."""
+        """An installed source the user has not seen yet: "Other Updates" says "new" (D21)."""
         return bool({m.id for m in self.sources} - _seen())
 
-    def seen(self) -> None:
-        """The section was opened: the installed sources are seen, the indicator goes until another one comes."""
+    def seen(self) -> bool:
+        """An entry of Other Updates was chosen: the installed sources are seen, the indicator goes until another one
+        comes. True when it went now."""
         ids = {m.id for m in self.sources}
         if ids - _seen():
             settings.set(SEEN_KEY, json.dumps(sorted(ids | _seen())))
+            return True
+        return False
 
     @staticmethod
     def icons(m: Manifest) -> tuple[str, ...]:
@@ -259,23 +269,34 @@ class OtherUpdates:
         return ((m.icon,) if m.icon else ()) + m.icon_fallback + SOURCE_ICON_FALLBACK
 
     def entries(self) -> list[FilterEntry]:
-        out = []
+        """"Other Updates" and, as its children, an entry per source; nothing while no source is installed."""
+        if not self.sources:
+            return []
+        out = [FilterEntry(PARENT_ID, _("Other Updates"), _never, count=self._total(), icon=("theme", VIEW_ICON_NAMES),
+                           attention=self.attention(),
+                           tip=_("New: an update source was installed") if self.attention() else
+                           _("Updates of what other software installed, such as Flatpak"))]
         for m in self.sources:
             name = m.translate(m.name)
             icon = ("theme", self.icons(m))
             if not config.enabled(m):
                 out.append(FilterEntry(entry_id(m.id), _("{name} — off").format(name=name), _never, icon=icon,
-                                       dim=True, tip=_("Turned off: nothing of it runs until you turn it on")))
+                                       indent=1, dim=True, tip=_("Turned off: nothing of it runs until you turn it on")))
                 continue
             kept = state.read(m.id)
             tip = _("The last check failed: {error}").format(error=kept["error"]) if kept.get("error") else ""
             out.append(FilterEntry(entry_id(m.id), name, _never, count=len(kept.get("items", [])), icon=icon,
-                                   tip=tip))
+                                   indent=1, tip=tip))
         return out
+
+    def _total(self) -> int:
+        return sum(len(state.read(m.id).get("items", [])) for m in self.sources if config.enabled(m))
 
     # ---------------------------------------------------------------- a source's page
 
     def page(self, source_id: str) -> Page | None:
+        if source_id == "":
+            return self.overview()
         m = self.manifest(source_id)
         if m is None:
             return None
@@ -293,6 +314,26 @@ class OtherUpdates:
         page.error, page.checked_at = kept.get("error", ""), kept.get("checked_at", "")
         page.warnings = [w for w in kept.get("warnings", []) if isinstance(w, str)]
         return page
+
+    def overview(self) -> Page:
+        """"Other Updates" itself: what the sources are, then a line per source with its count or its state."""
+        lines = [_("Kram also updates what other software installed. Each source below is a plug-in of its own; "
+                   "choose one to see its updates, or to turn it on.")]
+        for m in self.sources:
+            name = m.translate(m.name)
+            if not config.enabled(m):
+                lines.append(_("{name}: off").format(name=name))
+                continue
+            kept = state.read(m.id)
+            if kept.get("error"):
+                lines.append(_("{name}: the last check failed").format(name=name))
+            elif not kept.get("checked_at"):
+                lines.append(_("{name}: not checked yet").format(name=name))
+            else:
+                n = len(kept.get("items", []))
+                lines.append(ngettext("{name}: {n} update", "{name}: {n} updates", n).format(name=name, n=n))
+        return Page("", _("Other Updates"), "\n".join(lines[:1] + [""] + lines[1:]), False, overview=True,
+                    total=self._total())
 
     # ---------------------------------------------------------------- marks (S7b, D14)
 

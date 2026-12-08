@@ -113,6 +113,10 @@ class SourcePage(QStackedWidget):
             self.off_title.setText(page.name)
             self.off_description.setText(page.description)
             self.off_text.setText(off_text)
+            self.off_text.setVisible(bool(off_text))
+            # Other Updates itself: the sources' overview, nothing to turn on (D25)
+            self.turn_on.setVisible(not page.overview)
+            self.settings.setVisible(not page.overview)
             self.setCurrentIndex(1)
             return
         self.setCurrentIndex(0)

@@ -338,8 +338,8 @@ def icon(ref: IconRef) -> QIcon:
 
 
 def with_attention_dot(base: QIcon) -> QIcon:
-    """`base` with a red dot at its top right corner: the attention indicator of a sidebar section's button (D21).
-    Never the only sign: the button's accessible name says "new" too."""
+    """`base` with a red dot at its top right corner: the attention indicator of a sidebar view's button or entry
+    (D21). Never the only sign: its accessible name says "new" too."""
     def draw(p: QPainter) -> None:
         base.paint(p, QRect(0, 0, _GRID, _GRID))
         p.setPen(QPen(Qt.GlobalColor.white, 1.5))

@@ -31,7 +31,7 @@ from ..core.worker import DnfWorker
 from ..i18n import _, ngettext
 from ..ipc.client import HelperClient
 from ..notifier import control as notifier_control
-from . import empty_list, other_updates
+from . import empty_list, other_updates, preferences
 from .actions import ActionState, DynamicItem, action_state, downgrade_items, mark_upgrades_id
 from .apply_review import no_packages, source_sections
 from .columns import COL_NAME
@@ -175,6 +175,10 @@ class BrowserView(Protocol):
     def show_source(self, page: other_updates.Page | None) -> None:
         """Show an update source's page in place of the package list, or draw it again; None: the package list
         again. Its Turn On calls `Browser.other.turn_on`."""
+        ...
+
+    def open_preferences(self, page: str = "") -> None:
+        """Settings → Preferences… at `page` (kram.app.preferences: a page id, SOURCE_PAGE + a source's id)."""
         ...
 
 
@@ -392,7 +396,8 @@ class Browser:
     def _other_changed(self, source_id: str | None) -> None:
         self.sidebar.refresh_other()
         shown = self.shown_source()
-        if shown is not None and source_id in (None, shown):
+        # the overview ("") lists every source's count: any of them changing changes it
+        if shown is not None and (source_id is None or shown in ("", source_id)):
             page = self.other.page(shown)
             if page is not None:
                 self.view.show_source(page)
@@ -648,6 +653,8 @@ class Browser:
     def sidebar_menu(self, entry: FilterEntry | None) -> list[DynamicItem | str | None]:
         """The sidebar's context menu for `entry`: dynamic items, action ids (kram.app.actions), None for a
         separator."""
+        if (source_id := other_updates.source_of(entry)) is not None:
+            return self._source_menu(source_id)
         items: list[DynamicItem | str | None] = []
         if entry is not None and entry.group and (group := self.marker.group(entry.group)) is not None:
             items += [*group_menu(group, busy=self.busy(), run=self.change_group), None]
@@ -672,6 +679,17 @@ class Browser:
             items += [DynamicItem(_("Clear Search History"), self.sidebar.clear_history, "edit-clear-history",
                                   bool(self.sidebar.history)), None]
         return items + ["new_filter", "filters"]
+
+    def _source_menu(self, source_id: str) -> list[DynamicItem | str | None]:
+        """An entry of Other Updates: its settings, not the filters', which do not apply to a source's list. "Other
+        Updates" itself opens the Update Sources page."""
+        if not source_id:
+            return [DynamicItem(_("Update Sources Settings…"),
+                                lambda: self.view.open_preferences(preferences.UPDATE_SOURCES), "configure")]
+        m = self.other.manifest(source_id)
+        name = m.translate(m.name) if m is not None else source_id
+        return [DynamicItem(_("{name} Settings…").format(name=name),
+                            lambda: self.view.open_preferences(preferences.SOURCE_PAGE + source_id), "configure")]
 
     def enabled_repo(self, entry: FilterEntry) -> str | None:
         """The repo id of a sidebar repository entry, if that repository is enabled."""

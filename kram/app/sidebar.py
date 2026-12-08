@@ -2,7 +2,8 @@
 and the search history. The front end draws the entries it is given and reports what the user picks.
 
 One list whose content the buttons below it choose, as in Synaptic. Nested entries (an origin's repositories, an
-environment's groups) are children of the entry above them; only the views in COLLAPSIBLE fold.
+environment's groups, the update sources under Other Updates) are children of the entry above them; only the views in
+COLLAPSIBLE fold.
 """
 from dataclasses import dataclass, field
 
@@ -23,9 +24,9 @@ from .icons import STATUS_FILTER_ICONS, IconRef
 from .scheduler import Scheduler
 
 MAX_HISTORY = 30
+_SOURCE_PREFIX = "source:"  # kram.app.other_updates.ENTRY_PREFIX (not imported: that module loads the sources)
 PLACEHOLDERS = {"search": _("Search history is empty"),
-                "custom": _("No custom filters yet.\nRight-click to create one."),
-                "other": _("No update sources are installed")}
+                "custom": _("No custom filters yet.\nRight-click to create one.")}
 COLLAPSIBLE = {"environments"}  # views whose parents fold; the others stay open
 
 # (id, label, builder); "search" and "custom" are built from the sidebar's own history / custom filters
@@ -36,16 +37,16 @@ VIEWS = [
     ("environments", _("Environments"), environment_filters),
     ("search", _("Search results"), "history"),
     ("custom", _("Custom filters"), "custom"),
-    ("other", _("Other Updates"), "other"),  # the update sources (D11, D16): there while one is installed
 ]
+# the Status view's update sources (D25) were a view of their own up to 0.18: a saved view of theirs opens Status
+RETIRED_VIEWS = {"other": "status"}
 # the icon on each view's button: symbolic, so it reads as one monochrome glyph next to the label in any theme
 VIEW_ICONS = {
     "status": "checkbox-checked-symbolic", "origin": "network-server-symbolic", "groups": "view-grid-symbolic",
     "environments": "computer-symbolic", "search": "edit-find-symbolic", "custom": "object-select-symbolic",
-    "other": "plugins-symbolic",
 }
-# a view's icon where the theme lacks the first: Breeze has plugins-symbolic, Adwaita application-x-addon-symbolic
-VIEW_ICON_FALLBACK = {"other": "application-x-addon-symbolic"}
+# a view's icon where the theme lacks the first (none now: the update sources' puzzle piece left with their view)
+VIEW_ICON_FALLBACK: dict[str, str] = {}
 
 
 def view_icon(view_id: str, has_icon) -> str:
@@ -90,9 +91,9 @@ class Listing:
     current: str | None
     expanded: set[str]
     collapsible: bool
-    views: list[str]  # the views there are now: Other Updates only while an update source is installed
+    views: list[str]  # the views there are
     placeholder: str
-    attention: set[str] = field(default_factory=set)  # views whose button says "new" (D21): until opened
+    attention: set[str] = field(default_factory=set)  # views whose button says "new" (D21): Status, while not shown
 
 
 class SidebarModel:
@@ -115,7 +116,7 @@ class SidebarModel:
         self.marked = None  # the MarkSet: marked keys for the "Marked" status entry
         self.blocked = None  # the upgrades that cannot be installed now, for "Cannot be upgraded now"
         self.custom: list = []  # kram.core.custom_filters.CustomFilter, in sidebar order
-        self.other = None  # kram.app.other_updates.OtherUpdates: the Other Updates view's entries
+        self.other = None  # kram.app.other_updates.OtherUpdates: Other Updates and its sources, ending Status
         self.listed = Signal()
         self.filter_changed = Signal()
         self.entry_changed = Signal()
@@ -127,22 +128,17 @@ class SidebarModel:
         self._rebuild()
 
     def set_view(self, view_id: str) -> None:
-        self._view = view_id
-        self._seen(view_id)
+        self._view = RETIRED_VIEWS.get(view_id, view_id)
         self._rebuild()
-
-    def _seen(self, view_id: str) -> None:
-        if view_id == "other" and self.other is not None:
-            self.other.seen()
 
     def browse(self, view_id: str) -> None:
         """Show `view_id`'s entries without filtering by one: the terminal front end steps through the views and
         filters only when an entry is picked (docs/TUI_SPEC.md §7.2.3). The filter, its view and entry stay."""
         self._view = view_id
-        self._seen(view_id)
         self._rebuild(emit=False)
 
     def select(self, view_id: str, entry_id: str) -> None:
+        view_id = RETIRED_VIEWS.get(view_id, view_id)
         self._selected[view_id] = entry_id
         self.set_view(view_id)
 
@@ -160,21 +156,24 @@ class SidebarModel:
                 return
 
     def attention(self) -> set[str]:
-        """The views whose button carries the attention indicator: Other Updates while an installed update source
-        has not been seen in it (D21)."""
-        return {"other"} if "other" in self.views() and self.other.attention() else set()
+        """The views whose button carries the attention indicator: Status, while another view is shown and an
+        installed update source has not been seen (D21); in Status, "Other Updates" itself carries it."""
+        unseen = self.other is not None and self.other.sources and self.other.attention()
+        return {"status"} if unseen and self._view != "status" else set()
 
     def views(self) -> list[str]:
-        """The views there are: Other Updates only while an update source is installed (D21)."""
-        return [v for v, _l, _b in VIEWS if v != "other" or (self.other is not None and self.other.sources)]
+        return [v for v, _l, _b in VIEWS]
 
     def refresh_other(self) -> None:
-        """The update sources' entries changed (a check ran, one was turned on): redraw them if they are shown,
-        without filtering again; a view that is gone goes back to Status."""
-        if self._view == "other" and "other" not in self.views():
-            self.set_view("status")
-        elif self._view == "other":
-            self._rebuild(emit=False)
+        """The update sources' entries changed (a check ran, one was turned on, one came or went): redraw them if
+        they are shown, without filtering again unless the source the list showed went away."""
+        if self._view == "status":
+            gone = self._filter_view == "status" and self._current is not None \
+                and self._current.startswith(_SOURCE_PREFIX) \
+                and self._current not in {e.id for e in self._status_entries()}
+            if gone:
+                self._selected["status"] = "status:all"
+            self._rebuild(emit=gone)
         elif self._snap is not None:
             self.listed.emit(self._listing())
 
@@ -232,6 +231,9 @@ class SidebarModel:
             self._current = e.id
             self._filter_view = self._view
             self.filter_changed.emit(e)
+            # an update source seen: "Other Updates" and the Status button lose their "new" (D21)
+            if e.id.startswith(_SOURCE_PREFIX) and self.other is not None and self.other.seen():
+                self._scheduler.later(lambda: self._rebuild(emit=False))
             # an empty entry that stayed only because it was selected (a restored "Cannot be upgraded now"): gone once
             # the selection leaves it. After this signal, not in the middle of the list's own selection change
             if left != e.id and any(x.id == left and x.hide_empty and x.count == 0 for x in self.entries):
@@ -256,12 +258,14 @@ class SidebarModel:
             return self._history_entries()
         if builder == "custom":
             return custom_filter_entries(self._snap, self.custom)
-        if builder == "other":
-            return self.other.entries() if self.other is not None else []
         if builder is status_filters:
-            return visible_entries(status_filters(self._snap, self.marked, self.blocked),
-                                   self._selected.get(self._view))
+            return self._status_entries()
         return builder(self._snap)
+
+    def _status_entries(self) -> list[FilterEntry]:
+        """The Status view: the packages' entries, then Other Updates and its sources (D25)."""
+        return visible_entries(status_filters(self._snap, self.marked, self.blocked), self._selected.get("status")) \
+            + (self.other.entries() if self.other is not None else [])
 
     def _listing(self) -> Listing:
         """The last listing again, with the views there are now."""

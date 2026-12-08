@@ -27,6 +27,7 @@ class FilterEntry:
     tip: str = ""
     hide_empty: bool = False   # left out of the sidebar while it matches nothing
     icon: tuple | None = None   # a kram.app.icons.IconRef of its own (the update sources' entries)
+    attention: bool = False   # a red dot and "new" after it (D21): Other Updates while a source is unseen
 
 
 def _all(_r: PkgRow) -> bool:

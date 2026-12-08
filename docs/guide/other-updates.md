@@ -1,8 +1,8 @@
 # Other updates: Flatpak
 
 Kram also updates what other package systems installed, so that you do not need a second program for them. Each
-system is an *update source*, listed in the sidebar section **Other Updates**, after Custom Filters. The first one
-is Flatpak: the apps and runtimes of the system installation and of your user.
+system is an *update source*, listed under **Other Updates** at the end of the sidebar's Status view, after
+Marked. The first one is Flatpak: the apps and runtimes of the system installation and of your user.
 
 Kram only updates and tidies up what is already installed. It does not search for or install new Flatpak apps:
 GNOME Software, Discover or `flatpak install` do that.
@@ -14,8 +14,12 @@ dependency, so you can remove it); otherwise Settings → Preferences… → Upd
 Installation*.
 
 Every source is **off** until you turn it on: before that, it does not check, the tray icon does not count it, and
-none of its programs runs. The section shows it as "Flatpak — off"; its page says what it does and has **Turn On**.
-The Other Updates button says *new* until you open it, and again when another source is installed.
+none of its programs runs. The sidebar shows it as "Flatpak — off"; its page says what it does and has **Turn On**.
+Other Updates says *new* (a red dot) until you choose it or one of its sources, and again when another source is
+installed; while another view is shown, the Status button says so. Choosing Other Updates itself shows each
+source with its count or its state.
+
+Right-click a source for its settings, or Other Updates for the Update Sources settings.
 
 Its settings are in Settings → Preferences… → Update Sources → Flatpak:
 
@@ -60,6 +64,6 @@ The [Cleanup](package-cache.md) dialog has a Flatpak section, cleaned up on its 
 
 ## In the terminal
 
-`kram-tui` has the same section, marking, applying and cleanup.
+`kram-tui` has the same entries, marking, applying and cleanup.
 
 Back to the [README](../../README.md#user-guide).

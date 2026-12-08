@@ -1,7 +1,10 @@
 """The Other Updates presenter (kram.app.other_updates; UPDATE_SOURCES.md S7): its entries, a source's page, and
 the marks of the sources' updates (S7b)."""
+from types import SimpleNamespace
+
 from kram.app import other_updates
 from kram.app.other_updates import OtherUpdates, VersionKey, cell_text, sort_key
+from kram.core.model import CatalogSnapshot
 from kram.sources import config
 from kram.sources.manifest import Column
 
@@ -30,15 +33,52 @@ def test_cells_are_formatted_and_sorted_by_their_type():
 
 def test_the_entries_and_a_page(source_checks):
     other, _changed = make()
-    [entry] = other.entries()
-    assert (entry.id, entry.label, entry.count) == ("source:fake", "Fake", 2)
+    parent, entry = other.entries()  # "Other Updates" and its sources under it (D25)
+    assert (parent.id, parent.label, parent.count, parent.indent) == ("source:", "Other Updates", 2, 0)
+    assert (entry.id, entry.label, entry.count, entry.indent) == ("source:fake", "Fake", 2, 1)
+    assert other_updates.source_of(parent) == "" and other_updates.source_of("status:all") is None
     page = other.page("fake")
     assert page.on and [r.id for r in page.rows] == ["one", "platform"]
     assert page.rows[0].warning.startswith("Takes precedence over the system package bash:")
     assert page.rows[1].note == "Needed by One 1.10." and page.warnings == ["A remote has no cached data."]
     config.set_value("fake", config.ENABLED, False)
-    assert other.entries()[0].label == "Fake — off" and other.entries()[0].count is None
+    parent, entry = other.entries()
+    assert entry.label == "Fake — off" and entry.count is None and parent.count == 0
     assert not other.page("fake").rows
+
+
+def test_other_updates_itself_shows_what_each_source_has(source_checks):
+    other, _changed = make()
+    page = other.page("")
+    assert page.overview and not page.on and page.name == "Other Updates" and page.total == 2
+    assert page.description.endswith("\n\nFake: 2 updates") and page.status == "2 updates of other sources"
+    config.set_value("fake", config.ENABLED, False)
+    page = other.page("")
+    assert page.description.endswith("Fake: off") and page.total == 0
+    other.sources = []
+    assert other.entries() == []  # nothing in Status while no source is installed
+
+
+def test_the_menu_of_a_source_offers_its_settings_not_the_filters(source_checks):
+    from types import SimpleNamespace
+
+    from kram.app import preferences
+    from kram.app.browser import Browser
+    from kram.core.filters import FilterEntry
+    opened = []
+    b = Browser.__new__(Browser)
+    b.other = other_updates.OtherUpdates(lambda fn: fn())
+    b.view = SimpleNamespace(open_preferences=opened.append)
+    parent, entry = b.other.entries()
+    [item] = b.sidebar_menu(entry)
+    assert item.label == "Fake Settings…"
+    item.run()
+    [item] = b.sidebar_menu(parent)
+    assert item.label == "Update Sources Settings…"
+    item.run()
+    assert opened == [preferences.SOURCE_PAGE + "fake", preferences.UPDATE_SOURCES]
+    b.custom_filters, b.snapshot, b.sidebar = None, None, SimpleNamespace(current_view="status")
+    assert b.sidebar_menu(FilterEntry("status:all", "All", lambda r: True))[-2:] == ["new_filter", "filters"]
 
 
 # ---------------------------------------------------------------- marks (S7b)
@@ -99,23 +139,50 @@ def test_mark_all_upgrades_marks_them_without_system_upgrades(source_checks):
 
 # ---------------------------------------------------------------- the attention indicator (S7c, D21)
 
-def test_the_section_says_new_until_it_is_opened_and_again_for_a_new_source(source_checks, sources_dir):
+def test_other_updates_says_new_until_a_source_is_chosen_and_again_for_a_new_one(source_checks, sources_dir):
     import shutil
 
     from kram.app.sidebar import SidebarModel
-    sidebar = SidebarModel(scheduler=None)
+    later = []
+    sidebar = SidebarModel(scheduler=SimpleNamespace(later=later.append))
     sidebar.other, _changed = make()
-    assert sidebar.attention() == {"other"}
+    sidebar.set_snapshot(CatalogSnapshot([], 0, 0, 0.0))
+
+    def parent():
+        return next(e for e in sidebar.entries if e.id == other_updates.PARENT_ID)
+    assert parent().attention and sidebar.attention() == set()  # in Status: on the entry, not on the button
+    sidebar.set_view("origin")
+    assert sidebar.attention() == {"status"}  # another view: on the Status button
     sidebar.set_view("status")
-    assert sidebar.attention() == {"other"}
-    sidebar.set_view("other")  # its button clicked
-    assert sidebar.attention() == set()
+    sidebar.chosen(sidebar.entries.index(parent()))  # chosen: seen
+    later.pop()()
+    assert not parent().attention and sidebar.attention() == set()
     sidebar.other = OtherUpdates(lambda fn: fn())  # the next start: remembered
-    assert sidebar.attention() == set()
+    sidebar.refresh_counts()
+    assert not parent().attention
     text = (sources_dir / "fake.toml").read_text().replace('id = "fake"', 'id = "second"')
     (sources_dir / "second.toml").write_text(text)
     shutil.copy(sources_dir / "fake.py", sources_dir / "second.py")
     sidebar.other.sources = other_updates.installed()
-    assert sidebar.attention() == {"other"}  # a newly installed source
-    sidebar.browse("other")  # the terminal's [ ] and v
-    assert sidebar.attention() == set()
+    sidebar.refresh_other()
+    assert parent().attention  # a newly installed source
+    sidebar.chosen(next(i for i, e in enumerate(sidebar.entries) if e.id == "source:second"))
+    later.pop()()
+    assert not parent().attention
+
+
+def test_the_status_view_ends_with_the_sources_and_a_saved_other_view_opens_it(source_checks):
+    from kram.app.sidebar import SidebarModel
+    sidebar = SidebarModel(scheduler=SimpleNamespace(later=lambda fn: fn()))
+    sidebar.other, _changed = make()
+    sidebar.set_snapshot(CatalogSnapshot([], 0, 0, 0.0))
+    assert "other" not in sidebar.views()
+    sidebar.select("other", "source:fake")  # sidebar/view as 0.18 saved it
+    assert sidebar.current_view == "status" and sidebar.current_entry_id == "source:fake"
+    ids = [e.id for e in sidebar.entries]
+    assert ids[-2:] == ["source:", "source:fake"]
+    parents = sidebar._last.parents
+    assert parents[-1] == len(ids) - 2 and parents[-2] is None  # the source under Other Updates
+    sidebar.other.sources = []  # its package removed: the list goes back to All
+    sidebar.refresh_other()
+    assert sidebar.current_entry_id == "status:all" and "source:" not in [e.id for e in sidebar.entries]

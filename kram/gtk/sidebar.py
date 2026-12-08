@@ -26,17 +26,21 @@ class _Entry(GObject.Object):
 
 
 class _Row:
-    __slots__ = ("expander", "image", "label", "count", "entry")
+    __slots__ = ("expander", "image", "label", "dot", "count", "entry")
 
     def __init__(self):
         self.expander = Gtk.TreeExpander()
         box = Gtk.Box(spacing=6)
         self.image = Gtk.Image(pixel_size=16)
         self.label = Gtk.Label(xalign=0, hexpand=True, ellipsize=Pango.EllipsizeMode.END)
+        # feature: SOURCES_SIDEBAR_INDICATOR
+        self.dot = Gtk.Label(label="●", visible=False)  # Other Updates while a source is unseen (D21)
+        self.dot.add_css_class("error")
+        self.dot.update_property([Gtk.AccessibleProperty.LABEL], [_("new")])
         self.count = Gtk.Label(xalign=1)
         self.count.add_css_class("dim-label")
         self.count.add_css_class("numeric")
-        for w in (self.image, self.label, self.count):
+        for w in (self.image, self.label, self.dot, self.count):
             box.append(w)
         self.expander.set_child(box)
         self.entry: _Entry | None = None
@@ -192,6 +196,7 @@ class Sidebar(Gtk.Box):
         set_image(row.image, entry_icon(e))
         row.image.set_visible(entry_icon(e) is not None)
         row.label.set_text(e.label)
+        row.dot.set_visible(e.attention)
         bold, italic = entry_font(e)
         for flag, cls in ((bold, "kram-bold"), (italic, "kram-italic")):
             (row.label.add_css_class if flag else row.label.remove_css_class)(cls)

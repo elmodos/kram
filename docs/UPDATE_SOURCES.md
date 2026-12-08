@@ -43,7 +43,7 @@ three front ends.
 | D22 | A common `background` setting per source (checked in the background, or only on Reload / opening its view), its default from the manifest's `background_check`; for a source that is not checked in the background the tray shows nothing. For pip, npm, go and the like. | 2026-12-03 |
 | D23 | Reload ignores `skip_metered`: it is the user's own request; only background runs skip metered connections. | 2026-12-03 |
 | D24 | Generic per-user package managers: an item may say which system packages it shadows (`shadows`); Kram warns on the row. Such sources list only what the user installed. | 2026-12-03 |
-| D25 | Other Updates moves into the Status view: a parent entry "Other Updates" after "Marked", the sources as its children (as "Upgradable" has its advisories); the separate view button goes. Revises D11, D16, D21. Not built yet. | 2026-12-08 |
+| D25 | Other Updates moves into the Status view: a parent entry "Other Updates" after "Marked", the sources as its children (as "Upgradable" has its advisories); the separate view button goes. Revises D11, D16, D21. Built 2026-12-08 (`feature/other-updates-status`). | 2026-12-08 |
 
 ## 2. What is already there
 
@@ -277,14 +277,17 @@ Each step is one commit on the branch (or a few), with tests; parity markers as 
 
 Follow-ups after the release:
 
-- **High priority — the context menu of a source's entry** (asked 2026-12-08): right-clicking an entry of Other
+- **High priority — the context menu of a source's entry** (asked 2026-12-08; done 2026-12-08 on
+  `feature/other-updates-status`: `Browser._source_menu`, "<name> Settings…" on a source, "Update Sources
+  Settings…" on Other Updates itself, nothing else): right-clicking an entry of Other
   Updates ("Flatpak (12)", ids `source:<id>`) shows today the generic tail of `Browser.sidebar_menu` (New Filter
   from Current View…, Custom Filters…), which means nothing for a source's list (it is not a package view, the
   search does not filter it). For a source entry drop both and offer instead "<name> Settings…", which opens the
   settings window at that source's page (the same as the Settings… button of its off page). The menu is built once
   in `kram/app/browser.py` and drawn by all three front ends, so the change belongs there; check whether the section
   header itself (no entry) should lose the filter items too. Parity: an entry or a note under `SOURCES_SIDEBAR`.
-- **Other Updates inside the Status view** (asked 2026-12-08; revises D11, D16, D21): drop the separate "Other
+- **Other Updates inside the Status view** (asked 2026-12-08; revises D11, D16, D21; done 2026-12-08 on
+  `feature/other-updates-status`, as built below the list of questions): drop the separate "Other
   Updates" view button and show the sources' entries in the Status view, after "Marked". Two shapes the author
   offered:
   1. the sources as top-level entries after "Marked", with a separator between the package entries and them;
@@ -301,6 +304,18 @@ Follow-ups after the release:
   entry, and on the Status button while that view is not shown?); the TUI's `[ ]`/`v` view list loses an entry;
   `sidebar/view` saved as `other` must map to `status` on start. Parity: `SOURCES_SIDEBAR`,
   `SOURCES_SIDEBAR_INDICATOR` change in all three front ends.
+
+  As built (the questions answered by me, open to the author's change): Other Updates is the entry `source:` (the
+  source "", `other_updates.PARENT_ID`), its sources `source:<id>` with `indent=1`, appended by
+  `SidebarModel._status_entries` after the packages' entries while a source is installed. Choosing it shows the
+  overview (`OtherUpdates.overview()`): a `Page` drawn as a source that is off, without Turn On and Settings…, with
+  a line per source ("Flatpak: 12 updates", "…: off", "…: not checked yet", "…: the last check failed"); its count
+  is the sum of the updates of the sources that are on; the status line is "N updates of other sources". The
+  indicator: `FilterEntry.attention` on Other Updates (Qt the red dot on its icon and "…, new" as its accessible
+  text; GTK a red `●` labelled "new" after the label; TUI "● new" in the danger colour), and the Status button's
+  (the former view button's code) while another view is shown; choosing Other Updates or a source marks the
+  installed sources seen. `RETIRED_VIEWS` maps a saved `other` view to `status`; a source that goes away while its
+  list is shown leaves the list on All.
 
 Later, each its own branch: **fwupd** (Fwupd-2.0 GI, `fwupd-refresh.timer` instead of the network setting,
 `needs reboot` notes, severity from LVFS urgency), **Plasma add-ons** (C++ on KNewStuffCore, `.knsregistry`,

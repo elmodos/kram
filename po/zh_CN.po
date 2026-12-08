@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kram\n"
 "Report-Msgid-Bugs-To: https://github.com/elmodos/kram/issues\n"
-"POT-Creation-Date: 2026-12-04 13:14+0200\n"
+"POT-Creation-Date: 2026-12-08 07:30+0000\n"
 "PO-Revision-Date: 2026-11-04 14:07+0200\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -233,7 +233,7 @@ msgstr "标记为升级"
 msgid "Mark for Reinstallation"
 msgstr "标记为重新安装"
 
-#: kram/app/actions.py:109 kram/app/browser.py:907
+#: kram/app/actions.py:109 kram/app/browser.py:925
 msgid "Mark for Removal"
 msgstr "标记为删除"
 
@@ -529,7 +529,7 @@ msgid "+{size}, {n} package"
 msgid_plural "+{size}, {n} packages"
 msgstr[0] "+{size}，{n} 个软件包"
 
-#: kram/app/apply_review.py:374 kram/app/browser.py:807 kram/app/browser.py:814
+#: kram/app/apply_review.py:374 kram/app/browser.py:825 kram/app/browser.py:832
 #: kram/app/install.py:304 kram/app/install.py:338 kram/app/install.py:398
 msgid "Resolving dependencies…"
 msgstr "正在解析依赖关系…"
@@ -538,7 +538,7 @@ msgstr "正在解析依赖关系…"
 msgid "These choices cannot be carried out:"
 msgstr "无法执行这些选择："
 
-#: kram/app/apply_review.py:387 kram/app/browser.py:821 kram/app/install.py:385
+#: kram/app/apply_review.py:387 kram/app/browser.py:839 kram/app/install.py:385
 #: kram/app/install.py:419
 #, python-brace-format
 msgid ""
@@ -558,25 +558,25 @@ msgstr ""
 "要让已安装的软件包保持当前版本，请选中它并选择 软件包 → 锁定版本：在解锁之"
 "前，升级会跳过它。"
 
-#: kram/app/browser.py:281
+#: kram/app/browser.py:285
 #, python-brace-format
 msgid "{n} marked change has not been applied. Quit anyway?"
 msgid_plural "{n} marked changes have not been applied. Quit anyway?"
 msgstr[0] "有 {n} 项已标记的更改尚未应用。仍要退出吗？"
 
-#: kram/app/browser.py:294 kram/app/install.py:301
+#: kram/app/browser.py:298 kram/app/install.py:301
 msgid "Loading metadata…"
 msgstr "正在加载元数据…"
 
-#: kram/app/browser.py:300 kram/app/empty_list.py:58 kram/tui/window.py:608
+#: kram/app/browser.py:304 kram/app/empty_list.py:58 kram/tui/window.py:608
 msgid "Loading the package catalog…"
 msgstr "正在加载软件包目录…"
 
-#: kram/app/browser.py:307
+#: kram/app/browser.py:311
 msgid "Waiting for another package manager to finish…"
 msgstr "正在等待另一个软件包管理器完成…"
 
-#: kram/app/browser.py:357 kram/app/install.py:346
+#: kram/app/browser.py:361 kram/app/install.py:346
 #, python-brace-format
 msgid ""
 "Could not load the package catalog:\n"
@@ -587,75 +587,84 @@ msgstr ""
 "\n"
 "{error}"
 
-#: kram/app/browser.py:408
+#: kram/app/browser.py:413
 #, python-brace-format
 msgid "{n} update of other sources marked"
 msgid_plural "{n} updates of other sources marked"
 msgstr[0] "已标记其他来源的 {n} 个更新"
 
-#: kram/app/browser.py:477
+#: kram/app/browser.py:482
 #, python-brace-format
 msgid ""
 "Searching “{text}” ({mode}); the first search also indexes what packages "
 "provide…"
 msgstr "正在搜索“{text}”（{mode}）；首次搜索还会为软件包提供的内容建立索引…"
 
-#: kram/app/browser.py:480
+#: kram/app/browser.py:485
 #, python-brace-format
 msgid "Searching “{text}” ({mode})…"
 msgstr "正在搜索“{text}”（{mode}）…"
 
-#: kram/app/browser.py:498 kram/app/copr.py:168
+#: kram/app/browser.py:503 kram/app/copr.py:168
 #, python-brace-format
 msgid "Search failed: {error}"
 msgstr "搜索失败：{error}"
 
-#: kram/app/browser.py:612
+#: kram/app/browser.py:617
 #, python-brace-format
 msgid "Nothing provides “{what}”"
 msgstr "没有软件包提供“{what}”"
 
-#: kram/app/browser.py:614
+#: kram/app/browser.py:619
 #, python-brace-format
 msgid "Could not look up “{what}”: {error}"
 msgstr "无法查找“{what}”：{error}"
 
-#: kram/app/browser.py:628
+#: kram/app/browser.py:633
 #, python-brace-format
 msgid "Package {name} not found in the catalog"
 msgstr "在目录中未找到软件包 {name}"
 
-#: kram/app/browser.py:659
+#: kram/app/browser.py:666
 msgid "Mark Bug Fix Upgrades"
 msgstr "标记错误修复升级"
 
-#: kram/app/browser.py:661
+#: kram/app/browser.py:668
 msgid "Mark the upgrades this entry lists, the ones with a bug fix advisory"
 msgstr "标记此条目列出的升级，即带有错误修复公告的升级"
 
-#: kram/app/browser.py:663
+#: kram/app/browser.py:670
 msgid "Refresh Metadata"
 msgstr "刷新元数据"
 
-#: kram/app/browser.py:670
+#: kram/app/browser.py:677
 msgid "Remove from History"
 msgstr "从历史记录中删除"
 
-#: kram/app/browser.py:672
+#: kram/app/browser.py:679
 msgid "Clear Search History"
 msgstr "清除搜索历史"
 
-#: kram/app/browser.py:725
+#: kram/app/browser.py:687
+msgid "Update Sources Settings…"
+msgstr "更新来源设置…"
+
+#: kram/app/browser.py:691
+#, python-brace-format
+msgid "{name} Settings…"
+msgstr "{name} 设置…"
+
+#: kram/app/browser.py:743
 #, python-brace-format
 msgid "{n} marking saved to {path}"
 msgid_plural "{n} markings saved to {path}"
 msgstr[0] "已将 {n} 项标记保存到 {path}"
 
-#: kram/app/browser.py:733
+#: kram/app/browser.py:751
 msgid "Export List as CSV"
 msgstr "将列表导出为 CSV"
 
-#: kram/app/browser.py:744 kram/app/markings.py:35
+#: kram/app/browser.py:762 kram/app/markings.py:35
 #, python-brace-format
 msgid ""
 "Could not save {path}:\n"
@@ -666,17 +675,17 @@ msgstr ""
 "\n"
 "{error}"
 
-#: kram/app/browser.py:747
+#: kram/app/browser.py:765
 #, python-brace-format
 msgid "{n} package exported to {path}"
 msgid_plural "{n} packages exported to {path}"
 msgstr[0] "已将 {n} 个软件包导出到 {path}"
 
-#: kram/app/browser.py:750
+#: kram/app/browser.py:768
 msgid "CSV files (*.csv);;All files (*)"
 msgstr "CSV 文件 (*.csv);;所有文件 (*)"
 
-#: kram/app/browser.py:769
+#: kram/app/browser.py:787
 #, python-brace-format
 msgid ""
 "{n} upgrade or downgrade unmarked: the version lock keeps the installed "
@@ -686,23 +695,23 @@ msgid_plural ""
 "versions"
 msgstr[0] "已取消 {n} 个升级或降级标记：版本锁定保留已安装的版本"
 
-#: kram/app/browser.py:772
+#: kram/app/browser.py:790
 #, python-brace-format
 msgid "Locking the version of {n} package"
 msgid_plural "Locking the versions of {n} packages"
 msgstr[0] "正在锁定 {n} 个软件包的版本"
 
-#: kram/app/browser.py:774
+#: kram/app/browser.py:792
 #, python-brace-format
 msgid "Unlocking the version of {n} package"
 msgid_plural "Unlocking the versions of {n} packages"
 msgstr[0] "正在解锁 {n} 个软件包的版本"
 
-#: kram/app/browser.py:860 kram/app/browser.py:875
+#: kram/app/browser.py:878 kram/app/browser.py:893
 msgid "Applying changes"
 msgstr "正在应用更改"
 
-#: kram/app/browser.py:900
+#: kram/app/browser.py:918
 #, python-brace-format
 msgid ""
 "This removes the front end of Kram you are using ({package}). Kram closes "
@@ -711,11 +720,11 @@ msgstr ""
 "这将删除您正在使用的 Kram 前端（{package}）。应用更改后 Kram 将关闭，请重新启"
 "动它。"
 
-#: kram/app/browser.py:903
+#: kram/app/browser.py:921
 msgid "Conflicting packages"
 msgstr "冲突的软件包"
 
-#: kram/app/browser.py:904
+#: kram/app/browser.py:922
 #, python-brace-format
 msgid ""
 "{n} installed package conflicts with the marked changes and has to be "
@@ -725,7 +734,7 @@ msgid_plural ""
 "removed for them:"
 msgstr[0] "{n} 个已安装的软件包与标记的更改冲突，必须删除才能应用这些更改："
 
-#: kram/app/browser.py:933
+#: kram/app/browser.py:951
 #, python-brace-format
 msgid ""
 "The changes are applied. They removed the front end of Kram you are using "
@@ -734,7 +743,7 @@ msgstr ""
 "更改已应用。它们删除了您正在使用的 Kram 前端（{package}），因此 Kram 现在将关"
 "闭。请重新启动它。"
 
-#: kram/app/browser.py:942
+#: kram/app/browser.py:960
 msgid ""
 "Undoing the whole transaction needs versions the repositories no longer "
 "have. What is still possible can be undone without them."
@@ -742,11 +751,11 @@ msgstr ""
 "撤销整个事务需要仓库中已不存在的版本。仍可撤销的部分可以在没有这些版本的情况"
 "下撤销。"
 
-#: kram/app/browser.py:944
+#: kram/app/browser.py:962
 msgid "Undo What Is Possible…"
 msgstr "撤销可撤销的部分…"
 
-#: kram/app/browser.py:946
+#: kram/app/browser.py:964
 msgid ""
 "They need a version the version lock excludes. Unlock the package (Package → "
 "Unlock Version) or unmark the change."
@@ -754,35 +763,35 @@ msgstr ""
 "它们需要一个被版本锁定排除的版本。请解锁该软件包（软件包 → 解锁版本）或取消该"
 "更改的标记。"
 
-#: kram/app/browser.py:948
+#: kram/app/browser.py:966
 msgid "Show Locked Packages"
 msgstr "显示已锁定的软件包"
 
-#: kram/app/browser.py:949
+#: kram/app/browser.py:967
 msgid "Cannot apply changes"
 msgstr "无法应用更改"
 
-#: kram/app/browser.py:950
+#: kram/app/browser.py:968
 msgid "The marked changes cannot be carried out. Unmark or change them."
 msgstr "无法执行已标记的更改。请取消标记或修改它们。"
 
-#: kram/app/browser.py:951
+#: kram/app/browser.py:969
 msgid "This change cannot be carried out."
 msgstr "无法执行此更改。"
 
-#: kram/app/browser.py:996 kram/app/browser.py:1001
+#: kram/app/browser.py:1014 kram/app/browser.py:1019
 msgid "Refreshing metadata"
 msgstr "正在刷新元数据"
 
-#: kram/app/browser.py:1007
+#: kram/app/browser.py:1025
 msgid "Downloading metadata again"
 msgstr "正在重新下载元数据"
 
-#: kram/app/browser.py:1009
+#: kram/app/browser.py:1027
 msgid "Cleaning the package cache"
 msgstr "正在清理软件包缓存"
 
-#: kram/app/browser.py:1027
+#: kram/app/browser.py:1045
 #, python-brace-format
 msgid ""
 "Could not read the repositories:\n"
@@ -793,38 +802,38 @@ msgstr ""
 "\n"
 "{error}"
 
-#: kram/app/browser.py:1036
+#: kram/app/browser.py:1054
 msgid "Changing repositories"
 msgstr "正在更改软件源"
 
-#: kram/app/browser.py:1042
+#: kram/app/browser.py:1060
 #, python-brace-format
 msgid "Removing {n} repository"
 msgid_plural "Removing {n} repositories"
 msgstr[0] "正在删除 {n} 个软件源"
 
-#: kram/app/browser.py:1071
+#: kram/app/browser.py:1089
 msgid "Changing the mirror"
 msgstr "正在更改镜像"
 
-#: kram/app/browser.py:1071
+#: kram/app/browser.py:1089
 msgid "Changing the mirror settings"
 msgstr "正在更改镜像设置"
 
-#: kram/app/browser.py:1088 kram/app/browser.py:1118
+#: kram/app/browser.py:1106 kram/app/browser.py:1136
 #, python-brace-format
 msgid "Undo Transaction {id}"
 msgstr "撤销事务 {id}"
 
-#: kram/app/browser.py:1089
+#: kram/app/browser.py:1107
 msgid "The groups this transaction changed could not be read."
 msgstr "无法读取此事务更改的组。"
 
-#: kram/app/browser.py:1103
+#: kram/app/browser.py:1121
 msgid "cannot be marked"
 msgstr "无法标记"
 
-#: kram/app/browser.py:1114
+#: kram/app/browser.py:1132
 #, python-brace-format
 msgid ""
 "Could not read what the transaction changed:\n"
@@ -835,37 +844,37 @@ msgstr ""
 "\n"
 "{error}"
 
-#: kram/app/browser.py:1114
+#: kram/app/browser.py:1132
 msgid "Undo Transaction"
 msgstr "撤销事务"
 
-#: kram/app/browser.py:1119
+#: kram/app/browser.py:1137
 #, python-brace-format
 msgid "{n} change marked to undo transaction {id}."
 msgid_plural "{n} changes marked to undo transaction {id}."
 msgstr[0] "已标记 {n} 项变更以撤销事务 {id}。"
 
-#: kram/app/browser.py:1121
+#: kram/app/browser.py:1139
 #, python-brace-format
 msgid "{package}: installs {version}, {old} is no longer in the repositories"
 msgstr "{package}：将安装 {version}，{old} 已不在软件源中"
 
-#: kram/app/browser.py:1126
+#: kram/app/browser.py:1144
 msgid "Review them, then apply."
 msgstr "请检查后再应用。"
 
-#: kram/app/browser.py:1129
+#: kram/app/browser.py:1147
 #, python-brace-format
 msgid "Nothing of transaction {id} can be undone."
 msgstr "事务 {id} 中没有可撤销的内容。"
 
-#: kram/app/browser.py:1133
+#: kram/app/browser.py:1151
 #, python-brace-format
 msgid "{n} package cannot be undone:"
 msgid_plural "{n} packages cannot be undone:"
 msgstr[0] "{n} 个软件包无法撤销："
 
-#: kram/app/browser.py:1137
+#: kram/app/browser.py:1155
 #, python-brace-format
 msgid "{n} package comes back in another version:"
 msgid_plural "{n} packages come back in another version:"
@@ -1119,13 +1128,13 @@ msgstr "摘要"
 msgid "Update type"
 msgstr "更新类型"
 
-#: kram/app/columns.py:28 kram/app/details.py:96 kram/app/sidebar.py:34
+#: kram/app/columns.py:28 kram/app/details.py:96 kram/app/sidebar.py:35
 #: kram/core/custom_filters.py:53 kram/gtk/dialogs/repos.py:160
 #: kram/qt/repos_dialog.py:70 kram/tui/dialogs/repos.py:61
 msgid "Origin"
 msgstr "来源"
 
-#: kram/app/columns.py:28 kram/app/sidebar.py:33 kram/core/custom_filters.py:52
+#: kram/app/columns.py:28 kram/app/sidebar.py:34 kram/core/custom_filters.py:52
 msgid "Status"
 msgstr "状态"
 
@@ -1352,7 +1361,7 @@ msgstr "自定义过滤器"
 msgid "Delete the filter “{name}”?"
 msgstr "要删除过滤器“{name}”吗？"
 
-#: kram/app/custom_filters.py:136 kram/tui/sidebar.py:340
+#: kram/app/custom_filters.py:136 kram/tui/sidebar.py:347
 msgid "Edit Filter…"
 msgstr "编辑过滤器…"
 
@@ -1538,7 +1547,7 @@ msgid "Show {n} result in “{all}”"
 msgid_plural "Show {n} results in “{all}”"
 msgstr[0] "显示“{all}”中的 {n} 个结果"
 
-#: kram/app/empty_list.py:38 kram/core/filters.py:83
+#: kram/app/empty_list.py:38 kram/core/filters.py:84
 msgid "All"
 msgstr "全部"
 
@@ -2064,7 +2073,7 @@ msgid "Also changes {n} more package, see the Dependencies tab."
 msgid_plural "Also changes {n} more packages, see the Dependencies tab."
 msgstr[0] "还会更改另外 {n} 个软件包，见“依赖关系”标签页。"
 
-#: kram/app/marking.py:24 kram/tui/sidebar.py:338
+#: kram/app/marking.py:24 kram/tui/sidebar.py:345
 msgid "Install Group…"
 msgstr "安装组…"
 
@@ -2076,7 +2085,7 @@ msgstr "安装组（含可选软件包）…"
 msgid "Upgrade Group…"
 msgstr "升级组…"
 
-#: kram/app/marking.py:27 kram/tui/sidebar.py:339
+#: kram/app/marking.py:27 kram/tui/sidebar.py:346
 msgid "Remove Group…"
 msgstr "删除组…"
 
@@ -2372,71 +2381,77 @@ msgstr ""
 msgid "Update Checks"
 msgstr "更新检查"
 
-#: kram/app/other_updates.py:37 kram/core/filters.py:84
+#: kram/app/other_updates.py:38 kram/core/filters.py:85
 #: kram/gtk/dialogs/copr.py:53 kram/qt/copr_dialog.py:53
 #: kram/tui/dialogs/copr.py:50
 msgid "Installed"
 msgstr "已安装"
 
-#: kram/app/other_updates.py:37 kram/core/custom_filters.py:48
+#: kram/app/other_updates.py:38 kram/core/custom_filters.py:48
 #: kram/core/search.py:32 kram/gtk/dialogs/repos.py:157
 #: kram/qt/repos_dialog.py:70 kram/tui/dialogs/filters.py:205
 #: kram/tui/dialogs/repos.py:58
 msgid "Name"
 msgstr "名称"
 
-#: kram/app/other_updates.py:38
+#: kram/app/other_updates.py:39
 msgid "Available"
 msgstr "可用"
 
-#: kram/app/other_updates.py:67 kram/tui/dialogs/question.py:22
+#: kram/app/other_updates.py:68 kram/tui/dialogs/question.py:22
 msgid "No"
 msgstr "否"
 
-#: kram/app/other_updates.py:67 kram/tui/dialogs/question.py:22
+#: kram/app/other_updates.py:68 kram/tui/dialogs/question.py:22
 msgid "Yes"
 msgstr "是"
 
-#: kram/app/other_updates.py:153
+#: kram/app/other_updates.py:157
 msgid "Checking for updates…"
 msgstr "正在检查更新…"
 
-#: kram/app/other_updates.py:154
+#: kram/app/other_updates.py:158
 msgid "No updates"
 msgstr "没有更新"
 
-#: kram/app/other_updates.py:154
+#: kram/app/other_updates.py:158
 msgid "Not checked yet"
 msgstr "尚未检查"
 
-#: kram/app/other_updates.py:160
+#: kram/app/other_updates.py:164 kram/tui/dialogs/apply.py:343
+#, python-brace-format
+msgid "{n} update of other sources"
+msgid_plural "{n} updates of other sources"
+msgstr[0] "其他来源的 {n} 个更新"
+
+#: kram/app/other_updates.py:167
 #, python-brace-format
 msgid "{name} is off"
 msgstr "{name} 已关闭"
 
-#: kram/app/other_updates.py:162
+#: kram/app/other_updates.py:169
 #, python-brace-format
 msgid "Checking {name} for updates…"
 msgstr "正在检查 {name} 的更新…"
 
-#: kram/app/other_updates.py:164
+#: kram/app/other_updates.py:171
 #, python-brace-format
 msgid "{n} update"
 msgid_plural "{n} updates"
 msgstr[0] "{n} 个更新"
 
-#: kram/app/other_updates.py:166
+#: kram/app/other_updates.py:173
 #, python-brace-format
 msgid "checked {when}"
 msgstr "检查于 {when}"
 
-#: kram/app/other_updates.py:168
+#: kram/app/other_updates.py:175
 #, python-brace-format
 msgid "{n} marked"
 msgid_plural "{n} marked"
 msgstr[0] "已标记 {n} 个"
 
-#: kram/app/other_updates.py:177
+#: kram/app/other_updates.py:184
 #, python-brace-format
 msgid ""
 "Takes precedence over the system package {names}: updating it may change how "
@@ -2446,28 +2461,65 @@ msgid_plural ""
 "how programs from the system's packages behave"
 msgstr[0] "优先于系统软件包 {names}：更新它可能改变系统软件包中程序的行为"
 
-#: kram/app/other_updates.py:267
+#: kram/app/other_updates.py:275 kram/app/other_updates.py:335
+msgid "Other Updates"
+msgstr "其他更新"
+
+#: kram/app/other_updates.py:277 kram/gtk/sidebar.py:124 kram/qt/sidebar.py:155
+msgid "New: an update source was installed"
+msgstr "新：已安装更新源"
+
+#: kram/app/other_updates.py:278
+msgid "Updates of what other software installed, such as Flatpak"
+msgstr "其他软件（如 Flatpak）所安装内容的更新"
+
+#: kram/app/other_updates.py:283
 #, python-brace-format
 msgid "{name} — off"
 msgstr "{name} — 已关闭"
 
-#: kram/app/other_updates.py:268
+#: kram/app/other_updates.py:284
 msgid "Turned off: nothing of it runs until you turn it on"
 msgstr "已关闭：打开之前不会运行它的任何部分"
 
-#: kram/app/other_updates.py:271 kram/gtk/source_page.py:128
-#: kram/qt/source_page.py:119 kram/tui/source_page.py:100
+#: kram/app/other_updates.py:287 kram/gtk/source_page.py:129
+#: kram/qt/source_page.py:123 kram/tui/source_page.py:102
 #, python-brace-format
 msgid "The last check failed: {error}"
 msgstr "上次检查失败：{error}"
 
-#: kram/app/other_updates.py:411
+#: kram/app/other_updates.py:320
+msgid "Kram also updates what other software installed. Each source below is a plug-in of its own; choose one to see its updates, or to turn it on."
+msgstr "Kram 也会更新其他软件安装的内容。下面的每个来源都是独立的插件；选择一个即可查看其更新或将其打开。"
+
+#: kram/app/other_updates.py:325
+#, python-brace-format
+msgid "{name}: off"
+msgstr "{name}：已关闭"
+
+#: kram/app/other_updates.py:329 kram/notifier/tray.py:248
+#, python-brace-format
+msgid "{name}: the last check failed"
+msgstr "{name}：上次检查失败"
+
+#: kram/app/other_updates.py:331
+#, python-brace-format
+msgid "{name}: not checked yet"
+msgstr "{name}：尚未检查"
+
+#: kram/app/other_updates.py:334
+#, python-brace-format
+msgid "{name}: {n} update"
+msgid_plural "{name}: {n} updates"
+msgstr[0] "{name}：{n} 个更新"
+
+#: kram/app/other_updates.py:452
 msgid ""
 "Nothing of it runs before you turn it on: it does not check, and the tray "
 "icon does not count it."
 msgstr "打开之前不会运行它的任何部分：它不检查更新，托盘图标也不计入它。"
 
-#: kram/app/other_updates.py:414
+#: kram/app/other_updates.py:455
 msgid ""
 "Once on, it checks over the network in the background, not on a metered "
 "connection; its settings say how often."
@@ -3197,11 +3249,11 @@ msgstr ""
 msgid "Preferences"
 msgstr "首选项"
 
-#: kram/app/sidebar.py:26
+#: kram/app/sidebar.py:28
 msgid "Search history is empty"
 msgstr "搜索历史为空"
 
-#: kram/app/sidebar.py:27
+#: kram/app/sidebar.py:29
 msgid ""
 "No custom filters yet.\n"
 "Right-click to create one."
@@ -3209,31 +3261,23 @@ msgstr ""
 "还没有自定义过滤器。\n"
 "右键单击以创建。"
 
-#: kram/app/sidebar.py:28
-msgid "No update sources are installed"
-msgstr "未安装任何更新源"
-
-#: kram/app/sidebar.py:35
+#: kram/app/sidebar.py:36
 msgid "Groups"
 msgstr "组"
 
-#: kram/app/sidebar.py:36
+#: kram/app/sidebar.py:37
 msgid "Environments"
 msgstr "环境"
 
-#: kram/app/sidebar.py:37
+#: kram/app/sidebar.py:38
 msgid "Search results"
 msgstr "搜索结果"
 
-#: kram/app/sidebar.py:38
+#: kram/app/sidebar.py:39
 msgid "Custom filters"
 msgstr "自定义过滤器"
 
-#: kram/app/sidebar.py:39
-msgid "Other Updates"
-msgstr "其他更新"
-
-#: kram/app/sidebar.py:220 kram/tui/search.py:200
+#: kram/app/sidebar.py:219 kram/tui/search.py:200
 #, python-brace-format
 msgid "“{text}” — {mode}"
 msgstr "“{text}”— {mode}"
@@ -3636,7 +3680,7 @@ msgstr "小于"
 msgid "Installed (any)"
 msgstr "已安装（任意状态）"
 
-#: kram/core/custom_filters.py:77 kram/core/filters.py:85
+#: kram/core/custom_filters.py:77 kram/core/filters.py:86
 msgid "Not installed"
 msgstr "未安装"
 
@@ -3644,15 +3688,15 @@ msgstr "未安装"
 msgid "Installed, up to date"
 msgstr "已安装，最新"
 
-#: kram/core/custom_filters.py:79 kram/core/filters.py:86
+#: kram/core/custom_filters.py:79 kram/core/filters.py:87
 msgid "Upgradable"
 msgstr "可升级"
 
-#: kram/core/custom_filters.py:80 kram/core/filters.py:99
+#: kram/core/custom_filters.py:80 kram/core/filters.py:100
 msgid "Newer than repository"
 msgstr "比软件源中的更新"
 
-#: kram/core/custom_filters.py:81 kram/core/filters.py:98
+#: kram/core/custom_filters.py:81 kram/core/filters.py:99
 msgid "Orphaned (no repository)"
 msgstr "孤立（无软件源）"
 
@@ -3672,47 +3716,47 @@ msgstr "安全：严重或重要"
 msgid "Installed as a dependency"
 msgstr "作为依赖安装"
 
-#: kram/core/custom_filters.py:93 kram/core/filters.py:95
+#: kram/core/custom_filters.py:93 kram/core/filters.py:96
 msgid "Installed by user"
 msgstr "由用户安装"
 
-#: kram/core/custom_filters.py:95 kram/core/filters.py:123
+#: kram/core/custom_filters.py:95 kram/core/filters.py:124
 msgid "Fedora (official)"
 msgstr "Fedora（官方）"
 
-#: kram/core/custom_filters.py:96 kram/core/filters.py:126
+#: kram/core/custom_filters.py:96 kram/core/filters.py:127
 msgid "Local (@commandline)"
 msgstr "本地（@commandline）"
 
-#: kram/core/custom_filters.py:96 kram/core/filters.py:125
+#: kram/core/custom_filters.py:96 kram/core/filters.py:126
 msgid "Third-party"
 msgstr "第三方"
 
-#: kram/core/custom_filters.py:97 kram/core/filters.py:127
+#: kram/core/custom_filters.py:97 kram/core/filters.py:128
 msgid "Unknown (not recorded)"
 msgstr "未知（未记录）"
 
-#: kram/core/filters.py:87
+#: kram/core/filters.py:88
 msgid "Security updates"
 msgstr "安全更新"
 
-#: kram/core/filters.py:88
+#: kram/core/filters.py:89
 msgid "Upgrades that fix a security issue, by their advisories"
 msgstr "根据公告修复安全问题的升级"
 
-#: kram/core/filters.py:89
+#: kram/core/filters.py:90
 msgid "Bug fix updates"
 msgstr "错误修复更新"
 
-#: kram/core/filters.py:90
+#: kram/core/filters.py:91
 msgid "Upgrades that fix bugs, by their advisories"
 msgstr "根据公告修复错误的升级"
 
-#: kram/core/filters.py:91
+#: kram/core/filters.py:92
 msgid "Cannot be upgraded now"
 msgstr "暂时无法升级"
 
-#: kram/core/filters.py:92
+#: kram/core/filters.py:93
 msgid ""
 "Upgrades dnf leaves out because the new version cannot be installed, such as "
 "one that needs a library no repository has yet. The Dependencies tab says "
@@ -3721,31 +3765,31 @@ msgstr ""
 "dnf 跳过的升级：新版本无法安装，例如它需要的库尚无任何软件仓库提供。“依赖关"
 "系”标签页会说明原因。"
 
-#: kram/core/filters.py:97
+#: kram/core/filters.py:98
 msgid "Unneeded dependencies"
 msgstr "不再需要的依赖"
 
-#: kram/core/filters.py:101
+#: kram/core/filters.py:102
 msgid "Locked versions"
 msgstr "已锁定的版本"
 
-#: kram/core/filters.py:102
+#: kram/core/filters.py:103
 msgid "Packages dnf's version lock keeps at their version"
 msgstr "被 dnf 版本锁定保持在当前版本的软件包"
 
-#: kram/core/filters.py:103
+#: kram/core/filters.py:104
 msgid "Marked"
 msgstr "已标记"
 
-#: kram/core/filters.py:121
+#: kram/core/filters.py:122
 msgid "All origins"
 msgstr "所有来源"
 
-#: kram/core/filters.py:157
+#: kram/core/filters.py:158
 msgid "All groups"
 msgstr "所有组"
 
-#: kram/core/filters.py:174
+#: kram/core/filters.py:175
 msgid ""
 "Optional: installed with the environment only when optional groups are asked "
 "for"
@@ -4339,13 +4383,10 @@ msgstr "搜索（Ctrl+F）"
 msgid "The list is filtered by the search text"
 msgstr "列表已按搜索文本过滤"
 
-#: kram/gtk/sidebar.py:117 kram/tui/sidebar.py:394 kram/tui/sidebar.py:421
+#: kram/gtk/sidebar.py:39 kram/gtk/sidebar.py:121 kram/tui/sidebar.py:220
+#: kram/tui/sidebar.py:401 kram/tui/sidebar.py:428
 msgid "new"
 msgstr "新"
-
-#: kram/gtk/sidebar.py:120 kram/qt/sidebar.py:151
-msgid "New: an update source was installed"
-msgstr "新：已安装更新源"
 
 #: kram/gtk/source_page.py:49
 msgid "Mark for update"
@@ -4425,11 +4466,6 @@ msgstr[0] "其中 {n} 个是安全更新"
 msgid "{name}: {n}"
 msgstr "{name}：{n}"
 
-#: kram/notifier/tray.py:248
-#, python-brace-format
-msgid "{name}: the last check failed"
-msgstr "{name}：上次检查失败"
-
 #: kram/notifier/tray.py:253
 #, python-brace-format
 msgid "{n} update available"
@@ -4474,7 +4510,7 @@ msgstr ""
 "状态、来源和软件包始终显示。拖动标题可设置宽度；右键单击标题也可以显示和隐藏"
 "列。"
 
-#: kram/qt/sidebar.py:150
+#: kram/qt/sidebar.py:117 kram/qt/sidebar.py:154
 #, python-brace-format
 msgid "{section}, new"
 msgstr "{section}，新"
@@ -4538,7 +4574,7 @@ msgstr "退出"
 msgid "Search"
 msgstr "搜索"
 
-#: kram/tui/app.py:308 kram/tui/menu.py:141 kram/tui/sidebar.py:337
+#: kram/tui/app.py:308 kram/tui/menu.py:141 kram/tui/sidebar.py:344
 msgid "Menu"
 msgstr "菜单"
 
@@ -4666,8 +4702,8 @@ msgstr "筛选文件"
 msgid "Copy the selected paths"
 msgstr "复制所选路径"
 
-#: kram/tui/details.py:366 kram/tui/details.py:368 kram/tui/sidebar.py:342
-#: kram/tui/sidebar.py:344
+#: kram/tui/details.py:366 kram/tui/details.py:368 kram/tui/sidebar.py:349
+#: kram/tui/sidebar.py:351
 msgid "Make the panel smaller or larger"
 msgstr "缩小或放大面板"
 
@@ -4747,12 +4783,6 @@ msgstr "勾选"
 #: kram/tui/dialogs/question.py:60
 msgid "cancel"
 msgstr "取消"
-
-#: kram/tui/dialogs/apply.py:343
-#, python-brace-format
-msgid "{n} update of other sources"
-msgid_plural "{n} updates of other sources"
-msgstr[0] "其他来源的 {n} 个更新"
 
 #: kram/tui/dialogs/cache.py:50
 msgid "Cache"
@@ -5172,33 +5202,33 @@ msgstr "还没有搜索。按 / 搜索。"
 msgid "No custom filters. New Filter from Current View is in the menu."
 msgstr "没有自定义过滤器。“从当前视图新建过滤器…”在菜单中。"
 
-#: kram/tui/sidebar.py:95 kram/tui/sidebar.py:96
+#: kram/tui/sidebar.py:100 kram/tui/sidebar.py:101
 msgid "Fold or unfold"
 msgstr "折叠或展开"
 
-#: kram/tui/sidebar.py:97
+#: kram/tui/sidebar.py:102
 msgid "Filter the list by the entry"
 msgstr "按条目筛选列表"
 
-#: kram/tui/sidebar.py:334 kram/tui/sidebar.py:335
+#: kram/tui/sidebar.py:341 kram/tui/sidebar.py:342
 msgid "Previous or next view"
 msgstr "上一个或下一个视图"
 
-#: kram/tui/sidebar.py:336 kram/tui/sidebar.py:427
+#: kram/tui/sidebar.py:343 kram/tui/sidebar.py:434
 msgid "Views"
 msgstr "视图"
 
-#: kram/tui/sidebar.py:398
+#: kram/tui/sidebar.py:405
 msgctxt "sidebar key hint"
 msgid "next"
 msgstr "下一个"
 
-#: kram/tui/sidebar.py:398
+#: kram/tui/sidebar.py:405
 msgctxt "sidebar key hint"
 msgid "prev"
 msgstr "上一个"
 
-#: kram/tui/sidebar.py:399
+#: kram/tui/sidebar.py:406
 msgctxt "sidebar key hint"
 msgid "all"
 msgstr "全部"
@@ -5207,15 +5237,15 @@ msgstr "全部"
 msgid "Mark or unmark"
 msgstr "标记或取消标记"
 
-#: kram/tui/source_page.py:97 kram/tui/window.py:345
+#: kram/tui/source_page.py:99 kram/tui/window.py:345
 msgid "settings"
 msgstr "设置"
 
-#: kram/tui/source_page.py:97 kram/tui/window.py:345
+#: kram/tui/source_page.py:99 kram/tui/window.py:345
 msgid "turn on"
 msgstr "打开"
 
-#: kram/tui/source_page.py:195 kram/tui/window.py:709
+#: kram/tui/source_page.py:199 kram/tui/window.py:709
 msgid "Sort by"
 msgstr "排序依据"
 
@@ -5299,6 +5329,9 @@ msgstr "不适用于此软件包"
 #: kram/tui/window.py:623
 msgid "Not marked"
 msgstr "未标记"
+
+#~ msgid "No update sources are installed"
+#~ msgstr "未安装任何更新源"
 
 #~ msgid ""
 #~ "The tray icon and the background check are the desktop's: Kram's GUIs set "

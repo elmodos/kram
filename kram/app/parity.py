@@ -346,11 +346,12 @@ DESCRIPTIONS: dict[Feature, str] = {
     Feature.SOURCES_SHADOWS_WARNING:
         "A warning on an update source's row when what it installs for the user shadows installed system packages",
     Feature.SOURCES_SIDEBAR:
-        "The sidebar's section for update sources, after the custom filters: an entry per installed source, with its "
-        "count when on, with Turn On when off",
+        "Other Updates at the end of the Status view, the installed update sources under it: each with its count when "
+        "on, with Turn On when off; Other Updates itself shows every source's count; a source's context menu opens its "
+        "settings",
     Feature.SOURCES_SIDEBAR_INDICATOR:
-        "An attention indicator on the update sources' section button until it is clicked, again for a newly installed "
-        "source",
+        "An attention indicator on Other Updates (and on the Status button while another view is shown) until it or a "
+        "source is chosen, again for a newly installed source",
     Feature.SYSTEM_FILE_MANAGER: "Show in File Manager: reveals a file in the desktop's file manager",
     Feature.SYSTEM_POLKIT: 'Changes ask for authorization (polkit, through pkexec); the helper runs as root',
     Feature.SYSTEM_THEME_FOLLOWS_DESKTOP: 'Light and dark follow the desktop, in GNOME sessions',

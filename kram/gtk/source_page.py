@@ -122,6 +122,7 @@ class SourcePage(Gtk.Stack):
         if not page.on:
             self.off.set_title(page.name)
             self.off.set_description("\n\n".join(t for t in (page.description, off_text) if t))
+            self.off.get_child().set_visible(not page.overview)  # the overview (D25): nothing to turn on
             self.set_visible_child_name("off")
             return
         self.set_visible_child_name("on")

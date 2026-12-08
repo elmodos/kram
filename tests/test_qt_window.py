@@ -915,13 +915,14 @@ def checks(window, started) -> list[str]:
 @pytest.mark.feature(Feature.SOURCES_LIST, front="qt")
 @pytest.mark.feature(Feature.SOURCES_SHADOWS_WARNING, front="qt")
 def test_other_updates_shows_a_source_s_list_in_place_of_the_packages(window, source_checks):
-    other = [b for b in window.sidebar._buttons.buttons() if b.text() == "Other Updates"]
     load(window, ROWS + [row("bash", Status.INSTALLED)])
-    assert other[0].isVisibleTo(window)
-    window.sidebar.select("other", "source:fake")
+    assert "Other Updates" not in [b.text() for b in window.sidebar._buttons.buttons()]  # in Status (D25)
+    window.sidebar.select("status", "source:fake")
     assert window.list_stack.currentWidget() is window.source_page and not window.details.isVisibleTo(window)
     assert checks(window, source_checks) == ["fake"]  # opened: checked once in this run
-    assert window.sidebar.list.topLevelItem(0).text(0) == "Fake   (2)"
+    parent = window.sidebar.item_of("source:")
+    assert parent.text(0) == "Other Updates   (2)" and parent.parent() is None
+    assert parent.child(0) is window.sidebar.item_of("source:fake") and parent.child(0).text(0) == "Fake   (2)"
     page = window.source_page
     table = page.table
     assert [table.headerItem().text(i) for i in range(table.columnCount())] == [
@@ -948,26 +949,40 @@ def test_a_source_that_is_off_offers_turn_on(window, source_checks):
     from kram.sources import config
     config.set_value("fake", config.ENABLED, False)
     load(window)
-    window.sidebar.select("other", "source:fake")
-    assert window.sidebar.list.topLevelItem(0).text(0) == "Fake — off" and checks(window, source_checks) == []
+    window.sidebar.select("status", "source:fake")
+    assert window.sidebar.item_of("source:fake").text(0) == "Fake — off" and checks(window, source_checks) == []
     page = window.source_page
     assert page.currentIndex() == 1 and page.off_title.text() == "Fake"
     assert page.off_text.text().startswith("Nothing of it runs before you turn it on")
     page.turn_on.click()
     assert config.read("fake")["enabled"] is True and checks(window, source_checks) == ["fake"]
-    assert page.currentIndex() == 0 and window.sidebar.list.topLevelItem(0).text(0) == "Fake   (2)"
+    assert page.currentIndex() == 0 and window.sidebar.item_of("source:fake").text(0) == "Fake   (2)"
+
+
+@pytest.mark.feature(Feature.SOURCES_SIDEBAR, front="qt")
+def test_other_updates_itself_shows_the_sources_without_buttons(window, source_checks):
+    load(window)
+    window.sidebar.select("status", "source:")
+    page = window.source_page
+    assert window.list_stack.currentWidget() is page and page.currentIndex() == 1
+    assert page.off_title.text() == "Other Updates" and page.off_description.text().endswith("Fake: 2 updates")
+    assert not page.turn_on.isVisibleTo(window) and not page.settings.isVisibleTo(window)
+    assert checks(window, source_checks) == [] and window.status_text() == "2 updates of other sources"
+    from kram.sources import config
+    config.set_value("fake", config.ENABLED, False)
+    window.sidebar.select("status", "source:fake")  # a source that is off: its buttons again
+    assert page.turn_on.isVisibleTo(window) and page.settings.isVisibleTo(window)
 
 
 def test_other_updates_is_not_there_without_a_source(window):
     load(window)
-    other = [b for b in window.sidebar._buttons.buttons() if b.text() == "Other Updates"]
-    assert not other[0].isVisibleTo(window)
+    assert window.sidebar.item_of("source:") is None
 
 
 @pytest.mark.feature(Feature.SOURCES_MARK, front="qt")
 def test_a_source_s_updates_are_marked_with_what_they_require(window, source_checks):
     load(window)
-    window.sidebar.select("other", "source:fake")
+    window.sidebar.select("status", "source:fake")
     window.browser.other._done("fake")  # the check its opening started
     table = window.source_page.table
     one, platform = table.topLevelItem(0), table.topLevelItem(1)
@@ -984,10 +999,16 @@ def test_a_source_s_updates_are_marked_with_what_they_require(window, source_che
 @pytest.mark.feature(Feature.SOURCES_SIDEBAR_INDICATOR, front="qt")
 def test_other_updates_says_new_until_it_is_opened(window, source_checks):
     load(window)
-    [button] = [b for b in window.sidebar._buttons.buttons() if b.text() == "Other Updates"]
-    assert button.accessibleName() == "Other Updates, new" and button.toolTip()
-    button.click()
-    assert window.sidebar.current_view == "other" and button.accessibleName() == "" and not button.toolTip()
+    parent = window.sidebar.item_of("source:")
+    assert parent.data(0, Qt.ItemDataRole.AccessibleTextRole) == "Other Updates   (2), new"
+    [status] = [b for b in window.sidebar._buttons.buttons() if b.text() == "Status"]
+    assert status.accessibleName() == ""  # in Status: on the entry alone
+    window.sidebar.set_view("origin")
+    assert status.accessibleName() == "Status, new" and status.toolTip()
+    window.sidebar.select("status", "source:")
+    QApplication.processEvents()
+    parent = window.sidebar.item_of("source:")
+    assert parent.data(0, Qt.ItemDataRole.AccessibleTextRole) is None and status.accessibleName() == ""
 
 
 @pytest.mark.feature(Feature.SOURCES_APPLY_REVIEW, front="qt")

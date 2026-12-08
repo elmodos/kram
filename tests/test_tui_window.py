@@ -717,8 +717,8 @@ def test_other_updates_shows_a_source_s_list_in_the_packages_panel(monkeypatch, 
 
     async def test(app, pilot):
         main = app.main
-        assert main.sidebar.model.views()[-1] == "other"
-        main.sidebar.model.select("other", "source:fake")
+        assert "other" not in main.sidebar.model.views()  # in Status (D25)
+        main.sidebar.model.select("status", "source:fake")
         await pilot.pause()
         pane = main.source_pane
         assert pane.display and not main.list.display and app.list_widget is pane
@@ -751,7 +751,7 @@ def test_a_source_that_is_off_is_turned_on_with_t(monkeypatch, source_checks):
 
     async def test(app, pilot):
         main = app.main
-        main.sidebar.model.select("other", "source:fake")
+        main.sidebar.model.select("status", "source:fake")
         await pilot.pause()
         pane = main.source_pane
         assert "Nothing of it runs before you turn it on" in str(pane.text.render())
@@ -766,8 +766,36 @@ def test_other_updates_is_not_there_without_a_source(monkeypatch):
     use_catalog(monkeypatch)
 
     async def test(app, pilot):
-        assert "other" not in app.main.sidebar.model.views()
-        assert "Other Updates" not in str(app.main.sidebar.views.render())
+        assert "source:" not in [e.id for e in app.main.sidebar.model.entries]
+        assert "Other Updates" not in "".join(sidebar_lines(app))
+    run(test)
+
+
+def sidebar_lines(app) -> list[str]:
+    entries = app.main.sidebar.entries
+    return [entries.render_line(y).text for y in range(entries.scrollable_content_region.height)]
+
+
+@pytest.mark.feature(Feature.SOURCES_SIDEBAR, front="tui")
+def test_other_updates_ends_the_status_view_and_shows_the_sources(monkeypatch, source_checks):
+    use_catalog(monkeypatch)
+
+    async def test(app, pilot):
+        main = app.main
+        shown = [line.strip() for line in sidebar_lines(app)]
+        at = next(i for i, line in enumerate(shown) if line.startswith("Other Updates"))
+        assert shown[at + 1].startswith("Fake") and shown[at].endswith("2")
+        assert sidebar_lines(app)[at + 1].index("Fake") > sidebar_lines(app)[at].index("Other")  # indented
+        main.sidebar.model.select("status", "source:")
+        await pilot.pause()
+        pane = main.source_pane
+        text = str(pane.text.render())
+        assert pane.display and "Fake: 2 updates" in text and "turn on" not in text
+        assert not [o for o, s in source_checks if o is main.browser.other]
+        pane.focus()
+        await pilot.press("t")
+        await pilot.pause()
+        assert not [o for o, s in source_checks if o is main.browser.other]  # nothing to turn on
     run(test)
 
 
@@ -778,7 +806,7 @@ def test_a_source_s_updates_are_marked_with_space(monkeypatch, source_checks):
 
     async def test(app, pilot):
         main = app.main
-        main.sidebar.model.select("other", "source:fake")
+        main.sidebar.model.select("status", "source:fake")
         await pilot.pause()
         main.browser.other._done("fake")
         pane = main.source_pane
@@ -805,10 +833,14 @@ def test_other_updates_says_new_until_it_is_opened(monkeypatch, source_checks):
     async def test(app, pilot):
         sidebar = app.main.sidebar
         bullet = app.glyphs.bullet
-        assert f"Other Updates {bullet} new" in str(sidebar.views.render())
-        sidebar.browse("other")
+        assert any(f"Other Updates {bullet} new" in line for line in sidebar_lines(app))
+        assert " new" not in str(sidebar.views.render())  # in Status: on the entry alone
+        sidebar.browse("origin")
         await pilot.pause()
-        assert "Other Updates" in str(sidebar.views.render()) and " new" not in str(sidebar.views.render())
+        assert f"Status {bullet} new" in str(sidebar.views.render())
+        sidebar.model.select("status", "source:")
+        await pilot.pause()
+        assert " new" not in str(sidebar.views.render()) and not any(" new" in line for line in sidebar_lines(app))
     run(test)
 
 

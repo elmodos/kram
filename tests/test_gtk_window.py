@@ -336,8 +336,7 @@ def test_every_section_button_has_its_icon(make_window):
     toggles = win.sidebar.views
     shown = {toggles.get_toggle(i).get_name(): toggles.get_toggle(i).get_icon_name()
              for i in range(toggles.get_n_toggles())}
-    # Other Updates: only while an update source is installed (test_other_updates_shows_a_source_s_list…)
-    assert shown == {view: name for view, name in VIEW_ICONS.items() if view != "other"}
+    assert shown == VIEW_ICONS
 
 
 @pytest.mark.feature(Feature.SIDEBAR_COUNTS, front="gtk")
@@ -1088,8 +1087,10 @@ def view_names(win) -> list[str]:
 @pytest.mark.feature(Feature.SOURCES_SHADOWS_WARNING, front="gtk")
 def test_other_updates_shows_a_source_s_list_in_place_of_the_packages(make_window, source_checks):
     win = make_window()
-    assert view_names(win)[-1] == "other"
-    win.sidebar.views.set_active_name("other")
+    assert "other" not in view_names(win)  # in Status (D25)
+    ids = [e.id for e in win.sidebar.model.entries]
+    assert ids[-2:] == ["source:", "source:fake"] and win.sidebar.model._last.parents[-1] == len(ids) - 2
+    win.sidebar.model.select("status", "source:fake")
     spin(seconds=0.1)
     assert win.browser.filter.id == "source:fake" and source_checks_of(win, source_checks) == ["fake"]
     assert win.list_stack.get_visible_child_name() == "source" and not win.details.get_visible()
@@ -1111,7 +1112,7 @@ def test_other_updates_shows_a_source_s_list_in_place_of_the_packages(make_windo
     assert page.row_ids() == ["platform", "one"]
     win.browser.other._done("fake")
     assert win.status_text().startswith("2 updates · checked 2026-12-03")
-    win.sidebar.views.set_active_name("status")
+    win.sidebar.model.select("status", "status:all")
     spin(seconds=0.1)
     assert win.list_stack.get_visible_child_name() == "packages" and win.details.get_visible()
 
@@ -1121,24 +1122,36 @@ def test_a_source_that_is_off_offers_turn_on(make_window, source_checks):
     from kram.sources import config
     config.set_value("fake", config.ENABLED, False)
     win = make_window()
-    win.sidebar.views.set_active_name("other")
+    win.sidebar.model.select("status", "source:fake")
     spin(seconds=0.1)
     page = win.source_page
     assert page.get_visible_child_name() == "off" and page.off.get_title() == "Fake"
+    assert page.off.get_child().get_visible()
     assert source_checks_of(win, source_checks) == []
     page.turn_on.emit("clicked")
     assert config.read("fake")["enabled"] is True and source_checks_of(win, source_checks) == ["fake"]
     assert page.get_visible_child_name() == "on"
 
 
+@pytest.mark.feature(Feature.SOURCES_SIDEBAR, front="gtk")
+def test_other_updates_itself_shows_the_sources_without_buttons(make_window, source_checks):
+    win = make_window()
+    win.sidebar.model.select("status", "source:")
+    spin(seconds=0.1)
+    page = win.source_page
+    assert page.get_visible_child_name() == "off" and page.off.get_title() == "Other Updates"
+    assert page.off.get_description().endswith("Fake: 2 updates") and not page.off.get_child().get_visible()
+    assert source_checks_of(win, source_checks) == [] and win.status_text() == "2 updates of other sources"
+
+
 def test_other_updates_is_not_there_without_a_source(make_window):
-    assert "other" not in view_names(make_window())
+    assert "source:" not in [e.id for e in make_window().sidebar.model.entries]
 
 
 @pytest.mark.feature(Feature.SOURCES_MARK, front="gtk")
 def test_a_source_s_updates_are_marked_with_what_they_require(make_window, source_checks):
     win = make_window()
-    win.sidebar.views.set_active_name("other")
+    win.sidebar.model.select("status", "source:fake")
     spin(seconds=0.1)
     win.browser.other._done("fake")
     page = win.source_page
@@ -1161,14 +1174,20 @@ def test_a_source_s_updates_are_marked_with_what_they_require(make_window, sourc
 @pytest.mark.feature(Feature.SOURCES_SIDEBAR_INDICATOR, front="gtk")
 def test_other_updates_says_new_until_it_is_opened(make_window, source_checks):
     win = make_window()
-    group = win.sidebar.views
-    toggle = group.get_toggle(group.get_n_toggles() - 1)
-    assert toggle.get_name() == "other" and toggle.get_child() is not None
-    assert "●" in _texts(toggle.get_child()) and toggle.get_tooltip()
-    group.set_active_name("other")
     spin(seconds=0.1)
-    toggle = group.get_toggle(group.get_n_toggles() - 1)
-    assert toggle.get_child() is None and toggle.get_icon_name()
+
+    def dot() -> Gtk.Label:
+        row = next(r for r in win.sidebar._by_index.values() if r.entry.entry.id == "source:")
+        return row.dot
+    assert dot().get_visible()  # in Status: on the entry, the Status toggle as it was
+    group = win.sidebar.views
+    group.set_active_name("origin")
+    spin(seconds=0.1)
+    status = group.get_toggle_by_name("status")
+    assert status.get_child() is not None and "●" in _texts(status.get_child()) and status.get_tooltip()
+    win.sidebar.model.select("status", "source:")
+    spin(seconds=0.1)
+    assert not dot().get_visible() and group.get_toggle_by_name("status").get_child() is None
 
 
 @pytest.mark.feature(Feature.SOURCES_APPLY_REVIEW, front="gtk")

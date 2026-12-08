@@ -52,6 +52,8 @@ def status_entry_glyph(entry_id: str, symbols: StatusGlyphs, g: Glyphs) -> tuple
               "status:orphan": Status.ORPHAN, "status:newer": Status.NEWER}.get(entry_id)
     if status is not None:
         return symbols.status[status], STATUS_ROLES[status]
+    if entry_id.startswith("source:"):  # Other Updates and its sources: no glyph of their own, aligned with the rest
+        return " ", "muted"
     return {"status:all": (" ", "muted"),
             "status:security": (symbols.security, "danger"),
             "status:bugfix": (" ", "muted"),
@@ -62,14 +64,17 @@ def status_entry_glyph(entry_id: str, symbols: StatusGlyphs, g: Glyphs) -> tuple
 
 
 def entry_line(e: FilterEntry, width: int, prefix: str, ellipsis: str, base: Style, count_style: Style,
-               glyph: tuple[str, Style] | None = None) -> Strip:
+               glyph: tuple[str, Style] | None = None, mark: tuple[str, Style] | None = None) -> Strip:
     """An entry on one line of `width` cells: a margin, `prefix` (the indent and the fold glyph), `glyph` and a
-    space, the label cut with the ellipsis, its count right-aligned and never cut, a margin."""
+    space, the label cut with the ellipsis, `mark` after it (the attention indicator, never cut), its count
+    right-aligned and never cut, a margin."""
     count = str(e.count) if e.count is not None else ""
     lead = [Segment(" " + prefix, base)]
     if glyph is not None:
         lead += [Segment(glyph[0], glyph[1]), Segment(" ", base)]
         prefix += glyph[0] + " "
+    tail = [Segment(mark[0], mark[1])] if mark is not None else []
+    prefix += mark[0] if mark is not None else ""  # counted as the lead is: the label gives up its room
     room = max(0, width - 2 - cell_len(prefix) - (cell_len(count) + 1 if count else 0))
     label = e.label
     if cell_len(label) > room:
@@ -77,7 +82,7 @@ def entry_line(e: FilterEntry, width: int, prefix: str, ellipsis: str, base: Sty
         label = set_cell_size(label, cut) + ellipsis if cut > 0 else set_cell_size(label, room)
     bold, italic = entry_font(e)
     gap = width - 2 - cell_len(prefix) - cell_len(label) - cell_len(count)
-    return Strip([*lead, Segment(label, base + Style(bold=bold or None, italic=italic or None)),
+    return Strip([*lead, Segment(label, base + Style(bold=bold or None, italic=italic or None)), *tail,
                   Segment(" " * max(0, gap), base), Segment(count, count_style), Segment(" ", base)]
                  ).adjust_cell_length(width, base)
 
@@ -211,7 +216,9 @@ class EntryList(ScrollView, can_focus=True):
         glyph = status_entry_glyph(e.id, self.symbols, self.glyphs) if listing.view == "status" else None
         if glyph is not None:
             glyph = glyph[0], over(base, role(glyph[1]))
-        return entry_line(e, width, self._prefix(index), self.glyphs.ellipsis, base, count_style, glyph)
+        # feature: SOURCES_SIDEBAR_INDICATOR
+        mark = (f" {self.glyphs.bullet} " + _("new"), over(base, role("danger"))) if e.attention else None
+        return entry_line(e, width, self._prefix(index), self.glyphs.ellipsis, base, count_style, glyph, mark)
 
     def _placeholder_line(self, y: int, width: int) -> Strip:
         """How to fill an empty view (§7.2.5), wrapped, a line below the top."""
