@@ -144,9 +144,9 @@ def read(path: Path) -> Index | None:
         return None
 
 
-def current(state_dir: Path, shipped: Path = SHIPPED) -> Index | None:
-    """The newer of the shipped and the fresh index; None when there is neither."""
-    found = [i for i in (read(shipped), read(state_dir / FRESH)) if i is not None]
+def current(state_dir: Path, shipped: Path | None = None) -> Index | None:
+    """The newer of the shipped (SHIPPED unless given) and the fresh index; None when there is neither."""
+    found = [i for i in (read(shipped or SHIPPED), read(state_dir / FRESH)) if i is not None]
     return max(found, key=lambda i: i.built) if found else None
 
 

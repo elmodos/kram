@@ -21,7 +21,12 @@ branch), and a COPR snapshot build. A5: `kram/sources/appimage/index.py` (the tw
 the lookup by `.desktop` and file name; `key` and `validate` moved here from the build script, which imports them)
 and `inventory.py` (the walk, the ELF header and `.upd_info`, the `.desktop` through `unsquashfs`, the cache), tested
 with images made by `mksquashfs` (`squashfs-tools` installed for the run by `scripts/tui_check.sh` and
-`scripts/ci_tests.sh`); the package is left out of `kram-common` until A8. Next: A6.
+`scripts/ci_tests.sh`); the package is left out of `kram-common` until A8. A6: `providers/` (`Release`, `Asset`, the
+kept answers) and `providers/github.py` (the newest page of 30 for a bound file, pages of 100 when binding),
+`pick.py` (binding by hash, channel, name pattern, the asset of a newer release), `source.py` with `check`; the
+manifest in `packaging/sources/appimage.toml` until A8; `sdk.error` gained `setting` and `url`; tested on recorded
+answers of GitHub's API (`tests/data/sources/appimage/github/`) and with the conformance test (`network` false).
+Next: A7.
 
 ## 1. Decisions
 
@@ -282,6 +287,21 @@ source works in all three front ends.
 
 After the release: a comment with a screenshot on [ivan-hc/AM#3127](https://github.com/ivan-hc/AM/pull/3127)
 (thanks, the way Kram took instead, AM credited as the source of the index), then close it.
+
+### Found while building (A6)
+
+- 30 releases of `l0ng-ai/openidea` cover about 15 versions (nightlies in between): binding an older file needs older
+  pages. `check` asks the newest page of 30 for a bound file; for a file not bound yet, pages of 100 (at most 5)
+  until one has its hash. A file that binds to nothing is searched again after a week, or when its hash changes.
+- At most 5 origins are tried for a file not bound yet: `.upd_info`'s, then the index's for its `.desktop` name,
+  then for its file name.
+- A newer release whose asset has no digest is not offered (nothing to verify the download against); the warning
+  counts them.
+- The protocol has no way to say that a row cannot be marked (decision A10): a file the user cannot write has the
+  note "No permission to replace this file." and `apply` refuses it (A7). A protocol field for it is a later
+  addition, in all three front ends.
+- The manifest is `packaging/sources/appimage.toml` until A8 moves it to `data/sources/` with its catalog: there
+  `scripts/i18n.sh` and `tests/test_i18n.py` require the catalog in 12 languages.
 
 ## 6. To verify while building
 

@@ -1,0 +1,64 @@
+# The AppImage update source (docs/APPIMAGE_SOURCE.md). Being built: it moves to data/sources/ with its catalog and
+# its package (kram-source-appimage) in step A8; until then nothing installs or reads it but the tests.
+id = "appimage"
+name = "AppImage"
+description = "Apps you keep as AppImage files, updated from their GitHub releases."
+icon = "application-x-executable"
+exec = "/usr/libexec/kram/sources/appimage"
+protocol = 1
+package = "kram-source-appimage"
+gettext_domain = "kram-source-appimage"
+network = true
+commands = ["check", "apply"]
+
+[[columns]]
+id = "origin"
+title = "Source"
+type = "text"
+
+[[columns]]
+id = "folder"
+title = "Folder"
+type = "text"
+
+[[columns]]
+id = "download"
+title = "Download"
+type = "bytes"
+
+[[settings]]
+id = "github_token"
+title = "GitHub token"
+type = "secret"
+default = ""
+required = true
+help = "No scopes are needed: the token only raises GitHub's limit of requests."
+link = { title = "Create a Token…", url = "https://github.com/settings/tokens/new?description=Kram%20AppImage%20updates" }
+
+[[settings]]
+id = "folders"
+title = "Folders"
+type = "folders"
+default = [{ path = "~/Applications", recursive = false }]
+required = true
+
+[[settings]]
+id = "appimage_names_only"
+title = "Only files named *.appimage"
+type = "bool"
+default = true
+
+[[settings]]
+id = "interval_hours"
+title = "Check every"
+type = "int"
+default = 24
+min = 1
+max = 168
+suffix = "hours"
+
+[[settings]]
+id = "skip_metered"
+title = "Do not check on a metered connection"
+type = "bool"
+default = true

@@ -134,7 +134,14 @@ def result(**fields) -> None:
     sys.exit(0)
 
 
-def error(code: str, message: str = "") -> None:
-    """The final answer when the command failed; ends the program with status 1."""
-    emit({"type": "error", "code": code, "message": message})
+def error(code: str, message: str = "", setting: str = "", url: str = "") -> None:
+    """The final answer when the command failed; ends the program with status 1. `setting` (protocol 1.1) names the
+    setting to fix (Kram offers Settings… at it; always give it with `auth`), `url` an https page that explains or
+    fixes it."""
+    event = {"type": "error", "code": code, "message": message}
+    if setting:
+        event["setting"] = setting
+    if url:
+        event["url"] = url
+    emit(event)
     sys.exit(1)
