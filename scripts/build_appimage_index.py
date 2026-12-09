@@ -29,21 +29,22 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+# the format's one definition, shared with the source
+from kram.sources.appimage.index import APP_NAME, GITHUB_REPO, PUBLISHED, SCHEMA, key, validate  # noqa: E402
+
 AM_ARCHIVE = "https://codeload.github.com/ivan-hc/AM/tar.gz/main"
 AM_REPO = "ivan-hc/AM"
-PUBLISHED = "https://github.com/elmodos/kram/releases/download/appimage-index/appimage-index.json.gz"
-SCHEMA = 1
 MIN_APPS = 8000
 KEEP_SHARE = 0.9
 MAX_MEMBER = 1 << 20  # an AM script is a few KB: a larger member is not one
 MAX_DOWNLOAD = 256 << 20
 TIMEOUT = 60
 
-APP_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,127}")
-GITHUB_REPO = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})/[A-Za-z0-9._-]{1,100}")
 ASSIGNMENT = re.compile(r"""^(APP|SITE)=(["']?)([^"'\s]*)\2\s*$""")
 APPIMAGE = re.compile(r"appimage|mage\$", re.IGNORECASE)
-BUILT = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ")
 
 
 class BuildError(Exception):
@@ -51,11 +52,6 @@ class BuildError(Exception):
 
 
 # ---------------------------------------------------------------- reading AM's database
-
-def key(name: str) -> str:
-    """A name brought to one form: lower case, without `-`, `_`, `.` and spaces ("OpenIDEA" → "openidea")."""
-    return re.sub(r"[-_.\s]", "", name.lower())
-
 
 def origin_of(text: str) -> tuple[str, str] | None:
     """(app, repository) of an AM install script, or None when it does not take an AppImage from GitHub releases."""
@@ -111,39 +107,6 @@ def build(apps: dict[str, list[str]], commit: str, built: str) -> dict:
 
 
 # ---------------------------------------------------------------- the checks
-
-def validate(index: object) -> list[str]:
-    """What is wrong with an index (§2 Format); empty when it is valid. Origins of kinds other than github are let
-    through as long as they have a kind: a source skips the kinds it does not know."""
-    if not isinstance(index, dict):
-        return ["not an object"]
-    problems = []
-    if index.get("schema") != SCHEMA:
-        problems.append(f"schema is not {SCHEMA}")
-    if not isinstance(index.get("built"), str) or not BUILT.fullmatch(index["built"]):
-        problems.append("built is not a UTC time")
-    if not isinstance(index.get("source"), str) or not index["source"]:
-        problems.append("no source")
-    apps, keys = index.get("apps"), index.get("keys")
-    if not isinstance(apps, dict) or not isinstance(keys, dict):
-        return problems + ["apps or keys is not an object"]
-    for name, entry in apps.items():
-        origins = entry.get("origins") if isinstance(entry, dict) else None
-        if not APP_NAME.fullmatch(name) or not isinstance(origins, list) or not origins:
-            problems.append(f"app {name!r}: no name or no origins")
-            continue
-        for o in origins:
-            if not isinstance(o, dict) or not isinstance(o.get("kind"), str) or not o["kind"]:
-                problems.append(f"app {name!r}: an origin without a kind")
-            elif o["kind"] == "github" and not (isinstance(o.get("repo"), str) and GITHUB_REPO.fullmatch(o["repo"])):
-                problems.append(f"app {name!r}: a github origin without a repository")
-        if name not in keys.get(key(name), []):
-            problems.append(f"app {name!r}: not under its key")
-    for k, names in keys.items():
-        if not isinstance(names, list) or not names or any(n not in apps or key(n) != k for n in names):
-            problems.append(f"key {k!r}: names that are not apps of it")
-    return problems
-
 
 def check(index: dict, previous: dict | None, min_apps: int) -> None:
     if problems := validate(index):

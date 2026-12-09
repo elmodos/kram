@@ -17,7 +17,11 @@ an error's settings and web page, a row's Open Web Page; the six features out of
 `appimage-index` job of `tests.yml`, `.copr/Makefile` putting the index into the SRPM as `Source1`, and
 `.github/workflows/appimage-index.yml`. Still to do for A4: the workflow's first run and the first `appimage-index`
 release (both need the workflow on `main`: GitHub runs scheduled and manually started workflows only from the default
-branch), and a COPR snapshot build. Next: A5.
+branch), and a COPR snapshot build. A5: `kram/sources/appimage/index.py` (the two layers, the download when stale,
+the lookup by `.desktop` and file name; `key` and `validate` moved here from the build script, which imports them)
+and `inventory.py` (the walk, the ELF header and `.upd_info`, the `.desktop` through `unsquashfs`, the cache), tested
+with images made by `mksquashfs` (`squashfs-tools` installed for the run by `scripts/tui_check.sh` and
+`scripts/ci_tests.sh`); the package is left out of `kram-common` until A8. Next: A6.
 
 ## 1. Decisions
 
@@ -189,8 +193,10 @@ in a `.zsync` header). Everything after the provider works on these alone.
 
 ### Recognising a file
 
-1. Walk each folder (recursive where its box says so): symbolic links to folders are not followed, hidden folders
-   are skipped, depth at most 8, the same file reached twice (device and inode) counts once.
+1. Walk each folder (recursive where its box says so): symbolic links are not followed (to folders, nor to files:
+   an update replaces the file, not a link to it; the file a link points at counts where it is, in a walked
+   folder), hidden folders are skipped, depth at most 8, the same file reached twice (device and inode) counts
+   once.
 2. A candidate: the name ends in `.appimage` in any case, or, with the box off, any regular file over 1 MB.
 3. An AppImage: ELF magic and `AI\x02` at offset 8 (type 2). Type 1 images are skipped.
 4. The architecture from the ELF header (`e_machine`).

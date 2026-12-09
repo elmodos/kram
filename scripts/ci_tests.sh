@@ -6,9 +6,10 @@ set -euo pipefail
 
 echo "### Fedora $(rpm -E %fedora), packages"
 # what tests/ imports and calls: libdnf5 and rpm, the front ends' toolkits (GTK through its broadway display server,
-# in gtk4; Textual for the terminal one), gettext for the catalogs, the desktop file and AppStream checkers
+# in gtk4; Textual for the terminal one), gettext for the catalogs, the desktop file and AppStream checkers,
+# squashfs-tools for the AppImage source's images
 dnf5 -y -q install python3-libdnf5 python3-rpm python3-pytest python3-pyside6 python3-gobject gtk4 libadwaita \
-    python3-textual gettext libglvnd-egl fontconfig desktop-file-utils libappstream-glib ruff >/dev/null
+    python3-textual gettext libglvnd-egl fontconfig desktop-file-utils libappstream-glib ruff squashfs-tools >/dev/null
 rpm -q --qf '%{name}-%{version}\n' python3 python3-libdnf5 python3-pyside6 python3-textual gtk4 libadwaita ruff
 
 echo "### the modules the tests would otherwise skip"

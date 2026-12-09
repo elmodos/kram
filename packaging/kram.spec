@@ -310,6 +310,8 @@ rm -f "$state"
 %exclude %{python3_sitelib}/kram/gtk/
 %exclude %{python3_sitelib}/kram/tui/
 %exclude %{python3_sitelib}/kram/sources/flatpak/
+# the AppImage source, being built (docs/APPIMAGE_SOURCE.md): its own package from step A8, nowhere before
+%exclude %{python3_sitelib}/kram/sources/appimage/
 %{python3_sitelib}/kram-*.dist-info/
 %dir %attr(0700,root,root) %{_localstatedir}/cache/kram
 %dir %attr(0700,root,root) %{_localstatedir}/lib/rpm-state/kram
