@@ -1,5 +1,6 @@
 # A GitHub release for every v* tag, with the notes scripts/release_notes.py writes from packaging/kram.spec.
-# The COPR build is separate: its webhook fires on the same tag push.
+# The COPR build is started here, after the release, by Copr's custom webhook (secret COPR_WEBHOOK_URL, docs/COPR.md):
+# there is no GitHub webhook on tag creation, so no other tag (appimage-index) can start a build.
 # By hand (Actions → Release → Run workflow, with a tag) it publishes a release for a tag that has none.
 name: Release
 
@@ -33,3 +34,21 @@ jobs:
           fi
           python3 scripts/release_notes.py "$TAG" > notes.md
           gh release create "$TAG" --verify-tag --title "Kram ${TAG#v}" --notes-file notes.md
+      - name: Start the COPR build
+        if: github.event_name == 'push'
+        env:
+          COPR_WEBHOOK_URL: ${{ secrets.COPR_WEBHOOK_URL }}
+        run: |
+          if [ -z "$COPR_WEBHOOK_URL" ]; then
+            echo "::warning::The secret COPR_WEBHOOK_URL is not set: no COPR build was started"
+            exit 0
+          fi
+          # The custom webhook builds the package's committish, which is empty: the head of main. That is a plain
+          # release only when it is the tagged commit; otherwise it would be a snapshot, so stop and say so.
+          head=$(git ls-remote "https://github.com/$GITHUB_REPOSITORY" refs/heads/main | cut -f1)
+          if [ "$head" != "$(git rev-parse HEAD)" ]; then
+            echo "::error::main has moved past $TAG: no COPR build was started (Copr would build a snapshot)"
+            exit 1
+          fi
+          curl -fsS -X POST "$COPR_WEBHOOK_URL" >/dev/null
+          echo "The COPR build of $TAG was started"

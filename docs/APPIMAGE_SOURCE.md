@@ -99,7 +99,8 @@ The checks, any of which fails the build:
   token and costs nothing of the rate limit. A failed download keeps the copy it has and adds a warning.
 - The source uses whichever of the two layers has the newer `built`.
 - The release `appimage-index` is a pre-release, never "latest", and its tag never moves: replacing the asset pushes
-  no tag, so neither `release.yml` (`v*` tags) nor the COPR webhook fires.
+  no tag, so `release.yml` (`v*` tags) does not fire. Creating the release the first time did create a tag; that is why
+  Copr is started from `release.yml` and not by a GitHub webhook on tag creation (docs/COPR.md).
 - `tests.yml` runs the script on every push, so a change of AM's format shows before a release, not on the day of
   the tag. A failed weekly run mails the author; users keep the index they have.
 - The index holds facts (names and repositories) read from AM's GPL-3.0 database; `source` and the guide name AM as
