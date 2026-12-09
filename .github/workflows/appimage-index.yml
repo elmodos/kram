@@ -1,0 +1,40 @@
+# The AppImage source's fresh index (docs/APPIMAGE_SOURCE.md §2): built weekly from AM's database and checked; when
+# its apps changed, it replaces the asset appimage-index.json.gz of the release appimage-index. That release is a
+# pre-release, never "latest", and its tag never moves: replacing the asset pushes no tag, so neither release.yml
+# nor the COPR webhook fires. A failed run leaves the published index as it was (GitHub mails the failure).
+name: AppImage index
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"  # Mondays, 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: appimage-index
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    container: registry.fedoraproject.org/fedora:44
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tools
+        run: dnf5 -y -q install python3 gh >/dev/null
+      - name: Build and check the index
+        id: build
+        run: python3 scripts/build_appimage_index.py --output appimage-index.json.gz --github-output "$GITHUB_OUTPUT"
+      - name: Publish it
+        if: steps.build.outputs.changed == 'true'
+        run: |
+          if ! gh release view appimage-index >/dev/null 2>&1; then
+            gh release create appimage-index --prerelease --latest=false --target "$GITHUB_SHA" \
+              --title "AppImage index" \
+              --notes "The index of the AppImage update source: an app's name → where it is published, read from the database of [AM](https://github.com/ivan-hc/AM) (GPL-3.0). Kram downloads it; it is replaced weekly when it changes. Not a release of Kram."
+          fi
+          gh release upload appimage-index appimage-index.json.gz --clobber

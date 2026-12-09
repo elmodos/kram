@@ -140,7 +140,9 @@ class Progress:
         self._in_sources = False
         self._done_count = 0  # the updates of the running source that have ended
         # what the dialog shows
-        self.shows_rpm = shows_rpm(self.request) or self.sources is not None
+        # checks after Reload: their log and the busy bar, nothing to count
+        self.checks = self.sources is not None and all(j.command == "check" for j in self.sources.jobs)
+        self.shows_rpm = shows_rpm(self.request) or (self.sources is not None and not self.checks)
         self.shows_download = (shows_download(self.request) if self.helper else False) or self.sources is not None
         self.shows_cancel = (can_cancel(self.request) if self.helper else False) or self.sources is not None
 
@@ -328,8 +330,8 @@ class Progress:
                 error = _(PACKAGEKIT_BLOCKED[ev["reason"]])
             self._show_error(error, ev.get("details") or [])
         if self.sources is not None:
-            if self.ok and not ev.get("download_only"):
-                self._start_sources()
+            if (self.ok and not ev.get("download_only")) or (self.checks and ev.get("stage") != "cancelled"):
+                self._start_sources()  # the sources are checked even when the repositories could not be refreshed
                 return
             self._skip_sources(_("The updates of other sources are not applied: the package changes did not go "
                                  "through.") if not self.ok else
@@ -342,7 +344,8 @@ class Progress:
         self._no_cancel()
         self._show_error(message, [])
         if self.sources is not None:
-            self._skip_sources(_("The updates of other sources are not applied: the package changes did not go "
+            self._skip_sources(_("The other update sources were not checked.") if self.checks else
+                               _("The updates of other sources are not applied: the package changes did not go "
                                  "through."))
         self._view.request_done(False)
 
@@ -358,14 +361,22 @@ class Progress:
         self.cancellable = True
         self._view.allow_cancel(True)
         # at once: without the helper, the dialog would still say it waits for the authentication
-        self._view.show_stage(Stage(self.sources.jobs[0].started_text()))
+        if not self._failed():
+            self._view.show_stage(Stage(self.sources.jobs[0].started_text()))
         self.sources.start(self)
+
+    def _failed(self) -> bool:
+        """The helper's request failed and its error is shown: the checks that follow keep to the log."""
+        return self.helper and not self.ok
 
     def source_started(self, job: SourceJob, index: int) -> None:
         self._done_count = 0
-        if not self.cancelling:
+        if not self.cancelling and not self._failed():
             self._view.show_stage(Stage(job.started_text()))
         self._append(job.started_text())
+        if job.command == "check":
+            self._view.show_download(BUSY_BAR, job.name)
+            return
         self._view.show_download(BUSY_BAR, _("Download"))
         self._set_items(job)
 
@@ -422,6 +433,11 @@ class Progress:
         self.sources_ok = all(j.ok for j in jobs)
         if not self.helper:
             self.ok = True
+        if self.checks and not self.ok:  # the repositories failed: that error stays, the checks are in the log
+            for job in jobs:
+                self._append(job.summary())
+            self._view.request_done(False)
+            return
         for job in jobs:
             self._append(job.summary())
         summary = "; ".join(j.summary() for j in jobs) + "."

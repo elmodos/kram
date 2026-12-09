@@ -27,6 +27,16 @@ def test_installed_sources_are_off_until_turned_on_and_an_incompatible_one_says_
                                                                               ("tray", False, False)]
 
 
+def test_a_source_s_about_and_links_and_whether_its_settings_show(sources_dir):
+    fake = sw.source("fake")
+    assert sw.about(fake) == ["It runs as you and reads nothing real.", "By hand: fake --check"]
+    assert sw.about_links(fake) == [sw.AboutLink("The fake's site", "https://example.org/fake")]
+    assert not sw.shows_settings(fake)  # off: the rest of its page is hidden
+    sw.set_common(fake, config.ENABLED, True)
+    assert sw.shows_settings(sw.source("fake")) and sw.shows_settings(sw.source("dnf"))
+    assert sw.about(sw.source("dnf")) == [] and sw.about_links(sw.source("future")) == []
+
+
 def test_the_common_fields_go_to_the_source_s_own_file(sources_dir):
     fake = sw.source("fake")
     assert [(f.key, f.on, f.editable) for f in sw.common_fields(fake)] == [
@@ -55,7 +65,7 @@ def test_the_background_default_comes_from_the_manifest(sources_dir):
 
 
 def test_the_manifest_settings_are_prefs_of_the_source_s_page(sources_dir):
-    interval, metered = preferences.prefs_for("qt", "source:fake")
+    interval, metered, _folders, _token = preferences.prefs_for("qt", "source:fake")
     assert (interval.key, interval.kind, interval.default, interval.range) == ("source:fake/interval_hours", "int", 24,
                                                                               (1, 168))
     assert preferences.suffix(interval, 6) == " hours"
@@ -100,3 +110,23 @@ def test_a_known_source_not_installed_is_offered_where_its_program_is(monkeypatc
         "flatpak", "missing", "Not installed", "kram-source-flatpak")
     monkeypatch.setattr(known.shutil, "which", lambda name: None)
     assert [s.id for s in sw.sources()] == ["dnf"]
+
+
+def test_folders_are_written_as_an_array_of_tables(sources_dir):
+    folders = [{"path": "~/Applications", "recursive": False}, {"path": '/opt/"apps"', "recursive": True}]
+    config.set_value("fake", "folders", folders)
+    assert tomllib.loads(config.path("fake").read_text())["folders"] == folders
+    assert config.read("fake")["folders"] == folders
+    config.path("fake").write_text('folders = [1, 2]\nlist = ["a"]\n')
+    assert config.read("fake") == {}  # not a list of folders: dropped
+
+
+def test_folders_and_secrets_are_in_the_registry_with_their_help_and_link(sources_dir):
+    prefs = {p.key: p for p in preferences.source_prefs()}
+    assert list(prefs) == ["source:fake/interval_hours", "source:fake/skip_metered", "source:fake/folders",
+                           "source:fake/token"]
+    folders, token = prefs["source:fake/folders"], prefs["source:fake/token"]
+    assert (folders.kind, folders.tip, folders.link, folders.required) == ("folders", "Where to look for files.",
+                                                                          None, False)
+    assert (token.kind, token.tip, token.link) == ("secret", "Kept in the desktop's keyring.",
+                                                   ("Create a token…", "https://example.org/tokens"))

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kram-source-flatpak\n"
 "Report-Msgid-Bugs-To: https://github.com/elmodos/kram/issues\n"
-"POT-Creation-Date: 2026-12-04 15:50+0200\n"
+"POT-Creation-Date: 2026-12-09 18:02+0200\n"
 "PO-Revision-Date: 2026-12-04 15:50+0200\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -37,26 +37,37 @@ msgstr "지원 종료: {ref}(으)로 대체됨."
 msgid "End of life: {reason}"
 msgstr "지원 종료: {reason}"
 
-#: kram/sources/flatpak/source.py:191 kram/sources/flatpak/source.py:522
-#: kram/sources/flatpak/source.py:587 kram/sources/flatpak/source.py:676
+#: kram/sources/flatpak/source.py:189
+#, python-brace-format
+msgid "Asking the remotes for updates of the installations: {names}"
+msgstr "원격 저장소에 설치의 업데이트를 묻는 중: {names}"
+
+#: kram/sources/flatpak/source.py:190
+#, python-brace-format
+msgid ""
+"Offline: comparing the installations with the remotes' cached data: {names}"
+msgstr "오프라인: 설치를 원격 저장소의 캐시 데이터와 비교하는 중: {names}"
+
+#: kram/sources/flatpak/source.py:196 kram/sources/flatpak/source.py:527
+#: kram/sources/flatpak/source.py:592 kram/sources/flatpak/source.py:681
 msgid "Cancelled."
 msgstr "취소했습니다."
 
-#: kram/sources/flatpak/source.py:228
+#: kram/sources/flatpak/source.py:233
 #, python-brace-format
 msgid "{installation}: the updates could not be checked: {error}"
 msgstr "{installation}: 업데이트를 확인할 수 없습니다: {error}"
 
-#: kram/sources/flatpak/source.py:255
+#: kram/sources/flatpak/source.py:260
 msgid "New: needed by an update."
 msgstr "새 항목: 업데이트에 필요합니다."
 
-#: kram/sources/flatpak/source.py:294
+#: kram/sources/flatpak/source.py:299
 #, python-brace-format
 msgid "{installation}: the installed apps could not be read: {error}"
 msgstr "{installation}: 설치된 앱을 읽을 수 없습니다: {error}"
 
-#: kram/sources/flatpak/source.py:313
+#: kram/sources/flatpak/source.py:318
 #, python-brace-format
 msgid ""
 "{remote}: no cached data; its updates are known after the next check over "
@@ -65,7 +76,7 @@ msgstr ""
 "{remote}: 캐시된 데이터가 없습니다. 업데이트는 다음에 네트워크로 확인한 후에 "
 "알 수 있습니다."
 
-#: kram/sources/flatpak/source.py:375
+#: kram/sources/flatpak/source.py:380
 msgid ""
 "Flatpak does not allow changing the system installation from here: it needs "
 "a local session (not ssh) or an administrator. In a terminal: flatpak update"
@@ -73,36 +84,36 @@ msgstr ""
 "Flatpak은 여기에서 시스템 설치를 변경할 수 없습니다. 로컬 세션(ssh 아님) 또"
 "는 관리자가 필요합니다. 터미널에서: flatpak update"
 
-#: kram/sources/flatpak/source.py:408
+#: kram/sources/flatpak/source.py:413
 msgid "Flatpak had nothing to do for it: already done, or no longer available."
 msgstr ""
 "Flatpak이 할 일이 없었습니다. 이미 완료되었거나 더 이상 사용할 수 없습니다."
 
-#: kram/sources/flatpak/source.py:414
+#: kram/sources/flatpak/source.py:419
 #, python-brace-format
 msgid "Also: {operation} {ref}"
 msgstr "추가: {operation} {ref}"
 
-#: kram/sources/flatpak/source.py:443
+#: kram/sources/flatpak/source.py:448
 #, python-brace-format
 msgid "ERROR: {ref}: {error}"
 msgstr "오류: {ref}: {error}"
 
-#: kram/sources/flatpak/source.py:479
+#: kram/sources/flatpak/source.py:484
 msgid "The installation is not there."
 msgstr "설치 위치가 없습니다."
 
-#: kram/sources/flatpak/source.py:577
+#: kram/sources/flatpak/source.py:582
 #, python-brace-format
 msgid "Data of {app} (removed)"
 msgstr "{app}의 데이터(제거됨)"
 
-#: kram/sources/flatpak/source.py:582
+#: kram/sources/flatpak/source.py:587
 #, python-brace-format
 msgid "Old versions of updated apps ({installation})"
 msgstr "업데이트된 앱의 이전 버전({installation})"
 
-#: kram/sources/flatpak/source.py:584
+#: kram/sources/flatpak/source.py:589
 msgid ""
 "Kept while they may still run; removed by the next update that installs "
 "something."
@@ -110,18 +121,18 @@ msgstr ""
 "아직 실행 중일 수 있는 동안 유지되며, 무언가를 설치하는 다음 업데이트에서 제"
 "거됩니다."
 
-#: kram/sources/flatpak/source.py:602
+#: kram/sources/flatpak/source.py:607
 #, python-brace-format
 msgid "Not used by any installed app ({installation})."
 msgstr "설치된 어떤 앱도 사용하지 않습니다({installation})."
 
-#: kram/sources/flatpak/source.py:607
+#: kram/sources/flatpak/source.py:612
 #, python-brace-format
 msgid "{n} pinned runtime ({installation})"
 msgid_plural "{n} pinned runtimes ({installation})"
 msgstr[0] "고정된 런타임 {n}개({installation})"
 
-#: kram/sources/flatpak/source.py:609
+#: kram/sources/flatpak/source.py:614
 #, python-brace-format
 msgid ""
 "Installed by hand, so never counted as unused: {refs}. Remove one with "
@@ -130,16 +141,16 @@ msgstr ""
 "직접 설치했으므로 사용하지 않는 것으로 세지 않습니다: {refs}. 필요한 앱이 없"
 "으면 “flatpak uninstall”로 제거하십시오."
 
-#: kram/sources/flatpak/source.py:639
+#: kram/sources/flatpak/source.py:644
 msgid "This is shown for your information: it cannot be removed here."
 msgstr "참고용으로 표시합니다. 여기에서 제거할 수 없습니다."
 
-#: kram/sources/flatpak/source.py:649
+#: kram/sources/flatpak/source.py:654
 #, python-brace-format
 msgid "{app} is installed: its data stays."
 msgstr "{app}이(가) 설치되어 있습니다. 데이터는 남습니다."
 
-#: kram/sources/flatpak/source.py:652
+#: kram/sources/flatpak/source.py:657
 #, python-brace-format
 msgid "{path} is not a folder of ~/.var/app."
 msgstr "{path}은(는) ~/.var/app의 폴더가 아닙니다."
@@ -155,50 +166,69 @@ msgid ""
 msgstr ""
 "시스템 및 사용자의 Flatpak 앱과 런타임 업데이트, 그리고 그것들이 남긴 것."
 
-#: data/sources/flatpak.toml:19
+#: data/sources/flatpak.toml:0
+msgid ""
+"• Runs as you, never through Kram's root helper.\n"
+"• Updates the system installation and your own.\n"
+"• System updates ask for your password through polkit; over ssh they are "
+"refused.\n"
+"\n"
+"By hand: flatpak update, flatpak uninstall --unused\n"
+msgstr ""
+"• 사용자 권한으로 실행되며, Kram의 root 도우미는 쓰지 않습니다.\n"
+"• 시스템 설치와 사용자 설치를 업데이트합니다.\n"
+"• 시스템 업데이트는 polkit으로 암호를 묻습니다. ssh에서는 거부됩니다.\n"
+"\n"
+"직접 하려면: flatpak update, flatpak uninstall --unused\n"
+
+#: data/sources/flatpak.toml:29
+msgid "Flathub, the app store of Flatpak"
+msgstr "Flathub, Flatpak 앱 스토어"
+
+#: data/sources/flatpak.toml:34
 msgid "Branch"
 msgstr "브랜치"
 
-#: data/sources/flatpak.toml:24
+#: data/sources/flatpak.toml:39
 msgid "Kind"
 msgstr "종류"
 
-#: data/sources/flatpak.toml:26
+#: data/sources/flatpak.toml:41
 msgid "App"
 msgstr "앱"
 
-#: data/sources/flatpak.toml:26
+#: data/sources/flatpak.toml:41
 msgid "Runtime"
 msgstr "런타임"
 
-#: data/sources/flatpak.toml:30
+#: data/sources/flatpak.toml:45
 msgid "Installation"
 msgstr "설치 위치"
 
-#: data/sources/flatpak.toml:32
+#: data/sources/flatpak.toml:47
 msgid "System"
 msgstr "시스템"
 
-#: data/sources/flatpak.toml:32
+#: data/sources/flatpak.toml:47
 msgid "User"
 msgstr "사용자"
 
-#: data/sources/flatpak.toml:36
+#: data/sources/flatpak.toml:51
 msgid "Remote"
 msgstr "원격 저장소"
 
-#: data/sources/flatpak.toml:41
+#: data/sources/flatpak.toml:56
 msgid "Download"
 msgstr "다운로드"
 
-#: data/sources/flatpak.toml:46
+#: data/sources/flatpak.toml:61
 msgid "Check every"
 msgstr "확인 간격"
 
-#: data/sources/flatpak.toml:51
+#: data/sources/flatpak.toml:66
 msgid "hours"
 msgstr "시간"
 
-#: data/sources/flatpak.toml:55
+#: data/sources/flatpak.toml:70
 msgid "Do not check on a metered connection"
 msgstr "데이터 통신 연결에서는 확인하지 않기"

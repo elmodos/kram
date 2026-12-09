@@ -19,5 +19,4 @@ UNTESTED = {
     Feature.WINDOW_FRACTIONAL_SCALE: "checked by hand",
 }
 
-PLANNED = {
-}
+PLANNED = {}

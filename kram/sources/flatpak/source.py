@@ -183,7 +183,12 @@ def check(req: dict) -> None:
     warnings: list[str] = []
     appstream = Appstream()
     try:
-        for key, inst in installations():
+        found_installations = installations()
+        names = ", ".join(installation_name(key) for key, _inst in found_installations)
+        # one line for Reload's details (SOURCES_PROTOCOL.md §6: a check may log)
+        sdk.log((_("Asking the remotes for updates of the installations: {names}") if network else
+                 _("Offline: comparing the installations with the remotes' cached data: {names}")).format(names=names))
+        for key, inst in found_installations:
             found, lines = (online if network else offline)(key, inst, appstream)
             items += found
             warnings += lines

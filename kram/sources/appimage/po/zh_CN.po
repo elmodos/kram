@@ -1,0 +1,253 @@
+# Chinese translations for kram-source-appimage package
+# kram-source-appimage 软件包的简体中文翻译.
+# Copyright (C) 2026 THE kram-source-appimage'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the kram-source-appimage package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: kram-source-appimage\n"
+"Report-Msgid-Bugs-To: https://github.com/elmodos/kram/issues\n"
+"POT-Creation-Date: 2026-12-09 18:02+0200\n"
+"PO-Revision-Date: 2026-12-09 14:00+0200\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: kram/sources/appimage/source.py:104
+#, python-brace-format
+msgid "Asking GitHub: {repo}"
+msgstr "正在查询 GitHub：{repo}"
+
+#: kram/sources/appimage/source.py:118
+#, python-brace-format
+msgid "Looking through the older releases of {repo}"
+msgstr "正在查看 {repo} 的较旧发布"
+
+#: kram/sources/appimage/source.py:136
+msgid ""
+"GitHub's limit of requests is spent: some updates are from the last check."
+msgstr "GitHub 的请求次数已用完：部分更新来自上次检查。"
+
+#: kram/sources/appimage/source.py:138
+#, python-brace-format
+msgid "GitHub could not be reached: {error}"
+msgstr "无法连接 GitHub：{error}"
+
+#: kram/sources/appimage/source.py:154
+#, python-brace-format
+msgid "Its update information names {repo}"
+msgstr "其更新信息指向 {repo}"
+
+#: kram/sources/appimage/source.py:156
+msgid "No update information inside: looking it up in the index"
+msgstr "无更新信息：在索引中查找"
+
+#: kram/sources/appimage/source.py:159
+msgid "Not in the index"
+msgstr "不在索引中"
+
+#: kram/sources/appimage/source.py:168
+#, python-brace-format
+msgid "Found: {repo}, release {version}"
+msgstr "已找到：{repo}，版本 {version}"
+
+#: kram/sources/appimage/source.py:171
+msgid "No release there has this very file"
+msgstr "那里没有发布包含这个文件"
+
+#: kram/sources/appimage/source.py:184
+msgid "A GitHub token is needed to check for updates."
+msgstr "检查更新需要 GitHub 令牌。"
+
+#: kram/sources/appimage/source.py:187
+msgid "Downloading the index of AppImage apps"
+msgstr "正在下载 AppImage 应用索引"
+
+#: kram/sources/appimage/source.py:189
+#, python-brace-format
+msgid "The list of AppImage apps could not be downloaded: {error}"
+msgstr "无法下载 AppImage 应用列表：{error}"
+
+#: kram/sources/appimage/source.py:193 kram/sources/appimage/source.py:208
+#: kram/sources/appimage/source.py:340
+msgid "Cancelled."
+msgstr "已取消。"
+
+#: kram/sources/appimage/source.py:194
+#, python-brace-format
+msgid "{count} AppImage file found"
+msgid_plural "{count} AppImage files found"
+msgstr[0] "找到 {count} 个 AppImage 文件"
+
+#: kram/sources/appimage/source.py:209
+#, python-brace-format
+msgid "Reading {file}"
+msgstr "正在读取 {file}"
+
+#: kram/sources/appimage/source.py:216
+msgid "Not recognised lately: not looked up again yet"
+msgstr "最近未能识别：暂不再次查找"
+
+#: kram/sources/appimage/source.py:228
+#, python-brace-format
+msgid "Known: {repo}, release {version}"
+msgstr "已知：{repo}，版本 {version}"
+
+#: kram/sources/appimage/source.py:234
+msgid "Up to date"
+msgstr "已是最新"
+
+#: kram/sources/appimage/source.py:238
+#, python-brace-format
+msgid "Release {version} has no checksum to verify it: not offered"
+msgstr "版本 {version} 没有可用于校验的校验和：不提供"
+
+#: kram/sources/appimage/source.py:241
+#, python-brace-format
+msgid "Update available: {installed} → {available}"
+msgstr "有可用更新：{installed} → {available}"
+
+#: kram/sources/appimage/source.py:249 kram/sources/appimage/source.py:289
+msgid "No permission to replace this file."
+msgstr "没有权限替换此文件。"
+
+#: kram/sources/appimage/source.py:254
+msgid "GitHub refused the token: it may have expired or been revoked."
+msgstr "GitHub 拒绝了令牌：它可能已过期或已被撤销。"
+
+#: kram/sources/appimage/source.py:262
+#, python-brace-format
+msgid "{count} AppImage file was not recognised."
+msgid_plural "{count} AppImage files were not recognised."
+msgstr[0] "{count} 个 AppImage 文件无法识别。"
+
+#: kram/sources/appimage/source.py:265
+#, python-brace-format
+msgid "{count} AppImage file is of the old type 1, which is not supported."
+msgid_plural ""
+"{count} AppImage files are of the old type 1, which is not supported."
+msgstr[0] "{count} 个 AppImage 文件属于不受支持的旧类型 1。"
+
+#: kram/sources/appimage/source.py:269
+#, python-brace-format
+msgid "{count} update has no checksum on GitHub and is not offered."
+msgid_plural "{count} updates have no checksum on GitHub and are not offered."
+msgstr[0] "{count} 个更新在 GitHub 上没有校验和，因此不提供。"
+
+#: kram/sources/appimage/source.py:285
+msgid "The file is not there any more."
+msgstr "该文件已不存在。"
+
+#: kram/sources/appimage/source.py:287
+msgid "The file changed since the check: check again."
+msgstr "该文件在检查后已更改：请重新检查。"
+
+#: kram/sources/appimage/source.py:292
+#, python-brace-format
+msgid "Not enough free space in {folder}."
+msgstr "{folder} 中的可用空间不足。"
+
+#: kram/sources/appimage/source.py:303
+msgid "The download does not match the checksum GitHub published."
+msgstr "下载的文件与 GitHub 上发布的校验和不符。"
+
+#: kram/sources/appimage/source.py:304
+msgid "The download is not the size GitHub published."
+msgstr "下载的文件大小与 GitHub 上发布的大小不符。"
+
+#: kram/sources/appimage/source.py:305
+#, python-brace-format
+msgid "The download failed: {error}"
+msgstr "下载失败：{error}"
+
+#: kram/sources/appimage/source.py:307
+#, python-brace-format
+msgid "The file could not be replaced: {error}"
+msgstr "无法替换该文件：{error}"
+
+#: kram/sources/appimage/source.py:324
+msgid "This update is not known: check again."
+msgstr "此更新未知：请重新检查。"
+
+#: data/sources/appimage.toml:4
+msgid "AppImage"
+msgstr "AppImage"
+
+#: data/sources/appimage.toml:5
+msgid "Apps you keep as AppImage files, updated from their GitHub releases."
+msgstr "以 AppImage 文件形式保存的应用，从其 GitHub 发布版本更新。"
+
+#: data/sources/appimage.toml:0
+msgid ""
+"• Runs as you, never as root.\n"
+"• Finds where a file is published by the update information inside it, else "
+"by its name in an index of apps.\n"
+"• Offers an update only for a file whose checksum matches a published "
+"release.\n"
+"• The index is built from AM by Ivan (ivan-hc): thanks to Ivan and to AM's "
+"contributors.\n"
+"• The GitHub token only raises GitHub's request limit and needs no "
+"permissions.\n"
+msgstr ""
+"• 以您的身份运行，从不以 root 身份运行。\n"
+"• 依据文件内的更新信息，否则依据其在应用索引中的名称，找出文件的发布位置。\n"
+"• 只为校验和与已发布版本相符的文件提供更新。\n"
+"• 索引由 Ivan（ivan-hc）的 AM 构建：感谢 Ivan 和 AM 的贡献者。\n"
+"• GitHub 令牌只提高 GitHub 的请求限制，不需要任何权限。\n"
+
+#: data/sources/appimage.toml:22
+msgid "AM by Ivan (ivan-hc)"
+msgstr "AM，作者 Ivan（ivan-hc）"
+
+#: data/sources/appimage.toml:26
+msgid "The index (Kram's automation)"
+msgstr "索引（Kram 自动化）"
+
+#: data/sources/appimage.toml:35
+msgid "Source"
+msgstr "来源"
+
+#: data/sources/appimage.toml:40
+msgid "Folder"
+msgstr "文件夹"
+
+#: data/sources/appimage.toml:45
+msgid "Download"
+msgstr "下载"
+
+#: data/sources/appimage.toml:50
+msgid "GitHub token"
+msgstr "GitHub 令牌"
+
+#: data/sources/appimage.toml:54
+msgid "No scopes are needed: the token only raises GitHub's limit of requests."
+msgstr "无需任何权限：令牌只用于提高 GitHub 的请求次数上限。"
+
+#: data/sources/appimage.toml:55
+msgid "Create a Token…"
+msgstr "创建令牌…"
+
+#: data/sources/appimage.toml:59
+msgid "Folders"
+msgstr "文件夹"
+
+#: data/sources/appimage.toml:66
+msgid "Only files named *.appimage"
+msgstr "仅限名为 *.appimage 的文件"
+
+#: data/sources/appimage.toml:72
+msgid "Check every"
+msgstr "检查间隔"
+
+#: data/sources/appimage.toml:77
+msgid "hours"
+msgstr "小时"
+
+#: data/sources/appimage.toml:81
+msgid "Do not check on a metered connection"
+msgstr "不在按流量计费的连接上检查"

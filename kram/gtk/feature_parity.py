@@ -21,5 +21,4 @@ UNTESTED = {
     Feature.WINDOW_FRACTIONAL_SCALE: "checked by hand: pixelation at 125 % fixed with vector icons; the user confirms",
 }
 
-PLANNED = {
-}
+PLANNED = {}

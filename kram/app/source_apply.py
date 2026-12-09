@@ -24,7 +24,8 @@ STAGE_TEXT = {"download": N_("Downloading {name}"), "install": N_("Installing {n
 @dataclass
 class SourceJob:
     """One source's part of an Apply: its marked updates, by id, with the names the list shows; or of a cleanup:
-    the items checked in the Cleanup dialog (`command` "cleanup")."""
+    the items checked in the Cleanup dialog (`command` "cleanup"); or its check after Reload (`command` "check", no
+    names: its log is shown, then how many updates it has)."""
     source_id: str
     name: str
     manifest: Manifest
@@ -46,6 +47,13 @@ class SourceJob:
         out = self.outcome
         if out is None:
             return _("{source}: skipped").format(source=self.name)
+        if out.ok and self.command == "check":
+            n = sum(isinstance(i, dict) for i in out.data.get("items", []) or [])
+            if out.cancelled:
+                return _("{source}: cancelled").format(source=self.name)
+            if not n:
+                return _("{source}: no updates").format(source=self.name)
+            return ngettext("{source}: {n} update", "{source}: {n} updates", n).format(source=self.name, n=n)
         if out.ok:
             ok, failed = _count(out.data.get("ok"), len(self.applied)), _count(out.data.get("failed"), len(self.failed))
             if self.command == "cleanup":
@@ -62,6 +70,8 @@ class SourceJob:
         return _("{source}: {error}").format(source=self.name, error=out.message)
 
     def started_text(self) -> str:
+        if self.command == "check":
+            return _("Checking {source} for updates…").format(source=self.name)
         return (_("Cleaning up {source}…") if self.command == "cleanup" else _("Updating {source}…")).format(
             source=self.name)
 
@@ -115,9 +125,11 @@ class SourceRun:
     the owner (kram.app.other_updates) drops the marks of what was applied and checks the sources again."""
 
     def __init__(self, jobs: list[SourceJob], post: Post, network: Callable[[], Network],
-                 finished: Callable[[list[SourceJob]], None] = lambda _jobs: None):
+                 finished: Callable[[list[SourceJob]], None] = lambda _jobs: None,
+                 ended: Callable[[SourceJob], None] = lambda _job: None):
+        """`ended(job)`: as each job ends, before the listener hears it."""
         self.jobs = jobs
-        self._post, self._network, self._finished = post, network, finished
+        self._post, self._network, self._finished, self._job_ended = post, network, finished, ended
         self._cancel = threading.Event()
         self._listener: Listener | None = None
         self.running = False
@@ -139,7 +151,8 @@ class SourceRun:
 
     def _run(self) -> None:
         net = self._network()
-        ctx = Context("apply", network=net.online, metered=net.metered, interactive=True)
+        checks = self.jobs and all(j.command == "check" for j in self.jobs)
+        ctx = Context("user" if checks else "apply", network=net.online, metered=net.metered, interactive=True)
         try:
             for index, job in enumerate(self.jobs):
                 if self._cancel.is_set():
@@ -164,6 +177,7 @@ class SourceRun:
 
     def _ended(self, job: SourceJob, outcome: Outcome) -> None:
         job.outcome = outcome
+        self._job_ended(job)
         self._listener.source_ended(job)
 
     def _done(self) -> None:

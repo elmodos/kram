@@ -111,6 +111,20 @@ print(\"release notes without kram-qt:\", releases.load()[0].version)
     LANGUAGE=uk python3 -I -c "import sys; from pathlib import Path; from kram.sources.manifest import load; print(load(Path(sys.argv[1])).translate(sys.argv[2]))" \
         /usr/share/kram/sources/flatpak.toml Branch | tee /dev/stderr | grep -qvx Branch \
         || { echo "the Flatpak manifest is not translated"; exit 1; }
+    echo "### kram-source-appimage: installed with its index and catalogs, it answers the conformance test (read only)"
+    rpm -q kram-source-appimage >/dev/null || { echo "kram did not bring kram-source-appimage (Recommends)"; exit 1; }
+    rpm -ql kram-source-appimage | grep -v "site-packages/kram/sources/appimage/.*\.py$\|__pycache__"
+    if rpm -ql kram-common | grep "/sources/appimage"; then echo "kram-common carries the AppImage source"; exit 1; fi
+    rpm -q --requires kram-source-appimage | grep -q "^squashfs-tools" || { echo "kram-source-appimage lacks squashfs-tools"; exit 1; }
+    head -1 /usr/libexec/kram/sources/appimage
+    python3 -I -c "from kram.sources.appimage import index; i = index.read(index.SHIPPED); assert i, index.SHIPPED; print(index.SHIPPED, len(i.apps), \"apps, built\", i.built)"
+    python3 -m kram.sources.conformance /usr/share/kram/sources/appimage.toml
+    if rpm -ql kram-source-appimage | grep "\.pot\?$"; then echo "kram-source-appimage carries .po files"; exit 1; fi
+    [ "$(ls /usr/share/locale/*/LC_MESSAGES/kram-source-appimage.mo | wc -l)" = "$(ls /usr/share/locale/*/LC_MESSAGES/kram.mo | wc -l)" ] \
+        || { echo "kram-source-appimage lacks a language of Kram"; exit 1; }
+    LANGUAGE=uk python3 -I -c "import sys; from pathlib import Path; from kram.sources.manifest import load; print(load(Path(sys.argv[1])).translate(sys.argv[2]))" \
+        /usr/share/kram/sources/appimage.toml Folders | tee /dev/stderr | grep -qvx Folders \
+        || { echo "the AppImage manifest is not translated"; exit 1; }
     echo "### what each front end pulls in"
     deps() { dnf5 -q repoquery --requires --resolve --recursive "$1" 2>/dev/null; }
     if deps kram-gtk | grep -iE "pyside|qt6-qtbase"; then echo "kram-gtk pulls in Qt"; exit 1; fi

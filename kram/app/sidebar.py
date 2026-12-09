@@ -25,6 +25,7 @@ from .scheduler import Scheduler
 
 MAX_HISTORY = 30
 _SOURCE_PREFIX = "source:"  # kram.app.other_updates.ENTRY_PREFIX (not imported: that module loads the sources)
+_MARKED_PREFIX = "status:marked:"  # kram.app.other_updates.MARKED_PREFIX
 PLACEHOLDERS = {"search": _("Search history is empty"),
                 "custom": _("No custom filters yet.\nRight-click to create one.")}
 COLLAPSIBLE = {"environments"}  # views whose parents fold; the others stay open
@@ -169,10 +170,11 @@ class SidebarModel:
         they are shown, without filtering again unless the source the list showed went away."""
         if self._view == "status":
             gone = self._filter_view == "status" and self._current is not None \
-                and self._current.startswith(_SOURCE_PREFIX) \
+                and self._current.startswith((_SOURCE_PREFIX, _MARKED_PREFIX)) \
                 and self._current not in {e.id for e in self._status_entries()}
-            if gone:
-                self._selected["status"] = "status:all"
+            if gone:  # a source turned off; or the last update marked of one unmarked: back to Marked
+                self._selected["status"] = "status:marked" if self._current.startswith(_MARKED_PREFIX) \
+                    else "status:all"
             self._rebuild(emit=gone)
         elif self._snap is not None:
             self.listed.emit(self._listing())
@@ -264,8 +266,13 @@ class SidebarModel:
 
     def _status_entries(self) -> list[FilterEntry]:
         """The Status view: the packages' entries, then Other Updates and its sources (D25)."""
-        return visible_entries(status_filters(self._snap, self.marked, self.blocked), self._selected.get("status")) \
-            + (self.other.entries() if self.other is not None else [])
+        entries = visible_entries(status_filters(self._snap, self.marked, self.blocked), self._selected.get("status"))
+        if self.other is not None:
+            # the sources' marked updates are children of Marked, which is the last of the packages' entries
+            at = next((i + 1 for i, e in enumerate(entries) if e.id == "status:marked"), len(entries))
+            entries[at:at] = self.other.marked_entries()
+            entries += self.other.entries()
+        return entries
 
     def _listing(self) -> Listing:
         """The last listing again, with the views there are now."""

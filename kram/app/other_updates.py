@@ -9,7 +9,8 @@ and what each has (`Page`). Toolkit-free: each front end draws the `Page`.
 
 The counts come from Kram's record of each source's last check (`kram.sources.state`) at start; a source's list,
 when it is first opened in a run, and every source that is on, on Reload, are checked again in a thread of their own
-with the trigger `user` (D22, D23). Nothing of a source that is off ever runs (D20).
+with the trigger `user` (D22, D23). Nothing of a source that is off ever runs (D20), nor of one that needs setup (a
+required setting empty, SOURCES_PROTOCOL.md §2): its entry and page say so, and its last check is not counted.
 """
 import json
 import threading
@@ -23,7 +24,7 @@ from ..core.filters import FilterEntry
 from ..core.mainloop import Post, Signal
 from ..core.settings import store as settings
 from ..i18n import _, ngettext
-from ..sources import client, config, context, state
+from ..sources import client, config, context, state, validate
 from ..sources.manifest import Column, Manifest, load_all
 from . import preferences
 from .columns import human_size
@@ -31,6 +32,7 @@ from .source_apply import SourceJob, SourceRun
 
 ENTRY_PREFIX = "source:"
 PARENT_ID = ENTRY_PREFIX  # "Other Updates" itself: the source "" (`source_of`), its page the overview
+MARKED_PREFIX = "status:marked:"  # a child of "Marked": the marked updates of one source (SOURCES_MARKED_NODES)
 # a puzzle piece (D16): Breeze has the first, Adwaita and Papirus the second
 VIEW_ICON_NAMES = ("plugins-symbolic", "application-x-addon-symbolic")
 SOURCE_ICON_FALLBACK = ("application-x-addon", "package-x-generic")
@@ -44,9 +46,18 @@ def entry_id(source_id: str) -> str:
 
 
 def source_of(entry: FilterEntry | str | None) -> str | None:
-    """The source an entry of Other Updates stands for: "" for "Other Updates" itself; None for any other entry."""
+    """The source an entry of Other Updates stands for: "" for "Other Updates" itself; None for any other entry. A
+    child of "Marked" stands for its source too (`marked_only`)."""
     ident = entry.id if isinstance(entry, FilterEntry) else entry
+    if ident and ident.startswith(MARKED_PREFIX):
+        return ident[len(MARKED_PREFIX):]
     return ident[len(ENTRY_PREFIX):] if ident and ident.startswith(ENTRY_PREFIX) else None
+
+
+def marked_only(entry: FilterEntry | str | None) -> bool:
+    """The entry is a child of "Marked": its page lists the marked updates of the source alone."""
+    ident = entry.id if isinstance(entry, FilterEntry) else entry
+    return bool(ident) and ident.startswith(MARKED_PREFIX)
 
 
 def installed() -> list[Manifest]:
@@ -126,6 +137,7 @@ class Row:
     warning: str = ""         # what it shadows among the installed system packages (D24)
     requires: list[str] = field(default_factory=list)
     marked: bool = False      # for its update (S7b): applied with the next Apply (S8)
+    url: str = ""             # an https page about the update (protocol 1.1): Open Web Page in the row's menu
 
 
 @dataclass
@@ -144,6 +156,13 @@ class Page:
     error: str = ""           # the last check failed: its message, over the rows it kept
     warnings: list[str] = field(default_factory=list)  # part of the answer is missing (the source's own lines)
     checked_at: str = ""
+    setup: list[str] = field(default_factory=list)  # on, but these required settings are empty (titles): not run
+    setup_key: str = ""       # the first of them: Configure… opens the settings at it
+    # what the error offers (protocol 1.1): Settings… (at `error_key`, a setting's key, or the page's top for ""),
+    # Open Web Page
+    error_settings: bool = False
+    error_key: str = ""
+    error_url: str = ""
 
     @property
     def marked(self) -> int:
@@ -153,6 +172,8 @@ class Page:
     def empty_text(self) -> str:
         if not self.on:
             return ""
+        if self.setup:
+            return _("Needs setup: {settings}").format(settings=", ".join(self.setup))
         if self.checking and not self.checked_at:
             return _("Checking for updates…")
         return _("No updates") if self.checked_at else _("Not checked yet")
@@ -165,6 +186,8 @@ class Page:
                             self.total).format(n=self.total)
         if not self.on:
             return _("{name} is off").format(name=self.name)
+        if self.setup:
+            return _("{name} needs setup").format(name=self.name)
         if self.checking:
             return _("Checking {name} for updates…").format(name=self.name)
         n = len(self.rows)
@@ -202,7 +225,8 @@ def rows(manifest: Manifest, items: list[dict], installed_names: set[str]) -> li
             keys=[sort_key(c, v) for c, v in zip(columns, values, strict=True)],
             severity=str(item.get("severity", "low")), note=str(item.get("note", "") or ""),
             warning=shadow_warning(item, installed_names),
-            requires=[r for r in item.get("requires", []) if isinstance(r, str)]))
+            requires=[r for r in item.get("requires", []) if isinstance(r, str)],
+            url=item["url"] if validate.https(item.get("url")) else ""))
     return out
 
 
@@ -248,6 +272,21 @@ class OtherUpdates:
         m = self.manifest(source_id)
         return m is not None and config.enabled(m)
 
+    def ready_sources(self) -> list[Manifest]:
+        """The sources that are on and set up, in the sidebar's order: Kram runs them."""
+        return [m for m in self.sources if config.ready(m)]
+
+    def has_updates_of(self, source_id: str) -> bool:
+        return bool(self._items(source_id))
+
+    def checking(self, source_id: str) -> bool:
+        return source_id in self._checking
+
+    def ready(self, source_id: str) -> bool:
+        """On and set up: Kram runs it."""
+        m = self.manifest(source_id)
+        return m is not None and config.ready(m)
+
     # ---------------------------------------------------------------- the sidebar
 
     def attention(self) -> bool:
@@ -283,18 +322,36 @@ class OtherUpdates:
                 out.append(FilterEntry(entry_id(m.id), _("{name} — off").format(name=name), _never, icon=icon,
                                        indent=1, dim=True, tip=_("Turned off: nothing of it runs until you turn it on")))
                 continue
+            if missing := config.missing(m):
+                out.append(FilterEntry(entry_id(m.id), _("{name} — needs setup").format(name=name), _never,
+                                       icon=icon, indent=1, dim=True,
+                                       tip=_("Not checked until its settings are given: {settings}").format(
+                                           settings=", ".join(m.translate(s.title) for s in missing))))
+                continue
             kept = state.read(m.id)
             tip = _("The last check failed: {error}").format(error=kept["error"]) if kept.get("error") else ""
             out.append(FilterEntry(entry_id(m.id), name, _never, count=len(kept.get("items", [])), icon=icon,
                                    indent=1, tip=tip))
         return out
 
+    def marked_entries(self) -> list[FilterEntry]:
+        """The children of "Marked": a source that has updates marked, with how many (SOURCES_MARKED_NODES)."""
+        out = []
+        for m in self.ready_sources():
+            n = len(self.marks.get(m.id, ()))
+            if n:
+                out.append(FilterEntry(MARKED_PREFIX + m.id, m.translate(m.name), _never, count=n, indent=1,
+                                       icon=("theme", self.icons(m)),
+                                       tip=_("The updates of this source that are marked")))
+        return out
+
     def _total(self) -> int:
-        return sum(len(state.read(m.id).get("items", [])) for m in self.sources if config.enabled(m))
+        return sum(len(state.read(m.id).get("items", [])) for m in self.sources if config.ready(m))
 
     # ---------------------------------------------------------------- a source's page
 
-    def page(self, source_id: str) -> Page | None:
+    def page(self, source_id: str, marked_only: bool = False) -> Page | None:
+        """`marked_only`: the marked updates alone (the child of "Marked")."""
         if source_id == "":
             return self.overview()
         m = self.manifest(source_id)
@@ -305,13 +362,25 @@ class OtherUpdates:
                     columns=[c.title if c in FIXED else m.translate(c.title) for c in FIXED + m.columns])
         if not page.on:
             return page
+        if missing := config.missing(m):
+            page.setup = [m.translate(s.title) for s in missing]
+            page.setup_key = preferences.source_key(source_id, missing[0].id)
+            self.marks.pop(source_id, None)
+            return page
         kept = state.read(m.id)
         page.rows = rows(m, kept.get("items", []), self._installed_names())
         marked = self._prune(source_id, {r.id for r in page.rows})
         for r in page.rows:
             r.marked = r.id in marked
+        if marked_only:
+            page.rows = [r for r in page.rows if r.marked]
         page.checking = source_id in self._checking
         page.error, page.checked_at = kept.get("error", ""), kept.get("checked_at", "")
+        if page.error:
+            setting = kept.get("error_setting", "")
+            page.error_settings = bool(setting) or kept.get("error_code") == "auth"  # a refused credential: always
+            page.error_key = preferences.source_key(source_id, setting) if setting else ""
+            page.error_url = kept.get("error_url", "") if validate.https(kept.get("error_url")) else ""
         page.warnings = [w for w in kept.get("warnings", []) if isinstance(w, str)]
         return page
 
@@ -323,6 +392,9 @@ class OtherUpdates:
             name = m.translate(m.name)
             if not config.enabled(m):
                 lines.append(_("{name}: off").format(name=name))
+                continue
+            if config.missing(m):
+                lines.append(_("{name}: needs setup").format(name=name))
                 continue
             kept = state.read(m.id)
             if kept.get("error"):
@@ -340,7 +412,7 @@ class OtherUpdates:
     def _items(self, source_id: str) -> dict[str, list[str]]:
         """The updates a source that is on has now: id → the ids it requires."""
         m = self.manifest(source_id)
-        if m is None or not config.enabled(m):
+        if m is None or not config.ready(m):
             return {}
         items = state.read(source_id).get("items", [])
         return {str(i.get("id", "")): [r for r in i.get("requires", []) if isinstance(r, str)]
@@ -380,10 +452,13 @@ class OtherUpdates:
         self._prune(source_id, set(items))
         self.marks_changed.emit(source_id)
 
-    def mark_all(self) -> int:
-        """Mark All Upgrades: every update of every source that is on (D14). How many were not marked yet."""
+    def mark_all(self, source_id: str | None = None) -> int:
+        """Mark All Upgrades: every update of every source that is on (D14), or of `source_id` alone (its entry in
+        the arrow's menu). How many were not marked yet."""
         added = 0
         for m in self.sources:
+            if source_id is not None and m.id != source_id:
+                continue
             items = self._items(m.id)
             if items:
                 marked = self.marks.setdefault(m.id, set())
@@ -459,14 +534,38 @@ class OtherUpdates:
     def opened(self, source_id: str) -> None:
         """Its list is shown: a source that is on is checked once per run (D22: also one not checked in the
         background)."""
-        if source_id not in self._checked and self.on(source_id):
+        if source_id not in self._checked and self.ready(source_id):
             self.check(source_id)
 
     def reload(self) -> None:
         """Reload: every source that is on, the user's own request (D23)."""
         for m in self.sources:
-            if config.enabled(m):
+            if config.ready(m):
                 self.check(m.id)
+
+    def check_run(self, source_ids: list[str] | None = None) -> SourceRun | None:
+        """Reload's checks in its progress window, after the repositories, each source's log in the window's details
+        (SOURCES_RELOAD_LOG); `source_ids`: those alone. None: no source is on, or all of them are being checked
+        already."""
+        jobs = [SourceJob(m.id, m.translate(m.name), m, {}, command="check") for m in self.ready_sources()
+                if m.id not in self._checking and (source_ids is None or m.id in source_ids)]
+        if not jobs:
+            return None
+        for job in jobs:
+            self._checking.add(job.source_id)
+            self._checked.add(job.source_id)
+            self.changed.emit(job.source_id)
+
+        def ended(job: SourceJob) -> None:
+            if job.outcome is not None and not job.outcome.cancelled:
+                state.record(job.manifest, job.outcome, "user")
+            self._done(job.source_id)
+
+        def finished(jobs: list[SourceJob]) -> None:
+            for job in jobs:
+                if job.outcome is None:  # skipped: Cancel, or the repositories' part failed to start
+                    self._done(job.source_id)
+        return SourceRun(jobs, self._post, self._network, finished, ended)
 
     def turn_on(self, source_id: str) -> None:
         from . import settings_window as sw  # the settings window's own way: it also tells the tray
@@ -475,7 +574,7 @@ class OtherUpdates:
 
     def check(self, source_id: str) -> None:
         m = self.manifest(source_id)
-        if m is None or source_id in self._checking:
+        if m is None or source_id in self._checking or config.missing(m):
             return
         self._checking.add(source_id)
         self._checked.add(source_id)
@@ -502,14 +601,18 @@ class OtherUpdates:
 
     def _pref_changed(self, key: str) -> None:
         prefix = preferences.SOURCE_PAGE
-        if key.startswith(prefix) and key.endswith("/" + config.ENABLED):
-            source_id = key[len(prefix):].rsplit("/", 1)[0]
+        if not key.startswith(prefix) or "/" not in key[len(prefix):]:
+            return
+        source_id, setting = key[len(prefix):].rsplit("/", 1)
+        if setting == config.ENABLED:
             self._checked.discard(source_id)
-            if not self.on(source_id) and self.marks.pop(source_id, None):
-                self.marks_changed.emit(source_id)
-            self.changed.emit(source_id)
-            if self.on(source_id):
-                self.check(source_id)
+        elif (m := self.manifest(source_id)) is None or not any(s.id == setting and s.required for s in m.settings):
+            return  # another of its settings: only a required one (its setup) changes what is shown
+        if not self.ready(source_id) and self.marks.pop(source_id, None):
+            self.marks_changed.emit(source_id)
+        self.changed.emit(source_id)
+        if self.ready(source_id):
+            self.check(source_id)
 
 
 def _never(_row) -> bool:

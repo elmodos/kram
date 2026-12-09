@@ -146,7 +146,7 @@ class Sidebar(Gtk.Box):
     def _draw(self, listing: Listing) -> None:
         self._drawing = True
         try:
-            # feature: SOURCES_SIDEBAR
+            # feature: SOURCES_SIDEBAR, SOURCES_MARKED_NODES
             self._show_views(listing.views)  # Other Updates: while an update source is installed
             self._show_attention(listing.attention)
             if self.views.get_active_name() != listing.view:

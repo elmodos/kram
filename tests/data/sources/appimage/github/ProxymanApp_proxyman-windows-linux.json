@@ -1,0 +1,71 @@
+[
+ {
+  "tag_name": "26.3.0",
+  "prerelease": false,
+  "draft": false,
+  "published_at": "2026-11-16T21:55:41Z",
+  "html_url": "https://github.com/ProxymanApp/proxyman-windows-linux/releases/tag/26.3.0",
+  "assets": [
+   {
+    "name": "Proxyman-26.3.0.AppImage",
+    "browser_download_url": "https://github.com/ProxymanApp/proxyman-windows-linux/releases/download/26.3.0/Proxyman-26.3.0.AppImage",
+    "size": 210361586,
+    "digest": "sha256:97c22fded36858192992d2d06c550f239752c109f6e51e3244ad46751b17cf81"
+   },
+   {
+    "name": "Proxyman.Setup.26.3.0.exe",
+    "browser_download_url": "https://github.com/ProxymanApp/proxyman-windows-linux/releases/download/26.3.0/Proxyman.Setup.26.3.0.exe",
+    "size": 194733168,
+    "digest": "sha256:0abd723235fa3f33ec243f1d23e098f4c26b22101c03cb74e6b8e7f8748fbfda"
+   },
+   {
+    "name": "proxyman_26.3.0_amd64.deb",
+    "browser_download_url": "https://github.com/ProxymanApp/proxyman-windows-linux/releases/download/26.3.0/proxyman_26.3.0_amd64.deb",
+    "size": 167846352,
+    "digest": "sha256:c6a47601bc9f00caed2413a7c6c5305dc0627209b860482ba5459224178fb16d"
+   }
+  ]
+ },
+ {
+  "tag_name": "26.2.0",
+  "prerelease": false,
+  "draft": false,
+  "published_at": "2026-10-27T09:56:59Z",
+  "html_url": "https://github.com/ProxymanApp/proxyman-windows-linux/releases/tag/26.2.0",
+  "assets": [
+   {
+    "name": "Proxyman-26.2.0.AppImage",
+    "browser_download_url": "https://github.com/ProxymanApp/proxyman-windows-linux/releases/download/26.2.0/Proxyman-26.2.0.AppImage",
+    "size": 210209801,
+    "digest": "sha256:bfe26f33263f851b368d0fafe4d3cebadb62852ff3f3241e962b52592d3a01d9"
+   },
+   {
+    "name": "Proxyman.Setup.26.2.0.exe",
+    "browser_download_url": "https://github.com/ProxymanApp/proxyman-windows-linux/releases/download/26.2.0/Proxyman.Setup.26.2.0.exe",
+    "size": 194582160,
+    "digest": "sha256:62fcf29dde7e0ccdd77bbe7468ca8056411e0306c235f30da061e53fed0f89c2"
+   }
+  ]
+ },
+ {
+  "tag_name": "26.1.0",
+  "prerelease": false,
+  "draft": false,
+  "published_at": "2026-10-24T08:07:18Z",
+  "html_url": "https://github.com/ProxymanApp/proxyman-windows-linux/releases/tag/26.1.0",
+  "assets": [
+   {
+    "name": "Proxyman-26.1.0.AppImage",
+    "browser_download_url": "https://github.com/ProxymanApp/proxyman-windows-linux/releases/download/26.1.0/Proxyman-26.1.0.AppImage",
+    "size": 210144387,
+    "digest": "sha256:05c730514bf80fa33681d48d13e1ee350f00de6bad3daaffd6617394bdc903c7"
+   },
+   {
+    "name": "Proxyman.Setup.26.1.0.exe",
+    "browser_download_url": "https://github.com/ProxymanApp/proxyman-windows-linux/releases/download/26.1.0/Proxyman.Setup.26.1.0.exe",
+    "size": 194527688,
+    "digest": "sha256:c2761211dcc3f135e38ed47f14511e5b6e2d5a5f005172f8114a8956ec7bbcf1"
+   }
+  ]
+ }
+]

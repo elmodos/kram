@@ -67,11 +67,13 @@ class PathDialog(ModalScreen):
         Binding("tab", "complete", show=False, priority=True),
     ]
 
-    def __init__(self, title: str, start: str, mode: Literal["open", "save"], filters: str = ""):
+    def __init__(self, title: str, start: str, mode: Literal["open", "save", "folder"], filters: str = ""):
         super().__init__()
         self.title_text, self.start, self.mode = title, start, mode
         self.patterns = [p for _label, patterns in parse_filters(filters) for p in patterns if p != "*"] \
             if filters else []
+        if mode == "folder":
+            self.patterns = ["/"]  # no file name has it: only folders are completed
 
     def compose(self) -> ComposeResult:
         box = Vertical(classes="window dialog path")
@@ -81,7 +83,8 @@ class PathDialog(ModalScreen):
             yield Input(self.start, id="path")
             yield Static("", id="path-status", classes="note", markup=False)
             with Horizontal(classes="buttons"):
-                yield Button(_("Open") if self.mode == "open" else _("Save"), id="accept", variant="primary")
+                yield Button({"open": _("Open"), "save": _("Save"), "folder": _("Choose")}[self.mode], id="accept",
+                             variant="primary")
                 yield Button(_("Cancel"), id="cancel")
 
     def on_mount(self) -> None:
@@ -120,6 +123,12 @@ class PathDialog(ModalScreen):
         if not text:
             return
         path = Path(os.path.expanduser(text)).absolute()
+        if self.mode == "folder":
+            if not path.is_dir():
+                self.say(_("No such folder: {path}").format(path=text))
+                return
+            self.dismiss(str(path))
+            return
         if path.is_dir():
             self.say(_("“{name}” is a folder").format(name=text))
             return

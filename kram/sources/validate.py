@@ -2,6 +2,7 @@
 when the answer is right. Kram uses them to drop what it cannot show, the conformance test to report it."""
 import re
 from datetime import date, datetime
+from urllib.parse import urlsplit
 
 from .manifest import Manifest
 
@@ -19,6 +20,14 @@ def iso_date(value: object) -> bool:
     except ValueError:
         return False
     return True
+
+
+def https(value: object) -> bool:
+    """An https address: the only kind a source may hand Kram to open (protocol 1.1)."""
+    if not isinstance(value, str):
+        return False
+    parts = urlsplit(value)
+    return parts.scheme == "https" and bool(parts.netloc)
 
 
 def field_value(kind: str, value: object, values: dict[str, str]) -> bool:
@@ -60,6 +69,8 @@ def check_item(manifest: Manifest, item: object, ids: set[str]) -> list[str]:
     for key in ("installed", "available", "icon", "note"):
         if key in item and not isinstance(item[key], str):
             problems.append(f"{key} is not a string")
+    if "url" in item and not https(item["url"]):
+        problems.append(f"url {item['url']!r} is not an https address")
     if "available" not in item:
         problems.append("available is missing")
     if item.get("severity", "low") not in SEVERITIES:

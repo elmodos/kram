@@ -137,6 +137,49 @@ def test_mark_all_upgrades_marks_them_without_system_upgrades(source_checks):
     assert b.other.marked_count() == 2 and status == ["2 updates of other sources marked"]
 
 
+def _browser_with_sources(status: list):
+    from kram.app.browser import Browser
+    ui = SimpleNamespace(status=lambda text, ms=0: status.append(text), ask=lambda q, done: done("yes"))
+    view = SimpleNamespace(apply_actions=lambda *a: None, show_source=lambda page: None, set_status=lambda t: None,
+                           selected_rows=lambda: [], show_error=lambda e: None)
+    b = Browser.__new__(Browser)
+    b.other, b.snapshot, b.ui, b.view = other_updates.OtherUpdates(lambda fn: fn()), None, ui, view
+    b.helper, b._reviewing, b._source_run = SimpleNamespace(busy=False), False, None
+    b.ran = []  # the progress windows opened: (request, title, sources)
+    b.run_helper = lambda request, title, done=None, sources=None: b.ran.append((request, title, sources))
+    return b
+
+
+def test_mark_all_upgrades_arrow_marks_one_source_s_updates(source_checks):
+    from kram.app.actions import DynamicItem, mark_upgrades_id
+    from kram.core.filters import UPGRADES_SECURITY
+    status = []
+    b = _browser_with_sources(status)
+    items = b.mark_upgrades_items()
+    assert items[:3] == ["mark_upgrades", None, mark_upgrades_id(UPGRADES_SECURITY)] and items[-2] is None
+    item = items[-1]
+    assert isinstance(item, DynamicItem) and item.label == "Mark All Fake Updates" and item.enabled
+    item.run()
+    assert b.other.marked_count() == 2 and status == ["2 updates of Fake marked"]
+    config.set_value("fake", config.ENABLED, False)  # no source on: the advisory kinds alone, no line at the end
+    assert not any(isinstance(i, DynamicItem) for i in b.mark_upgrades_items())
+
+
+def test_reload_has_an_arrow_while_a_source_is_on(source_checks):
+    status = []
+    b = _browser_with_sources(status)
+    assert b.has_reload_menu()
+    dnf, line, fake = b.reload_items()
+    assert (dnf.label, line, fake.label) == ("Reload DNF", None, "Check for Fake Updates")
+    assert not dnf.enabled and fake.enabled  # no catalog yet: the check needs none
+    fake.run()  # in the progress window, with its log
+    [(request, title, run)] = b.ran
+    assert (request, title, [j.source_id for j in run.jobs]) == (None, "Checking Fake for updates", ["fake"])
+    assert not b.reload_items()[-1].enabled  # being checked
+    config.set_value("fake", config.ENABLED, False)
+    assert not b.has_reload_menu() and b.reload_items() == []
+
+
 # ---------------------------------------------------------------- the attention indicator (S7c, D21)
 
 def test_other_updates_says_new_until_a_source_is_chosen_and_again_for_a_new_one(source_checks, sources_dir):
@@ -186,3 +229,38 @@ def test_the_status_view_ends_with_the_sources_and_a_saved_other_view_opens_it(s
     sidebar.other.sources = []  # its package removed: the list goes back to All
     sidebar.refresh_other()
     assert sidebar.current_entry_id == "status:all" and "source:" not in [e.id for e in sidebar.entries]
+
+
+def test_reload_s_action_checks_the_sources_whatever_qt_gives_it(source_checks):
+    """Qt calls a slot with `checked`: Reload's sources are keyword only."""
+    import inspect
+
+    from kram.app.browser import Browser
+    assert inspect.signature(Browser.refresh_metadata).parameters["sources"].kind is inspect.Parameter.KEYWORD_ONLY
+    b = _browser_with_sources([])
+    b.refresh_metadata()
+    [(request, _title, run)] = b.ran
+    assert request == {"op": "refresh"} and [j.source_id for j in run.jobs] == ["fake"]
+
+
+def test_marked_has_a_child_per_source_with_marks_and_lists_them_alone(source_checks):
+    from kram.app.sidebar import SidebarModel
+    status = []
+    b = _browser_with_sources(status)
+    assert b.other.marked_entries() == []  # nothing marked: no child
+    b.other.toggle("fake", "one")  # with the platform it requires
+    [child] = b.other.marked_entries()
+    assert (child.id, child.label, child.count, child.indent) == ("status:marked:fake", "Fake", 2, 1)
+    assert other_updates.source_of(child) == "fake" and other_updates.marked_only(child)
+    assert not other_updates.marked_only("source:fake") and other_updates.source_of("status:marked") is None
+    assert [r.id for r in b.other.page("fake").rows] == ["one", "platform"]
+    b.other.toggle("fake", "one")  # unmarks One; the platform it required stays
+    assert [r.id for r in b.other.page("fake", marked_only=True).rows] == ["platform"]
+    # in the sidebar: right after Marked, before Other Updates
+    sidebar = SidebarModel(SimpleNamespace(later=lambda fn: fn()))
+    sidebar.other, sidebar.marked = b.other, set()
+    sidebar._snap = SimpleNamespace(rows=[])
+    ids = [e.id for e in sidebar._status_entries()]
+    assert ids[-4:] == ["status:marked", "status:marked:fake", "source:", "source:fake"]
+    b.other.toggle("fake", "platform")
+    assert "status:marked:fake" not in [e.id for e in sidebar._status_entries()]

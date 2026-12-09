@@ -25,5 +25,4 @@ NO_SINGLE_PLACE = {
 
 UNTESTED: dict = {}
 
-PLANNED = {
-}
+PLANNED: dict = {}

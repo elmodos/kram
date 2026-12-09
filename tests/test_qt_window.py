@@ -12,6 +12,7 @@ pytest.importorskip("libdnf5")
 pytest.importorskip("PySide6.QtWidgets")
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+import shiboken6  # noqa: E402
 from PySide6.QtCore import QMimeData, QPoint, QPointF, Qt, QUrl  # noqa: E402
 from PySide6.QtGui import QDropEvent  # noqa: E402
 from PySide6.QtWidgets import QApplication, QDialog, QFileDialog, QToolButton  # noqa: E402
@@ -996,6 +997,53 @@ def test_a_source_s_updates_are_marked_with_what_they_require(window, source_che
     assert window.status_text().endswith("· 2 marked")
 
 
+@pytest.mark.feature(Feature.SOURCES_MARK_MENU, front="qt")
+@pytest.mark.feature(Feature.SOURCES_RELOAD_MENU, front="qt")
+def test_the_arrows_of_mark_all_upgrades_and_reload_list_the_sources(window, source_checks, monkeypatch):
+    from PySide6.QtWidgets import QToolButton
+    opened = []  # the progress window (modal) is not opened: what it would get
+    monkeypatch.setattr(window, "run_helper", lambda request, title, done, sources=None: opened.append(
+        (request, title, [j.source_id for j in sources.jobs])))
+    load(window)
+    menu = window.acts.mark_upgrades_menu
+    menu.aboutToShow.emit()
+    labels = [a.text() for a in menu.actions() if not a.isSeparator()]
+    assert labels[0] == "Mark All Upgrades" and labels[-1] == "Mark All Fake Updates"
+    menu.actions()[-1].trigger()
+    assert window.browser.other.marked_count() == 2
+    button = window.reload_button
+    assert button.menu() is window.reload_menu
+    assert button.popupMode() == QToolButton.ToolButtonPopupMode.MenuButtonPopup
+    window.reload_menu.aboutToShow.emit()
+    assert [a.text() for a in window.reload_menu.actions() if not a.isSeparator()] == [
+        "Reload DNF", "Check for Fake Updates"]
+    window.reload_menu.actions()[-1].trigger()
+    assert opened == [(None, "Checking Fake for updates", ["fake"])]
+    from kram.sources import config
+    config.set_value("fake", config.ENABLED, False)
+    window.browser.update_actions()
+    assert button.menu() is None  # no source on: Reload alone
+    menu.aboutToShow.emit()
+    assert [a.text() for a in menu.actions() if not a.isSeparator()][-1] != "Mark All Fake Updates"
+
+
+@pytest.mark.feature(Feature.SOURCES_MARKED_NODES, front="qt")
+def test_marked_has_a_child_per_source_with_marks(window, source_checks):
+    load(window, ROWS + [row("bash", Status.INSTALLED)])
+    assert window.sidebar.item_of("status:marked:fake") is None  # nothing of a source marked
+    window.browser.other.toggle("fake", "one")  # with the platform it requires
+    parent, child = window.sidebar.item_of("status:marked"), window.sidebar.item_of("status:marked:fake")
+    assert child is not None and child.text(0) == "Fake   (2)" and parent.child(0) is child
+    window.sidebar.select("status", "status:marked:fake")
+    assert window.list_stack.currentWidget() is window.source_page
+    window.browser.other.toggle("fake", "one")  # One goes; the platform it required stays
+    assert window.source_page.row_ids() == ["platform"]
+    assert window.sidebar.item_of("status:marked:fake").text(0) == "Fake   (1)"
+    window.browser.other.toggle("fake", "platform")  # the last one: the child goes, Marked is shown again
+    assert window.sidebar.item_of("status:marked:fake") is None
+    assert window.browser.filter.id == "status:marked" and window.list_stack.currentIndex() == 0
+
+
 @pytest.mark.feature(Feature.SOURCES_SIDEBAR_INDICATOR, front="qt")
 def test_other_updates_says_new_until_it_is_opened(window, source_checks):
     load(window)
@@ -1057,3 +1105,229 @@ def test_the_progress_runs_the_sources_and_sums_them_up(window, source_checks, m
     assert dlg.close_button.isEnabled() and not dlg.cancel_button.isVisibleTo(dlg) and not dlg.running
     assert other.marked_count() == 0
     dlg.deleteLater()
+
+
+@pytest.mark.feature(Feature.SOURCES_RELOAD_LOG, front="qt")
+def test_reload_s_progress_checks_the_sources_with_their_log(window, source_checks, monkeypatch):
+    from pathlib import Path
+
+    from kram.qt.progress_dialog import ProgressDialog
+    monkeypatch.setenv("PYTHONPATH", str(Path(__file__).parent.parent))
+    load(window)
+    dlg = ProgressDialog(window.helper, None, "Refreshing metadata", window, sources=window.browser.other.check_run())
+    assert not dlg.rpm_bar.isVisibleTo(dlg)  # nothing to count
+    assert dlg.progress.start() and dlg.stage.text() == "Checking Fake for updates…"
+    deadline = time.monotonic() + 10
+    while dlg.running and time.monotonic() < deadline:
+        QApplication.processEvents()
+    assert "Fake: 2 updates" in dlg.stage.text() and "Asked the fake remote" in dlg.log.toPlainText()
+    assert not window.browser.other.checking("fake")
+    dlg.deleteLater()
+
+
+# ---------------------------------------------------------------- update source protocol 1.1 (APPIMAGE_SOURCE.md A3)
+
+def source_field(dlg, key, kind):
+    from PySide6.QtWidgets import QWidget
+    [widget] = [w for w in page_widgets(dlg, "source:fake", kind or QWidget) if w.objectName() == key]
+    return widget
+
+
+@pytest.mark.feature(Feature.SETTINGS_SOURCE_FOLDERS, front="qt")
+def test_a_source_s_folders_are_added_removed_and_recursive(window, sources_dir, monkeypatch, tmp_path):
+    from PySide6.QtWidgets import QPushButton, QTreeWidget
+    from source_kit import FOLDERS
+
+    from kram.qt import settings_dialog as module
+    from kram.sources import config
+    dlg = settings_dialog(window)
+    tree = source_field(dlg, FOLDERS, QTreeWidget)
+    assert [(tree.topLevelItem(i).text(0), tree.topLevelItem(i).checkState(1)) for i in
+            range(tree.topLevelItemCount())] == [("~/Applications", Qt.CheckState.Unchecked)]
+    item = tree.topLevelItem(0)
+    item.setCheckState(1, Qt.CheckState.Checked)
+    assert config.read("fake")["folders"] == [{"path": "~/Applications", "recursive": True}]
+    # the item is kept: rebuilding the list from its own itemChanged deleted it inside setData, and Kram crashed
+    assert shiboken6.isValid(item) and tree.topLevelItem(0) is item
+    chosen = [str(tmp_path / "apps"), str(tmp_path / "apps")]
+    monkeypatch.setattr(module.QFileDialog, "getExistingDirectory", lambda *a: chosen.pop(0))
+    buttons = {b.text(): b for b in page_widgets(dlg, "source:fake", QPushButton)}
+    buttons["Add Folder…"].click()
+    buttons["Add Folder…"].click()  # the same folder: listed once
+    assert [f["path"] for f in config.read("fake")["folders"]] == ["~/Applications", str(tmp_path / "apps")]
+    assert tree.topLevelItemCount() == 2 and not buttons["Remove"].isEnabled()
+    tree.setCurrentItem(tree.topLevelItem(0))
+    buttons["Remove"].click()
+    assert config.read("fake")["folders"] == [{"path": str(tmp_path / "apps"), "recursive": False}]
+
+
+@pytest.mark.feature(Feature.SETTINGS_SOURCE_SECRET, front="qt")
+def test_a_source_s_secret_is_kept_hidden_and_forgotten(window, sources_dir, keyring, monkeypatch):
+    from PySide6.QtWidgets import QLabel, QLineEdit, QPushButton
+    from source_kit import TOKEN
+
+    from kram.qt import settings_dialog as module
+    from kram.sources import config, secrets
+    dlg = settings_dialog(window)
+    entry = source_field(dlg, TOKEN, QLineEdit)
+    buttons = {b.text(): b for b in page_widgets(dlg, "source:fake", QPushButton)}
+    notes = lambda: [label.text() for label in page_widgets(dlg, "source:fake", QLabel)]  # noqa: E731
+    assert entry.echoMode() == QLineEdit.EchoMode.Password and "Not set." in notes()
+    assert not buttons["Keep"].isEnabled() and not buttons["Forget"].isEnabled()
+    buttons["Show"].click()
+    assert entry.echoMode() == QLineEdit.EchoMode.Normal and buttons["Show"].text() == "Hide"
+    entry.setText("ghp_1")
+    buttons["Keep"].click()
+    assert keyring.values[("fake", "token")][1] == "ghp_1" and entry.text() == ""
+    assert "Kept in the desktop's keyring." in notes() and buttons["Forget"].isEnabled()
+    assert entry.placeholderText() == "Type a new one to replace it"
+    assert "token" not in config.read("fake")  # never in the settings file
+    buttons["Forget"].click()
+    assert keyring.values == {} and "Not set." in notes()
+
+    keyring.available_ = False  # no Secret Service: the file, after a question
+    answers = [False, True]
+
+    class Box(module.QMessageBox):
+        def exec(self):
+            self.answer = answers.pop(0)
+            return 0
+
+        def clickedButton(self):
+            return next(b for b in self.buttons() if b.text() == "Keep in a File") if self.answer else None
+    monkeypatch.setattr(module, "QMessageBox", Box)
+    entry.setText("ghp_2")
+    entry.returnPressed.emit()  # Cancel
+    assert secrets.where("fake", "token") == "" and entry.text() == "ghp_2"
+    entry.returnPressed.emit()  # Keep in a File
+    assert secrets.where("fake", "token") == secrets.FILE
+    assert any(t.startswith("Kept in ") and "readable only by you" in t for t in notes())
+
+
+@pytest.mark.feature(Feature.SETTINGS_SOURCE_HELP_LINK, front="qt")
+def test_a_source_setting_s_help_and_link(window, sources_dir, monkeypatch):
+    from PySide6.QtWidgets import QLabel, QPushButton
+    from source_kit import TOKEN
+
+    from kram.qt import settings_dialog as module
+    opened = []
+    monkeypatch.setattr(module, "open_web_link", lambda url: opened.append(url.toString()) or True)
+    dlg = settings_dialog(window)
+    texts = [label.text() for label in page_widgets(dlg, "source:fake", QLabel)]
+    assert "Where to look for files." in texts and "Kept in the desktop's keyring." in texts
+    link = source_field(dlg, TOKEN + "/link", QPushButton)
+    assert link.text() == "Create a token…"
+    link.click()
+    assert opened == ["https://example.org/tokens"]
+
+
+@pytest.mark.feature(Feature.SETTINGS_SOURCE_OFF_HIDES, front="qt")
+@pytest.mark.feature(Feature.SETTINGS_SOURCE_ABOUT, front="qt")
+def test_a_source_that_is_off_shows_how_it_works_but_not_its_settings(window, sources_dir, monkeypatch):
+    from PySide6.QtWidgets import QCheckBox, QLabel, QPushButton
+    from source_kit import TOKEN
+
+    from kram.qt import settings_dialog as module
+    opened = []
+    monkeypatch.setattr(module, "open_web_link", lambda url: opened.append(url.toString()) or True)
+    dlg = settings_dialog(window)
+    dlg.show()
+    dlg.show_page("source:fake")
+    QApplication.processEvents()
+
+    def shown(kind):
+        return [w for w in page_widgets(dlg, "source:fake", kind) if w.isVisibleTo(dlg)]
+    assert [b.text() for b in shown(QCheckBox)] == ["Check for updates"]  # off: nothing more to set
+    assert source_field(dlg, TOKEN + "/link", QPushButton) not in shown(QPushButton)
+    labels = [w.text() for w in shown(QLabel)]
+    assert labels[labels.index("How it works"):][:3] == [
+        "How it works", "It runs as you and reads nothing real.", "By hand: fake --check"]
+    [link] = [w for w in shown(QLabel) if "example.org/fake" in w.text()]
+    assert "The fake's site" in link.text() and link.toolTip() == "https://example.org/fake"
+    link.linkActivated.emit("https://example.org/fake")
+    assert opened == ["https://example.org/fake"]
+    shown(QCheckBox)[0].setChecked(True)
+    QApplication.processEvents()
+    assert "Check in the background" in [b.text() for b in shown(QCheckBox)]
+    assert source_field(dlg, TOKEN + "/link", QPushButton) in shown(QPushButton)
+    shown(QCheckBox)[0].setChecked(False)
+    assert [b.text() for b in shown(QCheckBox)] == ["Check for updates"]
+    dlg.close()
+
+
+@pytest.mark.feature(Feature.SOURCES_NEEDS_SETUP, front="qt")
+def test_a_source_that_needs_setup_offers_configure(window, source_checks, sources_dir, keyring, monkeypatch):
+    from PySide6.QtWidgets import QLabel
+    from source_kit import TOKEN, require
+
+    from kram.sources import secrets
+    require(sources_dir)
+    opened = []
+    monkeypatch.setattr(window, "open_preferences", lambda page="", focus="": opened.append((page, focus)))
+    load(window)
+    window.sidebar.select("status", "source:fake")
+    assert window.sidebar.item_of("source:fake").text(0) == "Fake — needs setup" and checks(window, source_checks) == []
+    page = window.source_page
+    assert page.currentIndex() == 1 and page.off_text.text() == "Needs setup: Access token"
+    assert not page.turn_on.isVisibleTo(window) and page.settings.text() == "Configure…"
+    page.settings.click()
+    assert opened == [("source:fake", TOKEN)]
+
+    dlg = settings_dialog(window)
+    items = [dlg.source_list.topLevelItem(i).text(0) for i in range(dlg.source_list.topLevelItemCount())]
+    assert "Fake\nOn · needs setup" in items
+    [note] = [w for w in page_widgets(dlg, "source:fake", QLabel) if w.text().startswith("Needs setup")]
+    assert note.text().endswith("Access token")
+    dlg.show()
+    dlg.show_page("source:fake", TOKEN)  # at the field it waits for
+    QApplication.processEvents()
+    assert dlg.current_page() == "source:fake" and dlg.focusWidget() is source_field(dlg, TOKEN, None)
+    secrets.store(window.browser.other.manifest("fake"), next(
+        s for s in window.browser.other.manifest("fake").settings if s.id == "token"), "ghp_1")
+    preferences.changed.emit(TOKEN)  # what Keep says
+    assert note.isHidden() and "Fake\nOn" in [dlg.source_list.topLevelItem(i).text(0)
+                                             for i in range(dlg.source_list.topLevelItemCount())]
+    assert checks(window, source_checks) == ["fake"] and page.currentIndex() == 0
+
+
+@pytest.mark.feature(Feature.SOURCES_ERROR_ACTIONS, front="qt")
+def test_a_source_s_error_offers_settings_and_its_page(window, source_checks, monkeypatch):
+    from source_kit import ERROR_URL, TOKEN, fail_check
+
+    from kram.qt import source_page as module
+    fail_check()
+    opened, pages = [], []
+    monkeypatch.setattr(window, "open_preferences", lambda page="", focus="": opened.append((page, focus)))
+    monkeypatch.setattr(module, "open_web_link", lambda url: pages.append(url.toString()) or True)
+    load(window)
+    window.sidebar.select("status", "source:fake")
+    page = window.source_page
+    assert page.notice.text().startswith("The last check failed: The token was refused.")
+    assert page.error_settings.isVisibleTo(window) and page.error_web.isVisibleTo(window)
+    page.error_settings.click()
+    page.error_web.click()
+    assert opened == [("source:fake", TOKEN)] and pages == [ERROR_URL]
+    fail_check(setting="", url="", code="network")  # nothing to offer
+    window.browser.other._done("fake")
+    assert not page.error_actions.isVisibleTo(window)
+
+
+@pytest.mark.feature(Feature.SOURCES_ITEM_WEB_PAGE, front="qt")
+def test_a_source_s_row_with_a_page_offers_open_web_page(window, source_checks, monkeypatch):
+    from source_kit import ROW_URL, give_pages
+
+    from kram.qt import source_page as module
+    give_pages()
+    pages = []
+    monkeypatch.setattr(module, "open_web_link", lambda url: pages.append(url.toString()) or True)
+    load(window)
+    window.sidebar.select("status", "source:fake")
+    page = window.source_page
+    one, platform = page.table.topLevelItem(0), page.table.topLevelItem(1)
+    [action] = page.row_menu(platform).actions()
+    assert action.text() == "Open Web Page" and not action.isEnabled()
+    [action] = page.row_menu(one).actions()
+    assert action.isEnabled()
+    action.trigger()
+    assert pages == [ROW_URL]
+    assert page.row_menu(one.child(0)) is None  # a note line: no menu

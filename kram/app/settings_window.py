@@ -20,7 +20,7 @@ from . import preferences
 from .ports import CANCEL, Button, Question
 
 SYSTEM_SOURCE = "dnf"
-SourceState = Literal["builtin", "on", "off", "incompatible", "missing"]
+SourceState = Literal["builtin", "on", "setup", "off", "incompatible", "missing"]  # setup: on, needs setup
 
 
 @dataclass(frozen=True)
@@ -92,8 +92,22 @@ def _installed(found: Manifest | Incompatible) -> Source:
         return Source(found.id, found.id, ADDON_ICON, "incompatible", _("Cannot be used"),
                       _("This source cannot be used with this version of Kram: {reason}").format(reason=found.reason))
     on = config.enabled(found)
-    return Source(found.id, found.translate(found.name), found.icon or ADDON_ICON, "on" if on else "off",
-                  pgettext("update source", "On") if on else pgettext("update source", "Off"), found.translate(found.description), found.package, found)
+    if on and config.missing(found):
+        state, text = "setup", pgettext("update source", "On · needs setup")
+    elif on:
+        state, text = "on", pgettext("update source", "On")
+    else:
+        state, text = "off", pgettext("update source", "Off")
+    return Source(found.id, found.translate(found.name), found.icon or ADDON_ICON, state, text,
+                  found.translate(found.description), found.package, found)
+
+
+def setup_note(source: Source) -> str:
+    """On the page of a source that needs setup: what it waits for."""
+    if source.state != "setup" or source.manifest is None:
+        return ""
+    missing = ", ".join(source.manifest.translate(s.title) for s in config.missing(source.manifest))
+    return _("Needs setup: Kram does not check it until these are given: {settings}").format(settings=missing)
 
 
 def common_fields(source: Source, tray: bool = True) -> list[CommonField]:
@@ -115,6 +129,32 @@ def common_fields(source: Source, tray: bool = True) -> list[CommonField]:
                           "of it.")),
             CommonField(config.TRAY, _("Count its updates in the tray icon"), values[config.TRAY], True)]
     return fields
+
+
+def shows_settings(source: Source) -> bool:
+    """Whether a source's page shows the settings after Check for updates: not while it is off, where they would look
+    like settings that work (SETTINGS_SOURCE_OFF_HIDES). The system's packages are always on."""
+    return source.builtin or (source.manifest is not None and config.enabled(source.manifest))
+
+
+@dataclass(frozen=True)
+class AboutLink:
+    title: str      # translated
+    url: str        # https
+
+
+def about(source: Source) -> list[str]:
+    """How the source works (its manifest's `about`), in the user's language, a paragraph each."""
+    m = source.manifest
+    if m is None or not m.about:
+        return []
+    return [p.strip() for p in m.translate(m.about).split("\n\n") if p.strip()]
+
+
+def about_links(source: Source) -> list[AboutLink]:
+    """The source's named web pages (its manifest's `links`), under `about`."""
+    m = source.manifest
+    return [AboutLink(m.translate(link.title), link.url) for link in m.links] if m is not None else []
 
 
 def set_common(source: Source, key: str, on: bool) -> None:

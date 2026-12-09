@@ -1,7 +1,7 @@
 #!/bin/bash
 # Checks for the terminal front end (docs/TUI_SPEC.md §14.2), in containers, on both Textual versions Kram supports:
-#   44: ruff over the repository and the whole test suite in the kram-test:44 image (Textual 4.0.0 added for the
-#       run, the image itself is not changed) — the GUIs' tests included, so a change for the TUI cannot break them;
+#   44: ruff over the repository and the whole test suite in the kram-test:44 image (Textual 4.0.0, and
+#       squashfs-tools and openssl for the AppImage source's tests, added for the run; the image is not changed) — the GUIs' tests included, so a change for the TUI cannot break them;
 #   45: the TUI tests (tests/test_tui*.py) and the parity test in Fedora 45 (Textual 8.1).
 # Both containers run at the same time, each with pytest-xdist (added for the run like Textual) on its share of the
 # processors: with every processor in each, timing-sensitive tests failed under the load. Their output comes after
@@ -35,8 +35,8 @@ pytest="python3 -m pytest -q -p no:cacheprovider -rf -n $workers"
 
 check_44() {
     podman run --rm -e KRAM_UPDATE_SNAPSHOTS -v "$src:/src:z" -v kram-dnf-cache-44:/var/cache/libdnf5:Z -w /src localhost/kram-test:44 bash -c "
-        dnf5 -q -y install python3-textual python3-pytest-xdist >/dev/null 2>&1 \
-            || { echo 'python3-textual, python3-pytest-xdist: install failed'; exit 1; }
+        dnf5 -q -y install python3-textual python3-pytest-xdist squashfs-tools openssl >/dev/null 2>&1 \
+            || { echo 'python3-textual, python3-pytest-xdist, squashfs-tools, openssl: install failed'; exit 1; }
         python3 -c 'import textual; print(\"Textual\", textual.__version__)'
         ruff check .
         if [ '$mode' = quick ]; then $pytest $tui_tests; else $pytest; fi"

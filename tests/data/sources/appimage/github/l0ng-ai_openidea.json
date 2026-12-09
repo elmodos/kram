@@ -1,0 +1,332 @@
+[
+ {
+  "tag_name": "v0.1.59",
+  "prerelease": false,
+  "draft": false,
+  "published_at": "2026-12-09T03:47:14Z",
+  "html_url": "https://github.com/l0ng-ai/openidea/releases/tag/v0.1.59",
+  "assets": [
+   {
+    "name": "latest.json",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.59/latest.json",
+    "size": 60690,
+    "digest": "sha256:7b084d0b430c76af54322e7846ce20c2c56386f0727ec9c2cbadd6da29776e85"
+   },
+   {
+    "name": "OpenIDEA-0.1.59-1.x86_64.rpm",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.59/OpenIDEA-0.1.59-1.x86_64.rpm",
+    "size": 94411883,
+    "digest": "sha256:d0283cefd684d774eb0950694159c319289e4a9eddfe164d6f0a4209911f8847"
+   },
+   {
+    "name": "OpenIDEA_0.1.59_aarch64.AppImage",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.59/OpenIDEA_0.1.59_aarch64.AppImage",
+    "size": 156998152,
+    "digest": "sha256:3078ba063a6e9911c45692e0cdcc5a5691d6a2a762d5923328bceb0deaae51f0"
+   },
+   {
+    "name": "OpenIDEA_0.1.59_aarch64.AppImage.sig",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.59/OpenIDEA_0.1.59_aarch64.AppImage.sig",
+    "size": 444,
+    "digest": "sha256:b9fb17ba8cae87c117992b6362074de9e18ee26f1411b225a5237619e50ffac2"
+   },
+   {
+    "name": "OpenIDEA_0.1.59_amd64.AppImage",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.59/OpenIDEA_0.1.59_amd64.AppImage",
+    "size": 162585080,
+    "digest": "sha256:5436f2d8a3c6cf25903bbaf034d4bb6eb20e6ada8d754cc410669bb3c2e8c92b"
+   },
+   {
+    "name": "OpenIDEA_0.1.59_amd64.AppImage.sig",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.59/OpenIDEA_0.1.59_amd64.AppImage.sig",
+    "size": 440,
+    "digest": "sha256:15a422e5452c72f244a534da6caabcb6c6de34e810478d8b85f032bf5da92392"
+   }
+  ]
+ },
+ {
+  "tag_name": "v0.1.59-nightly.20261207",
+  "prerelease": true,
+  "draft": false,
+  "published_at": "2026-12-07T20:28:05Z",
+  "html_url": "https://github.com/l0ng-ai/openidea/releases/tag/v0.1.59-nightly.20261207",
+  "assets": [
+   {
+    "name": "latest.json",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.59-nightly.20261207/latest.json",
+    "size": 30262,
+    "digest": "sha256:94eda6726d02ad1b4aaa6b5a99298b48064c2d137c38cd99cd011e03c54e56fe"
+   },
+   {
+    "name": "OpenIDEA_0.1.59-nightly.20261207_aarch64.AppImage",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.59-nightly.20261207/OpenIDEA_0.1.59-nightly.20261207_aarch64.AppImage",
+    "size": 155519496,
+    "digest": "sha256:ade0707caa3521a8e81e869816f861b56adeebc694d6570e7383dfaae3b0ca66"
+   },
+   {
+    "name": "OpenIDEA_0.1.59-nightly.20261207_aarch64.AppImage.sig",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.59-nightly.20261207/OpenIDEA_0.1.59-nightly.20261207_aarch64.AppImage.sig",
+    "size": 488,
+    "digest": "sha256:939cc941565e9fcc29b630c0c69551b3728276d013bd4d3cf248352c0eec6594"
+   },
+   {
+    "name": "OpenIDEA_0.1.59-nightly.20261207_amd64.AppImage",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.59-nightly.20261207/OpenIDEA_0.1.59-nightly.20261207_amd64.AppImage",
+    "size": 161024504,
+    "digest": "sha256:cc88f4754a646d4e1f0157cc76df1d3c2e1463c46217ccf96a359c6cc826010c"
+   },
+   {
+    "name": "OpenIDEA_0.1.59-nightly.20261207_amd64.AppImage.sig",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.59-nightly.20261207/OpenIDEA_0.1.59-nightly.20261207_amd64.AppImage.sig",
+    "size": 488,
+    "digest": "sha256:c2b3f9e6380e4ca6bf7fa41f7e47982b73b3d058f96230bc955466c1c9b57351"
+   }
+  ]
+ },
+ {
+  "tag_name": "v0.1.58",
+  "prerelease": false,
+  "draft": false,
+  "published_at": "2026-12-06T21:51:41Z",
+  "html_url": "https://github.com/l0ng-ai/openidea/releases/tag/v0.1.58",
+  "assets": [
+   {
+    "name": "latest.json",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.58/latest.json",
+    "size": 86226,
+    "digest": "sha256:8b4530a21a07d1f1c03f728a75f1533163e6e22831929afe3d607b29aa4eb6f3"
+   },
+   {
+    "name": "OpenIDEA-0.1.58-1.x86_64.rpm",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.58/OpenIDEA-0.1.58-1.x86_64.rpm",
+    "size": 110394790,
+    "digest": "sha256:4ddd52349a05f74152e8215353848aaa226e64dcacb65ab32092ed07796b47dd"
+   },
+   {
+    "name": "OpenIDEA_0.1.58_aarch64.AppImage",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.58/OpenIDEA_0.1.58_aarch64.AppImage",
+    "size": 173210120,
+    "digest": "sha256:a9bed82efde7f039ba932678e17a930caabc5e01d5007faf02b30f6e24b2632f"
+   },
+   {
+    "name": "OpenIDEA_0.1.58_aarch64.AppImage.sig",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.58/OpenIDEA_0.1.58_aarch64.AppImage.sig",
+    "size": 444,
+    "digest": "sha256:6f11129948bb22a3de137052eab17aca338b08ce4c3c5076ecc6dc06c84c320d"
+   },
+   {
+    "name": "OpenIDEA_0.1.58_amd64.AppImage",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.58/OpenIDEA_0.1.58_amd64.AppImage",
+    "size": 178690552,
+    "digest": "sha256:4cbd02f55a020da5a9a509a52ed6720138175383b2ebaf6d2adf0fb867a3ae1a"
+   },
+   {
+    "name": "OpenIDEA_0.1.58_amd64.AppImage.sig",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.58/OpenIDEA_0.1.58_amd64.AppImage.sig",
+    "size": 440,
+    "digest": "sha256:d7598ab03ca12db68242b435591f78662f35ca662c1cdcb70f2f2ccee31867f1"
+   }
+  ]
+ },
+ {
+  "tag_name": "v0.1.58-nightly.20261205",
+  "prerelease": true,
+  "draft": false,
+  "published_at": "2026-12-06T01:30:50Z",
+  "html_url": "https://github.com/l0ng-ai/openidea/releases/tag/v0.1.58-nightly.20261205",
+  "assets": [
+   {
+    "name": "latest.json",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.58-nightly.20261205/latest.json",
+    "size": 31396,
+    "digest": "sha256:819593b93c9f68536c049d9a916049e0b235b3d0775f34aa019976a4d3a8c679"
+   },
+   {
+    "name": "OpenIDEA_0.1.58-nightly.20261205_aarch64.AppImage",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.58-nightly.20261205/OpenIDEA_0.1.58-nightly.20261205_aarch64.AppImage",
+    "size": 172878344,
+    "digest": "sha256:f17f6ca21b5f8a5731b77358c7989b67d9f661c59ea648cb4354acd5a90ae44d"
+   },
+   {
+    "name": "OpenIDEA_0.1.58-nightly.20261205_aarch64.AppImage.sig",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.58-nightly.20261205/OpenIDEA_0.1.58-nightly.20261205_aarch64.AppImage.sig",
+    "size": 488,
+    "digest": "sha256:71bebb097ca22f24b059669e3ca4c4d7dab7fa93a96b13b2f10a4d15324dfc0b"
+   },
+   {
+    "name": "OpenIDEA_0.1.58-nightly.20261205_amd64.AppImage",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.58-nightly.20261205/OpenIDEA_0.1.58-nightly.20261205_amd64.AppImage",
+    "size": 178366968,
+    "digest": "sha256:bef26903cc7618f2a4489f90e85c6bd8e0e3dfa7e1e0af19bd8177833252d532"
+   },
+   {
+    "name": "OpenIDEA_0.1.58-nightly.20261205_amd64.AppImage.sig",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.58-nightly.20261205/OpenIDEA_0.1.58-nightly.20261205_amd64.AppImage.sig",
+    "size": 488,
+    "digest": "sha256:3f0969b73dd2440a17d2ba53341f9b239a6a892a69bbbe7d8dcf36a9dc4986ba"
+   }
+  ]
+ },
+ {
+  "tag_name": "v0.1.58-nightly.20261204",
+  "prerelease": true,
+  "draft": false,
+  "published_at": "2026-12-05T04:06:13Z",
+  "html_url": "https://github.com/l0ng-ai/openidea/releases/tag/v0.1.58-nightly.20261204",
+  "assets": [
+   {
+    "name": "latest.json",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.58-nightly.20261204/latest.json",
+    "size": 51539,
+    "digest": "sha256:b9ea3d929df7f709ab5a65b8a40f766fb8552c335df22d956c9fa3add0db01fd"
+   },
+   {
+    "name": "OpenIDEA_0.1.58-nightly.20261204_aarch64.AppImage",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.58-nightly.20261204/OpenIDEA_0.1.58-nightly.20261204_aarch64.AppImage",
+    "size": 171657736,
+    "digest": "sha256:ab31c8b902069a8ce7c9d8449195d29e6291ce9c777d934b72577c2e77ce8c7f"
+   },
+   {
+    "name": "OpenIDEA_0.1.58-nightly.20261204_aarch64.AppImage.sig",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.58-nightly.20261204/OpenIDEA_0.1.58-nightly.20261204_aarch64.AppImage.sig",
+    "size": 488,
+    "digest": "sha256:0643dd73ab9c65ba94b42b99bf5f8d8b177ccf2452394b804e080a4ee53c1c7f"
+   },
+   {
+    "name": "OpenIDEA_0.1.58-nightly.20261204_amd64.AppImage",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.58-nightly.20261204/OpenIDEA_0.1.58-nightly.20261204_amd64.AppImage",
+    "size": 177146360,
+    "digest": "sha256:cba8db4bf0c769d4dcefdc5654d5418b63a87d1891b3ee105c27e8fb3c0a3afa"
+   },
+   {
+    "name": "OpenIDEA_0.1.58-nightly.20261204_amd64.AppImage.sig",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.58-nightly.20261204/OpenIDEA_0.1.58-nightly.20261204_amd64.AppImage.sig",
+    "size": 488,
+    "digest": "sha256:f973bab8a65ef4ae78e8918c5a0b5c9e42c9b2febba45da306c60e300258cec8"
+   }
+  ]
+ },
+ {
+  "tag_name": "v0.1.57",
+  "prerelease": false,
+  "draft": false,
+  "published_at": "2026-12-03T05:59:39Z",
+  "html_url": "https://github.com/l0ng-ai/openidea/releases/tag/v0.1.57",
+  "assets": [
+   {
+    "name": "latest.json",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.57/latest.json",
+    "size": 77334,
+    "digest": "sha256:db109b85b9a4f03b1a1eb1fd9af61724a26ba1f64980ef3101c733501f5b3c6e"
+   },
+   {
+    "name": "OpenIDEA-0.1.57-1.x86_64.rpm",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.57/OpenIDEA-0.1.57-1.x86_64.rpm",
+    "size": 105141409,
+    "digest": "sha256:5965381c5c04f6e715baf57b69fb98dabc324056b03cadebb28c1a0ae3a3b13a"
+   },
+   {
+    "name": "OpenIDEA_0.1.57_aarch64.AppImage",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.57/OpenIDEA_0.1.57_aarch64.AppImage",
+    "size": 168720904,
+    "digest": "sha256:b424dc5a68bbc234ecdd3c3c496ee0899c62205b393beed4e2e794b0c469bc48"
+   },
+   {
+    "name": "OpenIDEA_0.1.57_aarch64.AppImage.sig",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.57/OpenIDEA_0.1.57_aarch64.AppImage.sig",
+    "size": 444,
+    "digest": "sha256:4a347ef0425ae1512704b0e01115120b5d0951ff9eabb131c88b41352069888f"
+   },
+   {
+    "name": "OpenIDEA_0.1.57_amd64.AppImage",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.57/OpenIDEA_0.1.57_amd64.AppImage",
+    "size": 174107128,
+    "digest": "sha256:ee166c2e1dfdcd7febccc1b829c3118bd12ce91991cbd7bd46ca7ff7c5fbd534"
+   },
+   {
+    "name": "OpenIDEA_0.1.57_amd64.AppImage.sig",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.57/OpenIDEA_0.1.57_amd64.AppImage.sig",
+    "size": 440,
+    "digest": "sha256:23dbc9b137b743c09929df32adddd748e03f78ac20eaaa8af9132e4891d91d46"
+   }
+  ]
+ },
+ {
+  "tag_name": "v0.1.57-nightly.20261202.2",
+  "prerelease": true,
+  "draft": false,
+  "published_at": "2026-12-02T18:55:53Z",
+  "html_url": "https://github.com/l0ng-ai/openidea/releases/tag/v0.1.57-nightly.20261202.2",
+  "assets": [
+   {
+    "name": "latest.json",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.57-nightly.20261202.2/latest.json",
+    "size": 31166,
+    "digest": "sha256:95e81f200dbd270c628eefc75ad1ef051be49b05196599d8add243c4d42b7ae1"
+   },
+   {
+    "name": "OpenIDEA_0.1.57-nightly.20261202.2_aarch64.AppImage",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.57-nightly.20261202.2/OpenIDEA_0.1.57-nightly.20261202.2_aarch64.AppImage",
+    "size": 168217096,
+    "digest": "sha256:0060f59d373460b04b5261fa50dd5a39872552db1ebe9041c6a4aa384fec51a4"
+   },
+   {
+    "name": "OpenIDEA_0.1.57-nightly.20261202.2_aarch64.AppImage.sig",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.57-nightly.20261202.2/OpenIDEA_0.1.57-nightly.20261202.2_aarch64.AppImage.sig",
+    "size": 496,
+    "digest": "sha256:94ecc1340cf6a59d5fdee7a12340fe1ee7a0d181749040f42839094c6aac9327"
+   },
+   {
+    "name": "OpenIDEA_0.1.57-nightly.20261202.2_amd64.AppImage",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.57-nightly.20261202.2/OpenIDEA_0.1.57-nightly.20261202.2_amd64.AppImage",
+    "size": 173570552,
+    "digest": "sha256:d601e4a1340c73fa24d704126906cf181dcdfffe132ed53d55b3bfcff28c2b61"
+   },
+   {
+    "name": "OpenIDEA_0.1.57-nightly.20261202.2_amd64.AppImage.sig",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.57-nightly.20261202.2/OpenIDEA_0.1.57-nightly.20261202.2_amd64.AppImage.sig",
+    "size": 492,
+    "digest": "sha256:2c6a0b94d2eead8d4f0e421dda9d987149f6e6a58f0ec5a969b3b3692c4c047d"
+   }
+  ]
+ },
+ {
+  "tag_name": "v0.1.57-nightly.20261202",
+  "prerelease": true,
+  "draft": false,
+  "published_at": "2026-12-02T02:40:41Z",
+  "html_url": "https://github.com/l0ng-ai/openidea/releases/tag/v0.1.57-nightly.20261202",
+  "assets": [
+   {
+    "name": "latest.json",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.57-nightly.20261202/latest.json",
+    "size": 43552,
+    "digest": "sha256:6f3ea00e66f39ebd64c3687ab65d1b3873744b52278b64810617e9f058b2a195"
+   },
+   {
+    "name": "OpenIDEA_0.1.57-nightly.20261202_aarch64.AppImage",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.57-nightly.20261202/OpenIDEA_0.1.57-nightly.20261202_aarch64.AppImage",
+    "size": 164653576,
+    "digest": "sha256:3dde05d6c5349a0f00f9248e627a8521c6c4134d0ba761a14a66536a078f3dec"
+   },
+   {
+    "name": "OpenIDEA_0.1.57-nightly.20261202_aarch64.AppImage.sig",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.57-nightly.20261202/OpenIDEA_0.1.57-nightly.20261202_aarch64.AppImage.sig",
+    "size": 488,
+    "digest": "sha256:be66d48c77ac278c48b47543447afdcac9b90e94539dcbd44f99dad5830710e3"
+   },
+   {
+    "name": "OpenIDEA_0.1.57-nightly.20261202_amd64.AppImage",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.57-nightly.20261202/OpenIDEA_0.1.57-nightly.20261202_amd64.AppImage",
+    "size": 169900536,
+    "digest": "sha256:3635c04daf886f1805ca3527698cb9d58b76a37311aab6b0fb8252247a2c3f98"
+   },
+   {
+    "name": "OpenIDEA_0.1.57-nightly.20261202_amd64.AppImage.sig",
+    "browser_download_url": "https://github.com/l0ng-ai/openidea/releases/download/v0.1.57-nightly.20261202/OpenIDEA_0.1.57-nightly.20261202_amd64.AppImage.sig",
+    "size": 488,
+    "digest": "sha256:b13d40b905df80a9f11985d15d26c709d9246b1e16dc785a0aac6100d4113132"
+   }
+  ]
+ }
+]

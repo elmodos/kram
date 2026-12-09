@@ -13,6 +13,21 @@ network = true
 background_check = true
 commands = ["check", "apply", "cleanup-scan", "cleanup"]
 watch = ["/var/lib/flatpak/.changed", "~/.local/share/flatpak/.changed"]  # flatpak touches it after every change
+about = """
+• Runs as you, never through Kram's root helper.
+• Updates the system installation and your own.
+• System updates ask for your password through polkit; over ssh they are refused.
+
+By hand: flatpak update, flatpak uninstall --unused
+"""
+
+[[links]]
+title = "Flatpak"
+url = "https://flatpak.org"
+
+[[links]]
+title = "Flathub, the app store of Flatpak"
+url = "https://flathub.org"
 
 [[columns]]
 id = "branch"

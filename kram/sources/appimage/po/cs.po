@@ -1,0 +1,273 @@
+# Czech translations for kram-source-appimage package.
+# Copyright (C) 2026 THE kram-source-appimage'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the kram-source-appimage package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: kram-source-appimage\n"
+"Report-Msgid-Bugs-To: https://github.com/elmodos/kram/issues\n"
+"POT-Creation-Date: 2026-12-09 18:02+0200\n"
+"PO-Revision-Date: 2026-12-09 14:00+0200\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: cs\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+
+#: kram/sources/appimage/source.py:104
+#, python-brace-format
+msgid "Asking GitHub: {repo}"
+msgstr "Dotaz na GitHub: {repo}"
+
+#: kram/sources/appimage/source.py:118
+#, python-brace-format
+msgid "Looking through the older releases of {repo}"
+msgstr "Procházení starších vydání {repo}"
+
+#: kram/sources/appimage/source.py:136
+msgid ""
+"GitHub's limit of requests is spent: some updates are from the last check."
+msgstr ""
+"Limit požadavků na GitHub je vyčerpán: některé aktualizace pocházejí z "
+"poslední kontroly."
+
+#: kram/sources/appimage/source.py:138
+#, python-brace-format
+msgid "GitHub could not be reached: {error}"
+msgstr "Nelze se spojit s GitHubem: {error}"
+
+#: kram/sources/appimage/source.py:154
+#, python-brace-format
+msgid "Its update information names {repo}"
+msgstr "Informace o aktualizaci uvádí {repo}"
+
+#: kram/sources/appimage/source.py:156
+msgid "No update information inside: looking it up in the index"
+msgstr "Bez informací o aktualizaci: hledání v rejstříku"
+
+#: kram/sources/appimage/source.py:159
+msgid "Not in the index"
+msgstr "Není v rejstříku"
+
+#: kram/sources/appimage/source.py:168
+#, python-brace-format
+msgid "Found: {repo}, release {version}"
+msgstr "Nalezeno: {repo}, vydání {version}"
+
+#: kram/sources/appimage/source.py:171
+msgid "No release there has this very file"
+msgstr "Žádné vydání tam nemá přesně tento soubor"
+
+#: kram/sources/appimage/source.py:184
+msgid "A GitHub token is needed to check for updates."
+msgstr "Ke kontrole aktualizací je potřeba token GitHubu."
+
+#: kram/sources/appimage/source.py:187
+msgid "Downloading the index of AppImage apps"
+msgstr "Stahování rejstříku aplikací AppImage"
+
+#: kram/sources/appimage/source.py:189
+#, python-brace-format
+msgid "The list of AppImage apps could not be downloaded: {error}"
+msgstr "Seznam aplikací AppImage nelze stáhnout: {error}"
+
+#: kram/sources/appimage/source.py:193 kram/sources/appimage/source.py:208
+#: kram/sources/appimage/source.py:340
+msgid "Cancelled."
+msgstr "Zrušeno."
+
+#: kram/sources/appimage/source.py:194
+#, python-brace-format
+msgid "{count} AppImage file found"
+msgid_plural "{count} AppImage files found"
+msgstr[0] "Nalezen {count} soubor AppImage"
+msgstr[1] "Nalezeny {count} soubory AppImage"
+msgstr[2] "Nalezeno {count} souborů AppImage"
+
+#: kram/sources/appimage/source.py:209
+#, python-brace-format
+msgid "Reading {file}"
+msgstr "Čtení {file}"
+
+#: kram/sources/appimage/source.py:216
+msgid "Not recognised lately: not looked up again yet"
+msgstr "Nedávno nerozpoznáno: zatím se znovu nehledá"
+
+#: kram/sources/appimage/source.py:228
+#, python-brace-format
+msgid "Known: {repo}, release {version}"
+msgstr "Známý: {repo}, vydání {version}"
+
+#: kram/sources/appimage/source.py:234
+msgid "Up to date"
+msgstr "Aktuální"
+
+#: kram/sources/appimage/source.py:238
+#, python-brace-format
+msgid "Release {version} has no checksum to verify it: not offered"
+msgstr "Vydání {version} nemá kontrolní součet k ověření: nenabízí se"
+
+#: kram/sources/appimage/source.py:241
+#, python-brace-format
+msgid "Update available: {installed} → {available}"
+msgstr "Dostupná aktualizace: {installed} → {available}"
+
+#: kram/sources/appimage/source.py:249 kram/sources/appimage/source.py:289
+msgid "No permission to replace this file."
+msgstr "Nemáte oprávnění nahradit tento soubor."
+
+#: kram/sources/appimage/source.py:254
+msgid "GitHub refused the token: it may have expired or been revoked."
+msgstr "GitHub token odmítl: možná vypršel nebo byl odvolán."
+
+#: kram/sources/appimage/source.py:262
+#, python-brace-format
+msgid "{count} AppImage file was not recognised."
+msgid_plural "{count} AppImage files were not recognised."
+msgstr[0] "{count} soubor AppImage nebyl rozpoznán."
+msgstr[1] "{count} soubory AppImage nebyly rozpoznány."
+msgstr[2] "{count} souborů AppImage nebylo rozpoznáno."
+
+#: kram/sources/appimage/source.py:265
+#, python-brace-format
+msgid "{count} AppImage file is of the old type 1, which is not supported."
+msgid_plural ""
+"{count} AppImage files are of the old type 1, which is not supported."
+msgstr[0] "{count} soubor AppImage je starého typu 1, který není podporován."
+msgstr[1] ""
+"{count} soubory AppImage jsou starého typu 1, který není podporován."
+msgstr[2] "{count} souborů AppImage je starého typu 1, který není podporován."
+
+#: kram/sources/appimage/source.py:269
+#, python-brace-format
+msgid "{count} update has no checksum on GitHub and is not offered."
+msgid_plural "{count} updates have no checksum on GitHub and are not offered."
+msgstr[0] ""
+"{count} aktualizace nemá na GitHubu kontrolní součet a není nabízena."
+msgstr[1] ""
+"{count} aktualizace nemají na GitHubu kontrolní součet a nejsou nabízeny."
+msgstr[2] ""
+"{count} aktualizací nemá na GitHubu kontrolní součet a nejsou nabízeny."
+
+#: kram/sources/appimage/source.py:285
+msgid "The file is not there any more."
+msgstr "Soubor už neexistuje."
+
+#: kram/sources/appimage/source.py:287
+msgid "The file changed since the check: check again."
+msgstr "Soubor se od kontroly změnil: zkontrolujte znovu."
+
+#: kram/sources/appimage/source.py:292
+#, python-brace-format
+msgid "Not enough free space in {folder}."
+msgstr "Ve složce {folder} není dost volného místa."
+
+#: kram/sources/appimage/source.py:303
+msgid "The download does not match the checksum GitHub published."
+msgstr "Stažený soubor neodpovídá kontrolnímu součtu zveřejněnému na GitHubu."
+
+#: kram/sources/appimage/source.py:304
+msgid "The download is not the size GitHub published."
+msgstr "Stažený soubor nemá velikost zveřejněnou na GitHubu."
+
+#: kram/sources/appimage/source.py:305
+#, python-brace-format
+msgid "The download failed: {error}"
+msgstr "Stahování selhalo: {error}"
+
+#: kram/sources/appimage/source.py:307
+#, python-brace-format
+msgid "The file could not be replaced: {error}"
+msgstr "Soubor nelze nahradit: {error}"
+
+#: kram/sources/appimage/source.py:324
+msgid "This update is not known: check again."
+msgstr "Tato aktualizace není známa: zkontrolujte znovu."
+
+#: data/sources/appimage.toml:4
+msgid "AppImage"
+msgstr "AppImage"
+
+#: data/sources/appimage.toml:5
+msgid "Apps you keep as AppImage files, updated from their GitHub releases."
+msgstr ""
+"Aplikace, které máte jako soubory AppImage, aktualizované z jejich vydání na "
+"GitHubu."
+
+#: data/sources/appimage.toml:0
+msgid ""
+"• Runs as you, never as root.\n"
+"• Finds where a file is published by the update information inside it, else "
+"by its name in an index of apps.\n"
+"• Offers an update only for a file whose checksum matches a published "
+"release.\n"
+"• The index is built from AM by Ivan (ivan-hc): thanks to Ivan and to AM's "
+"contributors.\n"
+"• The GitHub token only raises GitHub's request limit and needs no "
+"permissions.\n"
+msgstr ""
+"• Běží pod vaším účtem, nikdy jako root.\n"
+"• Zjistí, kde je soubor zveřejněn, z informací o aktualizaci v něm, jinak "
+"podle názvu v rejstříku aplikací.\n"
+"• Aktualizaci nabídne jen souboru, jehož kontrolní součet odpovídá "
+"zveřejněnému vydání.\n"
+"• Rejstřík je sestaven z AM od Ivana (ivan-hc): díky Ivanovi a přispěvatelům "
+"AM.\n"
+"• Token GitHubu jen zvyšuje limit požadavků GitHubu a nepotřebuje žádná "
+"oprávnění.\n"
+
+#: data/sources/appimage.toml:22
+msgid "AM by Ivan (ivan-hc)"
+msgstr "AM od Ivana (ivan-hc)"
+
+#: data/sources/appimage.toml:26
+msgid "The index (Kram's automation)"
+msgstr "Rejstřík (automatizace Kramu)"
+
+#: data/sources/appimage.toml:35
+msgid "Source"
+msgstr "Zdroj"
+
+#: data/sources/appimage.toml:40
+msgid "Folder"
+msgstr "Složka"
+
+#: data/sources/appimage.toml:45
+msgid "Download"
+msgstr "Stažení"
+
+#: data/sources/appimage.toml:50
+msgid "GitHub token"
+msgstr "Token GitHubu"
+
+#: data/sources/appimage.toml:54
+msgid "No scopes are needed: the token only raises GitHub's limit of requests."
+msgstr ""
+"Nejsou potřeba žádná oprávnění: token jen zvyšuje limit požadavků na GitHub."
+
+#: data/sources/appimage.toml:55
+msgid "Create a Token…"
+msgstr "Vytvořit token…"
+
+#: data/sources/appimage.toml:59
+msgid "Folders"
+msgstr "Složky"
+
+#: data/sources/appimage.toml:66
+msgid "Only files named *.appimage"
+msgstr "Jen soubory s názvem *.appimage"
+
+#: data/sources/appimage.toml:72
+msgid "Check every"
+msgstr "Kontrolovat každých"
+
+#: data/sources/appimage.toml:77
+msgid "hours"
+msgstr "h"
+
+#: data/sources/appimage.toml:81
+msgid "Do not check on a metered connection"
+msgstr "Nekontrolovat na měřeném připojení"

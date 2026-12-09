@@ -1,10 +1,11 @@
 """An update source's page in place of the package list (kram.app.other_updates.Page): its updates in a table with
 the source's own columns, or, while it is off, what it does and Turn On (UPDATE_SOURCES.md S7, D21)."""
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QPoint, Qt, QUrl, Signal
 from PySide6.QtGui import QFont, QIcon
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
+    QMenu,
     QPushButton,
     QStackedWidget,
     QTreeWidget,
@@ -16,6 +17,7 @@ from PySide6.QtWidgets import (
 from ..app.other_updates import Page, Row
 from ..i18n import _
 from .icons import icon
+from .links import open_web_link
 
 NOTE_ROLE = Qt.ItemDataRole.UserRole + 1  # a line under a row: not a row of its own
 
@@ -48,10 +50,11 @@ def _label(text: str = "", bold: bool = False, wrap: bool = True) -> QLabel:
 
 # feature: SOURCES_LIST
 class SourcePage(QStackedWidget):
-    """`turnOn(source_id)`: Turn On of a source that is off; `openSettings(source_id)`: its settings page;
-    `toggled(source_id, item id)`: a row's box was ticked or cleared (Space, a click)."""
+    """`turnOn(source_id)`: Turn On of a source that is off; `openSettings(source_id, key)`: its settings page, at a
+    setting's field for a `key` (Configure…, an error's Settings…); `toggled(source_id, item id)`: a row's box was
+    ticked or cleared (Space, a click)."""
     turnOn = Signal(str)
-    openSettings = Signal(str)
+    openSettings = Signal(str, str)
     toggled = Signal(str, str)
 
     def __init__(self, parent=None):
@@ -67,6 +70,20 @@ class SourcePage(QStackedWidget):
         self.notice.setContentsMargins(8, 6, 8, 6)
         self.notice.setVisible(False)
         lay.addWidget(self.notice)
+        # feature: SOURCES_ERROR_ACTIONS
+        self.error_settings = QPushButton(QIcon.fromTheme("configure"), _("Settings…"))
+        self.error_settings.clicked.connect(
+            lambda: self.page and self.openSettings.emit(self.page.source_id, self.page.error_key))
+        self.error_web = QPushButton(QIcon.fromTheme("internet-web-browser"), _("Open Web Page"))
+        self.error_web.clicked.connect(lambda: self.page and open_web_link(QUrl(self.page.error_url)))
+        self.error_actions = QWidget()
+        row = QHBoxLayout(self.error_actions)
+        row.setContentsMargins(8, 0, 8, 6)
+        row.addWidget(self.error_settings)
+        row.addWidget(self.error_web)
+        row.addStretch(1)
+        self.error_actions.setVisible(False)
+        lay.addWidget(self.error_actions)
         self.table = QTreeWidget()
         self.table.setRootIsDecorated(False)
         self.table.setUniformRowHeights(False)
@@ -76,6 +93,8 @@ class SourcePage(QStackedWidget):
         self._filling = False
         # feature: SOURCES_MARK
         self.table.itemChanged.connect(self._item_changed)
+        self.table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.table.customContextMenuRequested.connect(self._row_menu)
         lay.addWidget(self.table, 1)
         self.empty = _label()
         self.empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -98,7 +117,8 @@ class SourcePage(QStackedWidget):
         self.turn_on = QPushButton(QIcon.fromTheme("system-run"), _("Turn On"))
         self.turn_on.clicked.connect(lambda: self.page and self.turnOn.emit(self.page.source_id))
         self.settings = QPushButton(QIcon.fromTheme("configure"), _("Settings…"))
-        self.settings.clicked.connect(lambda: self.page and self.openSettings.emit(self.page.source_id))
+        self.settings.clicked.connect(lambda: self.page and self.openSettings.emit(self.page.source_id,
+                                                                                   self.page.setup_key))
         buttons.addWidget(self.turn_on)
         buttons.addWidget(self.settings)
         buttons.addStretch(1)
@@ -109,21 +129,44 @@ class SourcePage(QStackedWidget):
     def show_page(self, page: Page, off_text: str = "") -> None:
         same = self.page is not None and self.page.source_id == page.source_id
         self.page = page
-        if not page.on:
+        if not page.on or page.setup:
             self.off_title.setText(page.name)
             self.off_description.setText(page.description)
-            self.off_text.setText(off_text)
-            self.off_text.setVisible(bool(off_text))
+            # feature: SOURCES_NEEDS_SETUP
+            text = page.empty_text if page.setup else off_text
+            self.off_text.setText(text)
+            self.off_text.setVisible(bool(text))
             # Other Updates itself: the sources' overview, nothing to turn on (D25)
-            self.turn_on.setVisible(not page.overview)
+            self.turn_on.setVisible(not page.overview and not page.on)
             self.settings.setVisible(not page.overview)
+            self.settings.setText(_("Configure…") if page.setup else _("Settings…"))
             self.setCurrentIndex(1)
             return
         self.setCurrentIndex(0)
         lines = ([_("The last check failed: {error}").format(error=page.error)] if page.error else []) + page.warnings
         self.notice.setText("\n".join(lines))
         self.notice.setVisible(bool(lines))
+        self.error_settings.setVisible(page.error_settings)
+        self.error_web.setVisible(bool(page.error_url))
+        self.error_actions.setVisible(page.error_settings or bool(page.error_url))
         self._fill(page, keep_sort=same)
+
+    # feature: SOURCES_ITEM_WEB_PAGE
+    def row_menu(self, item: QTreeWidgetItem | None) -> QMenu | None:
+        """A row's menu: Open Web Page, when the source gave the update a page."""
+        if not isinstance(item, _Item):
+            return None
+        menu = QMenu(self)
+        action = menu.addAction(QIcon.fromTheme("internet-web-browser"), _("Open Web Page"))
+        action.setEnabled(bool(item.row.url))
+        url = item.row.url
+        action.triggered.connect(lambda: open_web_link(QUrl(url)))
+        return menu
+
+    def _row_menu(self, pos: QPoint) -> None:
+        if (menu := self.row_menu(self.table.itemAt(pos))) is not None:
+            menu.exec(self.table.viewport().mapToGlobal(pos))
+            menu.deleteLater()
 
     def _item_changed(self, item: QTreeWidgetItem, column: int) -> None:
         if not self._filling and column == 0 and isinstance(item, _Item) and self.page is not None:

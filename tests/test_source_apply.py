@@ -247,3 +247,46 @@ def test_only_sources_that_are_on_and_clean_up_get_a_section(source_checks):
     assert view.sections == []
     SourceCleanup(None, view, RecordingUi([]), None).start()
     assert view.sections == []
+
+
+def test_reload_checks_the_sources_after_the_repositories_with_their_log(source_checks):
+    from kram.sources import state
+    other = OtherUpdates(lambda fn: fn(), installed_names=lambda: {"bash"})
+    run = synchronous(other.check_run())
+    assert other.checking("fake") and other.check_run() is None  # not twice at once
+    client = helper_client()
+    p, view = make_progress(run, {"op": "refresh"}, client)
+    assert not p.shows_rpm and p.shows_cancel
+    p.start()
+    assert view.stages == [] or "Checking" not in view.stages[-1].text
+    client.event.emit({"event": "done", "ok": True})
+    assert lines(view) == ["Done.", "Checking Fake for updates…", "Asked the fake remote", "Fake: 2 updates"]
+    assert view.stages[-1] == Stage("Done.", "done", "Fake: 2 updates.") and view.done == [True]
+    assert not other.checking("fake") and state.read("fake")["trigger"] == "user"
+    assert [s for o, s in source_checks if o is other] == []  # checked in the window, not once more
+
+    # the repositories failed: their error stays above, the sources are still checked, into the log
+    other = OtherUpdates(lambda fn: fn(), installed_names=lambda: {"bash"})
+    client = helper_client()
+    p, view = make_progress(synchronous(other.check_run()), {"op": "refresh"}, client)
+    p.start()
+    client.event.emit({"event": "done", "ok": False, "error": "no network"})
+    assert lines(view)[-3:] == ["Checking Fake for updates…", "Asked the fake remote", "Fake: 2 updates"]
+    assert view.stages[-1].kind == "error" and view.done == [False]
+    # the helper could not be reached: nothing is checked, and the sources are free again
+    other = OtherUpdates(lambda fn: fn(), installed_names=lambda: {"bash"})
+    client = helper_client()
+    run = synchronous(other.check_run())
+    p, view = make_progress(run, {"op": "refresh"}, client)
+    p.start()
+    client.failed.emit("gone")
+    assert lines(view)[-1] == "The other update sources were not checked." and view.done == [False]
+
+
+def test_a_failed_check_is_an_error_line_of_its_own(sources_dir, monkeypatch):
+    monkeypatch.setenv("KRAM_FAKE_MODE", "error")
+    run = synchronous(SourceRun([SourceJob("fake", "Fake", fake_manifest(sources_dir), {}, command="check")],
+                                lambda fn: fn(), lambda: Network(True, False)))
+    p, view = make_progress(run)
+    p.start()
+    assert "ERROR: Fake: Another program is using Flatpak." in lines(view) and view.done == [False]

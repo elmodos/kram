@@ -28,14 +28,19 @@ def _start_broadway() -> None:
     # where GDK will look for the daemon's socket: GLib has settled it already (~/.cache without XDG_RUNTIME_DIR)
     runtime = Path(GLib.get_user_runtime_dir())
     runtime.mkdir(parents=True, exist_ok=True)
-    display = f":{40 + os.getpid() % 50}"
-    before = set(runtime.iterdir())
-    proc = subprocess.Popen([daemon, display], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    # a display of its own per pytest-xdist worker ("gw13"), else per process; its own socket waited for: with any
+    # new file of the runtime directory, a worker went on with another worker's display and GTK found none
+    worker = os.environ.get("PYTEST_XDIST_WORKER", "").removeprefix("gw")
+    number = 40 + (int(worker) if worker.isdigit() else os.getpid() % 50)
+    socket = runtime / f"broadway{number + 1}.socket"
+    socket.unlink(missing_ok=True)  # left by a daemon of an earlier run
+    proc = subprocess.Popen([daemon, f":{number}"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                             env={**os.environ, "XDG_RUNTIME_DIR": str(runtime)})
     atexit.register(proc.terminate)
     end = time.monotonic() + 5
-    while time.monotonic() < end and proc.poll() is None and set(runtime.iterdir()) == before:
+    while time.monotonic() < end and proc.poll() is None and not socket.exists():
         time.sleep(0.05)  # its socket appears in the runtime directory once it listens
+    display = f":{number}"
     os.environ["GDK_BACKEND"] = "broadway"
     os.environ["BROADWAY_DISPLAY"] = display
 

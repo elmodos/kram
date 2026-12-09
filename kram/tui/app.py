@@ -58,7 +58,7 @@ PANELS = ("sidebar", "details")
 PINNED = {"both": {"sidebar", "details"}, "sidebar": {"sidebar"}, "details": {"details"}, "none": set()}
 # the window's own keys: off while another screen is up or a text field has the focus (the module's docstring)
 WINDOW_ACTIONS = frozenset({"toggle_panel", "find", "back_to_list", "quit", "back", "menu", "keys", "run",
-                            "mark_upgrades", "release"})
+                            "mark_upgrades", "reload_list", "release"})
 
 CSS = PALETTE_CSS + """
 /* 16 colours: Textual draws some widgets in colours blended with transparency, which a 16-colour terminal cannot
@@ -311,9 +311,11 @@ def _window_bindings() -> list[Binding]:
         Binding(bindings_key("back"), "back", labels["back"], show=False),
         # with advisories, the list of Edit → Mark Upgrades first (§7.5.2)
         Binding(bindings_key("mark_upgrades"), "mark_upgrades", labels["mark_upgrades"]),
+        # while an update source is on, the list of the GUIs' Reload arrow first
+        Binding(bindings_key("reload"), "reload_list", labels["reload"]),
         # in the footer: Reload always, Mark All Upgrades and Apply while they are on (KramApp.footer_shows)
-        *[Binding(bindings_key(a), f"run('{a}')", labels[a], show=a in ("reload", "apply"))
-          for a in WINDOW_RUN if a != "mark_upgrades"],
+        *[Binding(bindings_key(a), f"run('{a}')", labels[a], show=a == "apply")
+          for a in WINDOW_RUN if a not in ("mark_upgrades", "reload")],
         Binding(bindings_key("quit"), "quit", _("Quit")),
         # the Fedora N dialog, while the top line says a new release is out (§5.4)
         Binding("r", "release", _("A new Fedora release"), show=False),
@@ -595,6 +597,10 @@ class KramApp(App, inherit_bindings=False):
     def action_run(self, action_id: str) -> None:
         """A key of kram.tui.keymap: what the menu's entry does (MainWindow.run_action)."""
         self.main.run_action(action_id)
+
+    def action_reload_list(self) -> None:
+        """F5, ctrl+r: Reload, or with an update source on its list (MainWindow.reload_list)."""
+        self.main.reload_list()
 
     def action_mark_upgrades(self) -> None:
         """`U`, ctrl+u: all upgrades, or by advisory kind (MainWindow.mark_upgrades)."""

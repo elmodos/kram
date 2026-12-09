@@ -1,6 +1,8 @@
 """An update source's page in the Packages panel, in place of the package list (kram.app.other_updates.Page): its
 updates in a table with the source's own columns, the note and the shadows warning on lines of their own under a
-row; or, while it is off, what it does, `t` Turn On and `o` its settings (UPDATE_SOURCES.md S7, D13, D21)."""
+row; or, while it is off, what it does, `t` Turn On and `o` its settings (UPDATE_SOURCES.md S7, D13, D21). A
+source that needs setup says what it waits for, `o` Configure…; a failed check offers `o` its settings at the field
+to fix and `w` its web page; a row's menu (`.`) its update's web page (protocol 1.1)."""
 from collections.abc import Hashable
 
 from rich.segment import Segment
@@ -17,9 +19,10 @@ from ..core.marks import Action
 from ..core.model import Status
 from ..i18n import _
 from .glyphs import UNICODE, status_glyphs
+from .keymap import CONTEXT_KEYS
 from .palette import role
 from .table import Column, Table
-from .widgets import ChoiceList, hint
+from .widgets import ChoiceList, PopupMenu, hint
 
 NOTE, WARNING = "note", "warning"  # the keys of the lines under a row: (kind, row id)
 LINE = "line"  # the cell of such a line: the table's whole width
@@ -62,6 +65,8 @@ class SourcePane(Vertical, can_focus=True):
         Binding("o", "settings", _("Settings…")),
         Binding("s", "sort", _("Sort")),
         Binding("space", "toggle", _("Mark or unmark"), show=False),
+        Binding("w", "web", _("Open Web Page"), show=False),
+        Binding(",".join(CONTEXT_KEYS), "row_menu", _("Context menu"), show=False),
     ]
     DEFAULT_CSS = """
     SourcePane { height: 1fr; display: none; }
@@ -91,16 +96,28 @@ class SourcePane(Vertical, can_focus=True):
         if self.page is None or self.page.source_id != page.source_id:
             self.sort = (0, False)
         self.page = page
-        if not page.on:
+        if not page.on or page.setup:
             text = Text(page.name, "bold")
-            text.append("\n\n" + "\n\n".join(t for t in (page.description, off_text) if t))
-            if not page.overview:  # Other Updates itself (D25): nothing to turn on
+            # feature: SOURCES_NEEDS_SETUP
+            more = page.empty_text if page.setup else off_text
+            text.append("\n\n" + "\n\n".join(t for t in (page.description, more) if t))
+            if page.setup:
+                text.append("\n\n")
+                text.append_text(hint(("o", _("configure"))))
+            elif not page.overview:  # Other Updates itself (D25): nothing to turn on
                 text.append("\n\n")
                 text.append_text(hint(("t", _("turn on")), ("o", _("settings"))))
             self._show(text=text)
             return
         lines = ([_("The last check failed: {error}").format(error=page.error)] if page.error else []) + page.warnings
-        self.notice.update(Text("\n".join(lines), role("danger")))
+        notice = Text("\n".join(lines), role("danger"))
+        # feature: SOURCES_ERROR_ACTIONS
+        keys = ([("o", _("settings"))] if page.error_settings else []) + ([("w", _("web page"))] if page.error_url
+                                                                          else [])
+        if keys:
+            notice.append("\n")
+            notice.append_text(hint(*keys))
+        self.notice.update(notice)
         self.notice.display = bool(lines)
         self.table.columns = [Column(MARK, "", 1, 1)] + [Column(str(i), title, max(6, len(title)), 0 if i == 0 else 12, wide=i > 2,
                                      grow=i) for i, title in enumerate(page.columns)]
@@ -160,6 +177,10 @@ class SourcePane(Vertical, can_focus=True):
             return page is not None and not page.on and not page.overview
         if action == "settings":
             return page is not None and not page.overview
+        if action == "web":
+            return page is not None and bool(page.error_url)
+        if action == "row_menu":
+            return page is not None and page.on and bool(page.rows)
         if action in ("sort", "toggle"):
             return page is not None and page.on and bool(page.rows)
         return True
@@ -182,8 +203,37 @@ class SourcePane(Vertical, can_focus=True):
             self.main.browser.other.turn_on(self.page.source_id)
 
     def action_settings(self) -> None:
-        if self.page is not None and not self.page.overview:
-            self.main.open_preferences(preferences.SOURCE_PAGE + self.page.source_id)
+        """`o`: the source's settings; at the field it waits for (needs setup), or at the one its error names."""
+        page = self.page
+        if page is not None and not page.overview:
+            self.main.open_preferences(preferences.SOURCE_PAGE + page.source_id, page.setup_key or page.error_key)
+
+    def action_web(self) -> None:
+        """`w`: the page the error points at."""
+        if self.page is not None and self.page.error_url:
+            self.app.ui.open_web_link(self.page.error_url)
+
+    # feature: SOURCES_ITEM_WEB_PAGE
+    def row_menu_items(self) -> list[tuple[str, bool]]:
+        row = self.current_row()
+        return [(_("Open Web Page"), row is not None and bool(row.url))]
+
+    def current_row(self) -> Row | None:
+        key = self.table.current
+        return self.rows.get(key[1]) if key is not None and key[0] == "row" else None
+
+    def action_row_menu(self) -> None:
+        """`.`, the Menu key: the row's menu, next to it."""
+        row = self.current_row()
+        if row is None:
+            return
+        line = self.table.cursor - self.table.scroll_offset.y + 1
+        at = (self.table.region.x + 2, self.table.region.y + line + 1)
+
+        def chosen(i: int | None) -> None:
+            if i == 0 and row.url:
+                self.app.ui.open_web_link(row.url)
+        self.app.push_screen(PopupMenu(row.name, self.row_menu_items(), at), chosen)
 
     def action_sort(self) -> None:
         """A column to sort by; the column it is sorted by again: the other way round."""

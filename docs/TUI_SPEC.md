@@ -145,7 +145,7 @@ panel stays). Focus moving to the list in any way closes a slide-over. Only one 
 | `g` / `d` | window | sidebar / details (§6.4) | |
 | `/`, `ctrl+f` | window | search (§7.6) | `find` |
 | `m`, `f9` | window | menu (§7.7) | `MENU_BAR` |
-| `f5`, `ctrl+r` | window | reload | `reload` |
+| `f5`, `ctrl+r` | window | reload; with an update source on, its list first (§7.5.2) | `reload` |
 | `R` | window | reload from cache | `reload_cache` |
 | `a`, `ctrl+p` | window | apply | `apply` |
 | `U`, `ctrl+u` | window | mark all upgrades | `mark_upgrades` |
@@ -317,7 +317,9 @@ else it is copied (§12). Links are also written as OSC 8 hyperlinks, which term
 
 7.5.2 Mark upgrades by advisory kind (`MARK_UPGRADE_BY_ADVISORY`): Edit → Mark Upgrades in the menu, and `U` opens
 the same list when there are advisories (`MARK_UPGRADE_SPLIT_BUTTON` has no button in a terminal: that list is its
-place).
+place). It also opens, and ends with Mark All <Source> Updates, while an update source that is on has updates
+(`SOURCES_MARK_MENU`). Likewise `f5` opens a list while an update source is on: Reload (everything) highlighted, then
+Reload DNF alone and Check for <Source> Updates (`SOURCES_RELOAD_MENU`, the GUIs' arrow next to Reload).
 
 ### 7.6 Search (`SEARCH_*`)
 

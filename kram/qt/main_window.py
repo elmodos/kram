@@ -143,6 +143,8 @@ class MainWindow(QMainWindow):
         for mark, action in acts.mark.items():
             action.triggered.connect(lambda _on=False, m=mark: b.mark_selected(m))
         acts.downgrade_menu.aboutToShow.connect(self._fill_downgrade_menu)
+        acts.mark_upgrades_menu.setToolTipsVisible(True)
+        acts.mark_upgrades_menu.aboutToShow.connect(self._fill_mark_upgrades_menu)
 
     def createPopupMenu(self) -> QMenu:
         # instead of Qt's default "show/hide toolbars" menu: the toolbar can't be hidden, only restyled
@@ -159,6 +161,12 @@ class MainWindow(QMainWindow):
         mark_button = tb.widgetForAction(self.acts.mark_upgrades)
         mark_button.setMenu(self.acts.mark_upgrades_menu)
         mark_button.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
+        # feature: SOURCES_RELOAD_MENU
+        # its arrow only while an update source is on (_update_reload_menu)
+        self.reload_menu = QMenu(self)
+        self.reload_menu.setToolTipsVisible(True)
+        self.reload_menu.aboutToShow.connect(self._fill_reload_menu)
+        self.reload_button = tb.widgetForAction(self.acts.reload)
         tb.addSeparator()
         tb.addActions([self.acts.repos, self.acts.copr, self.releases.act_upgrade])
         spacer = QWidget()
@@ -204,8 +212,8 @@ class MainWindow(QMainWindow):
         self.source_page = SourcePage()
         self.source_page.turnOn.connect(b.other.turn_on)
         self.source_page.toggled.connect(b.other.toggle)
-        self.source_page.openSettings.connect(lambda source_id: self.open_preferences(preferences.SOURCE_PAGE
-                                                                                      + source_id))
+        self.source_page.openSettings.connect(
+            lambda source_id, key: self.open_preferences(preferences.SOURCE_PAGE + source_id, key))
         self.list_stack = QStackedWidget()
         self.list_stack.addWidget(list_box)
         self.list_stack.addWidget(self.source_page)
@@ -364,6 +372,7 @@ class MainWindow(QMainWindow):
 
     def apply_actions(self, state: ActionState, catalog: bool, busy: bool) -> None:
         self.acts.apply_state(state, {"upgrade": self.releases.act_upgrade})
+        self._update_reload_menu()
         if self._history_dialog is not None:
             self._history_dialog.set_marking(catalog, busy)
 
@@ -417,7 +426,8 @@ class MainWindow(QMainWindow):
         dlg.deleteLater()  # every dialog is deleted after use: as a child of the window it would live until exit
         done(result if accepted else None)
 
-    # feature: SYSTEM_POLKIT
+    # feature: SYSTEM_POLKIT, SOURCES_RELOAD_LOG
+    # (Reload's `sources` are the update sources' checks: their log in the details, kram.app.progress)
     def run_helper(self, request: dict | None, title: str, done: Callable[[dict | None], None], sources=None) -> None:
         # a child of the dialog that started it (COPR, Package Cache): as a sibling, that one could be raised over it
         dlg = ProgressDialog(self.helper, request, title, QApplication.activeModalWidget() or self, sources=sources)
@@ -491,6 +501,27 @@ class MainWindow(QMainWindow):
         m.setToolTipsVisible(True)
         self._fill_menu(m, self.browser.sidebar_menu(entry))
         m.exec(pos)
+
+    # feature: SOURCES_MARK_MENU
+    def _fill_mark_upgrades_menu(self):
+        """The arrow of Mark All Upgrades and Edit → Mark Upgrades: its actions, then a line per update source."""
+        menu = self.acts.mark_upgrades_menu
+        menu.clear()  # the actions are the window's: only taken out of the menu
+        self._fill_menu(menu, self.browser.mark_upgrades_items())
+
+    # feature: SOURCES_RELOAD_MENU
+    def _update_reload_menu(self) -> None:
+        if not hasattr(self, "reload_button"):
+            return
+        wanted = self.browser.has_reload_menu()
+        if wanted != (self.reload_button.menu() is not None):
+            self.reload_button.setMenu(self.reload_menu if wanted else None)
+            self.reload_button.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup if wanted else
+                                            QToolButton.ToolButtonPopupMode.DelayedPopup)
+
+    def _fill_reload_menu(self):
+        self.reload_menu.clear()
+        self._fill_menu(self.reload_menu, self.browser.reload_items())
 
     # feature: MENU_DOWNGRADE_SUBMENU
     def _fill_downgrade_menu(self):
@@ -591,11 +622,11 @@ class MainWindow(QMainWindow):
             self.open_history(rows[0].name)
 
     # feature: SETTINGS_WINDOW
-    def open_preferences(self, page: str = "") -> None:
-        """Settings → Preferences… (Ctrl+,): over the dialog open now, if any."""
+    def open_preferences(self, page: str = "", focus: str = "") -> None:
+        """Settings → Preferences… (Ctrl+,): over the dialog open now, if any; at a setting's field with `focus`."""
         dlg = SettingsDialog(QApplication.activeModalWidget() or self)
         if page:
-            dlg.show_page(page)
+            dlg.show_page(page, focus)
         dlg.exec()
         dlg.deleteLater()
 

@@ -1,0 +1,274 @@
+# Ukrainian translations for kram-source-appimage package.
+# Copyright (C) 2026 THE kram-source-appimage'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the kram-source-appimage package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: kram-source-appimage\n"
+"Report-Msgid-Bugs-To: https://github.com/elmodos/kram/issues\n"
+"POT-Creation-Date: 2026-12-09 18:02+0200\n"
+"PO-Revision-Date: 2026-12-09 14:00+0200\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: kram/sources/appimage/source.py:104
+#, python-brace-format
+msgid "Asking GitHub: {repo}"
+msgstr "Запит до GitHub: {repo}"
+
+#: kram/sources/appimage/source.py:118
+#, python-brace-format
+msgid "Looking through the older releases of {repo}"
+msgstr "Перегляд старіших випусків {repo}"
+
+#: kram/sources/appimage/source.py:136
+msgid ""
+"GitHub's limit of requests is spent: some updates are from the last check."
+msgstr ""
+"Ліміт запитів до GitHub вичерпано: частина оновлень — з попередньої "
+"перевірки."
+
+#: kram/sources/appimage/source.py:138
+#, python-brace-format
+msgid "GitHub could not be reached: {error}"
+msgstr "Не вдалося зв'язатися з GitHub: {error}"
+
+#: kram/sources/appimage/source.py:154
+#, python-brace-format
+msgid "Its update information names {repo}"
+msgstr "Інформація про оновлення вказує на {repo}"
+
+#: kram/sources/appimage/source.py:156
+msgid "No update information inside: looking it up in the index"
+msgstr "Інформації про оновлення немає: пошук в індексі"
+
+#: kram/sources/appimage/source.py:159
+msgid "Not in the index"
+msgstr "В індексі немає"
+
+#: kram/sources/appimage/source.py:168
+#, python-brace-format
+msgid "Found: {repo}, release {version}"
+msgstr "Знайдено: {repo}, випуск {version}"
+
+#: kram/sources/appimage/source.py:171
+msgid "No release there has this very file"
+msgstr "Жоден випуск там не містить саме цього файлу"
+
+#: kram/sources/appimage/source.py:184
+msgid "A GitHub token is needed to check for updates."
+msgstr "Для перевірки оновлень потрібен токен GitHub."
+
+#: kram/sources/appimage/source.py:187
+msgid "Downloading the index of AppImage apps"
+msgstr "Завантаження індексу застосунків AppImage"
+
+#: kram/sources/appimage/source.py:189
+#, python-brace-format
+msgid "The list of AppImage apps could not be downloaded: {error}"
+msgstr "Не вдалося завантажити список застосунків AppImage: {error}"
+
+#: kram/sources/appimage/source.py:193 kram/sources/appimage/source.py:208
+#: kram/sources/appimage/source.py:340
+msgid "Cancelled."
+msgstr "Скасовано."
+
+#: kram/sources/appimage/source.py:194
+#, python-brace-format
+msgid "{count} AppImage file found"
+msgid_plural "{count} AppImage files found"
+msgstr[0] "Знайдено {count} файл AppImage"
+msgstr[1] "Знайдено {count} файли AppImage"
+msgstr[2] "Знайдено {count} файлів AppImage"
+
+#: kram/sources/appimage/source.py:209
+#, python-brace-format
+msgid "Reading {file}"
+msgstr "Читання {file}"
+
+#: kram/sources/appimage/source.py:216
+msgid "Not recognised lately: not looked up again yet"
+msgstr "Нещодавно не розпізнано: поки не шукаємо знову"
+
+#: kram/sources/appimage/source.py:228
+#, python-brace-format
+msgid "Known: {repo}, release {version}"
+msgstr "Відомий: {repo}, випуск {version}"
+
+#: kram/sources/appimage/source.py:234
+msgid "Up to date"
+msgstr "Найновіший"
+
+#: kram/sources/appimage/source.py:238
+#, python-brace-format
+msgid "Release {version} has no checksum to verify it: not offered"
+msgstr ""
+"Випуск {version} не має контрольної суми для перевірки: не пропонується"
+
+#: kram/sources/appimage/source.py:241
+#, python-brace-format
+msgid "Update available: {installed} → {available}"
+msgstr "Доступне оновлення: {installed} → {available}"
+
+#: kram/sources/appimage/source.py:249 kram/sources/appimage/source.py:289
+msgid "No permission to replace this file."
+msgstr "Немає дозволу замінити цей файл."
+
+#: kram/sources/appimage/source.py:254
+msgid "GitHub refused the token: it may have expired or been revoked."
+msgstr ""
+"GitHub відхилив токен: можливо, строк його дії минув або його відкликано."
+
+#: kram/sources/appimage/source.py:262
+#, python-brace-format
+msgid "{count} AppImage file was not recognised."
+msgid_plural "{count} AppImage files were not recognised."
+msgstr[0] "{count} файл AppImage не розпізнано."
+msgstr[1] "{count} файли AppImage не розпізнано."
+msgstr[2] "{count} файлів AppImage не розпізнано."
+
+#: kram/sources/appimage/source.py:265
+#, python-brace-format
+msgid "{count} AppImage file is of the old type 1, which is not supported."
+msgid_plural ""
+"{count} AppImage files are of the old type 1, which is not supported."
+msgstr[0] "{count} файл AppImage старого типу 1, який не підтримується."
+msgstr[1] "{count} файли AppImage старого типу 1, який не підтримується."
+msgstr[2] "{count} файлів AppImage старого типу 1, який не підтримується."
+
+#: kram/sources/appimage/source.py:269
+#, python-brace-format
+msgid "{count} update has no checksum on GitHub and is not offered."
+msgid_plural "{count} updates have no checksum on GitHub and are not offered."
+msgstr[0] ""
+"{count} оновлення не має контрольної суми на GitHub і не пропонується."
+msgstr[1] ""
+"{count} оновлення не мають контрольної суми на GitHub і не пропонуються."
+msgstr[2] ""
+"{count} оновлень не мають контрольної суми на GitHub і не пропонуються."
+
+#: kram/sources/appimage/source.py:285
+msgid "The file is not there any more."
+msgstr "Цього файлу вже немає."
+
+#: kram/sources/appimage/source.py:287
+msgid "The file changed since the check: check again."
+msgstr "Файл змінився після перевірки: перевірте ще раз."
+
+#: kram/sources/appimage/source.py:292
+#, python-brace-format
+msgid "Not enough free space in {folder}."
+msgstr "Недостатньо вільного місця в {folder}."
+
+#: kram/sources/appimage/source.py:303
+msgid "The download does not match the checksum GitHub published."
+msgstr ""
+"Завантажене не збігається з контрольною сумою, опублікованою на GitHub."
+
+#: kram/sources/appimage/source.py:304
+msgid "The download is not the size GitHub published."
+msgstr "Розмір завантаженого не збігається з опублікованим на GitHub."
+
+#: kram/sources/appimage/source.py:305
+#, python-brace-format
+msgid "The download failed: {error}"
+msgstr "Не вдалося завантажити: {error}"
+
+#: kram/sources/appimage/source.py:307
+#, python-brace-format
+msgid "The file could not be replaced: {error}"
+msgstr "Не вдалося замінити файл: {error}"
+
+#: kram/sources/appimage/source.py:324
+msgid "This update is not known: check again."
+msgstr "Це оновлення невідоме: перевірте ще раз."
+
+#: data/sources/appimage.toml:4
+msgid "AppImage"
+msgstr "AppImage"
+
+#: data/sources/appimage.toml:5
+msgid "Apps you keep as AppImage files, updated from their GitHub releases."
+msgstr ""
+"Застосунки, які ви тримаєте як файли AppImage, оновлені з їхніх випусків на "
+"GitHub."
+
+#: data/sources/appimage.toml:0
+msgid ""
+"• Runs as you, never as root.\n"
+"• Finds where a file is published by the update information inside it, else "
+"by its name in an index of apps.\n"
+"• Offers an update only for a file whose checksum matches a published "
+"release.\n"
+"• The index is built from AM by Ivan (ivan-hc): thanks to Ivan and to AM's "
+"contributors.\n"
+"• The GitHub token only raises GitHub's request limit and needs no "
+"permissions.\n"
+msgstr ""
+"• Працює від вашого імені, ніколи від root.\n"
+"• Знаходить, де опубліковано файл, за інформацією про оновлення в ньому, "
+"інакше за назвою в індексі застосунків.\n"
+"• Пропонує оновлення лише для файлу, контрольна сума якого збігається з "
+"опублікованим випуском.\n"
+"• Індекс зібрано з AM від Ivan (ivan-hc): дякуємо Ivan і дописувачам AM.\n"
+"• Токен GitHub лише підвищує ліміт запитів GitHub і не потребує дозволів.\n"
+
+#: data/sources/appimage.toml:22
+msgid "AM by Ivan (ivan-hc)"
+msgstr "AM від Ivan (ivan-hc)"
+
+#: data/sources/appimage.toml:26
+msgid "The index (Kram's automation)"
+msgstr "Індекс (автоматизація Kram)"
+
+#: data/sources/appimage.toml:35
+msgid "Source"
+msgstr "Джерело"
+
+#: data/sources/appimage.toml:40
+msgid "Folder"
+msgstr "Тека"
+
+#: data/sources/appimage.toml:45
+msgid "Download"
+msgstr "Завантаження"
+
+#: data/sources/appimage.toml:50
+msgid "GitHub token"
+msgstr "Токен GitHub"
+
+#: data/sources/appimage.toml:54
+msgid "No scopes are needed: the token only raises GitHub's limit of requests."
+msgstr ""
+"Жодних дозволів не потрібно: токен лише підвищує ліміт запитів до GitHub."
+
+#: data/sources/appimage.toml:55
+msgid "Create a Token…"
+msgstr "Створити токен…"
+
+#: data/sources/appimage.toml:59
+msgid "Folders"
+msgstr "Теки"
+
+#: data/sources/appimage.toml:66
+msgid "Only files named *.appimage"
+msgstr "Лише файли з назвою *.appimage"
+
+#: data/sources/appimage.toml:72
+msgid "Check every"
+msgstr "Перевіряти кожні"
+
+#: data/sources/appimage.toml:77
+msgid "hours"
+msgstr "год"
+
+#: data/sources/appimage.toml:81
+msgid "Do not check on a metered connection"
+msgstr "Не перевіряти на лімітному з'єднанні"

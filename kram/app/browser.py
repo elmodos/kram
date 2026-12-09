@@ -398,14 +398,19 @@ class Browser:
         shown = self.shown_source()
         # the overview ("") lists every source's count: any of them changing changes it
         if shown is not None and (source_id is None or shown in ("", source_id)):
-            page = self.other.page(shown)
+            page = self.other.page(shown, other_updates.marked_only(self.filter))
             if page is not None:
                 self.view.show_source(page)
                 self.view.set_status(page.status)
+        # a source turned on or off, checked or checking: Mark All Upgrades, Reload's arrow (SOURCES_RELOAD_MENU)
+        self.update_actions()
 
     def _other_marks_changed(self, source_id: str | None) -> None:
         self._other_changed(source_id)
-        self.update_actions()
+
+    def has_reload_menu(self) -> bool:
+        """Whether Reload has an arrow: while an update source is on (SOURCES_RELOAD_MENU)."""
+        return bool(self.other.ready_sources())
 
     def mark_all_upgrades(self) -> None:
         """Mark All Upgrades: the system's upgrades and every update of the sources that are on (D14)."""
@@ -416,6 +421,46 @@ class Browser:
         elif n:
             self.ui.status(more, STATUS_MESSAGE_MS)
 
+    def mark_source_updates(self, source_id: str) -> None:
+        """Mark All <Source> Updates: every update of that source alone."""
+        m = self.other.manifest(source_id)
+        n = self.other.mark_all(source_id)
+        name = m.translate(m.name) if m is not None else source_id
+        self.ui.status(ngettext("{n} update of {name} marked", "{n} updates of {name} marked", n).format(
+            n=n, name=name), STATUS_MESSAGE_MS)
+
+    def mark_upgrades_items(self) -> list[DynamicItem | str | None]:
+        """Mark All Upgrades' arrow: the menu kram.app.actions.mark_upgrades_menu gives, then Mark All <Source>
+        Updates for each source that is on (with nothing to mark, off)."""
+        items: list[DynamicItem | str | None] = ["mark_upgrades", None, *(mark_upgrades_id(kind) for kind in UPGRADE_KINDS)]
+        sources = self.other.ready_sources()
+        if sources:
+            items.append(None)
+        for m in sources:
+            name = m.translate(m.name)
+            items.append(DynamicItem(_("Mark All {name} Updates").format(name=name),
+                                     lambda i=m.id: self.mark_source_updates(i), enabled=self.other.has_updates_of(m.id),
+                                     tip=_("Mark every update of {name}, and nothing else").format(name=name)))
+        return items
+
+    def reload_items(self) -> list[DynamicItem | None]:
+        """Reload's arrow, while a source is on (nothing otherwise): Reload DNF alone, then Check for <Source> Updates
+        for each such source. Reload itself does all of it."""
+        sources = self.other.ready_sources()
+        if not sources:
+            return []
+        free = self.snapshot is not None and not self.busy()
+        items: list[DynamicItem | None] = [
+            DynamicItem(_("Reload DNF"), lambda: self.refresh_metadata(sources=False), "view-refresh", free,
+                        _("Refresh the repositories' metadata and reload the package catalog, without the update "
+                          "sources")), None]
+        for m in sources:
+            name = m.translate(m.name)
+            items.append(DynamicItem(_("Check for {name} Updates").format(name=name),
+                                     lambda i=m.id: self.check_source(i),
+                                     enabled=not self.busy() and not self.other.checking(m.id)))
+        return items
+
     def unmark_all(self) -> None:
         self.marker.unmark_all()
         self.other.unmark_all()
@@ -424,7 +469,7 @@ class Browser:
         was = self.shown_source()
         self.filter = entry
         if (source_id := other_updates.source_of(entry)) is not None:
-            page = self.other.page(source_id)
+            page = self.other.page(source_id, other_updates.marked_only(entry))
             if page is not None:
                 self.details_loader.clear()
                 self.view.show_source(page)
@@ -577,7 +622,7 @@ class Browser:
         if s is None:
             return
         if (source_id := self.shown_source()) is not None:  # the source's own line (its count, its marks)
-            if (page := self.other.page(source_id)) is not None:
+            if (page := self.other.page(source_id, other_updates.marked_only(self.filter))) is not None:
                 self.view.set_status(page.status)
             return
         self.view.show_counts(s, len(self.packages) if shown is None else shown, *self.packages.marks.counts(), ms)
@@ -688,6 +733,10 @@ class Browser:
                                 lambda: self.view.open_preferences(preferences.UPDATE_SOURCES), "configure")]
         m = self.other.manifest(source_id)
         name = m.translate(m.name) if m is not None else source_id
+        page = self.other.page(source_id)
+        if page is not None and page.setup:  # needs setup: straight to what it waits for
+            return [DynamicItem(_("Configure…"), lambda: self.view.open_preferences(
+                preferences.SOURCE_PAGE + source_id, page.setup_key), "configure")]
         return [DynamicItem(_("{name} Settings…").format(name=name),
                             lambda: self.view.open_preferences(preferences.SOURCE_PAGE + source_id), "configure")]
 
@@ -1003,15 +1052,25 @@ class Browser:
                 done(result is not None)
         self.run_helper(request, title, ran)
 
-    def refresh_metadata(self) -> None:
+    def refresh_metadata(self, *, sources: bool = True) -> None:
+        """Reload: the repositories' metadata, the catalog and (`sources`) the update sources that are on. Keyword
+        only: Qt gives a slot its `checked` as the first argument."""
         if self.busy():
             return
 
         def ran(_result) -> None:
             self.refreshed.emit()
             self.reload()
-        self.other.reload()  # the update sources that are on check again, each in a thread of its own (D23)
-        self.run_helper({"op": "refresh"}, _("Refreshing metadata"), ran)
+        # the update sources that are on are checked after the repositories, in the same window (D23)
+        self.run_helper({"op": "refresh"}, _("Refreshing metadata"), ran,
+                        sources=self.other.check_run() if sources else None)
+
+    def check_source(self, source_id: str) -> None:
+        """Check for <Source> Updates: that source alone, in the progress window with its log (SOURCES_RELOAD_LOG)."""
+        if self.busy() or (run := self.other.check_run([source_id])) is None:
+            return
+        name = run.jobs[0].name
+        self.run_helper(None, _("Checking {source} for updates").format(source=name), sources=run)
 
     def refresh_repo_metadata(self, repo_id: str) -> None:
         if self.busy():

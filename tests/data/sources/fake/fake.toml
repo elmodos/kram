@@ -10,6 +10,15 @@ gettext_domain = "kram-source-fake"
 network = false
 commands = ["check", "apply", "cleanup-scan", "cleanup"]
 something_newer = "an unknown key: ignored"
+about = """
+It runs as you and reads nothing real.
+
+By hand: fake --check
+"""
+
+[[links]]
+title = "The fake's site"
+url = "https://example.org/fake"
 
 [[columns]]
 id = "branch"
@@ -41,3 +50,18 @@ id = "skip_metered"
 title = "Do not check on a metered connection"
 type = "bool"
 default = true
+
+[[settings]]
+id = "folders"
+title = "Folders"
+type = "folders"
+default = [{ path = "~/Applications", recursive = false }]
+help = "Where to look for files."
+
+[[settings]]
+id = "token"
+title = "Access token"
+type = "secret"
+default = ""
+help = "Kept in the desktop's keyring."
+link = { title = "Create a token…", url = "https://example.org/tokens" }

@@ -58,7 +58,25 @@ def test_the_source_reads_its_settings_file_over_the_defaults(tmp_path):
     folder = config.config_dir()
     folder.mkdir(parents=True)
     (folder / "fake.toml").write_text('interval_hours = 6\nskip_metered = "no"\nenabled = true\n')
-    assert run("echo").data["settings"] == {"interval_hours": 6, "skip_metered": True, "enabled": True}
+    assert run("echo").data["settings"] == {"interval_hours": 6, "skip_metered": True, "enabled": True,
+                                            "folders": [{"path": str(tmp_path / "home" / "Applications"),
+                                                         "recursive": False}]}
+
+
+def test_the_source_reads_folders_with_the_home_expanded(tmp_path):
+    folder = config.config_dir()
+    folder.mkdir(parents=True)
+    (folder / "fake.toml").write_text('folders = [{ path = "~/Apps", recursive = true }, { path = "/opt/apps" }, '
+                                      '{ path = "~/Apps" }, { recursive = true }, "/srv"]\n')
+    assert run("echo").data["settings"]["folders"] == [
+        {"path": str(tmp_path / "home" / "Apps"), "recursive": True}, {"path": "/opt/apps", "recursive": False}]
+
+
+def test_the_source_gets_its_secrets_in_the_request_only():
+    out = run("echo", extra={"secrets": {"token": "s3cret", "empty": "", "odd": 1}})
+    assert out.data["secrets"] == ["token"]  # given and a string
+    assert "s3cret" not in out.stderr
+    assert run("echo").data["secrets"] == []  # none given: the key is absent
 
 
 def test_apply_reports_progress_and_items_as_events():

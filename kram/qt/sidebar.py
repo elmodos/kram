@@ -95,7 +95,7 @@ class Sidebar(QWidget):
     def _draw(self, listing: Listing) -> None:
         for btn, (vid, _label, _b) in zip(self._buttons.buttons(), VIEWS, strict=True):
             btn.setChecked(vid == listing.view)
-            # feature: SOURCES_SIDEBAR
+            # feature: SOURCES_SIDEBAR, SOURCES_MARKED_NODES
             btn.setVisible(vid in listing.views)  # Other Updates: while an update source is installed
             self._show_attention(btn, vid, _label, vid in listing.attention)
         tree = self.list

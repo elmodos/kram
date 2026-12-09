@@ -2,7 +2,8 @@
 
 The working plan for update sources (Flatpak first, then fwupd, then Plasma add-ons). The design summary is in
 [PLAN.md](PLAN.md) §10 "Update sources", the plugin contract in [SOURCES_PROTOCOL.md](SOURCES_PROTOCOL.md). This
-document is the source of truth for the steps; keep PLAN.md's summary in step with it.
+document is the source of truth for the steps; keep PLAN.md's summary in step with it. The AppImage source has its
+own plan, [APPIMAGE_SOURCE.md](APPIMAGE_SOURCE.md).
 
 **Status (2026-12-04):** designed; the settings window it needs is released (0.17.0); S0 spikes done (§6), S1 parity
 entries in (`IN_DEVELOPMENT`), S2 protocol core in `kram/sources/` (manifest, client, SDK, fake source), S3 conformance test
@@ -44,6 +45,8 @@ three front ends.
 | D23 | Reload ignores `skip_metered`: it is the user's own request; only background runs skip metered connections. | 2026-12-03 |
 | D24 | Generic per-user package managers: an item may say which system packages it shadows (`shadows`); Kram warns on the row. Such sources list only what the user installed. | 2026-12-03 |
 | D25 | Other Updates moves into the Status view: a parent entry "Other Updates" after "Marked", the sources as its children (as "Upgradable" has its advisories); the separate view button goes. Revises D11, D16, D21. Built 2026-12-08 (`feature/other-updates-status`). | 2026-12-08 |
+| D26 | Reload checks the sources that are on in its progress window, one after another after the repositories (even when those failed), their `log` lines in the details and the number of updates at the end; Check for <Source> Updates (Reload's arrow) checks that source alone in the same window; the background and opening a source's list stay silent. | 2026-12-09 |
+| D27 | "Marked" has a child per source that has updates marked, with their count; it lists those updates alone and goes with the last mark. Marked's own count stays the packages' (it filters them). | 2026-12-09 |
 
 ## 2. What is already there
 
@@ -156,8 +159,8 @@ Each step is one commit on the branch (or a few), with tests; parity markers as 
     fixed columns and its own, formatted and sorted by their type (`cell_text`, `sort_key`: versions by rpm's
     rules, sizes as numbers), with the failed check's error and the source's warnings over the list, the note and
     the shadows warning (D24, the installed packages it names) on lines of their own under the row. Opening a
-    source's list checks it once per run, Reload checks every source that is on (trigger `user`, D22, D23), each in
-    a thread of its own; turning a source on (here or in the settings window) checks it at once. The search does
+    source's list checks it once per run, Reload checks every source that is on (trigger `user`, D22, D23), in its
+    progress window after the repositories (D26); turning a source on (here or in the settings window) checks it at once. The search does
     not filter a source's list; the status line says its count and when it was checked. Qt: a `QTreeWidget` (the
     lines under a row are spanned children); GTK: a `Gtk.ColumnView` over a `Gtk.SortListModel` (the lines are in
     the name cell); TUI: Kram's own `Table` in the Packages panel (the lines span the table; `t` Turn On, `o`

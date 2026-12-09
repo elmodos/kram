@@ -21,6 +21,20 @@ ITEMS = [
 ]
 
 
+DEFAULTS = {"interval_hours": 24, "skip_metered": True, "folders": [{"path": "~/Applications", "recursive": False}]}
+
+
+def leak(where: str, req: dict) -> None:
+    """leak-stdout, leak-stderr, leak-state: a careless source that writes its token where it must never be."""
+    secret = sdk.secrets(req).get("token", "")
+    if where == "stdout":
+        sdk.log(f"using the token {secret}")
+    elif where == "stderr":
+        sys.stderr.write(f"GET /releases Authorization: Bearer {secret}\n")
+    elif where == "state":
+        (sdk.state_dir(req) / "cache.json").write_text(json.dumps({"t": secret}))
+
+
 def slow(answer_partial: bool) -> None:
     for i in range(600):
         if sdk.cancelled():
@@ -38,6 +52,7 @@ def check(req: dict) -> None:
         items[0]["fields"] = {**items[0]["fields"], "download": "1 KiB", "installation": "flatpak"}
     if MODE == "unstable-ids":
         items[0]["id"] += f"/{os.getpid()}"
+    sdk.log("Asked the fake remote")  # Reload's details
     sdk.result(checked_at="2026-12-03T10:15:00Z", cached=not req["context"]["network"], items=items)
 
 
@@ -71,13 +86,15 @@ def main() -> None:
         time.sleep(60)
     if MODE == "echo":
         sdk.result(request=req, cwd=os.getcwd(), language=os.environ.get("LANGUAGE", ""),
-                   settings=sdk.settings(req, {"interval_hours": 24, "skip_metered": True}))
+                   settings=sdk.settings(req, DEFAULTS), secrets=sorted(sdk.secrets(req)))
+    if MODE.startswith("leak-"):
+        leak(MODE.removeprefix("leak-"), req)
     if MODE == "unknown":
         sdk.emit({"type": "something-newer", "value": 1})
         sdk.emit({"type": "log", "text": "known", "extra": True})
         sdk.result(items=[], future_field={"a": 1}, cached=False, checked_at="2026-12-03T10:15:00Z")
     if MODE == "strict" and set(req) - {"protocol", "command", "kram_version", "settings_file", "state_dir",
-                                        "context", "ids"}:
+                                        "context", "ids", "secrets"}:
         sdk.error("internal", "unknown request field")
     if command == "check":
         check(req)

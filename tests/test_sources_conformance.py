@@ -50,6 +50,33 @@ def test_a_broken_source_fails_the_check_about_it(mode, check):
     assert failed(checks(mode)) == [check]
 
 
+LEAK = "the secrets appear nowhere in stdout, stderr or state_dir"
+
+
+def test_every_run_gets_a_made_up_secret():
+    found = checks()
+    assert found[LEAK].ok and list(found)[-1] == LEAK
+
+
+@pytest.mark.parametrize(("mode", "where"), [
+    ("leak-stdout", "token in stdout"),
+    ("leak-stderr", "token in stderr"),
+    ("leak-state", "token in cache.json"),
+])
+def test_a_source_that_leaks_its_secret_fails(mode, where):
+    found = checks(mode)
+    assert failed(found) == [LEAK]
+    assert found[LEAK].detail == where
+
+
+def test_a_source_without_secrets_has_no_leak_check(tmp_path):
+    text = FAKE.read_text()
+    (tmp_path / "fake.toml").write_text(text[:text.index('[[settings]]\nid = "token"')])
+    (tmp_path / "fake.py").symlink_to(FAKE.parent / "fake.py")
+    found = checks(path=tmp_path / "fake.toml")
+    assert failed(found) == [] and LEAK not in found
+
+
 def test_a_wrong_field_is_named():
     detail = checks("bad-field")["the check result is valid"].detail
     assert "'download' = '1 KiB' is not of type bytes" in detail and "'installation'" in detail
@@ -90,7 +117,7 @@ def test_the_command_line_reports_and_sets_the_exit_status(monkeypatch, capsys):
     monkeypatch.setenv("PYTHONPATH", str(ROOT))
     monkeypatch.setenv("KRAM_FAKE_MODE", "ok")
     assert conformance.main([str(FAKE)]) == 0
-    assert capsys.readouterr().out.splitlines()[-1] == "10 passed, 0 failed"
+    assert capsys.readouterr().out.splitlines()[-1] == "11 passed, 0 failed"
     monkeypatch.setenv("KRAM_FAKE_MODE", "strict")
     assert conformance.main([str(FAKE)]) == 1
     assert "FAIL  an unknown request field is ignored" in capsys.readouterr().out
@@ -103,6 +130,7 @@ def test_the_command_line_reports_and_sets_the_exit_status(monkeypatch, capsys):
     ({"id": "a", "name": "A", "available": "1", "requires": ["b"]}, "requires ids that are not in the list: b"),
     ({"id": "a", "name": "A", "available": "1", "shadows": "python3-requests"}, "shadows is not a list"),
     ({"id": "", "name": "A", "available": "1"}, "id is not a non-empty string"),
+    ({"id": "a", "name": "A", "available": "1", "url": "http://example.org"}, "url 'http://example.org' is not an https"),
 ])
 def test_item_problems(item, problem):
     problems = validate.check_result(load(FAKE), {"checked_at": "2026-12-03T10:15:00Z", "items": [item]})

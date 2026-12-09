@@ -1,0 +1,83 @@
+# The AppImage update source (docs/APPIMAGE_SOURCE.md). Installed to /usr/share/kram/sources/ with its program in
+# /usr/libexec/kram/sources/ and the index in /usr/share/kram/sources/appimage/ (kram-source-appimage).
+id = "appimage"
+name = "AppImage"
+description = "Apps you keep as AppImage files, updated from their GitHub releases."
+icon = "application-x-executable"
+exec = "/usr/libexec/kram/sources/appimage"
+protocol = 1
+package = "kram-source-appimage"
+gettext_domain = "kram-source-appimage"
+network = true
+commands = ["check", "apply"]
+about = """
+• Runs as you, never as root.
+• Finds where a file is published by the update information inside it, else by its name in an index of apps.
+• Offers an update only for a file whose checksum matches a published release.
+• The index is built from AM by Ivan (ivan-hc): thanks to Ivan and to AM's contributors.
+• The GitHub token only raises GitHub's request limit and needs no permissions.
+"""
+
+[[links]]
+title = "AM by Ivan (ivan-hc)"
+url = "https://github.com/ivan-hc/AM"
+
+[[links]]
+title = "The index (Kram's automation)"
+url = "https://github.com/elmodos/kram/releases/tag/appimage-index"
+
+[[links]]
+title = "AppImage"
+url = "https://appimage.org"
+
+[[columns]]
+id = "origin"
+title = "Source"
+type = "text"
+
+[[columns]]
+id = "folder"
+title = "Folder"
+type = "text"
+
+[[columns]]
+id = "download"
+title = "Download"
+type = "bytes"
+
+[[settings]]
+id = "github_token"
+title = "GitHub token"
+type = "secret"
+default = ""
+required = true
+help = "No scopes are needed: the token only raises GitHub's limit of requests."
+link = { title = "Create a Token…", url = "https://github.com/settings/tokens/new?description=Kram%20AppImage%20updates" }
+
+[[settings]]
+id = "folders"
+title = "Folders"
+type = "folders"
+default = [{ path = "~/Applications", recursive = false }]
+required = true
+
+[[settings]]
+id = "appimage_names_only"
+title = "Only files named *.appimage"
+type = "bool"
+default = true
+
+[[settings]]
+id = "interval_hours"
+title = "Check every"
+type = "int"
+default = 24
+min = 1
+max = 168
+suffix = "hours"
+
+[[settings]]
+id = "skip_metered"
+title = "Do not check on a metered connection"
+type = "bool"
+default = true

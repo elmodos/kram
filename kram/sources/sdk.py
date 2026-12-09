@@ -60,19 +60,42 @@ def read_request() -> dict:
 
 
 def settings(req: dict, defaults: dict) -> dict:
-    """The source's settings: the file Kram writes, over the manifest's `defaults` for what is missing or broken."""
-    values = dict(defaults)
+    """The source's settings: the file Kram writes, over the manifest's `defaults` for what is missing or broken.
+
+    A `folders` setting (its default a list) is read as a list of `{"path": str, "recursive": bool}` with `~` expanded
+    to the home folder; an entry that is not such a table is dropped. A `secret` is never in the file: see `secrets`."""
+    values = {key: folders(default) if isinstance(default, list) else default for key, default in defaults.items()}
     try:
         data = tomllib.loads(Path(req["settings_file"]).read_text(encoding="utf-8"))
     except (KeyError, OSError, ValueError):
         return values
     for key, default in defaults.items():
         if key in data and type(data[key]) is type(default):
-            values[key] = data[key]
+            values[key] = folders(data[key]) if isinstance(default, list) else data[key]
     for key in ("enabled", "tray", "background"):
         if isinstance(data.get(key), bool):
             values[key] = data[key]
     return values
+
+
+def folders(value: list) -> list[dict]:
+    """A `folders` value with `~` expanded, each path once: [{"path": "/home/u/Applications", "recursive": False}]."""
+    found: dict[str, bool] = {}
+    for entry in value:
+        if not isinstance(entry, dict) or not isinstance(entry.get("path"), str) or not entry["path"]:
+            continue
+        recursive = entry.get("recursive", False)
+        found.setdefault(str(Path(entry["path"]).expanduser()), recursive if type(recursive) is bool else False)
+    return [{"path": path, "recursive": recursive} for path, recursive in found.items()]
+
+
+def secrets(req: dict) -> dict[str, str]:
+    """The values of the source's `secret` settings that the user has given (protocol 1.1), by setting id. Never write
+    one to stdout, stderr or `state_dir`: not in a log line, an error message or a cache."""
+    given = req.get("secrets")
+    if not isinstance(given, dict):
+        return {}
+    return {key: value for key, value in given.items() if isinstance(key, str) and isinstance(value, str) and value}
 
 
 def state_dir(req: dict) -> Path:
@@ -111,7 +134,14 @@ def result(**fields) -> None:
     sys.exit(0)
 
 
-def error(code: str, message: str = "") -> None:
-    """The final answer when the command failed; ends the program with status 1."""
-    emit({"type": "error", "code": code, "message": message})
+def error(code: str, message: str = "", setting: str = "", url: str = "") -> None:
+    """The final answer when the command failed; ends the program with status 1. `setting` (protocol 1.1) names the
+    setting to fix (Kram offers Settings… at it; always give it with `auth`), `url` an https page that explains or
+    fixes it."""
+    event = {"type": "error", "code": code, "message": message}
+    if setting:
+        event["setting"] = setting
+    if url:
+        event["url"] = url
+    emit(event)
     sys.exit(1)

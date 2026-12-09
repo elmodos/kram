@@ -148,6 +148,11 @@ class GtkUi:
         self._open += 1
         dialog.save(self._toplevel, None, self._finish(Gtk.FileDialog.save_finish, done))
 
+    def choose_folder(self, title: str, done: Callable[[str | None], None]) -> None:
+        dialog = Gtk.FileDialog(title=title, modal=True)
+        self._open += 1
+        dialog.select_folder(self._toplevel, None, self._finish(Gtk.FileDialog.select_folder_finish, done))
+
     # ---------------------------------------------------------------- the desktop
 
     # feature: SYSTEM_WEB_LINKS

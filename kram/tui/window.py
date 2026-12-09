@@ -356,7 +356,8 @@ class MainWindow:
 
     def apply_actions(self, state: ActionState, catalog: bool, busy: bool) -> None:
         self.actions = state  # the menus (§7.7) and the keys (§6.5) read it when used
-        self.app.refresh_bindings()  # the footer shows Apply and Mark All Upgrades only while they are on
+        if self.app.screen_stack:  # not once the app has ended: an update source's change may still come
+            self.app.refresh_bindings()  # the footer shows Apply and Mark All Upgrades only while they are on
 
     # ---------------------------------------------------------------- BrowserView: the wait dialog
 
@@ -388,7 +389,8 @@ class MainWindow:
         opens comes after it (kram.tui.root)."""
         self.app.push_screen(ApplyDialog(preview, request, basearch, resolve, sources=sources), done)
 
-    # feature: SYSTEM_POLKIT
+    # feature: SYSTEM_POLKIT, SOURCES_RELOAD_LOG
+    # (Reload's `sources` are the update sources' checks: their log in the details, kram.app.progress)
     def run_helper(self, request: dict | None, title: str, done: Callable[[dict | None], None], sources=None) -> None:
         """The request with its progress dialog, shown by the root flow: at once, or when the authentication has
         something to say (kram.tui.root)."""
@@ -549,9 +551,10 @@ class MainWindow:
                                            self.ui))
 
     # feature: SETTINGS_WINDOW
-    def open_preferences(self, page: str = preferences.GENERAL) -> None:
-        """Settings → Preferences… (`,`): the settings window over the whole screen."""
-        self.app.push_screen(SettingsScreen(page))
+    def open_preferences(self, page: str = preferences.GENERAL, focus: str = "") -> None:
+        """Settings → Preferences… (`,`): the settings window over the whole screen; at a setting's field with
+        `focus`."""
+        self.app.push_screen(SettingsScreen(page or preferences.GENERAL, focus))
 
     def open_cache(self) -> None:
         """Settings → Cleanup… (kram.gtk.window.open_cache)."""
@@ -741,19 +744,38 @@ class MainWindow:
         marker = self.browser.marker
         return any([marker.toggle_likely(row) for row in self.selected_rows()])
 
-    # feature: MARK_UPGRADE_BY_ADVISORY
+    # feature: MARK_UPGRADE_BY_ADVISORY, SOURCES_MARK_MENU
     # feature-partial: MARK_UPGRADE_SPLIT_BUTTON -- the U list
     def mark_upgrades(self) -> None:
-        """`U`, ctrl+u: with upgrades that have advisories, the list of Edit → Mark Upgrades (all, or by advisory
-        kind: MARK_UPGRADE_BY_ADVISORY), which the GUIs' split button offers; else all upgrades at once."""
+        """`U`, ctrl+u: with upgrades that have advisories, or update sources with updates, the list the GUIs' split
+        button offers (all, by advisory kind: MARK_UPGRADE_BY_ADVISORY, one source's: SOURCES_MARK_MENU); else all
+        upgrades at once."""
         marker = self.browser.marker
         kinds = [mark_upgrades_id(kind) for kind in UPGRADE_KINDS if marker.upgrades_of(kind)]
-        if not kinds or not self.action_enabled("mark_upgrades"):
+        sources = [i for i in self.browser.mark_upgrades_items() if isinstance(i, DynamicItem) and i.enabled]
+        if not (kinds or sources) or not self.action_enabled("mark_upgrades"):
             self.run_action("mark_upgrades")
             return
-        items = [(a, self.defs[a].label) for a in ("mark_upgrades", *kinds)]
-        self.app.push_screen(ChoiceList(menu_title(mark_upgrades_menu()), items, "mark_upgrades"),
-                             lambda action_id: action_id is not None and self.run_action(action_id))
+        items = [(a, self.defs[a].label) for a in ("mark_upgrades", *kinds)] + [(i, i.label) for i in sources]
+        self.app.push_screen(ChoiceList(menu_title(mark_upgrades_menu()), items, "mark_upgrades"), self._chosen)
+
+    # feature: SOURCES_RELOAD_MENU
+    def reload_list(self) -> None:
+        """F5, ctrl+r: while an update source is on, the list of the GUIs' Reload arrow, Reload (everything) first:
+        Reload DNF alone, Check for <Source> Updates; else Reload at once."""
+        extra = [i for i in self.browser.reload_items() if isinstance(i, DynamicItem) and i.enabled]
+        if not extra or not self.action_enabled("reload"):
+            self.run_action("reload")
+            return
+        items = [("reload", self.defs["reload"].label)] + [(i, i.label) for i in extra]
+        self.app.push_screen(ChoiceList(self.defs["reload"].label, items, "reload"), self._chosen)
+
+    def _chosen(self, value) -> None:
+        """A list's pick: an action id, or a dynamic item."""
+        if isinstance(value, DynamicItem):
+            value.run()
+        elif value is not None:
+            self.run_action(value)
 
     def find(self) -> None:
         """`/`, ctrl+f and the menu's Find (§7.6): the search dialog, once there is a catalog to search."""

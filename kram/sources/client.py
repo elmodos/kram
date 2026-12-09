@@ -20,13 +20,14 @@ from pathlib import Path
 
 from .. import __version__
 from ..i18n import _, language
-from . import PROTOCOL, config
+from . import PROTOCOL, config, secrets
 from .manifest import Manifest
 
 TERM_GRACE = 10.0          # seconds between SIGTERM and SIGKILL (SOURCES_PROTOCOL.md §1)
 STDERR_KEEP = 64 * 1024    # the end of the log kept for the error message and bug reports
 EVENTS = ("progress", "item", "log")  # what reaches on_event; other types are a newer source's additions: ignored
 TRIGGERS = ("timer", "watch", "user", "apply")
+LOCKED = "locked"  # Kram's own error code, never a source's: the keyring holding its secret is locked
 
 
 @dataclass(frozen=True)
@@ -81,7 +82,11 @@ def state_root() -> Path:
     return Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state") / "kram" / "sources"
 
 
-def request(manifest: Manifest, command: str, context: Context, ids: Sequence[str] = ()) -> dict:
+def request(manifest: Manifest, command: str, context: Context, ids: Sequence[str] = (),
+            given: dict[str, str] | None = None) -> dict:
+    """The request on the source's stdin. `secrets` holds the values of its `secret` settings (protocol 1.1): `given`,
+    or else those kept for it, read with the desktop's unlock prompt only when a person is waiting (secrets.Locked
+    otherwise)."""
     if context.trigger not in TRIGGERS:
         raise ValueError(f"unknown trigger {context.trigger!r}")
     req = {"protocol": PROTOCOL, "command": command, "kram_version": __version__,
@@ -90,6 +95,9 @@ def request(manifest: Manifest, command: str, context: Context, ids: Sequence[st
            "context": asdict(context)}
     if command in ("apply", "cleanup"):
         req["ids"] = list(ids)
+    found = given if given is not None else secrets.for_request(manifest, unlock=context.interactive)
+    if found:
+        req["secrets"] = found  # absent when none: a source of protocol 1.0 never sees the key
     return req
 
 
@@ -103,10 +111,18 @@ def environment() -> dict[str, str]:
 def run(manifest: Manifest, command: str, context: Context, *, ids: Sequence[str] = (),
         on_event: Callable[[dict], None] | None = None, timeout: float | None = None,
         cancel: threading.Event | None = None, env: dict[str, str] | None = None,
-        term_grace: float = TERM_GRACE, extra: dict | None = None) -> Outcome:
+        term_grace: float = TERM_GRACE, extra: dict | None = None,
+        on_stdout: Callable[[bytes], None] | None = None, secrets_given: dict[str, str] | None = None) -> Outcome:
     """Runs `command` of the source and returns how it ended. `cancel` set stops it (SIGTERM, later SIGKILL).
-    `extra` is merged into the request: the conformance test's unknown field and wrong protocol."""
-    req = {**request(manifest, command, context, ids), **(extra or {})}
+    `extra` is merged into the request: the conformance test's unknown field, wrong protocol and made-up secrets.
+    `on_stdout` sees every line of stdout as it came, from a reader thread: the conformance test looks for a leak.
+    `secrets_given` replaces the kept secrets (the conformance test's made-up ones; the background check's, read
+    without unlocking). A locked keyring where no one can unlock it ends the run as the `locked` error, Kram's own."""
+    try:
+        req = {**request(manifest, command, context, ids, secrets_given), **(extra or {})}
+    except secrets.Locked:
+        return Outcome("error", data={"type": "error", "code": LOCKED,
+                                      "message": _("The keyring is locked: unlock it, then check again.")})
     Path(req["state_dir"]).mkdir(parents=True, exist_ok=True)
     try:
         proc = subprocess.Popen([str(manifest.exec), command], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -114,13 +130,14 @@ def run(manifest: Manifest, command: str, context: Context, *, ids: Sequence[str
                                 start_new_session=True)
     except OSError as e:
         return Outcome("crashed", detail=f"cannot start {manifest.exec}: {e}")
-    return _Run(proc, on_event, timeout, cancel, term_grace).wait(req)
+    return _Run(proc, on_event, timeout, cancel, term_grace, on_stdout).wait(req)
 
 
 class _Run:
-    def __init__(self, proc: subprocess.Popen, on_event, timeout, cancel, term_grace) -> None:
+    def __init__(self, proc: subprocess.Popen, on_event, timeout, cancel, term_grace, on_stdout=None) -> None:
         self.proc = proc
         self.on_event = on_event
+        self.on_stdout = on_stdout
         self.deadline = None if timeout is None else time.monotonic() + timeout
         self.cancel = cancel or threading.Event()
         self.term_grace = term_grace
@@ -132,7 +149,8 @@ class _Run:
         self.timed_out = False
 
     def wait(self, req: dict) -> Outcome:
-        threading.Thread(target=self._read_stdout, daemon=True, name="kram-source-stdout").start()
+        out = threading.Thread(target=self._read_stdout, daemon=True, name="kram-source-stdout")
+        out.start()
         err = threading.Thread(target=self._read_stderr, daemon=True, name="kram-source-stderr")
         err.start()
         try:
@@ -145,6 +163,8 @@ class _Run:
             self._stop()
         returncode = self._reap()
         err.join(timeout=1)
+        if self.on_stdout:
+            out.join(timeout=1)  # every line seen, also those after a garbage one
         return self._outcome(last, garbage, returncode)
 
     def _read_answer(self) -> tuple[dict | None, str]:
@@ -214,6 +234,8 @@ class _Run:
 
     def _read_stdout(self) -> None:
         for line in self.proc.stdout:
+            if self.on_stdout:
+                self.on_stdout(line)
             self.lines.put(line)
         self.lines.put(None)
 

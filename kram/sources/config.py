@@ -1,8 +1,9 @@
 """A source's settings file, `~/.config/kram/sources/<id>.toml` (SOURCES_PROTOCOL.md §4): written by Kram's settings
 window, read by the source on every run and by Kram for the common settings.
 
-Flat TOML: the manifest's setting ids and the common `enabled`, `tray` and `background`, each a bool, an integer or a
-string. A key Kram does not know is kept as it is; a file that does not parse is read as empty and replaced by the
+Flat TOML: the manifest's setting ids and the common `enabled`, `tray` and `background`, each a bool, an integer, a
+string or (a `folders` setting, protocol 1.1) an array of tables `{ path = "~/…", recursive = false }`. A `secret` is
+never here. A key Kram does not know is kept as it is; a file that does not parse is read as empty and replaced by the
 next write (the source falls back to its defaults meanwhile, as it would without the file).
 """
 import json
@@ -12,7 +13,8 @@ import tomllib
 from pathlib import Path
 
 from ..core import settings
-from .manifest import Manifest
+from . import secrets
+from .manifest import Manifest, Setting
 
 ENABLED, TRAY, BACKGROUND = "enabled", "tray", "background"
 
@@ -31,7 +33,7 @@ def read(source_id: str) -> dict[str, object]:
         data = tomllib.loads(path(source_id).read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError):
         return {}
-    return {k: v for k, v in data.items() if type(v) in (bool, int, str)}
+    return {k: v for k, v in data.items() if type(v) in (bool, int, str) or _is_folders(v)}
 
 
 def write(source_id: str, values: dict[str, object]) -> None:
@@ -79,6 +81,35 @@ def common(manifest: Manifest) -> dict[str, bool]:
     return {key: values[key] if type(values.get(key)) is bool else default for key, default in defaults.items()}
 
 
+def missing(manifest: Manifest) -> list[Setting]:
+    """The `required` settings that are empty (SOURCES_PROTOCOL.md §2, 1.1): no text, no folders, no secret. While
+    there is one, the source *needs setup*: Kram does not run it. A secret is looked for without being read."""
+    values = read(manifest.id)
+    out = []
+    for s in manifest.settings:
+        if not s.required:
+            continue
+        if s.type == "secret":
+            empty = not secrets.where(manifest.id, s.id)
+        else:
+            value = values.get(s.id, s.default)
+            empty = (value if type(value) is type(s.default) else s.default) in ("", [])
+        if empty:
+            out.append(s)
+    return out
+
+
+def ready(manifest: Manifest) -> bool:
+    """On, and nothing it requires is missing: Kram may run it."""
+    return enabled(manifest) and not missing(manifest)
+
+
+def _is_folders(value: object) -> bool:
+    return isinstance(value, list) and all(
+        isinstance(f, dict) and isinstance(f.get("path"), str) and type(f.get("recursive", False)) is bool
+        for f in value)
+
+
 def _toml(value: object) -> str:
     if type(value) is bool:
         return "true" if value else "false"
@@ -86,4 +117,7 @@ def _toml(value: object) -> str:
         return str(value)
     if isinstance(value, str):
         return json.dumps(value, ensure_ascii=False)  # a JSON string is a TOML basic string
-    raise TypeError(f"a source setting is a bool, an integer or a string, not {type(value).__name__}")
+    if _is_folders(value):
+        return "[" + ", ".join(f"{{ path = {_toml(f['path'])}, recursive = {_toml(f.get('recursive', False))} }}"
+                               for f in value) + "]"
+    raise TypeError(f"a source setting is a bool, an integer, a string or a list of folders, not {type(value).__name__}")

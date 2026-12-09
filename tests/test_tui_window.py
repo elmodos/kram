@@ -708,6 +708,33 @@ def shadowing(package: str) -> None:
     state.path("fake").write_text(json.dumps(kept))
 
 
+@pytest.mark.feature(Feature.SOURCES_MARKED_NODES, front="tui")
+def test_marked_has_a_child_per_source_with_marks(monkeypatch, source_checks):
+    use_catalog(monkeypatch)
+
+    async def test(app, pilot):
+        main = app.main
+        model = main.sidebar.model
+        assert "status:marked:fake" not in [e.id for e in model.entries]  # nothing of a source marked
+        main.browser.other.toggle("fake", "one")  # with the platform it requires
+        await pilot.pause()
+        ids = [e.id for e in model.entries]
+        marked = ids.index("status:marked")
+        assert ids[marked + 1] == "status:marked:fake" and model._last.parents[marked + 1] == marked
+        assert any(line.strip().startswith("Fake") and line.rstrip().endswith("2") for line in sidebar_lines(app))
+        model.select("status", "status:marked:fake")
+        await pilot.pause()
+        assert main.source_pane.display
+        main.browser.other.toggle("fake", "one")  # One goes; the platform it required stays
+        await pilot.pause()
+        assert main.source_pane.row_ids() == ["platform"]
+        main.browser.other.toggle("fake", "platform")  # the last one: the child goes, Marked is shown again
+        await pilot.pause()
+        assert "status:marked:fake" not in [e.id for e in model.entries]
+        assert main.browser.filter.id == "status:marked" and not main.source_pane.display and main.list.display
+    run(test)
+
+
 @pytest.mark.feature(Feature.SOURCES_SIDEBAR, front="tui")
 @pytest.mark.feature(Feature.SOURCES_LIST, front="tui")
 @pytest.mark.feature(Feature.SOURCES_SHADOWS_WARNING, front="tui")
@@ -826,6 +853,33 @@ def test_a_source_s_updates_are_marked_with_space(monkeypatch, source_checks):
     run(test)
 
 
+@pytest.mark.feature(Feature.SOURCES_MARK_MENU, front="tui")
+@pytest.mark.feature(Feature.SOURCES_RELOAD_MENU, front="tui")
+def test_the_u_and_f5_lists_offer_the_sources(monkeypatch, source_checks):
+    use_catalog(monkeypatch)
+
+    async def test(app, pilot):
+        main = app.main
+        await pilot.pause()
+        main.mark_upgrades()
+        await pilot.pause()
+        assert isinstance(app.screen, ChoiceList) and app.screen.labels[-1] == "Mark All Fake Updates"
+        app.screen.dismiss(app.screen.values[-1])
+        await pilot.pause()
+        assert main.browser.other.marked_count() == 2 and "2 updates of Fake marked" in top(app)
+        opened = []  # the progress window is not opened: what it would get
+        main.run_helper = lambda request, title, done, sources=None: opened.append(
+            (request, title, [j.source_id for j in sources.jobs]))
+        main.reload_list()
+        await pilot.pause()
+        assert isinstance(app.screen, ChoiceList)
+        assert app.screen.labels == ["Reload", "Reload DNF", "Check for Fake Updates"]
+        app.screen.dismiss(app.screen.values[-1])
+        await pilot.pause()
+        assert opened == [(None, "Checking Fake for updates", ["fake"])]
+    run(test)
+
+
 @pytest.mark.feature(Feature.SOURCES_SIDEBAR_INDICATOR, front="tui")
 def test_other_updates_says_new_until_it_is_opened(monkeypatch, source_checks):
     use_catalog(monkeypatch)
@@ -891,4 +945,128 @@ def test_the_progress_runs_the_sources_and_sums_them_up(monkeypatch, source_chec
         dialog.close()
         await pilot.pause()
         assert finished == [True]
+    run(test)
+
+
+@pytest.mark.feature(Feature.SOURCES_RELOAD_LOG, front="tui")
+def test_reload_s_progress_checks_the_sources_with_their_log(monkeypatch, source_checks):
+    from pathlib import Path
+
+    from kram.tui.dialogs.progress import ProgressDialog
+    monkeypatch.setenv("PYTHONPATH", str(Path(__file__).parent.parent))
+    use_catalog(monkeypatch)
+
+    async def test(app, pilot):
+        other = app.main.browser.other
+        dialog = ProgressDialog(None, None, "Refreshing metadata", lambda ok, result: None, app.ui,
+                                sources=other.check_run())
+        assert dialog.start()
+        dialog.show()
+        for _ in range(500):
+            if not dialog.running:
+                break
+            await pilot.pause(0.02)
+        await pilot.pause()
+        assert "Fake: 2 updates" in dialog.query_one("#stage").render().plain
+        assert "Asked the fake remote" in "\n".join(dialog.lines) and not other.checking("fake")
+        dialog.close()
+        await pilot.pause()
+    run(test)
+
+
+# ---------------------------------------------------------------- update source protocol 1.1 (APPIMAGE_SOURCE.md A3)
+
+@pytest.mark.feature(Feature.SOURCES_NEEDS_SETUP, front="tui")
+def test_a_source_that_needs_setup_offers_configure(monkeypatch, source_checks, sources_dir, keyring):
+    from source_kit import TOKEN, require
+
+    from kram.app import preferences
+    from kram.sources import secrets
+    from kram.tui.dialogs.settings import SettingsScreen, field_id
+    require(sources_dir)
+    use_catalog(monkeypatch)
+
+    async def test(app, pilot):
+        main = app.main
+        assert any(line.strip().startswith("Fake — needs setup") for line in sidebar_lines(app))
+        main.sidebar.model.select("status", "source:fake")
+        await pilot.pause()
+        pane = main.source_pane
+        text = str(pane.text.render())
+        assert "Needs setup: Access token" in text and "configure" in text and "turn on" not in text
+        assert not [o for o, s in source_checks if o is main.browser.other]
+        pane.focus()
+        await pilot.press("o")
+        await pilot.pause()
+        screen = app.screen
+        assert isinstance(screen, SettingsScreen) and screen.page_id == "source:fake"
+        assert screen.focused is screen.query_one("#" + field_id(TOKEN))  # at the field it waits for
+        setup = list(screen.query(".setup"))
+        assert setup and str(setup[0].render()).endswith("Access token")
+        manifest = main.browser.other.manifest("fake")
+        secrets.store(manifest, next(s for s in manifest.settings if s.id == "token"), "ghp_1")
+        preferences.changed.emit(TOKEN)  # what Keep says
+        await pilot.pause()
+        assert not list(screen.query(".setup"))
+        assert [s for o, s in source_checks if o is main.browser.other] == ["fake"]
+        assert pane.table.display
+    run(test)
+
+
+@pytest.mark.feature(Feature.SOURCES_ERROR_ACTIONS, front="tui")
+def test_a_source_s_error_offers_settings_and_its_page(monkeypatch, source_checks):
+    from source_kit import ERROR_URL, TOKEN, fail_check
+    fail_check()
+    use_catalog(monkeypatch)
+
+    async def test(app, pilot):
+        main = app.main
+        opened, pages = [], []
+        monkeypatch.setattr(main, "open_preferences", lambda page="", focus="": opened.append((page, focus)))
+        app.ui.open_web_link = lambda url: pages.append(url) or True
+        main.sidebar.model.select("status", "source:fake")
+        await pilot.pause()
+        pane = main.source_pane
+        notice = str(pane.notice.render())
+        assert notice.startswith("The last check failed: The token was refused.")
+        assert "settings" in notice and "web page" in notice
+        pane.table.focus()
+        await pilot.press("o", "w")
+        await pilot.pause()
+        assert opened == [("source:fake", TOKEN)] and pages == [ERROR_URL]
+        fail_check(setting="", url="", code="network")  # nothing to offer
+        main.browser.other._done("fake")
+        await pilot.pause()
+        assert "web page" not in str(pane.notice.render())
+        await pilot.press("w")
+        assert pages == [ERROR_URL]
+    run(test)
+
+
+@pytest.mark.feature(Feature.SOURCES_ITEM_WEB_PAGE, front="tui")
+def test_a_source_s_row_with_a_page_offers_open_web_page(monkeypatch, source_checks):
+    from source_kit import ROW_URL, give_pages
+
+    from kram.tui.widgets import PopupMenu
+    give_pages()
+    use_catalog(monkeypatch)
+
+    async def test(app, pilot):
+        main = app.main
+        pages = []
+        app.ui.open_web_link = lambda url: pages.append(url) or True
+        main.sidebar.model.select("status", "source:fake")
+        await pilot.pause()
+        pane = main.source_pane
+        pane.table.focus()
+        pane.table.go(pane.table.keys.index(("row", "platform")))
+        assert pane.row_menu_items() == [("Open Web Page", False)]
+        pane.table.go(0)
+        assert pane.row_menu_items() == [("Open Web Page", True)]
+        await pilot.press("full_stop")
+        await pilot.pause()
+        assert isinstance(app.screen, PopupMenu) and app.screen.title_text == "One"
+        await pilot.press("enter")
+        await pilot.pause()
+        assert pages == [ROW_URL]
     run(test)

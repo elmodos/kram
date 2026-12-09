@@ -83,6 +83,27 @@ default = true
   setting has a `default`. Three settings exist for every source and are **not** declared: `enabled`, `tray`
   (counted in the tray icon) and `background` (checked in the background, or only when the user reloads); Kram reads
   those itself.
+- **More setting types** (added in 1.1, see §7):
+  - `folders`: a list of folders, each with its own "recursive" box. The default and the value in `settings_file` are
+    an array of tables, `[{ path = "~/Applications", recursive = false }]`; `~` stands for the home folder and the
+    source expands it. The front end adds a folder through the desktop's folder chooser (typed in the terminal),
+    removes one, and toggles its box; the same path is not listed twice.
+  - `secret`: a token or a password. Its `default` is `""`. The value is **never** written to `settings_file`: Kram
+    keeps it in the desktop's Secret Service and gives it to the source in the request (§3, §4). The front end shows
+    a hidden entry with a Show button, where the value is kept, and Forget.
+- **Keys every setting may have** (1.1):
+  - `help`: one line shown under the field, translated like the title.
+  - `required` (bool, default false): an empty value (`""`, no folders, no secret) means the source cannot work yet.
+    Kram then does not run it, neither in the background nor on Reload: it shows the source as *needs setup* with
+    Configure…, which opens the source's settings page.
+  - `link = { title = "Create a token…", url = "https://…" }`: a button beside the field that opens the page in the
+    browser (in the terminal: the address, to copy). Only `https` addresses; `title` is translated.
+- `about` (1.1): how the source works, shown on its settings page under the common fields: as whom it runs, what
+  it reads, what the user can do by hand (the commands to run). Plain text; paragraphs are separated by an empty
+  line. Translated like `description`.
+- `[[links]]` (1.1), each `{ title = "Flathub", url = "https://flathub.org" }`: named web pages under `about`, such
+  as the project's site and where the source's data comes from, to credit it. Only `https` addresses; `title` is
+  translated. The front end opens them in the browser (in the terminal: the addresses, to copy).
 - `background_check` (bool, default true): the default of the `background` setting. A source whose check is slow or
   heavy on the network for little gain (pip, npm, go: a request per package) sets it false: it is then checked only
   on Reload or when its view is opened, and the tray shows nothing for it rather than a count that is not fresh.
@@ -133,6 +154,9 @@ Every request carries:
   window opened), `apply`.
 - `context.interactive`: a person is waiting for the answer (Kram's window). A source may then show nothing
   itself, but its tool may ask for a password through polkit.
+- `secrets` (1.1): `{"<setting id>": "<value>", …}`, only the `secret` settings that have a value; the key is absent
+  when the user has not given one. It travels only on stdin: never in the arguments, the environment or a file. The
+  source never writes a secret to stdout, stderr or `state_dir`.
 
 ## 4. Settings
 
@@ -140,6 +164,13 @@ Kram writes `settings_file` (TOML, the manifest's setting ids, plus `enabled`, `
 settings window;
 the source reads it on every run and falls back to the manifest's defaults for a missing key or a missing file.
 The source never writes it.
+
+**Secrets** (1.1) are not in `settings_file`. Kram stores each in the Secret Service through libsecret (KWallet and
+GNOME Keyring both provide it), labelled "Kram: <source name> – <setting title>", with the attributes
+`application = "kram"`, `source = <id>`, `setting = <setting id>`. Where no Secret Service answers (a terminal over
+ssh), Kram asks first, then keeps it in `~/.config/kram/secrets.toml` with mode 600, and says so beside the field.
+Forget removes it from wherever it is. Turning a source off keeps its secrets; removing the source's package cannot
+reach the user's keyring, which the source's guide says.
 
 ## 5. Network
 
@@ -167,11 +198,17 @@ the time has not come (`"cached": true`). On `trigger = "user"` it checks for re
  ]}
 ```
 
+- Events (1.1): `{"type": "log", "text": "…"}`, translated lines about what the check is doing. Kram's Reload
+  checks the sources in its progress window after the repositories and shows them in its details, then the number
+  of updates; a background check ignores them. A source says what helps the user see what it does: one line will
+  do for a single tool asked once (Flatpak); a source that looks for each file says what it found and where
+  (AppImage: the file, where it is published, what GitHub answered). Indent the lines about one thing under it.
 - `id` is opaque to Kram and stable between `check` and `apply`.
 - `severity`: `high` (security), `medium` (bug fixes), `low` (anything else, the default). The tray takes the
   highest of all sources.
 - `installed`/`available` are display strings; an empty `installed` means "new, pulled in by an update" (a runtime).
 - `note`: one line shown under the row (end of life, a rebase to another id, a restart needed).
+- `url` (1.1, optional): an `https` page about the update (its release notes); the row's menu offers Open Web Page.
 - The result may carry `"warnings": ["…"]`, translated lines shown with the source's entry: part of the answer is
   missing (Flatpak: a remote with no cached data while `network` is false), so "no updates" would be a lie.
 - An `item` may carry `"requires": ["<id>", …]`: marking it marks those too (a runtime an app update needs).
@@ -221,7 +258,12 @@ Request adds `"ids"`; events and result as `apply`.
 
 `{"type": "error", "code": "…", "message": "…"}`, the message translated. Codes: `protocol`, `unavailable` (the
 tool is not installed or not running: `flatpak` missing, fwupd's daemon not reachable), `network`, `denied` (polkit
-refused), `busy` (another program holds the tool's lock: try later), `cancelled`, `internal`.
+refused), `busy` (another program holds the tool's lock: try later), `cancelled`, `internal`, and from 1.1 `auth`
+(a credential from the settings was refused, such as a revoked token).
+
+An error may carry (1.1) `"setting": "<setting id>"`, the setting to fix: Kram offers Settings…, which opens the
+source's page at that field (always for `auth`); and `"url": "https://…"`, a page that explains or fixes it: Kram
+offers Open Web Page. Kram never opens either by itself.
 
 ## 7. Versions
 
@@ -229,10 +271,19 @@ Within a major version only *additions* are allowed: new optional request fields
 commands (announced in `commands`). Both sides ignore what they do not know. Removing or changing the meaning of a
 field is a new major version; Kram then accepts a range (`1..2`) for at least one release.
 
+A new setting or column *type* is an addition too, but an older Kram lists a manifest that uses it as incompatible
+(§2): a source that needs one requires the Kram that knows it in its package (`Requires: kram-common >= …`).
+
+| Minor | Kram | Added |
+|---|---|---|
+| 1.0 | 0.18.0 | everything above that is not marked |
+| 1.1 | (in development) | setting types `folders` and `secret`; setting keys `help`, `required`, `link`; manifest keys `about` and `links`; `log` events of `check`; request field `secrets`; item field `url`; error code `auth`; error fields `setting` and `url` |
+
 ## 8. Conformance
 
 `python3 -m kram.sources.conformance <manifest>` runs a source against this document without changing the system:
 the manifest validates; `check` with `network: false` answers within 30 s with a valid result and stable ids (run
 twice); every column and field matches its type; an unknown request field is ignored; `protocol: 99` gives the
-`protocol` error; SIGTERM during `check` ends the process within 10 s; nothing but JSON on stdout. `apply` and
+`protocol` error; SIGTERM during `check` ends the process within 10 s; nothing but JSON on stdout; a made-up value
+of every `secret` setting, passed in `secrets`, appears nowhere in stdout, stderr or `state_dir`. `apply` and
 `cleanup` are checked only with `--destructive` in a container.

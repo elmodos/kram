@@ -383,7 +383,7 @@ class Sidebar(Vertical):
         view = self.model.current_view
         self.border_title = view_label(view)
         views = Text()
-        # feature: SOURCES_SIDEBAR
+        # feature: SOURCES_SIDEBAR, SOURCES_MARKED_NODES
         shown = self.model.views()  # Other Updates: while an update source is installed
         attention = self.model.attention()
         for i, (view_id, label) in enumerate((v, label) for v, label, _b in VIEWS if v in shown):

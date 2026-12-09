@@ -137,17 +137,23 @@ class MainWindow(Adw.ApplicationWindow):
         title.append(Adw.WindowTitle(title="Kram", subtitle=_("Package Manager")))
         title.append(self.root_badge)
         header = Adw.HeaderBar(title_widget=title)
-        reload = Gtk.Button(icon_name=header_icon("reload"), action_name="win.reload",
-                            tooltip_text=f"{self.acts.defs['reload'].label} (Ctrl+R)")
+        reload_tip = f"{self.acts.defs['reload'].label} (Ctrl+R)"
+        reload = self.reload_button = Gtk.Button(icon_name=header_icon("reload"), action_name="win.reload",
+                                                 tooltip_text=reload_tip)
+        # feature: SOURCES_RELOAD_MENU
+        # in Reload's place while an update source is on: the same button with an arrow (_refresh_header_menus)
+        self.reload_split = Adw.SplitButton(icon_name=header_icon("reload"), action_name="win.reload",
+                                            tooltip_text=reload_tip, visible=False)
         # feature: MARK_UPGRADE_SPLIT_BUTTON
-        mark = Adw.SplitButton(icon_name=header_icon("mark_upgrades"),
-                               action_name=f"win.{action_name('mark_upgrades')}",
-                               menu_model=self.acts.mark_upgrades_menu(),
-                               tooltip_text=self.acts.defs["mark_upgrades"].tip)
+        mark = self.mark_split = Adw.SplitButton(icon_name=header_icon("mark_upgrades"),
+                                                 action_name=f"win.{action_name('mark_upgrades')}",
+                                                 menu_model=self.acts.mark_upgrades_menu(),
+                                                 tooltip_text=self.acts.defs["mark_upgrades"].tip)
+        self._header_menus: tuple = ()
         apply = Gtk.Button(label=self.acts.defs["apply"].label, action_name="win.apply",
                            tooltip_text=self.acts.defs["apply"].tip)
         apply.add_css_class("suggested-action")
-        for w in (reload, mark, apply):
+        for w in (reload, self.reload_split, mark, apply):
             header.pack_start(w)
         self.menu_button = Gtk.MenuButton(icon_name=header_icon("menu"), menu_model=self.acts.main_menu(),
                                           primary=True)
@@ -195,7 +201,9 @@ class MainWindow(Adw.ApplicationWindow):
         self.source_page = SourcePage()
         self.source_page.on_turn_on = b.other.turn_on
         self.source_page.on_toggle = b.other.toggle
-        self.source_page.on_settings = lambda source_id: self.open_preferences(preferences.SOURCE_PAGE + source_id)
+        self.source_page.on_settings = lambda source_id, key="": self.open_preferences(preferences.SOURCE_PAGE
+                                                                                       + source_id, key)
+        self.source_page.ui = self.ui
         self.list_stack = Gtk.Stack(vexpand=True)
         self.list_stack.add_named(list_box, "packages")
         self.list_stack.add_named(self.source_page, "source")
@@ -434,6 +442,26 @@ class MainWindow(Adw.ApplicationWindow):
 
     def apply_actions(self, state: ActionState, catalog: bool, busy: bool) -> None:
         self.acts.apply_state(state, {"upgrade": self.upgrade_action})
+        self._refresh_header_menus()
+
+    # feature: SOURCES_MARK_MENU, SOURCES_RELOAD_MENU
+    def _refresh_header_menus(self) -> None:
+        """The arrows of Mark All Upgrades and Reload: GTK menus are models, built before they open. Rebuilt only
+        when what they show changed (the update sources, their updates, a check running)."""
+        if not hasattr(self, "mark_split"):
+            return
+        mark, reload = self.browser.mark_upgrades_items(), self.browser.reload_items()
+
+        def shown(items) -> tuple:
+            return tuple(i if not isinstance(i, DynamicItem) else (i.label, i.enabled) for i in items)
+        key = (shown(mark), shown(reload))
+        if key == self._header_menus:
+            return
+        self._header_menus = key
+        self.mark_split.set_menu_model(self.acts.dynamic_menu(mark, "mark-upgrades"))
+        self.reload_split.set_menu_model(self.acts.dynamic_menu(reload, "reload") if reload else None)
+        self.reload_split.set_visible(bool(reload))
+        self.reload_button.set_visible(not reload)
 
     def set_reload_enabled(self, on: bool) -> None:
         self.acts.by_id["reload"].set_enabled(on)
@@ -470,7 +498,8 @@ class MainWindow(Adw.ApplicationWindow):
         # with the recommendations the user unchecked, and download only if chosen; None when cancelled
         ApplyDialog(preview, request, basearch, done, resolve=resolve, sources=sources).present(self)
 
-    # feature: SYSTEM_POLKIT
+    # feature: SYSTEM_POLKIT, SOURCES_RELOAD_LOG
+    # (Reload's `sources` are the update sources' checks: their log in the details, kram.app.progress)
     def run_helper(self, request: dict | None, title: str, done: Callable[[dict | None], None], sources=None) -> None:
         dlg = ProgressDialog(self.helper, request, title, lambda ok, result: done(result if ok else None),
                              sources=sources)
@@ -613,11 +642,11 @@ class MainWindow(Adw.ApplicationWindow):
         CacheDialog(self.dnf, b.clean_cache, helper=b.run_helper, other=b.other).present(self)
 
     # feature: SETTINGS_WINDOW
-    def open_preferences(self, page: str = "") -> SettingsDialog:
-        """Settings → Preferences… (Ctrl+,), over the dialog open now, if any."""
+    def open_preferences(self, page: str = "", focus: str = "") -> SettingsDialog:
+        """Settings → Preferences… (Ctrl+,), over the dialog open now, if any; at a setting's field with `focus`."""
         dialog = SettingsDialog()
         if page:
-            dialog.show_page(page)
+            dialog.show_page(page, focus)
         dialog.present(self)  # libadwaita stacks it over a dialog that is open
         return dialog
 

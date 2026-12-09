@@ -4,6 +4,8 @@ Kram also updates what other package systems installed, so that you do not need 
 system is an *update source*, listed under **Other Updates** at the end of the sidebar's Status view, after
 Marked. The first one is Flatpak: the apps and runtimes of the system installation and of your user.
 
+AppImage files have a source of their own: [Other updates: AppImage](appimage-updates.md).
+
 Kram only updates and tidies up what is already installed. It does not search for or install new Flatpak apps:
 GNOME Software, Discover or `flatpak install` do that.
 
@@ -21,7 +23,9 @@ source with its count or its state.
 
 Right-click a source for its settings, or Other Updates for the Update Sources settings.
 
-Its settings are in Settings → Preferences… → Update Sources → Flatpak:
+Its settings are in Settings → Preferences… → Update Sources → Flatpak. While **Check for updates** is off, that
+page shows only that box and **How it works**: what the source does, as whom it runs, the `flatpak` commands that
+do the same by hand, and links to Flatpak and Flathub. Turned on, the rest appears:
 
 - **Check in the background**, and how often (**Check every** … hours, daily by default). A background check
   skips a metered connection (**Do not check on a metered connection**); *Reload* checks anyway, because you
@@ -42,7 +46,17 @@ update" and is marked together with the update.
 ## Applying
 
 Updates are marked like packages, one by one or with **Mark All Upgrades**, which marks the upgradable packages
-and every turned-on source's updates. **Apply** reviews the package changes first, then each source's updates;
+and every turned-on source's updates. The arrow next to it also offers **Mark All Flatpak Updates**, one line per
+source that is on. While a source is on, **Reload** has an arrow too: **Reload DNF** refreshes the packages alone,
+**Check for Flatpak Updates** checks that source alone; Reload itself does all of it. In `kram-tui`, `U` and `F5`
+open these lists.
+
+Marked shows what the sources will update too: a source with updates marked appears under **Marked** with how many,
+and choosing it lists those updates alone. Unmark the last one and it goes.
+
+**Reload** checks the sources that are on after the repositories, in the same window: its **Details** show what
+each source did (AppImage: every file, where it is published and what GitHub answered), then how many updates
+it has. **Apply** reviews the package changes first, then each source's updates;
 they are applied in the same progress window, after the packages, one source after another. A source that fails
 does not stop the others, and the end shows a summary per source. Cancel stops the source that is running.
 
