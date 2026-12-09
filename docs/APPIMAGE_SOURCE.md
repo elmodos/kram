@@ -26,7 +26,11 @@ kept answers) and `providers/github.py` (the newest page of 30 for a bound file,
 `pick.py` (binding by hash, channel, name pattern, the asset of a newer release), `source.py` with `check`; the
 manifest in `packaging/sources/appimage.toml` until A8; `sdk.error` gained `setting` and `url`; tested on recorded
 answers of GitHub's API (`tests/data/sources/appimage/github/`) and with the conformance test (`network` false).
-Next: A7.
+A7: `replace.py` (the download beside the file, checked against size and digest, renamed over it with its mode;
+the part file removed on any failure or cancel) and `apply` (the file must still be the one checked; the binding
+follows the new release and hash; the plan loses the id; the last check is forgotten so that a timer's check looks
+again); the conformance test with `--destructive` against a local HTTPS server (`openssl` installed for the run).
+Still to do for A7: the author's OpenIDEA 0.1.33 on their machine. Next: A8.
 
 ## 1. Decisions
 
@@ -288,7 +292,7 @@ source works in all three front ends.
 After the release: a comment with a screenshot on [ivan-hc/AM#3127](https://github.com/ivan-hc/AM/pull/3127)
 (thanks, the way Kram took instead, AM credited as the source of the index), then close it.
 
-### Found while building (A6)
+### Found while building (A6, A7)
 
 - 30 releases of `l0ng-ai/openidea` cover about 15 versions (nightlies in between): binding an older file needs older
   pages. `check` asks the newest page of 30 for a bound file; for a file not bound yet, pages of 100 (at most 5)
@@ -300,6 +304,8 @@ After the release: a comment with a screenshot on [ivan-hc/AM#3127](https://gith
 - The protocol has no way to say that a row cannot be marked (decision A10): a file the user cannot write has the
   note "No permission to replace this file." and `apply` refuses it (A7). A protocol field for it is a later
   addition, in all three front ends.
+- After an update the binding keeps its channel: a file that followed pre-releases still does when the newest of
+  them was a release (A7).
 - The manifest is `packaging/sources/appimage.toml` until A8 moves it to `data/sources/` with its catalog: there
   `scripts/i18n.sh` and `tests/test_i18n.py` require the catalog in 12 languages.
 

@@ -4,18 +4,21 @@
   binding while the hash is the one bound; else the origin `.upd_info` names, then those the index finds for its
   .desktop name and its file name); for each binding the newest release of its channel and the asset that replaces
   the file. With `network` false, from the releases kept by the last check. What `apply` needs is kept in plan.json.
+- apply: for each id, the file must still be the one checked (size and mtime); the asset is downloaded beside it,
+  verified against its digest and renamed over it (replace.py). The binding follows: the new release, the new hash.
 
 Ids are the files' paths: stable between check and apply, and still right after an update (decision A6).
 """
 import json
 import os
+import stat
 import time
 from datetime import UTC, datetime
 from pathlib import Path
 
 from kram.i18n import domain_translation
 from kram.sources import sdk
-from kram.sources.appimage import index, inventory, pick, providers
+from kram.sources.appimage import index, inventory, pick, providers, replace
 from kram.sources.appimage.index import Origin
 from kram.sources.appimage.providers import ProviderError, Release, github
 
@@ -229,7 +232,84 @@ def check(req: dict) -> None:
     sdk.result(**answer, cached=not network)
 
 
-COMMANDS = {"check": check}
+# ---------------------------------------------------------------- apply
+
+def _replace_one(ident: str, entry: dict) -> str:
+    """Replace one file as planned; the reason as text when it failed, "" when it was replaced."""
+    try:
+        st = os.stat(ident)
+    except OSError:
+        return _("The file is not there any more.")
+    if st.st_size != entry.get("file_size") or st.st_mtime_ns != entry.get("file_mtime_ns"):
+        return _("The file changed since the check: check again.")
+    if not inventory.writable(ident):
+        return _("No permission to replace this file.")
+    size = int(entry.get("size") or 0)
+    if not replace.enough_space(ident, size):
+        return _("Not enough free space in {folder}.").format(folder=display_folder(ident))
+    part = replace.part_path(ident)
+    sdk.progress(ident, "download", 0, size or None)
+    try:
+        replace.download(entry["url"], part, size, entry["sha256"],
+                         lambda done: sdk.progress(ident, "download", done, size or None), sdk.cancelled)
+        sdk.progress(ident, "install")
+        replace.replace(ident, part, stat.S_IMODE(st.st_mode))
+    except replace.ReplaceError as e:
+        if e.reason == "cancelled":
+            raise
+        return {"digest": _("The download does not match the checksum GitHub published."),
+                "size": _("The download is not the size GitHub published."),
+                }.get(e.reason, _("The download failed: {error}").format(error=e.detail))
+    except OSError as e:
+        return _("The file could not be replaced: {error}").format(error=e.strerror or e)
+    return ""
+
+
+def apply(req: dict) -> None:
+    state = sdk.state_dir(req)
+    plan = _read(state / PLAN)
+    bindings = pick.load(state)
+    sdk.on_cancel(replace.current.close)  # a read waiting on the network ends at once
+    ok = failed = 0
+    try:
+        for ident in [i for i in req.get("ids", []) if isinstance(i, str)]:
+            if sdk.cancelled():
+                raise replace.ReplaceError("cancelled")
+            entry = plan.get(ident)
+            if not isinstance(entry, dict) or not {"url", "sha256", "tag"} <= set(entry):
+                failed += 1
+                sdk.item(ident, False, _("This update is not known: check again."))
+                continue
+            if problem := _replace_one(ident, entry):
+                failed += 1
+                sdk.item(ident, False, problem)
+                continue
+            ok += 1
+            del plan[ident]
+            if (binding := bindings.get(ident)) is not None:
+                bindings[ident] = pick.Binding(binding.kind, binding.repo, entry["tag"], binding.channel,
+                                               binding.pattern, entry["sha256"])
+            sdk.item(ident, True)
+    except replace.ReplaceError:
+        _after_apply(state, plan, bindings, ok)
+        if ok:
+            sdk.result(ok=ok, failed=failed)  # the part done before Cancel
+        sdk.error("cancelled", _("Cancelled."))
+    _after_apply(state, plan, bindings, ok)
+    sdk.result(ok=ok, failed=failed)
+
+
+def _after_apply(state: Path, plan: dict, bindings: dict[str, pick.Binding], ok: int) -> None:
+    """The plan without what was done, the bindings with the new hashes; the last check forgotten, so that the next
+    one, even a timer's, looks again."""
+    if not ok:
+        return
+    _write(state / PLAN, plan)
+    pick.save(state, bindings)
+    (state / LAST_CHECK).unlink(missing_ok=True)
+
+
+COMMANDS = {"check": check, "apply": apply}
 
 
 def main() -> None:

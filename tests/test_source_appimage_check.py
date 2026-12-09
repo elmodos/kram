@@ -164,8 +164,8 @@ def test_the_bindings_are_kept(tmp_path):
 
 # ---------------------------------------------------------------- check
 
-@pytest.fixture
-def home(tmp_path, monkeypatch):
+@pytest.fixture(name="home")
+def home_fixture(tmp_path, monkeypatch):
     """Applications in a home folder of its own, a shipped index that knows OpenIDEA and Proxyman, the .desktop of
     an image read without unsquashfs, and GitHub's recorded answers."""
     apps, state = tmp_path / "Applications", tmp_path / "state"
