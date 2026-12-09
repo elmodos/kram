@@ -21,7 +21,7 @@ from kram.sources.appimage.providers import Asset, ProviderError, Release, githu
 
 ROOT = Path(__file__).resolve().parent.parent
 RECORDED = Path(__file__).parent / "data" / "sources" / "appimage" / "github"
-MANIFEST = ROOT / "packaging" / "sources" / "appimage.toml"
+MANIFEST = ROOT / "data" / "sources" / "appimage.toml"
 OPENIDEA, PROXYMAN = "l0ng-ai/openidea", "ProxymanApp/proxyman-windows-linux"
 TOKEN = "ghp_made_up_for_the_tests"
 

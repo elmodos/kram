@@ -17,7 +17,7 @@ URL:            https://github.com/elmodos/kram
 Packager:       Modo Ltunzher <offnormal@gmail.com>
 Source0:        %{url}/archive/v%{base_version}/%{name}-%{base_version}.tar.gz
 # the AppImage source's index (docs/APPIMAGE_SOURCE.md §2), built from AM's database by
-# scripts/build_appimage_index.py when .copr/Makefile makes the SRPM
+# scripts/build_appimage_index.py when .copr/Makefile makes the SRPM; kram-source-appimage ships it
 Source1:        appimage-index.json
 
 BuildArch:      noarch
@@ -65,6 +65,9 @@ Requires:       libsecret
 Conflicts:      kram < %{split_version}
 # the Flatpak update source, where Flatpak is installed (docs/UPDATE_SOURCES.md D18)
 Recommends:     (kram-source-flatpak if flatpak)
+# the AppImage source: AppImage files need no program to be found, so always; off until turned on, and it asks for
+# a GitHub token then (docs/APPIMAGE_SOURCE.md)
+Recommends:     kram-source-appimage
 
 %description    common %_description
 
@@ -145,6 +148,19 @@ Requires:       python3-gobject-base
 This package is Kram's update source for Flatpak: it lists the updates of the system and user installations under
 Other Updates, applies them, and offers unused runtimes and the data of removed apps in the Cleanup dialog.
 
+%package        source-appimage
+Summary:        Synaptic-style package manager for Fedora: AppImage updates from GitHub releases
+Requires:       kram-common = %{version}-%{release}
+# unsquashfs reads the .desktop file inside an image; the image itself is never run
+Requires:       squashfs-tools
+
+%description    source-appimage %_description
+
+This package is Kram's update source for AppImage files: it finds them in the folders you choose, recognises each
+by its checksum among its GitHub releases, lists newer releases under Other Updates and replaces the files in
+place. It is off until turned on, and needs a GitHub token, kept in the desktop's keyring. Which app is published where comes from the
+database of AM (github.com/ivan-hc/AM), shipped as an index and refreshed weekly.
+
 %prep
 %autosetup -n %{name}-%{base_version}
 
@@ -192,6 +208,16 @@ from kram.sources.flatpak.source import main
 main()
 SOURCE
 chmod 0755 %{buildroot}%{_libexecdir}/kram/sources/flatpak
+# the AppImage update source: its manifest, its program and the index built with the SRPM (docs/APPIMAGE_SOURCE.md)
+install -Dpm 0644 data/sources/appimage.toml %{buildroot}%{_datadir}/kram/sources/appimage.toml
+install -Dpm 0644 %{SOURCE1} %{buildroot}%{_datadir}/kram/sources/appimage/index.json
+cat > %{buildroot}%{_libexecdir}/kram/sources/appimage <<'SOURCE'
+#!%{python3} -I
+from kram.sources import sdk  # first: its SIGTERM handler before the rest
+from kram.sources.appimage.source import main
+main()
+SOURCE
+chmod 0755 %{buildroot}%{_libexecdir}/kram/sources/appimage
 # /usr/bin/kram-tui is pyproject's scripts entry point; its man page
 install -Dpm 0644 data/kram-tui.1 %{buildroot}%{_mandir}/man1/kram-tui.1
 # the helper's work directory: root only, see LOCAL_DIR in kram/helper/kram_helper.py
@@ -219,6 +245,7 @@ mkdir -p %{buildroot}%{_datadir}/locale
 cp -a build-locale/. %{buildroot}%{_datadir}/locale/
 %find_lang %{name}
 %find_lang kram-source-flatpak
+%find_lang kram-source-appimage
 
 %check
 desktop-file-validate %{buildroot}%{_datadir}/applications/%{appid}.desktop
@@ -310,7 +337,6 @@ rm -f "$state"
 %exclude %{python3_sitelib}/kram/gtk/
 %exclude %{python3_sitelib}/kram/tui/
 %exclude %{python3_sitelib}/kram/sources/flatpak/
-# the AppImage source, being built (docs/APPIMAGE_SOURCE.md): its own package from step A8, nowhere before
 %exclude %{python3_sitelib}/kram/sources/appimage/
 %{python3_sitelib}/kram-*.dist-info/
 %dir %attr(0700,root,root) %{_localstatedir}/cache/kram
@@ -324,6 +350,8 @@ rm -f "$state"
 %{_userunitdir}/kram-tray.service
 %{_datadir}/kram/
 %exclude %{_datadir}/kram/sources/flatpak.toml
+%exclude %{_datadir}/kram/sources/appimage.toml
+%exclude %{_datadir}/kram/sources/appimage/
 %dir %{_datadir}/kram/sources
 %dir %{_libexecdir}/kram/sources
 
@@ -335,6 +363,12 @@ rm -f "$state"
 %{_datadir}/kram/sources/flatpak.toml
 %{_libexecdir}/kram/sources/flatpak
 %{python3_sitelib}/kram/sources/flatpak/
+
+%files source-appimage -f kram-source-appimage.lang
+%{_datadir}/kram/sources/appimage.toml
+%{_datadir}/kram/sources/appimage/
+%{_libexecdir}/kram/sources/appimage
+%{python3_sitelib}/kram/sources/appimage/
 
 %files qt
 %{gui_files}

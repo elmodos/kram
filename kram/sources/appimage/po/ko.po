@@ -1,0 +1,157 @@
+# Korean translations for kram-source-appimage package.
+# Copyright (C) 2026 THE kram-source-appimage'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the kram-source-appimage package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: kram-source-appimage\n"
+"Report-Msgid-Bugs-To: https://github.com/elmodos/kram/issues\n"
+"POT-Creation-Date: 2026-12-09 14:00+0200\n"
+"PO-Revision-Date: 2026-12-09 14:00+0200\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: kram/sources/appimage/source.py:118
+msgid ""
+"GitHub's limit of requests is spent: some updates are from the last check."
+msgstr ""
+"GitHub 요청 한도를 모두 사용했습니다: 일부 업데이트는 지난 확인 결과입니다."
+
+#: kram/sources/appimage/source.py:120
+#, python-brace-format
+msgid "GitHub could not be reached: {error}"
+msgstr "GitHub에 연결할 수 없습니다: {error}"
+
+#: kram/sources/appimage/source.py:155
+msgid "A GitHub token is needed to check for updates."
+msgstr "업데이트를 확인하려면 GitHub 토큰이 필요합니다."
+
+#: kram/sources/appimage/source.py:159
+#, python-brace-format
+msgid "The list of AppImage apps could not be downloaded: {error}"
+msgstr "AppImage 앱 목록을 다운로드할 수 없습니다: {error}"
+
+#: kram/sources/appimage/source.py:163 kram/sources/appimage/source.py:176
+#: kram/sources/appimage/source.py:297
+msgid "Cancelled."
+msgstr "취소했습니다."
+
+#: kram/sources/appimage/source.py:206 kram/sources/appimage/source.py:246
+msgid "No permission to replace this file."
+msgstr "이 파일을 교체할 권한이 없습니다."
+
+#: kram/sources/appimage/source.py:211
+msgid "GitHub refused the token: it may have expired or been revoked."
+msgstr "GitHub가 토큰을 거부했습니다: 만료되었거나 취소되었을 수 있습니다."
+
+#: kram/sources/appimage/source.py:219
+#, python-brace-format
+msgid "{count} AppImage file was not recognised."
+msgid_plural "{count} AppImage files were not recognised."
+msgstr[0] "AppImage 파일 {count}개를 인식하지 못했습니다."
+
+#: kram/sources/appimage/source.py:222
+#, python-brace-format
+msgid "{count} AppImage file is of the old type 1, which is not supported."
+msgid_plural ""
+"{count} AppImage files are of the old type 1, which is not supported."
+msgstr[0] "AppImage 파일 {count}개는 지원되지 않는 이전 유형 1입니다."
+
+#: kram/sources/appimage/source.py:226
+#, python-brace-format
+msgid "{count} update has no checksum on GitHub and is not offered."
+msgid_plural "{count} updates have no checksum on GitHub and are not offered."
+msgstr[0] "업데이트 {count}개는 GitHub에 체크섬이 없어 제공되지 않습니다."
+
+#: kram/sources/appimage/source.py:242
+msgid "The file is not there any more."
+msgstr "파일이 더 이상 없습니다."
+
+#: kram/sources/appimage/source.py:244
+msgid "The file changed since the check: check again."
+msgstr "확인 후 파일이 변경되었습니다: 다시 확인하세요."
+
+#: kram/sources/appimage/source.py:249
+#, python-brace-format
+msgid "Not enough free space in {folder}."
+msgstr "{folder}에 여유 공간이 부족합니다."
+
+#: kram/sources/appimage/source.py:260
+msgid "The download does not match the checksum GitHub published."
+msgstr "다운로드한 파일이 GitHub에 게시된 체크섬과 일치하지 않습니다."
+
+#: kram/sources/appimage/source.py:261
+msgid "The download is not the size GitHub published."
+msgstr "다운로드한 파일의 크기가 GitHub에 게시된 크기와 다릅니다."
+
+#: kram/sources/appimage/source.py:262
+#, python-brace-format
+msgid "The download failed: {error}"
+msgstr "다운로드 실패: {error}"
+
+#: kram/sources/appimage/source.py:264
+#, python-brace-format
+msgid "The file could not be replaced: {error}"
+msgstr "파일을 교체할 수 없습니다: {error}"
+
+#: kram/sources/appimage/source.py:281
+msgid "This update is not known: check again."
+msgstr "알 수 없는 업데이트입니다: 다시 확인하세요."
+
+#: data/sources/appimage.toml:4
+msgid "AppImage"
+msgstr "AppImage"
+
+#: data/sources/appimage.toml:5
+msgid "Apps you keep as AppImage files, updated from their GitHub releases."
+msgstr "AppImage 파일로 보관하는 앱을 GitHub 릴리스에서 업데이트합니다."
+
+#: data/sources/appimage.toml:16
+msgid "Source"
+msgstr "출처"
+
+#: data/sources/appimage.toml:21
+msgid "Folder"
+msgstr "폴더"
+
+#: data/sources/appimage.toml:26
+msgid "Download"
+msgstr "다운로드"
+
+#: data/sources/appimage.toml:31
+msgid "GitHub token"
+msgstr "GitHub 토큰"
+
+#: data/sources/appimage.toml:35
+msgid "No scopes are needed: the token only raises GitHub's limit of requests."
+msgstr "권한은 필요하지 않습니다: 토큰은 GitHub 요청 한도만 늘립니다."
+
+#: data/sources/appimage.toml:36
+msgid "Create a Token…"
+msgstr "토큰 만들기…"
+
+#: data/sources/appimage.toml:40
+msgid "Folders"
+msgstr "폴더"
+
+#: data/sources/appimage.toml:47
+msgid "Only files named *.appimage"
+msgstr "이름이 *.appimage인 파일만"
+
+#: data/sources/appimage.toml:53
+msgid "Check every"
+msgstr "확인 간격"
+
+#: data/sources/appimage.toml:58
+msgid "hours"
+msgstr "시간"
+
+#: data/sources/appimage.toml:62
+msgid "Do not check on a metered connection"
+msgstr "데이터 통신 연결에서는 확인하지 않기"

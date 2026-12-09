@@ -60,6 +60,9 @@ below, keys in the footer](docs/screenshots/main-tui.png)
 - **Flatpak updates**, next to the packages: the updates of the system's and your own Flatpak apps and runtimes,
   marked and applied with the rest, and Flatpak's unused runtimes and leftover app data in Cleanup (optional, off
   until you turn it on; package `kram-source-flatpak`). [Other updates](docs/guide/other-updates.md)
+- **AppImage updates** from GitHub releases: the AppImage files in your folders, recognised by their checksum and
+  replaced in place (optional, off until you turn it on; package `kram-source-appimage`, needs a GitHub token).
+  [AppImage updates](docs/guide/appimage-updates.md)
 - **One password per session** (polkit); browsing and searching need none.
 - **In 13 languages**. [Translations](docs/TRANSLATING.md)
 - **On GNOME**, a GTK 4 and libadwaita window (`kram-gtk`). The Qt one also fits in there: light or dark as the
@@ -82,6 +85,8 @@ What each part of Kram does, with screenshots:
 - [Cleanup](docs/guide/package-cache.md): what the caches take and how to clean them; leftover configuration files.
 - [Update notifications](docs/guide/update-notifications.md): the optional tray icon.
 - [Other updates: Flatpak](docs/guide/other-updates.md): Flatpak updates and cleanup, the first update source.
+- [Other updates: AppImage](docs/guide/appimage-updates.md): AppImage files updated from their GitHub releases,
+  the GitHub token, and where the index of apps comes from.
 
 ## Installing
 

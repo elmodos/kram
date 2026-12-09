@@ -5,7 +5,7 @@ contract in [SOURCES_PROTOCOL.md](SOURCES_PROTOCOL.md)) that updates AppImage fi
 folders. It answers [issue #9](https://github.com/elmodos/kram/issues/9). This document is the source of truth for the
 steps.
 
-**Status (2026-12-08):** designed; A0 (this document, the protocol 1.1 additions, the parity entries) and A1 (the
+**Status (2026-12-09):** designed; A0 (this document, the protocol 1.1 additions, the parity entries) and A1 (the
 manifest's `folders` and `secret` types and `help`, `required`, `link` keys; `sdk.settings` expands folders,
 `sdk.secrets`; the conformance test's secret-leak check; an item's `url` validated) and A2 (`kram/sources/secrets.py`:
 the Secret Service through libsecret, the file fallback, Forget; `secrets` in every request, a locked keyring never
@@ -30,7 +30,11 @@ A7: `replace.py` (the download beside the file, checked against size and digest,
 the part file removed on any failure or cancel) and `apply` (the file must still be the one checked; the binding
 follows the new release and hash; the plan loses the id; the last check is forgotten so that a timer's check looks
 again); the conformance test with `--destructive` against a local HTTPS server (`openssl` installed for the run).
-Still to do for A7: the author's OpenIDEA 0.1.33 on their machine. Next: A8.
+Still to do for A7: the author's OpenIDEA 0.1.33 on their machine. A8: the package `kram-source-appimage`
+(`Requires: kram-common` of the same build and `squashfs-tools`; the manifest, the launcher, the index from `Source1`
+as `/usr/share/kram/sources/appimage/index.json`), the manifest moved to `data/sources/`, its catalog
+`kram/sources/appimage/po/` in Kram's 12 languages, the guide page `docs/guide/appimage-updates.md`. `kram-common`
+recommends it always (Flatpak's only where Flatpak is): it stays off until turned on, and asks for the token then.
 
 ## 1. Decisions
 
@@ -306,8 +310,6 @@ After the release: a comment with a screenshot on [ivan-hc/AM#3127](https://gith
   addition, in all three front ends.
 - After an update the binding keeps its channel: a file that followed pre-releases still does when the newest of
   them was a release (A7).
-- The manifest is `packaging/sources/appimage.toml` until A8 moves it to `data/sources/` with its catalog: there
-  `scripts/i18n.sh` and `tests/test_i18n.py` require the catalog in 12 languages.
 
 ## 6. To verify while building
 

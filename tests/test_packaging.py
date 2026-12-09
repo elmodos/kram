@@ -112,4 +112,6 @@ def test_every_source_has_a_package_with_its_manifest_and_program():
         program = re.search(rf"^cat > %{{buildroot}}%{{_libexecdir}}/kram/sources/{manifest.id} <<'SOURCE'\n(.*?)^SOURCE$",
                             spec, re.MULTILINE | re.DOTALL).group(1)
         assert program.startswith("#!%{python3} -I\n") and f"kram.sources.{manifest.id}." in program
-        assert f"Recommends:     (kram-source-{manifest.id} if " in spec
+        # kram-common recommends every source: where its program is installed (Flatpak), or always (AppImage)
+        assert re.search(rf"^Recommends:     (?:\(kram-source-{manifest.id} if \S+\)|kram-source-{manifest.id})$",
+                         spec, re.MULTILINE), manifest.id

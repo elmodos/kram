@@ -1,5 +1,5 @@
-# The AppImage update source (docs/APPIMAGE_SOURCE.md). Being built: it moves to data/sources/ with its catalog and
-# its package (kram-source-appimage) in step A8; until then nothing installs or reads it but the tests.
+# The AppImage update source (docs/APPIMAGE_SOURCE.md). Installed to /usr/share/kram/sources/ with its program in
+# /usr/libexec/kram/sources/ and the index in /usr/share/kram/sources/appimage/ (kram-source-appimage).
 id = "appimage"
 name = "AppImage"
 description = "Apps you keep as AppImage files, updated from their GitHub releases."

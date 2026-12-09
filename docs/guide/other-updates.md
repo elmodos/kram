@@ -4,6 +4,8 @@ Kram also updates what other package systems installed, so that you do not need 
 system is an *update source*, listed under **Other Updates** at the end of the sidebar's Status view, after
 Marked. The first one is Flatpak: the apps and runtimes of the system installation and of your user.
 
+AppImage files have a source of their own: [Other updates: AppImage](appimage-updates.md).
+
 Kram only updates and tidies up what is already installed. It does not search for or install new Flatpak apps:
 GNOME Software, Discover or `flatpak install` do that.
 
