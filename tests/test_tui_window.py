@@ -721,7 +721,10 @@ def test_marked_has_a_child_per_source_with_marks(monkeypatch, source_checks):
         ids = [e.id for e in model.entries]
         marked = ids.index("status:marked")
         assert ids[marked + 1] == "status:marked:fake" and model._last.parents[marked + 1] == marked
-        assert any(line.strip().startswith("Fake") and line.rstrip().endswith("2") for line in sidebar_lines(app))
+        lines = sidebar_lines(app)
+        parent = next(line for line in lines if "Marked" in line)
+        child = next(line for line in lines if line.strip().startswith("Fake") and line.rstrip().endswith("2"))
+        assert child.index("Fake") > parent.index("Marked")  # indented under Marked, as in the GUIs
         model.select("status", "status:marked:fake")
         await pilot.pause()
         assert main.source_pane.display
@@ -823,7 +826,8 @@ def test_the_cards_of_other_updates_are_chosen_with_the_arrows(monkeypatch, sour
         assert turned_on == ["second"]
         await pilot.press("up")
         assert pane.current_card().source_id == "fake"
-        assert "update sources settings" in str(pane.text.render())
+        g = app.glyphs  # two cards: the arrows choose
+        assert f"{g.up} {g.down} choose  O update sources settings" in str(pane.text.render())
         await pilot.press("O")
         assert opened[-1] == ("update-sources", "")
     run(test)
@@ -850,14 +854,14 @@ def test_other_updates_ends_the_status_view_and_shows_the_sources(monkeypatch, s
     async def test(app, pilot):
         main = app.main
         shown = [line.strip() for line in sidebar_lines(app)]
-        at = next(i for i, line in enumerate(shown) if line.startswith("Other Updates"))
+        at = next(i for i, line in enumerate(shown) if line.startswith(f"{app.glyphs.sources} Other Updates"))
         assert shown[at + 1].startswith("Fake") and shown[at].endswith("2")
         assert sidebar_lines(app)[at + 1].index("Fake") > sidebar_lines(app)[at].index("Other")  # indented
         main.sidebar.model.select("status", "source:")
         await pilot.pause()
         pane = main.source_pane
         text = str(pane.text.render())
-        assert pane.display and "Fake: 2 updates" in text and "turn on" not in text
+        assert pane.display and "Fake: 2 updates" in text and "turn on" not in text and "choose" not in text
         assert not [o for o, s in source_checks if o is main.browser.other]
         pane.focus()
         await pilot.press("t")

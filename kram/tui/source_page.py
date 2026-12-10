@@ -144,7 +144,9 @@ class SourcePane(Vertical, can_focus=True):
         """The description, then the cards; the current one's line stands out and ends with its keys."""
         text = Text(page.name, "bold")
         text.append("\n\n" + page.description + "\n")
-        text.append_text(hint(("O", _("update sources settings"))))
+        g = self.app.glyphs
+        keys = ([(f"{g.up} {g.down}", _("choose"))] if len(page.cards) > 1 else []) + [("O", _("update sources settings"))]
+        text.append_text(hint(*keys))
         for i, card in enumerate(page.cards):
             current = i == self.card and len(page.cards) > 1
             text.append("\n\n")

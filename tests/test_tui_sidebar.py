@@ -143,6 +143,10 @@ def test_the_status_view_s_glyphs_are_the_status_column_s():
     assert status_entry_glyph("status:installed", symbols, UNICODE) == (symbols.status[Status.INSTALLED],
                                                                         "installed")
     assert status_entry_glyph("status:marked", symbols, UNICODE) == (UNICODE.yes, "marked")
+    assert status_entry_glyph("source:", symbols, UNICODE) == ("▣", "info")  # Other Updates
+    assert status_entry_glyph("status:marked:fake", symbols, UNICODE)[0] == " "  # a child of Marked: indented
+    assert status_entry_glyph("source:", symbols, ASCII)[0] == "&" and status_entry_glyph("source:fake", symbols,
+                                                                                            UNICODE)[0] == " "
     assert status_entry_glyph("status:security", symbols, UNICODE)[1] == "danger"
     assert status_entry_glyph("group:tools", symbols, UNICODE) is None
 

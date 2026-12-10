@@ -52,8 +52,10 @@ def status_entry_glyph(entry_id: str, symbols: StatusGlyphs, g: Glyphs) -> tuple
               "status:orphan": Status.ORPHAN, "status:newer": Status.NEWER}.get(entry_id)
     if status is not None:
         return symbols.status[status], STATUS_ROLES[status]
-    if entry_id.startswith("source:"):  # Other Updates and its sources: no glyph of their own, aligned with the rest
-        return " ", "muted"
+    if entry_id == "source:":  # Other Updates: packages of other systems
+        return g.sources, "info"
+    if entry_id.startswith(("source:", "status:marked:")):  # the sources under Other Updates and under Marked: no
+        return " ", "muted"  # glyph of their own, the room for one kept, so that they stay indented under their parent
     return {"status:all": (" ", "muted"),
             "status:security": (symbols.security, "danger"),
             "status:bugfix": (" ", "muted"),
