@@ -91,7 +91,7 @@ The checks, any of which fails the build:
 
 | Layer | Where | Made by |
 |---|---|---|
-| shipped | `/usr/share/kram/sources/appimage/index.json` | `.copr/Makefile` (`make srpm`) runs the script and adds the result to the SRPM as `Source1`; a failure fails `make`, so the COPR build fails |
+| shipped | `/usr/share/kram/sources/appimage/index.json` | the spec's `Source1` is the published asset below (a URL, so the spec builds on its own: `spectool -g`, then mock; issue #10); `.copr/Makefile` (`make srpm`) downloads it, and a failed download fails the COPR build |
 | fresh | `state_dir/index.json` | a scheduled workflow (`.github/workflows/appimage-index.yml`, weekly) builds and checks it, and when it changed replaces the asset `appimage-index.json.gz` of the release `appimage-index` (`gh release upload --clobber`) |
 
 - The source downloads `https://github.com/elmodos/kram/releases/download/appimage-index/appimage-index.json.gz`
@@ -324,8 +324,8 @@ After the release: a comment with a screenshot on [ivan-hc/AM#3127](https://gith
 
 ## 6. To verify while building
 
-- Whether COPR's SRPM build (`make srpm`) has the network. If not, `make srpm` downloads the published, already
-  checked `appimage-index.json.gz` instead, and a failure still fails the build.
+- Whether COPR's SRPM build (`make srpm`) has the network: it has; since issue #10 it downloads the published, already
+  checked `appimage-index.json.gz` rather than building the index from AM's archive.
 - Whether GitHub's page for a classic token keeps the name from `?description=`.
 - `squashfs-tools` in the `kram-test:44` image, for `mksquashfs` in the tests.
 

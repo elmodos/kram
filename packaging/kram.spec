@@ -16,9 +16,9 @@ URL:            https://github.com/elmodos/kram
 # COPR leaves Packager unset (Vendor is "Fedora Copr - user elmodos"); name the person who packages Kram
 Packager:       Modo Ltunzher <offnormal@gmail.com>
 Source0:        %{url}/archive/v%{base_version}/%{name}-%{base_version}.tar.gz
-# the AppImage source's index (docs/APPIMAGE_SOURCE.md §2), built from AM's database by
-# scripts/build_appimage_index.py when .copr/Makefile makes the SRPM; kram-source-appimage ships it
-Source1:        appimage-index.json
+# the AppImage source's index (docs/APPIMAGE_SOURCE.md §2): the weekly workflow appimage-index.yml builds and checks
+# it and publishes it as this asset of the release appimage-index; kram-source-appimage ships it
+Source1:        %{url}/releases/download/appimage-index/appimage-index.json.gz
 
 BuildArch:      noarch
 
@@ -208,9 +208,11 @@ from kram.sources.flatpak.source import main
 main()
 SOURCE
 chmod 0755 %{buildroot}%{_libexecdir}/kram/sources/flatpak
-# the AppImage update source: its manifest, its program and the index built with the SRPM (docs/APPIMAGE_SOURCE.md)
+# the AppImage update source: its manifest, its program and the published index (docs/APPIMAGE_SOURCE.md)
 install -Dpm 0644 data/sources/appimage.toml %{buildroot}%{_datadir}/kram/sources/appimage.toml
-install -Dpm 0644 %{SOURCE1} %{buildroot}%{_datadir}/kram/sources/appimage/index.json
+install -dm 0755 %{buildroot}%{_datadir}/kram/sources/appimage
+gzip -dc %{SOURCE1} > %{buildroot}%{_datadir}/kram/sources/appimage/index.json
+chmod 0644 %{buildroot}%{_datadir}/kram/sources/appimage/index.json
 cat > %{buildroot}%{_libexecdir}/kram/sources/appimage <<'SOURCE'
 #!%{python3} -I
 from kram.sources import sdk  # first: its SIGTERM handler before the rest
