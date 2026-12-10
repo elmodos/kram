@@ -2,10 +2,13 @@
 updates in a table with the source's own columns, the note and the shadows warning on lines of their own under a
 row; or, while it is off, what it does, `t` Turn On and `o` its settings (UPDATE_SOURCES.md S7, D13, D21). A
 source that needs setup says what it waits for, `o` Configure…; a failed check offers `o` its settings at the field
-to fix and `w` its web page; a row's menu (`.`) its update's web page (protocol 1.1)."""
+to fix and `w` its web page; a row's menu (`.`) its update's web page (protocol 1.1). Other Updates itself lists a
+card per installed source (D25): `↑`/`↓` choose one, `t` turns it on, `o` opens its settings; `O` the settings of
+every source (Update Sources)."""
 from collections.abc import Hashable
 
 from rich.segment import Segment
+from rich.style import Style
 from rich.text import Text
 from textual.app import ComposeResult
 from textual.binding import Binding
@@ -14,7 +17,7 @@ from textual.strip import Strip
 from textual.widgets import Static
 
 from ..app import preferences
-from ..app.other_updates import Page, Row, sorted_rows
+from ..app.other_updates import Card, Page, Row, sorted_rows
 from ..core.marks import Action
 from ..core.model import Status
 from ..i18n import _
@@ -67,9 +70,12 @@ class SourcePane(Vertical, can_focus=True):
         Binding("space", "toggle", _("Mark or unmark"), show=False),
         Binding("w", "web", _("Open Web Page"), show=False),
         Binding(",".join(CONTEXT_KEYS), "row_menu", _("Context menu"), show=False),
+        Binding("O", "all_settings", show=False),
+        Binding("up", "card(-1)", show=False),
+        Binding("down", "card(1)", show=False),
     ]
     DEFAULT_CSS = """
-    SourcePane { height: 1fr; display: none; }
+    SourcePane { height: 1fr; display: none; overflow-y: auto; }
     SourcePane > #source-notice { height: auto; padding: 0 1; }
     SourcePane > #source-text { height: auto; padding: 1 2; }
     """
@@ -84,6 +90,7 @@ class SourcePane(Vertical, can_focus=True):
         self.notice = Static("", id="source-notice", markup=False)
         self.table = SourceTable([], self._cell, ellipsis, id="source-table")
         self.text = Static("", id="source-text", markup=False)
+        self.card = 0  # the overview: the card `t` and `o` act on
 
     def compose(self) -> ComposeResult:
         yield self.notice
@@ -96,6 +103,10 @@ class SourcePane(Vertical, can_focus=True):
         if self.page is None or self.page.source_id != page.source_id:
             self.sort = (0, False)
         self.page = page
+        if page.overview:
+            self.card = max(0, min(self.card, len(page.cards) - 1))
+            self._show(text=self._overview(page))
+            return
         if not page.on or page.setup:
             text = Text(page.name, "bold")
             # feature: SOURCES_NEEDS_SETUP
@@ -104,7 +115,7 @@ class SourcePane(Vertical, can_focus=True):
             if page.setup:
                 text.append("\n\n")
                 text.append_text(hint(("o", _("configure"))))
-            elif not page.overview:  # Other Updates itself (D25): nothing to turn on
+            else:
                 text.append("\n\n")
                 text.append_text(hint(("t", _("turn on")), ("o", _("settings"))))
             self._show(text=text)
@@ -127,6 +138,40 @@ class SourcePane(Vertical, can_focus=True):
             self._show(text=Text(page.empty_text, role("muted")))
         else:
             self._show(table=True)
+
+    # feature: SOURCES_OVERVIEW
+    def _overview(self, page: Page) -> Text:
+        """The description, then the cards; the current one's line stands out and ends with its keys."""
+        text = Text(page.name, "bold")
+        text.append("\n\n" + page.description + "\n")
+        text.append_text(hint(("O", _("update sources settings"))))
+        for i, card in enumerate(page.cards):
+            current = i == self.card and len(page.cards) > 1
+            text.append("\n\n")
+            text.append(card.title, role("current") + Style(bold=True) if current else Style(bold=True))
+            for line, style in ((card.description, None), (card.detail, role("muted"))):
+                if line:
+                    text.append("\n" + line, style)
+            if i == self.card:
+                text.append("\n")
+                text.append_text(hint(*self._card_keys(card)))
+        return text
+
+    @staticmethod
+    def _card_keys(card: Card) -> list[tuple[str, str]]:
+        if card.setup:
+            return [("o", _("configure"))]
+        return ([("t", _("turn on"))] if not card.on else []) + [("o", _("settings"))]
+
+    def current_card(self) -> Card | None:
+        page = self.page
+        return page.cards[self.card] if page is not None and page.overview and page.cards else None
+
+    def action_card(self, step: int) -> None:
+        """`↑`/`↓`: the card above or below."""
+        if self.page is not None and self.page.overview and self.page.cards:
+            self.card = max(0, min(self.card + step, len(self.page.cards) - 1))
+            self._show(text=self._overview(self.page))
 
     def _show(self, table: bool = False, text: Text | None = None) -> None:
         self.table.display = table
@@ -173,10 +218,17 @@ class SourcePane(Vertical, can_focus=True):
 
     def check_action(self, action: str, parameters: tuple[object, ...]) -> bool | None:
         page = self.page
+        if action == "all_settings":
+            return page is not None and page.overview
+        if action == "card":
+            return page is not None and page.overview and len(page.cards) > 1
+        if page is not None and page.overview:
+            card = self.current_card()
+            return card is not None and (not card.on if action == "turn_on" else action == "settings")
         if action == "turn_on":
-            return page is not None and not page.on and not page.overview
+            return page is not None and not page.on
         if action == "settings":
-            return page is not None and not page.overview
+            return page is not None
         if action == "web":
             return page is not None and bool(page.error_url)
         if action == "row_menu":
@@ -199,14 +251,24 @@ class SourcePane(Vertical, can_focus=True):
             self.action_toggle()
 
     def action_turn_on(self) -> None:
-        if self.page is not None and not self.page.on and not self.page.overview:
+        if (card := self.current_card()) is not None:
+            if not card.on:
+                self.main.browser.other.turn_on(card.source_id)
+        elif self.page is not None and not self.page.on and not self.page.overview:
             self.main.browser.other.turn_on(self.page.source_id)
 
     def action_settings(self) -> None:
         """`o`: the source's settings; at the field it waits for (needs setup), or at the one its error names."""
         page = self.page
-        if page is not None and not page.overview:
+        if (card := self.current_card()) is not None:
+            self.main.open_preferences(preferences.SOURCE_PAGE + card.source_id, card.setup_key)
+        elif page is not None and not page.overview:
             self.main.open_preferences(preferences.SOURCE_PAGE + page.source_id, page.setup_key or page.error_key)
+
+    def action_all_settings(self) -> None:
+        """`O` on the overview: the Update Sources page of the settings."""
+        if self.page is not None and self.page.overview:
+            self.main.open_preferences(preferences.UPDATE_SOURCES)
 
     def action_web(self) -> None:
         """`w`: the page the error points at."""

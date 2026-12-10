@@ -15,7 +15,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import shiboken6  # noqa: E402
 from PySide6.QtCore import QMimeData, QPoint, QPointF, Qt, QUrl  # noqa: E402
 from PySide6.QtGui import QDropEvent  # noqa: E402
-from PySide6.QtWidgets import QApplication, QDialog, QFileDialog, QToolButton  # noqa: E402
+from PySide6.QtWidgets import QApplication, QDialog, QFileDialog, QLabel, QToolButton  # noqa: E402
 from qt_kit import answer_questions, catch_menus, entries  # noqa: E402
 
 from kram import instance  # noqa: E402
@@ -946,33 +946,52 @@ def test_other_updates_shows_a_source_s_list_in_place_of_the_packages(window, so
 
 
 @pytest.mark.feature(Feature.SOURCES_SIDEBAR, front="qt")
-def test_a_source_that_is_off_offers_turn_on(window, source_checks):
+@pytest.mark.feature(Feature.SOURCES_OVERVIEW, front="qt")
+def test_a_source_that_is_off_is_left_out_and_turned_on_from_its_card(window, source_checks):
     from kram.sources import config
     config.set_value("fake", config.ENABLED, False)
     load(window)
-    window.sidebar.select("status", "source:fake")
-    assert window.sidebar.item_of("source:fake").text(0) == "Fake — off" and checks(window, source_checks) == []
+    assert window.sidebar.item_of("source:fake") is None and window.sidebar.item_of("source:").childCount() == 0
+    window.sidebar.select("status", "source:")
     page = window.source_page
-    assert page.currentIndex() == 1 and page.off_title.text() == "Fake"
-    assert page.off_text.text().startswith("Nothing of it runs before you turn it on")
-    page.turn_on.click()
+    assert window.list_stack.currentWidget() is page and page.currentIndex() == 2
+    assert page.overview_title.text() == "Other Updates" and checks(window, source_checks) == []
+    [card] = page.cards
+    texts = [w.text() for w in card.findChildren(QLabel)]
+    assert "Fake: off" in texts and any(t.startswith("Nothing of it runs before you turn it on") for t in texts)
+    turn_on, settings = card.buttons
+    assert (turn_on.text(), settings.text()) == ("Turn On", "Settings…")
+    turn_on.click()
     assert config.read("fake")["enabled"] is True and checks(window, source_checks) == ["fake"]
-    assert page.currentIndex() == 0 and window.sidebar.item_of("source:fake").text(0) == "Fake   (2)"
+    assert window.sidebar.item_of("source:fake").text(0) == "Fake   (2)"
+    assert window.browser.filter.id == "source:" and page.currentIndex() == 2  # the overview, drawn again
+    [card] = page.cards
+    [settings] = card.buttons  # on: Settings… alone
+    assert settings.text() == "Settings…" and "Fake: 2 updates" in [w.text() for w in card.findChildren(QLabel)]
+    window.browser.other._done("fake")
+    window.sidebar.select("status", "source:fake")
+    from kram.app import settings_window as sw
+    sw.set_common(sw.source("fake"), config.ENABLED, False)  # turned off on its own list: back to Other Updates
+    assert window.browser.filter.id == "source:" and window.sidebar.item_of("source:fake") is None
 
 
-@pytest.mark.feature(Feature.SOURCES_SIDEBAR, front="qt")
-def test_other_updates_itself_shows_the_sources_without_buttons(window, source_checks):
+@pytest.mark.feature(Feature.SOURCES_OVERVIEW, front="qt")
+def test_other_updates_itself_shows_a_card_per_source(window, source_checks, monkeypatch):
+    opened = []
+    monkeypatch.setattr(window, "open_preferences", lambda page="", focus="": opened.append((page, focus)))
     load(window)
     window.sidebar.select("status", "source:")
     page = window.source_page
-    assert window.list_stack.currentWidget() is page and page.currentIndex() == 1
-    assert page.off_title.text() == "Other Updates" and page.off_description.text().endswith("Fake: 2 updates")
-    assert not page.turn_on.isVisibleTo(window) and not page.settings.isVisibleTo(window)
+    assert page.overview_description.text().startswith("Kram also updates what other software installed")
+    [card] = page.cards
+    assert card.source_id == "fake" and "Fake: 2 updates" in [w.text() for w in card.findChildren(QLabel)]
     assert checks(window, source_checks) == [] and window.status_text() == "2 updates of other sources"
-    from kram.sources import config
-    config.set_value("fake", config.ENABLED, False)
-    window.sidebar.select("status", "source:fake")  # a source that is off: its buttons again
-    assert page.turn_on.isVisibleTo(window) and page.settings.isVisibleTo(window)
+    [settings] = card.buttons
+    settings.click()
+    assert opened == [("source:fake", "")]
+    assert page.all_settings.text() == "Update Sources Settings…"
+    page.all_settings.click()
+    assert opened[-1] == ("update-sources", "")
 
 
 def test_other_updates_is_not_there_without_a_source(window):

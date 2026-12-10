@@ -1,12 +1,15 @@
 """An update source's page in place of the package list (kram.app.other_updates.Page): its updates in a table with
-the source's own columns, or, while it is off, what it does and Turn On (UPDATE_SOURCES.md S7, D21)."""
+the source's own columns, or, while it is off, what it does and Turn On (UPDATE_SOURCES.md S7, D21); for Other
+Updates itself, a card per installed source (D25)."""
 from PySide6.QtCore import QPoint, Qt, QUrl, Signal
 from PySide6.QtGui import QFont, QIcon
 from PySide6.QtWidgets import (
+    QFrame,
     QHBoxLayout,
     QLabel,
     QMenu,
     QPushButton,
+    QScrollArea,
     QStackedWidget,
     QTreeWidget,
     QTreeWidgetItem,
@@ -14,7 +17,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ..app.other_updates import Page, Row
+from ..app.other_updates import Card, Page, Row
 from ..i18n import _
 from .icons import icon
 from .links import open_web_link
@@ -52,9 +55,10 @@ def _label(text: str = "", bold: bool = False, wrap: bool = True) -> QLabel:
 class SourcePage(QStackedWidget):
     """`turnOn(source_id)`: Turn On of a source that is off; `openSettings(source_id, key)`: its settings page, at a
     setting's field for a `key` (Configure…, an error's Settings…); `toggled(source_id, item id)`: a row's box was
-    ticked or cleared (Space, a click)."""
+    ticked or cleared (Space, a click); `openAllSettings()`: the Update Sources page."""
     turnOn = Signal(str)
     openSettings = Signal(str, str)
+    openAllSettings = Signal()  # the overview's Update Sources Settings…: the page of every source
     toggled = Signal(str, str)
 
     def __init__(self, parent=None):
@@ -126,9 +130,37 @@ class SourcePage(QStackedWidget):
         lay.addStretch(1)
         self.addWidget(off)
 
+        # Other Updates itself: a card per installed source (D25)
+        overview = QWidget()
+        lay = QVBoxLayout(overview)
+        lay.setContentsMargins(24, 18, 24, 18)
+        lay.setSpacing(10)
+        self.overview_title = _label(bold=True)
+        self.overview_description = _label()
+        self.all_settings = QPushButton(QIcon.fromTheme("configure"), _("Update Sources Settings…"))
+        self.all_settings.clicked.connect(self.openAllSettings.emit)
+        head = QHBoxLayout()
+        head.addWidget(self.overview_title, 1)
+        head.addWidget(self.all_settings, 0, Qt.AlignmentFlag.AlignTop)
+        lay.addLayout(head)
+        lay.addWidget(self.overview_description)
+        self.cards_box = QVBoxLayout()
+        self.cards_box.setSpacing(10)
+        lay.addLayout(self.cards_box)
+        lay.addStretch(1)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setWidget(overview)
+        self.addWidget(scroll)
+        self.cards: list[QFrame] = []
+
     def show_page(self, page: Page, off_text: str = "") -> None:
         same = self.page is not None and self.page.source_id == page.source_id
         self.page = page
+        if page.overview:
+            self._show_overview(page)
+            return
         if not page.on or page.setup:
             self.off_title.setText(page.name)
             self.off_description.setText(page.description)
@@ -136,9 +168,7 @@ class SourcePage(QStackedWidget):
             text = page.empty_text if page.setup else off_text
             self.off_text.setText(text)
             self.off_text.setVisible(bool(text))
-            # Other Updates itself: the sources' overview, nothing to turn on (D25)
-            self.turn_on.setVisible(not page.overview and not page.on)
-            self.settings.setVisible(not page.overview)
+            self.turn_on.setVisible(not page.on)
             self.settings.setText(_("Configure…") if page.setup else _("Settings…"))
             self.setCurrentIndex(1)
             return
@@ -150,6 +180,51 @@ class SourcePage(QStackedWidget):
         self.error_web.setVisible(bool(page.error_url))
         self.error_actions.setVisible(page.error_settings or bool(page.error_url))
         self._fill(page, keep_sort=same)
+
+    # feature: SOURCES_OVERVIEW
+    def _show_overview(self, page: Page) -> None:
+        self.overview_title.setText(page.name)
+        self.overview_description.setText(page.description)
+        for card in self.cards:
+            self.cards_box.removeWidget(card)
+            card.deleteLater()
+        self.cards = [self._card(c) for c in page.cards]
+        for card in self.cards:
+            self.cards_box.addWidget(card)
+        self.setCurrentIndex(2)
+
+    def _card(self, card: Card) -> QFrame:
+        """A source on the overview: its line with its icon, what it does, and its buttons."""
+        frame = QFrame()
+        frame.setFrameShape(QFrame.Shape.StyledPanel)
+        frame.source_id = card.source_id  # for the tests
+        lay = QVBoxLayout(frame)
+        lay.setContentsMargins(12, 10, 12, 10)
+        top = QHBoxLayout()
+        image = QLabel()
+        image.setPixmap(icon(("theme", card.icon)).pixmap(22, 22))
+        top.addWidget(image)
+        title = _label(card.title)
+        font = QFont(title.font())
+        font.setBold(True)
+        title.setFont(font)
+        top.addWidget(title, 1)
+        lay.addLayout(top)
+        for text in (card.description, card.detail):
+            if text:
+                lay.addWidget(_label(text))
+        buttons = QHBoxLayout()
+        if not card.on:
+            turn_on = QPushButton(QIcon.fromTheme("system-run"), _("Turn On"))
+            turn_on.clicked.connect(lambda: self.turnOn.emit(card.source_id))
+            buttons.addWidget(turn_on)
+        settings = QPushButton(QIcon.fromTheme("configure"), _("Configure…") if card.setup else _("Settings…"))
+        settings.clicked.connect(lambda: self.openSettings.emit(card.source_id, card.setup_key))
+        buttons.addWidget(settings)
+        buttons.addStretch(1)
+        lay.addLayout(buttons)
+        frame.buttons = [buttons.itemAt(i).widget() for i in range(buttons.count() - 1)]  # for the tests
+        return frame
 
     # feature: SOURCES_ITEM_WEB_PAGE
     def row_menu(self, item: QTreeWidgetItem | None) -> QMenu | None:

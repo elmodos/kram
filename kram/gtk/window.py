@@ -201,6 +201,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.source_page = SourcePage()
         self.source_page.on_turn_on = b.other.turn_on
         self.source_page.on_toggle = b.other.toggle
+        self.source_page.on_all_settings = lambda: self.open_preferences(preferences.UPDATE_SOURCES)
         self.source_page.on_settings = lambda source_id, key="": self.open_preferences(preferences.SOURCE_PAGE
                                                                                        + source_id, key)
         self.source_page.ui = self.ui

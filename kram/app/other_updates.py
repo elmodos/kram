@@ -2,10 +2,11 @@
 D16, D21, D22, D24, D25).
 
 As soon as a source is installed (D21), the Status view ends with an entry "Other Updates" and, as its children, an
-entry per installed source that can be used (D25): its count when it is on, "off" when it is not. Choosing a source
-shows, in place of the package list, its list (its rows, the three fixed columns and its own, sorted by their type)
-or, for a source that is off, what it does and Turn On; choosing "Other Updates" itself shows what the sources are
-and what each has (`Page`). Toolkit-free: each front end draws the `Page`.
+entry per installed source that is on (D25) with its count; one that is off is not listed, so a source the user keeps
+off adds nothing to the sidebar. Choosing a source shows, in place of the package list, its list (its rows, the three
+fixed columns and its own, sorted by their type); choosing "Other Updates" itself shows every installed source as a
+card: its count or its state, what it does, Turn On or Settings… (`Page.cards`). Toolkit-free: each front end draws
+the `Page`.
 
 The counts come from Kram's record of each source's last check (`kram.sources.state`) at start; a source's list,
 when it is first opened in a run, and every source that is on, on Reload, are checked again in a thread of their own
@@ -141,9 +142,23 @@ class Row:
 
 
 @dataclass
+class Card:
+    """An installed source on the overview: its line ("Flatpak: 12 updates", "Flatpak: off"), what it does, and its
+    buttons: Turn On and Settings… while it is off, Configure… while it needs setup, Settings… otherwise."""
+    source_id: str
+    title: str
+    icon: tuple[str, ...]
+    description: str
+    on: bool
+    detail: str = ""          # off: what turning it on starts; needs setup: what it waits for
+    setup: bool = False
+    setup_key: str = ""       # needs setup: Configure… opens the settings at this field
+
+
+@dataclass
 class Page:
-    """What the main area shows for an entry of Other Updates. The overview (`source_id` "") is drawn as a source
-    that is off, without its buttons."""
+    """What the main area shows for an entry of Other Updates. The overview (`source_id` "") is the description and
+    a card per installed source (`cards`)."""
     source_id: str
     name: str
     description: str
@@ -163,6 +178,7 @@ class Page:
     error_settings: bool = False
     error_key: str = ""
     error_url: str = ""
+    cards: list[Card] = field(default_factory=list)  # the overview: every installed source
 
     @property
     def marked(self) -> int:
@@ -308,7 +324,8 @@ class OtherUpdates:
         return ((m.icon,) if m.icon else ()) + m.icon_fallback + SOURCE_ICON_FALLBACK
 
     def entries(self) -> list[FilterEntry]:
-        """"Other Updates" and, as its children, an entry per source; nothing while no source is installed."""
+        """"Other Updates" and, as its children, an entry per source that is on; nothing while no source is
+        installed. "Other Updates" stays while every source is off: its page turns them on."""
         if not self.sources:
             return []
         out = [FilterEntry(PARENT_ID, _("Other Updates"), _never, count=self._total(), icon=("theme", VIEW_ICON_NAMES),
@@ -319,8 +336,6 @@ class OtherUpdates:
             name = m.translate(m.name)
             icon = ("theme", self.icons(m))
             if not config.enabled(m):
-                out.append(FilterEntry(entry_id(m.id), _("{name} — off").format(name=name), _never, icon=icon,
-                                       indent=1, dim=True, tip=_("Turned off: nothing of it runs until you turn it on")))
                 continue
             if missing := config.missing(m):
                 out.append(FilterEntry(entry_id(m.id), _("{name} — needs setup").format(name=name), _never,
@@ -385,27 +400,31 @@ class OtherUpdates:
         return page
 
     def overview(self) -> Page:
-        """"Other Updates" itself: what the sources are, then a line per source with its count or its state."""
-        lines = [_("Kram also updates what other software installed. Each source below is a plug-in of its own; "
-                   "choose one to see its updates, or to turn it on.")]
+        """"Other Updates" itself: what the sources are, then a card per installed source with its count or its
+        state."""
+        cards = []
         for m in self.sources:
             name = m.translate(m.name)
-            if not config.enabled(m):
-                lines.append(_("{name}: off").format(name=name))
-                continue
-            if config.missing(m):
-                lines.append(_("{name}: needs setup").format(name=name))
-                continue
-            kept = state.read(m.id)
-            if kept.get("error"):
-                lines.append(_("{name}: the last check failed").format(name=name))
+            card = Card(m.id, "", self.icons(m), m.translate(m.description), config.enabled(m))
+            if not card.on:
+                card.title, card.detail = _("{name}: off").format(name=name), self.off_text(m.id)
+            elif missing := config.missing(m):
+                card.title = _("{name}: needs setup").format(name=name)
+                card.detail = _("Needs setup: {settings}").format(
+                    settings=", ".join(m.translate(s.title) for s in missing))
+                card.setup, card.setup_key = True, preferences.source_key(m.id, missing[0].id)
+            elif (kept := state.read(m.id)).get("error"):
+                card.title = _("{name}: the last check failed").format(name=name)
             elif not kept.get("checked_at"):
-                lines.append(_("{name}: not checked yet").format(name=name))
+                card.title = _("{name}: not checked yet").format(name=name)
             else:
                 n = len(kept.get("items", []))
-                lines.append(ngettext("{name}: {n} update", "{name}: {n} updates", n).format(name=name, n=n))
-        return Page("", _("Other Updates"), "\n".join(lines[:1] + [""] + lines[1:]), False, overview=True,
-                    total=self._total())
+                card.title = ngettext("{name}: {n} update", "{name}: {n} updates", n).format(name=name, n=n)
+            cards.append(card)
+        return Page("", _("Other Updates"),
+                    _("Kram also updates what other software installed. Each source below is a plug-in of its own; "
+                      "once it is on, its updates are listed under Other Updates."),
+                    False, overview=True, total=self._total(), cards=cards)
 
     # ---------------------------------------------------------------- marks (S7b, D14)
 

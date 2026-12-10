@@ -16,10 +16,13 @@ dependency, so you can remove it); otherwise Settings → Preferences… → Upd
 Installation*.
 
 Every source is **off** until you turn it on: before that, it does not check, the tray icon does not count it, and
-none of its programs runs. The sidebar shows it as "Flatpak — off"; its page says what it does and has **Turn On**.
-Other Updates says *new* (a red dot) until you choose it or one of its sources, and again when another source is
-installed; while another view is shown, the Status button says so. Choosing Other Updates itself shows each
-source with its count or its state.
+none of its programs runs. A source that is off is not listed in the sidebar, so one you keep off adds nothing
+there. Choose **Other Updates** itself: it shows every installed source with its count or its state, what it does,
+and **Turn On** (or **Settings…** once it is on); **Update Sources Settings…** at its top opens the settings of all
+of them. A source you turn on appears under Other Updates; one you turn off goes back to this page. Other Updates
+says *new* (a red dot) until you choose it or one of its sources, and again when another source is installed; while
+another view is shown, the Status button says so. In a terminal, `↑`/`↓` choose a source on that page, `t` turns it
+on, `o` opens its settings and `O` those of all of them.
 
 Right-click a source for its settings, or Other Updates for the Update Sources settings.
 

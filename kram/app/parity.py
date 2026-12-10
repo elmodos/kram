@@ -162,6 +162,7 @@ class Feature(Enum):
     SOURCES_MARK = "sources_mark"
     SOURCES_MARK_MENU = "sources_mark_menu"
     SOURCES_NEEDS_SETUP = "sources_needs_setup"
+    SOURCES_OVERVIEW = "sources_overview"
     SOURCES_RELOAD_LOG = "sources_reload_log"
     SOURCES_RELOAD_MENU = "sources_reload_menu"
     SOURCES_SETTINGS_STATE = "sources_settings_state"
@@ -375,6 +376,9 @@ DESCRIPTIONS: dict[Feature, str] = {
     Feature.SOURCES_NEEDS_SETUP:
         "A source with an empty required setting is not run: it shows Needs Setup with Configure… in the settings and "
         "in the sidebar",
+    Feature.SOURCES_OVERVIEW:
+        "Other Updates itself lists every installed update source: its count or its state, what it does, and Turn On "
+        "or Settings… (Configure… while it needs setup); Update Sources Settings… opens the settings of all of them",
     Feature.SOURCES_RELOAD_LOG:
         "Reload checks the update sources that are on in its progress window, after the repositories: each source's "
         "own log lines (AppImage: each file, where it is published, what GitHub said) in the details, then how many "
@@ -391,9 +395,8 @@ DESCRIPTIONS: dict[Feature, str] = {
         "Marked has a child per update source that has updates marked, named after it with how many: it lists those "
         "updates alone, and goes with the last of them",
     Feature.SOURCES_SIDEBAR:
-        "Other Updates at the end of the Status view, the installed update sources under it: each with its count when "
-        "on, with Turn On when off; Other Updates itself shows every source's count; a source's context menu opens its "
-        "settings",
+        "Other Updates at the end of the Status view, the update sources that are on under it with their counts (one "
+        "that is off is left out: Other Updates itself turns it on); a source's context menu opens its settings",
     Feature.SOURCES_SIDEBAR_INDICATOR:
         "An attention indicator on Other Updates (and on the Status button while another view is shown) until it or a "
         "source is chosen, again for a newly installed source",

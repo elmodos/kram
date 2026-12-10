@@ -176,7 +176,7 @@ def test_other_updates_shows_needs_setup_and_never_checks_it(source_checks, sour
     page = other.page("fake")
     assert page.on and page.setup == ["Access token"] and page.rows == []
     assert page.status == "Fake needs setup" and page.empty_text == "Needs setup: Access token"
-    assert other.page("").description.endswith("Fake: needs setup")
+    assert [c.title for c in other.page("").cards] == ["Fake: needs setup"]
     other.opened("fake")
     other.reload()
     other.check("fake")

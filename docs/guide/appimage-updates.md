@@ -17,7 +17,7 @@ remove it); otherwise:
 sudo dnf install kram-source-appimage
 ```
 
-It is off until you turn it on. After **Turn On**, its page says *needs setup*
+It is off until you turn it on, with **Turn On** on the page of **Other Updates**. After that, its page says *needs setup*
 and **Configure…** opens its settings in Settings → Preferences… → Update Sources → AppImage. Its
 **How it works** part, shown even while the source is off, links to AM, whose database the index is read from, to
 the index's release and to AppImage. The settings below show while it is on:

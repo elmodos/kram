@@ -1140,30 +1140,53 @@ def test_other_updates_shows_a_source_s_list_in_place_of_the_packages(make_windo
 
 
 @pytest.mark.feature(Feature.SOURCES_SIDEBAR, front="gtk")
-def test_a_source_that_is_off_offers_turn_on(make_window, source_checks):
+@pytest.mark.feature(Feature.SOURCES_OVERVIEW, front="gtk")
+def test_a_source_that_is_off_is_left_out_and_turned_on_from_its_card(make_window, source_checks):
     from kram.sources import config
     config.set_value("fake", config.ENABLED, False)
     win = make_window()
-    win.sidebar.model.select("status", "source:fake")
-    spin(seconds=0.1)
-    page = win.source_page
-    assert page.get_visible_child_name() == "off" and page.off.get_title() == "Fake"
-    assert page.off.get_child().get_visible()
-    assert source_checks_of(win, source_checks) == []
-    page.turn_on.emit("clicked")
-    assert config.read("fake")["enabled"] is True and source_checks_of(win, source_checks) == ["fake"]
-    assert page.get_visible_child_name() == "on"
-
-
-@pytest.mark.feature(Feature.SOURCES_SIDEBAR, front="gtk")
-def test_other_updates_itself_shows_the_sources_without_buttons(make_window, source_checks):
-    win = make_window()
+    assert "source:fake" not in [e.id for e in win.sidebar.model.entries]
     win.sidebar.model.select("status", "source:")
     spin(seconds=0.1)
     page = win.source_page
-    assert page.get_visible_child_name() == "off" and page.off.get_title() == "Other Updates"
-    assert page.off.get_description().endswith("Fake: 2 updates") and not page.off.get_child().get_visible()
+    assert page.get_visible_child_name() == "overview" and page.overview_title.get_text() == "Other Updates"
+    [card] = page.cards
+    assert card.texts[0] == "Fake: off" and card.texts[-1].startswith("Nothing of it runs before you turn it on")
+    assert [b.get_label() for b in card.buttons] == ["Turn On", "Settings…"]
+    assert source_checks_of(win, source_checks) == []
+    card.buttons[0].emit("clicked")
+    spin(seconds=0.1)
+    assert config.read("fake")["enabled"] is True and source_checks_of(win, source_checks) == ["fake"]
+    assert "source:fake" in [e.id for e in win.sidebar.model.entries] and win.browser.filter.id == "source:"
+    [card] = page.cards  # drawn again: on, Settings… alone
+    assert card.texts[0] == "Fake: 2 updates" and [b.get_label() for b in card.buttons] == ["Settings…"]
+    win.browser.other._done("fake")
+    win.sidebar.model.select("status", "source:fake")
+    spin(seconds=0.1)
+    from kram.app import settings_window as sw
+    sw.set_common(sw.source("fake"), config.ENABLED, False)  # turned off on its own list: back to Other Updates
+    spin(seconds=0.1)
+    assert win.browser.filter.id == "source:" and page.get_visible_child_name() == "overview"
+
+
+@pytest.mark.feature(Feature.SOURCES_OVERVIEW, front="gtk")
+def test_other_updates_itself_shows_a_card_per_source(make_window, source_checks, monkeypatch):
+    win = make_window()
+    opened = []
+    win.source_page.on_settings = lambda source_id, key="": opened.append((source_id, key))
+    win.sidebar.model.select("status", "source:")
+    spin(seconds=0.1)
+    page = win.source_page
+    assert page.overview_description.get_text().startswith("Kram also updates what other software installed")
+    [card] = page.cards
+    assert card.source_id == "fake" and card.texts[0] == "Fake: 2 updates"
     assert source_checks_of(win, source_checks) == [] and win.status_text() == "2 updates of other sources"
+    card.buttons[0].emit("clicked")
+    assert opened == [("fake", "")]
+    shown = []
+    monkeypatch.setattr(win, "open_preferences", lambda page="", focus="": shown.append(page))
+    page.all_settings.emit("clicked")
+    assert page.all_settings.get_label() == "Update Sources Settings…" and shown == ["update-sources"]
 
 
 def test_other_updates_is_not_there_without_a_source(make_window):

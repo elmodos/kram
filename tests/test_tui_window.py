@@ -771,21 +771,61 @@ def test_other_updates_shows_a_source_s_list_in_the_packages_panel(monkeypatch, 
 
 
 @pytest.mark.feature(Feature.SOURCES_SIDEBAR, front="tui")
-def test_a_source_that_is_off_is_turned_on_with_t(monkeypatch, source_checks):
+@pytest.mark.feature(Feature.SOURCES_OVERVIEW, front="tui")
+def test_a_source_that_is_off_is_left_out_and_turned_on_with_t_on_its_card(monkeypatch, source_checks):
     from kram.sources import config
     config.set_value("fake", config.ENABLED, False)
     use_catalog(monkeypatch)
 
     async def test(app, pilot):
         main = app.main
-        main.sidebar.model.select("status", "source:fake")
+        assert "source:fake" not in [e.id for e in main.sidebar.model.entries]
+        assert not any(line.strip().startswith("Fake") for line in sidebar_lines(app))
+        main.sidebar.model.select("status", "source:")
         await pilot.pause()
         pane = main.source_pane
-        assert "Nothing of it runs before you turn it on" in str(pane.text.render())
+        text = str(pane.text.render())
+        assert "Fake: off" in text and "Nothing of it runs before you turn it on" in text and "turn on" in text
         pane.focus()
         await pilot.press("t")
         await pilot.pause()
-        assert config.read("fake")["enabled"] is True and pane.table.display
+        assert config.read("fake")["enabled"] is True and [o for o, s in source_checks if o is main.browser.other]
+        assert "source:fake" in [e.id for e in main.sidebar.model.entries] and main.browser.filter.id == "source:"
+        text = str(pane.text.render())
+        assert "Fake: 2 updates" in text and "turn on" not in text  # drawn again: on
+    run(test)
+
+
+@pytest.mark.feature(Feature.SOURCES_OVERVIEW, front="tui")
+def test_the_cards_of_other_updates_are_chosen_with_the_arrows(monkeypatch, source_checks, sources_dir):
+    import shutil
+    text = (sources_dir / "fake.toml").read_text().replace('id = "fake"', 'id = "second"').replace(
+        'name = "Fake"', 'name = "Second"')
+    (sources_dir / "second.toml").write_text(text)
+    shutil.copy(sources_dir / "fake.py", sources_dir / "second.py")
+    use_catalog(monkeypatch)
+
+    async def test(app, pilot):
+        main = app.main
+        opened, turned_on = [], []
+        monkeypatch.setattr(main, "open_preferences", lambda page="", focus="": opened.append((page, focus)))
+        monkeypatch.setattr(main.browser.other, "turn_on", turned_on.append)  # turning on: the test before
+        main.sidebar.model.select("status", "source:")
+        await pilot.pause()
+        pane = main.source_pane
+        assert [c.source_id for c in pane.page.cards] == ["fake", "second"] and pane.current_card().source_id == "fake"
+        pane.focus()
+        await pilot.press("down")
+        assert pane.current_card().source_id == "second"
+        await pilot.press("o")
+        assert opened == [("source:second", "")]
+        await pilot.press("t")  # second is off: turned on
+        assert turned_on == ["second"]
+        await pilot.press("up")
+        assert pane.current_card().source_id == "fake"
+        assert "update sources settings" in str(pane.text.render())
+        await pilot.press("O")
+        assert opened[-1] == ("update-sources", "")
     run(test)
 
 
@@ -822,7 +862,7 @@ def test_other_updates_ends_the_status_view_and_shows_the_sources(monkeypatch, s
         pane.focus()
         await pilot.press("t")
         await pilot.pause()
-        assert not [o for o, s in source_checks if o is main.browser.other]  # nothing to turn on
+        assert not [o for o, s in source_checks if o is main.browser.other]  # on already: nothing to turn on
     run(test)
 
 

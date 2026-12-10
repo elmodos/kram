@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kram\n"
 "Report-Msgid-Bugs-To: https://github.com/elmodos/kram/issues\n"
-"POT-Creation-Date: 2026-12-09 19:19+0200\n"
+"POT-Creation-Date: 2026-12-10 09:47+0200\n"
 "PO-Revision-Date: 2026-11-04 14:07+0200\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -309,7 +309,7 @@ msgstr ""
 "Afficher dans l’onglet Dépendances pourquoi la nouvelle version ne peut pas "
 "être installée pour l’instant"
 
-#: kram/app/actions.py:126 kram/gtk/source_page.py:51
+#: kram/app/actions.py:126 kram/gtk/source_page.py:52
 msgid "Unmark"
 msgstr "Désélectionner"
 
@@ -627,7 +627,7 @@ msgstr[1] ""
 msgid "Loading metadata…"
 msgstr "Chargement des métadonnées…"
 
-#: kram/app/browser.py:304 kram/app/empty_list.py:58 kram/tui/window.py:611
+#: kram/app/browser.py:304 kram/app/empty_list.py:58 kram/tui/window.py:612
 msgid "Loading the package catalog…"
 msgstr "Chargement du catalogue des paquets…"
 
@@ -743,12 +743,14 @@ msgstr "Retirer de l’historique"
 msgid "Clear Search History"
 msgstr "Effacer l’historique de recherche"
 
-#: kram/app/browser.py:732
+#: kram/app/browser.py:732 kram/gtk/source_page.py:154
+#: kram/qt/source_page.py:140
 msgid "Update Sources Settings…"
 msgstr "Paramètres des sources de mises à jour…"
 
-#: kram/app/browser.py:738 kram/gtk/source_page.py:155
-#: kram/qt/source_page.py:142
+#: kram/app/browser.py:738 kram/gtk/source_page.py:178
+#: kram/gtk/source_page.py:237 kram/qt/source_page.py:172
+#: kram/qt/source_page.py:221
 msgid "Configure…"
 msgstr "Configurer…"
 
@@ -2630,90 +2632,90 @@ msgstr ""
 msgid "Update Checks"
 msgstr "Vérification des mises à jour"
 
-#: kram/app/other_updates.py:40 kram/core/filters.py:85
+#: kram/app/other_updates.py:41 kram/core/filters.py:85
 #: kram/gtk/dialogs/copr.py:53 kram/qt/copr_dialog.py:53
 #: kram/tui/dialogs/copr.py:50
 msgid "Installed"
 msgstr "Installés"
 
-#: kram/app/other_updates.py:40 kram/core/custom_filters.py:48
+#: kram/app/other_updates.py:41 kram/core/custom_filters.py:48
 #: kram/core/search.py:32 kram/gtk/dialogs/repos.py:157
 #: kram/qt/repos_dialog.py:70 kram/tui/dialogs/filters.py:205
 #: kram/tui/dialogs/repos.py:58
 msgid "Name"
 msgstr "Nom"
 
-#: kram/app/other_updates.py:41
+#: kram/app/other_updates.py:42
 msgid "Available"
 msgstr "Disponible"
 
-#: kram/app/other_updates.py:79 kram/tui/dialogs/question.py:22
+#: kram/app/other_updates.py:80 kram/tui/dialogs/question.py:22
 msgid "No"
 msgstr "Non"
 
-#: kram/app/other_updates.py:79 kram/tui/dialogs/question.py:22
+#: kram/app/other_updates.py:80 kram/tui/dialogs/question.py:22
 msgid "Yes"
 msgstr "Oui"
 
-#: kram/app/other_updates.py:176
+#: kram/app/other_updates.py:192 kram/app/other_updates.py:413
 #, python-brace-format
 msgid "Needs setup: {settings}"
 msgstr "Configuration requise : {settings}"
 
-#: kram/app/other_updates.py:178
+#: kram/app/other_updates.py:194
 msgid "Checking for updates…"
 msgstr "Recherche des mises à jour…"
 
-#: kram/app/other_updates.py:179
+#: kram/app/other_updates.py:195
 msgid "No updates"
 msgstr "Aucune mise à jour"
 
-#: kram/app/other_updates.py:179
+#: kram/app/other_updates.py:195
 msgid "Not checked yet"
 msgstr "Pas encore vérifiée"
 
-#: kram/app/other_updates.py:185 kram/tui/dialogs/apply.py:343
+#: kram/app/other_updates.py:201 kram/tui/dialogs/apply.py:343
 #, python-brace-format
 msgid "{n} update of other sources"
 msgid_plural "{n} updates of other sources"
 msgstr[0] "{n} mise à jour d’autres sources"
 msgstr[1] "{n} mises à jour d’autres sources"
 
-#: kram/app/other_updates.py:188
+#: kram/app/other_updates.py:204
 #, python-brace-format
 msgid "{name} is off"
 msgstr "{name} est désactivée"
 
-#: kram/app/other_updates.py:190
+#: kram/app/other_updates.py:206
 #, python-brace-format
 msgid "{name} needs setup"
 msgstr "{name} doit être configurée"
 
-#: kram/app/other_updates.py:192
+#: kram/app/other_updates.py:208
 #, python-brace-format
 msgid "Checking {name} for updates…"
 msgstr "Recherche des mises à jour de {name}…"
 
-#: kram/app/other_updates.py:194
+#: kram/app/other_updates.py:210
 #, python-brace-format
 msgid "{n} update"
 msgid_plural "{n} updates"
 msgstr[0] "{n} mise à jour"
 msgstr[1] "{n} mises à jour"
 
-#: kram/app/other_updates.py:196
+#: kram/app/other_updates.py:212
 #, python-brace-format
 msgid "checked {when}"
 msgstr "vérifiée {when}"
 
-#: kram/app/other_updates.py:198
+#: kram/app/other_updates.py:214
 #, python-brace-format
 msgid "{n} marked"
 msgid_plural "{n} marked"
 msgstr[0] "{n} marquée"
 msgstr[1] "{n} marquées"
 
-#: kram/app/other_updates.py:207
+#: kram/app/other_updates.py:223
 #, python-brace-format
 msgid ""
 "Takes precedence over the system package {names}: updating it may change how "
@@ -2728,84 +2730,75 @@ msgstr[1] ""
 "A la priorité sur les paquets système {names} : sa mise à jour peut changer "
 "le comportement des programmes des paquets système"
 
-#: kram/app/other_updates.py:314 kram/app/other_updates.py:407
+#: kram/app/other_updates.py:331 kram/app/other_updates.py:424
 msgid "Other Updates"
 msgstr "Autres mises à jour"
 
-#: kram/app/other_updates.py:316 kram/gtk/sidebar.py:124 kram/qt/sidebar.py:155
+#: kram/app/other_updates.py:333 kram/gtk/sidebar.py:124 kram/qt/sidebar.py:155
 msgid "New: an update source was installed"
 msgstr "Nouveau : une source de mises à jour a été installée"
 
-#: kram/app/other_updates.py:317
+#: kram/app/other_updates.py:334
 msgid "Updates of what other software installed, such as Flatpak"
 msgstr "Mises à jour de ce qu’ont installé d’autres logiciels, comme Flatpak"
 
-#: kram/app/other_updates.py:322
-#, python-brace-format
-msgid "{name} — off"
-msgstr "{name} — désactivée"
-
-#: kram/app/other_updates.py:323
-msgid "Turned off: nothing of it runs until you turn it on"
-msgstr "Désactivée : rien d'elle ne s'exécute tant que vous ne l'activez pas"
-
-#: kram/app/other_updates.py:326
+#: kram/app/other_updates.py:341
 #, python-brace-format
 msgid "{name} — needs setup"
 msgstr "{name} — configuration requise"
 
-#: kram/app/other_updates.py:328
+#: kram/app/other_updates.py:343
 #, python-brace-format
 msgid "Not checked until its settings are given: {settings}"
 msgstr "Pas vérifiée tant que ces réglages ne sont pas renseignés : {settings}"
 
-#: kram/app/other_updates.py:332 kram/gtk/source_page.py:160
-#: kram/qt/source_page.py:146 kram/tui/source_page.py:112
+#: kram/app/other_updates.py:347 kram/gtk/source_page.py:183
+#: kram/qt/source_page.py:176 kram/tui/source_page.py:123
 #, python-brace-format
 msgid "The last check failed: {error}"
 msgstr "La dernière vérification a échoué : {error}"
 
-#: kram/app/other_updates.py:345
+#: kram/app/other_updates.py:360
 msgid "The updates of this source that are marked"
 msgstr "Les mises à jour marquées de cette source"
 
-#: kram/app/other_updates.py:389
-msgid ""
-"Kram also updates what other software installed. Each source below is a plug-"
-"in of its own; choose one to see its updates, or to turn it on."
-msgstr ""
-"Kram met aussi à jour ce qu’ont installé d’autres logiciels. Chaque source "
-"ci-dessous est un greffon à part ; choisissez-en une pour voir ses mises à "
-"jour ou pour l’activer."
-
-#: kram/app/other_updates.py:394
+#: kram/app/other_updates.py:410
 #, python-brace-format
 msgid "{name}: off"
 msgstr "{name} : désactivée"
 
-#: kram/app/other_updates.py:397
+#: kram/app/other_updates.py:412
 #, python-brace-format
 msgid "{name}: needs setup"
 msgstr "{name} : configuration requise"
 
-#: kram/app/other_updates.py:401 kram/notifier/tray.py:248
+#: kram/app/other_updates.py:417 kram/notifier/tray.py:248
 #, python-brace-format
 msgid "{name}: the last check failed"
 msgstr "{name} : la dernière vérification a échoué"
 
-#: kram/app/other_updates.py:403
+#: kram/app/other_updates.py:419
 #, python-brace-format
 msgid "{name}: not checked yet"
 msgstr "{name} : pas encore vérifiée"
 
-#: kram/app/other_updates.py:406
+#: kram/app/other_updates.py:422
 #, python-brace-format
 msgid "{name}: {n} update"
 msgid_plural "{name}: {n} updates"
 msgstr[0] "{name} : {n} mise à jour"
 msgstr[1] "{name} : {n} mises à jour"
 
-#: kram/app/other_updates.py:527
+#: kram/app/other_updates.py:425
+msgid ""
+"Kram also updates what other software installed. Each source below is a plug-"
+"in of its own; once it is on, its updates are listed under Other Updates."
+msgstr ""
+"Kram met aussi à jour ce qu’ont installé d’autres logiciels. Chaque source "
+"ci-dessous est un greffon à part ; une fois activée, ses mises à jour sont "
+"listées sous Autres mises à jour."
+
+#: kram/app/other_updates.py:546
 msgid ""
 "Nothing of it runs before you turn it on: it does not check, and the tray "
 "icon does not count it."
@@ -2813,7 +2806,7 @@ msgstr ""
 "Tant que vous ne l'activez pas, rien d'elle ne s'exécute : elle ne cherche "
 "pas de mises à jour et l'icône de la zone de notification ne la compte pas."
 
-#: kram/app/other_updates.py:530
+#: kram/app/other_updates.py:549
 msgid ""
 "Once on, it checks over the network in the background, not on a metered "
 "connection; its settings say how often."
@@ -3620,7 +3613,7 @@ msgstr "Résultats de recherche"
 msgid "Custom filters"
 msgstr "Filtres personnalisés"
 
-#: kram/app/sidebar.py:221 kram/tui/search.py:200
+#: kram/app/sidebar.py:222 kram/tui/search.py:200
 #, python-brace-format
 msgid "“{text}” — {mode}"
 msgstr "« {text} » — {mode}"
@@ -4737,12 +4730,12 @@ msgid "All Sources"
 msgstr "Toutes les sources"
 
 #: kram/gtk/dialogs/settings.py:526 kram/qt/settings_dialog.py:627
-#: kram/tui/dialogs/settings.py:398
+#: kram/tui/dialogs/settings.py:399
 msgid "How it works"
 msgstr "Fonctionnement"
 
 #: kram/gtk/dialogs/settings.py:539 kram/qt/settings_dialog.py:643
-#: kram/tui/dialogs/settings.py:409
+#: kram/tui/dialogs/settings.py:410
 msgid "Settings file"
 msgstr "Fichier de configuration"
 
@@ -4751,7 +4744,7 @@ msgid "Open Folder"
 msgstr "Ouvrir le dossier"
 
 #: kram/gtk/dialogs/settings.py:548 kram/qt/settings_dialog.py:664
-#: kram/tui/dialogs/settings.py:417
+#: kram/tui/dialogs/settings.py:418
 msgid "Restore defaults"
 msgstr "Rétablir les paramètres par défaut"
 
@@ -4877,25 +4870,27 @@ msgstr "La liste est filtrée par le texte de recherche"
 msgid "new"
 msgstr "nouveau"
 
-#: kram/gtk/source_page.py:51
+#: kram/gtk/source_page.py:52
 msgid "Mark for update"
 msgstr "Marquer pour la mise à jour"
 
-#: kram/gtk/source_page.py:95 kram/gtk/source_page.py:136
-#: kram/gtk/source_page.py:155 kram/qt/source_page.py:74
-#: kram/qt/source_page.py:119 kram/qt/source_page.py:142
-#: kram/tui/source_page.py:65
+#: kram/gtk/source_page.py:97 kram/gtk/source_page.py:138
+#: kram/gtk/source_page.py:178 kram/gtk/source_page.py:237
+#: kram/qt/source_page.py:78 kram/qt/source_page.py:123
+#: kram/qt/source_page.py:172 kram/qt/source_page.py:221
+#: kram/tui/source_page.py:68
 msgid "Settings…"
 msgstr "Paramètres…"
 
-#: kram/gtk/source_page.py:98 kram/gtk/source_page.py:200
-#: kram/qt/source_page.py:77 kram/qt/source_page.py:160
-#: kram/tui/source_page.py:68 kram/tui/source_page.py:219
+#: kram/gtk/source_page.py:100 kram/gtk/source_page.py:273
+#: kram/qt/source_page.py:81 kram/qt/source_page.py:235
+#: kram/tui/source_page.py:71 kram/tui/source_page.py:281
 msgid "Open Web Page"
 msgstr "Ouvrir la page web"
 
-#: kram/gtk/source_page.py:132 kram/qt/source_page.py:117
-#: kram/tui/source_page.py:64
+#: kram/gtk/source_page.py:134 kram/gtk/source_page.py:233
+#: kram/qt/source_page.py:121 kram/qt/source_page.py:218
+#: kram/tui/source_page.py:67
 msgid "Turn On"
 msgstr "Activer"
 
@@ -4917,15 +4912,15 @@ msgstr "Gestionnaire de paquets"
 msgid "Clear Search"
 msgstr "Effacer la recherche"
 
-#: kram/gtk/window.py:608 kram/qt/main_window.py:676
+#: kram/gtk/window.py:609 kram/qt/main_window.py:677
 msgid "Open Package File"
 msgstr "Ouvrir un fichier de paquet"
 
-#: kram/gtk/window.py:609 kram/qt/main_window.py:677 kram/tui/window.py:509
+#: kram/gtk/window.py:610 kram/qt/main_window.py:678 kram/tui/window.py:510
 msgid "RPM packages (*.rpm)"
 msgstr "Paquets RPM (*.rpm)"
 
-#: kram/gtk/window.py:693 kram/qt/main_window.py:553
+#: kram/gtk/window.py:694 kram/qt/main_window.py:554
 #: kram/tui/dialogs/about.py:72
 msgid "A Synaptic-style package manager for Fedora."
 msgstr "Un gestionnaire de paquets pour Fedora dans le style de Synaptic."
@@ -4985,7 +4980,7 @@ msgstr[1] "Les informations sur les paquets datent de {days} jours"
 msgid "What's New"
 msgstr "Nouveautés"
 
-#: kram/qt/main_window.py:555 kram/tui/dialogs/about.py:75
+#: kram/qt/main_window.py:556 kram/tui/dialogs/about.py:75
 msgid "Released under the MIT License."
 msgstr "Distribué sous licence MIT."
 
@@ -5113,7 +5108,7 @@ msgctxt "column width"
 msgid "Width"
 msgstr "Largeur"
 
-#: kram/tui/columns_editor.py:78 kram/tui/dialogs/settings.py:452
+#: kram/tui/columns_editor.py:78 kram/tui/dialogs/settings.py:453
 #: kram/tui/menu.py:142
 msgid "move"
 msgstr "aller"
@@ -5247,7 +5242,7 @@ msgstr "choisir"
 #: kram/tui/dialogs/install.py:205 kram/tui/dialogs/keys.py:87
 #: kram/tui/dialogs/mirrors.py:80 kram/tui/dialogs/progress.py:53
 #: kram/tui/dialogs/progress.py:234 kram/tui/dialogs/question.py:60
-#: kram/tui/dialogs/repos.py:115 kram/tui/dialogs/settings.py:452
+#: kram/tui/dialogs/repos.py:115 kram/tui/dialogs/settings.py:453
 #: kram/tui/dialogs/upgrade.py:210 kram/tui/menu.py:142 kram/tui/search.py:188
 #: kram/tui/widgets.py:287 kram/tui/widgets.py:554
 msgid "close"
@@ -5281,7 +5276,7 @@ msgid "apply"
 msgstr "appliquer"
 
 #: kram/tui/dialogs/apply.py:291 kram/tui/dialogs/install.py:200
-#: kram/tui/dialogs/upgrade.py:209 kram/tui/window.py:352
+#: kram/tui/dialogs/upgrade.py:209 kram/tui/window.py:353
 msgid "copy"
 msgstr "copier"
 
@@ -5538,7 +5533,7 @@ msgstr "Fermer sans appliquer"
 msgid "Pages"
 msgstr "Pages"
 
-#: kram/tui/dialogs/settings.py:356
+#: kram/tui/dialogs/settings.py:357
 msgid ""
 "The top line says so when the package information is older; Reload refreshes "
 "it."
@@ -5546,16 +5541,16 @@ msgstr ""
 "La ligne du haut le signale quand les informations sur les paquets sont plus "
 "anciennes ; Recharger les actualise."
 
-#: kram/tui/dialogs/settings.py:440
+#: kram/tui/dialogs/settings.py:441
 #, python-brace-format
 msgid "Restored: {page}"
 msgstr "Rétabli : {page}"
 
-#: kram/tui/dialogs/settings.py:451
+#: kram/tui/dialogs/settings.py:452
 msgid "page"
 msgstr "page"
 
-#: kram/tui/dialogs/settings.py:451
+#: kram/tui/dialogs/settings.py:452
 msgid "pages"
 msgstr "pages"
 
@@ -5599,7 +5594,7 @@ msgctxt "short column header"
 msgid "Download"
 msgstr "Téléchargement"
 
-#: kram/tui/package_list.py:341 kram/tui/source_page.py:66
+#: kram/tui/package_list.py:341 kram/tui/source_page.py:69
 msgid "Sort"
 msgstr "Trier"
 
@@ -5619,7 +5614,7 @@ msgstr "Marquer pour installation ou mise à jour"
 msgid "Lock or unlock the version"
 msgstr "Verrouiller ou déverrouiller la version"
 
-#: kram/tui/package_list.py:354 kram/tui/source_page.py:69
+#: kram/tui/package_list.py:354 kram/tui/source_page.py:72
 msgid "Context menu"
 msgstr "Menu contextuel"
 
@@ -5759,28 +5754,33 @@ msgctxt "sidebar key hint"
 msgid "all"
 msgstr "toutes"
 
-#: kram/tui/source_page.py:67
+#: kram/tui/source_page.py:70
 msgid "Mark or unmark"
 msgstr "Marquer ou démarquer"
 
-#: kram/tui/source_page.py:106
+#: kram/tui/source_page.py:117 kram/tui/source_page.py:163
 msgid "configure"
 msgstr "configurer"
 
-#: kram/tui/source_page.py:109 kram/tui/source_page.py:115
-#: kram/tui/window.py:345
+#: kram/tui/source_page.py:120 kram/tui/source_page.py:126
+#: kram/tui/source_page.py:164 kram/tui/window.py:346
 msgid "settings"
 msgstr "paramètres"
 
-#: kram/tui/source_page.py:109 kram/tui/window.py:345
+#: kram/tui/source_page.py:120 kram/tui/source_page.py:164
+#: kram/tui/window.py:346
 msgid "turn on"
 msgstr "activer"
 
-#: kram/tui/source_page.py:115
+#: kram/tui/source_page.py:126
 msgid "web page"
 msgstr "page web"
 
-#: kram/tui/source_page.py:249 kram/tui/window.py:712
+#: kram/tui/source_page.py:147
+msgid "update sources settings"
+msgstr "paramètres des sources de mises à jour"
+
+#: kram/tui/source_page.py:311 kram/tui/window.py:713
 msgid "Sort by"
 msgstr "Trier par"
 
@@ -5826,45 +5826,53 @@ msgstr[1] "{n} modifications marquées"
 msgid "mark"
 msgstr "marquer"
 
-#: kram/tui/window.py:344 kram/tui/window.py:352
+#: kram/tui/window.py:344 kram/tui/window.py:353
 msgid "sort"
 msgstr "trier"
 
-#: kram/tui/window.py:354
+#: kram/tui/window.py:355
 msgid "clear search"
 msgstr "effacer la recherche"
 
-#: kram/tui/window.py:508
+#: kram/tui/window.py:509
 msgid "Open package file"
 msgstr "Ouvrir un fichier de paquet"
 
-#: kram/tui/window.py:615
+#: kram/tui/window.py:616
 msgid "Nothing is marked"
 msgstr "Rien n’est marqué"
 
-#: kram/tui/window.py:617
+#: kram/tui/window.py:618
 msgid "No package has an upgrade"
 msgstr "Aucun paquet n’a de mise à jour"
 
-#: kram/tui/window.py:619
+#: kram/tui/window.py:620
 msgid "No upgrade of this kind"
 msgstr "Aucune mise à jour de ce type"
 
-#: kram/tui/window.py:621
+#: kram/tui/window.py:622
 msgid "No unneeded dependencies"
 msgstr "Aucune dépendance inutile"
 
-#: kram/tui/window.py:623
+#: kram/tui/window.py:624
 msgid "Only for one package at a time"
 msgstr "Pour un seul paquet à la fois"
 
-#: kram/tui/window.py:624 kram/tui/window.py:627
+#: kram/tui/window.py:625 kram/tui/window.py:628
 msgid "Not for this package"
 msgstr "Pas pour ce paquet"
 
-#: kram/tui/window.py:626
+#: kram/tui/window.py:627
 msgid "Not marked"
 msgstr "Non marqué"
+
+#, python-brace-format
+#~ msgid "{name} — off"
+#~ msgstr "{name} — désactivée"
+
+#~ msgid "Turned off: nothing of it runs until you turn it on"
+#~ msgstr ""
+#~ "Désactivée : rien d'elle ne s'exécute tant que vous ne l'activez pas"
 
 #~ msgid "No update sources are installed"
 #~ msgstr "Aucune source de mises à jour n'est installée"

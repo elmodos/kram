@@ -342,6 +342,7 @@ class MainWindow:
         pane.display = True
         panel.border_title = page.name
         panel.border_subtitle = (hint(("space", _("mark")), ("s", _("sort"))) if page.on
+                                 else "" if page.overview  # each card says its own keys
                                  else hint(("t", _("turn on")), ("o", _("settings"))))
         if had_focus:
             pane.focus()

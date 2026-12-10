@@ -212,6 +212,7 @@ class MainWindow(QMainWindow):
         self.source_page = SourcePage()
         self.source_page.turnOn.connect(b.other.turn_on)
         self.source_page.toggled.connect(b.other.toggle)
+        self.source_page.openAllSettings.connect(lambda: self.open_preferences(preferences.UPDATE_SOURCES))
         self.source_page.openSettings.connect(
             lambda source_id, key: self.open_preferences(preferences.SOURCE_PAGE + source_id, key))
         self.list_stack = QStackedWidget()

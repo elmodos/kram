@@ -47,6 +47,7 @@ three front ends.
 | D25 | Other Updates moves into the Status view: a parent entry "Other Updates" after "Marked", the sources as its children (as "Upgradable" has its advisories); the separate view button goes. Revises D11, D16, D21. Built 2026-12-08 (`feature/other-updates-status`). | 2026-12-08 |
 | D26 | Reload checks the sources that are on in its progress window, one after another after the repositories (even when those failed), their `log` lines in the details and the number of updates at the end; Check for <Source> Updates (Reload's arrow) checks that source alone in the same window; the background and opening a source's list stay silent. | 2026-12-09 |
 | D27 | "Marked" has a child per source that has updates marked, with their count; it lists those updates alone and goes with the last mark. Marked's own count stays the packages' (it filters them). | 2026-12-09 |
+| D28 | A source that is off is not in the sidebar: one the user keeps off adds nothing there. Other Updates itself shows a card per installed source: its count or its state, what it does, Turn On or Settings… (Configure… while it needs setup). A source turned off while its list is shown goes back to Other Updates. Revises D21, D25. | 2026-12-10 |
 
 ## 2. What is already there
 
@@ -311,8 +312,9 @@ Follow-ups after the release:
   As built (the questions answered by me, open to the author's change): Other Updates is the entry `source:` (the
   source "", `other_updates.PARENT_ID`), its sources `source:<id>` with `indent=1`, appended by
   `SidebarModel._status_entries` after the packages' entries while a source is installed. Choosing it shows the
-  overview (`OtherUpdates.overview()`): a `Page` drawn as a source that is off, without Turn On and Settings…, with
-  a line per source ("Flatpak: 12 updates", "…: off", "…: not checked yet", "…: the last check failed"); its count
+  overview (`OtherUpdates.overview()`): its description and a card per installed source (`Page.cards`, D28): the
+  line ("Flatpak: 12 updates", "…: off", "…: needs setup", "…: not checked yet", "…: the last check failed"), what
+  the source does, and Turn On / Settings… / Configure…; a source that is off has no entry of its own; its count
   is the sum of the updates of the sources that are on; the status line is "N updates of other sources". The
   indicator: `FilterEntry.attention` on Other Updates (Qt the red dot on its icon and "…, new" as its accessible
   text; GTK a red `●` labelled "new" after the label; TUI "● new" in the danger colour), and the Status button's

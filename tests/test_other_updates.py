@@ -42,21 +42,37 @@ def test_the_entries_and_a_page(source_checks):
     assert page.rows[0].warning.startswith("Takes precedence over the system package bash:")
     assert page.rows[1].note == "Needed by One 1.10." and page.warnings == ["A remote has no cached data."]
     config.set_value("fake", config.ENABLED, False)
-    parent, entry = other.entries()
-    assert entry.label == "Fake — off" and entry.count is None and parent.count == 0
+    [parent] = other.entries()  # a source that is off is not listed: Other Updates itself turns it on
+    assert parent.count == 0
     assert not other.page("fake").rows
 
 
-def test_other_updates_itself_shows_what_each_source_has(source_checks):
+def test_other_updates_itself_shows_a_card_per_source(source_checks):
     other, _changed = make()
     page = other.page("")
     assert page.overview and not page.on and page.name == "Other Updates" and page.total == 2
-    assert page.description.endswith("\n\nFake: 2 updates") and page.status == "2 updates of other sources"
+    assert page.description.startswith("Kram also updates") and page.status == "2 updates of other sources"
+    [card] = page.cards
+    assert (card.source_id, card.title, card.on, card.detail, card.setup) == ("fake", "Fake: 2 updates", True, "",
+                                                                             False)
+    assert card.description and card.icon[-1] == "package-x-generic"
     config.set_value("fake", config.ENABLED, False)
     page = other.page("")
-    assert page.description.endswith("Fake: off") and page.total == 0
+    [card] = page.cards
+    assert card.title == "Fake: off" and not card.on and page.total == 0
+    assert card.detail.startswith("Nothing of it runs before you turn it on")
     other.sources = []
     assert other.entries() == []  # nothing in Status while no source is installed
+
+
+def test_the_card_of_a_source_that_needs_setup_says_what_it_waits_for(source_checks, sources_dir, keyring):
+    from source_kit import TOKEN, require
+
+    require(sources_dir)
+    other, _changed = make()
+    [card] = other.page("").cards
+    assert card.title == "Fake: needs setup" and card.detail == "Needs setup: Access token" and card.setup
+    assert card.setup_key == TOKEN  # Configure… opens the settings at it
 
 
 def test_the_menu_of_a_source_offers_its_settings_not_the_filters(source_checks):
@@ -209,7 +225,8 @@ def test_other_updates_says_new_until_a_source_is_chosen_and_again_for_a_new_one
     sidebar.other.sources = other_updates.installed()
     sidebar.refresh_other()
     assert parent().attention  # a newly installed source
-    sidebar.chosen(next(i for i, e in enumerate(sidebar.entries) if e.id == "source:second"))
+    assert "source:second" not in [e.id for e in sidebar.entries]  # off, as a new source is: on its card alone
+    sidebar.chosen(sidebar.entries.index(parent()))
     later.pop()()
     assert not parent().attention
 
@@ -226,6 +243,11 @@ def test_the_status_view_ends_with_the_sources_and_a_saved_other_view_opens_it(s
     assert ids[-2:] == ["source:", "source:fake"]
     parents = sidebar._last.parents
     assert parents[-1] == len(ids) - 2 and parents[-2] is None  # the source under Other Updates
+    config.set_value("fake", config.ENABLED, False)  # turned off: back to Other Updates, which turns it on again
+    sidebar.refresh_other()
+    assert sidebar.current_entry_id == "source:" and "source:fake" not in [e.id for e in sidebar.entries]
+    config.set_value("fake", config.ENABLED, True)
+    sidebar.select("status", "source:fake")
     sidebar.other.sources = []  # its package removed: the list goes back to All
     sidebar.refresh_other()
     assert sidebar.current_entry_id == "status:all" and "source:" not in [e.id for e in sidebar.entries]

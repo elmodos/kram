@@ -1,10 +1,11 @@
 """An update source's page in place of the package list (kram.app.other_updates.Page): its updates in a column
-view with the source's own columns, or, while it is off, what it does and Turn On (UPDATE_SOURCES.md S7, D21)."""
+view with the source's own columns, or, while it is off, what it does and Turn On (UPDATE_SOURCES.md S7, D21); for
+Other Updates itself, a card per installed source (D25)."""
 from collections.abc import Callable
 
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango
 
-from ..app.other_updates import Page, Row
+from ..app.other_updates import Card, Page, Row
 from ..app.ports import is_web_link
 from ..i18n import _
 from .dialogs.common import Node, column, label, wrapped
@@ -85,6 +86,7 @@ class SourcePage(Gtk.Stack):
         self.ui = None
         self.on_turn_on: Callable[[str], None] = lambda _id: None
         self.on_settings: Callable[[str, str], None] = lambda _id, _key: None
+        self.on_all_settings: Callable[[], None] = lambda: None  # the overview's Update Sources Settings…
         self.on_toggle: Callable[[str, str], None] = lambda _source, _item: None
 
         # a source that is on: its updates
@@ -141,16 +143,37 @@ class SourcePage(Gtk.Stack):
         buttons.append(self.settings)
         self.off.set_child(buttons)
         self.add_named(self.off, "off")
+
+        # Other Updates itself: a card per installed source (D25)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=18, margin_end=18,
+                      margin_top=18, margin_bottom=18)
+        self.overview_title = wrapped("title-2")
+        self.overview_title.set_hexpand(True)
+        self.overview_description = wrapped()
+        self.cards_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        self.all_settings = Gtk.Button(label=_("Update Sources Settings…"), valign=Gtk.Align.CENTER)
+        self.all_settings.connect("clicked", lambda _b: self.on_all_settings())
+        head = Gtk.Box(spacing=12)
+        head.append(self.overview_title)
+        head.append(self.all_settings)
+        box.append(head)
+        box.append(self.overview_description)
+        box.append(self.cards_box)
+        self.add_named(Gtk.ScrolledWindow(child=Adw.Clamp(child=box, maximum_size=900), vexpand=True,
+                                          hscrollbar_policy=Gtk.PolicyType.NEVER), "overview")
+        self.cards: list[Gtk.Box] = []
         self._columns_of: str | None = None  # the source whose columns the table has
 
     def show_page(self, page: Page, off_text: str = "") -> None:
         self.page = page
+        if page.overview:
+            self._show_overview(page)
+            return
         if not page.on or page.setup:
             # feature: SOURCES_NEEDS_SETUP
             text = page.empty_text if page.setup else off_text
             self.off.set_title(page.name)
             self.off.set_description("\n\n".join(t for t in (page.description, text) if t))
-            self.off.get_child().set_visible(not page.overview)  # the overview (D25): nothing to turn on
             self.turn_on.set_visible(not page.on)
             self.settings.set_label(_("Configure…") if page.setup else _("Settings…"))
             self.settings.set_css_classes(["pill", "suggested-action"] if page.setup else ["pill"])
@@ -169,6 +192,56 @@ class SourcePage(Gtk.Stack):
             self.store.splice(0, self.store.get_n_items(), [Node(r) for r in page.rows])
         self.empty.set_title(page.empty_text)
         self.list_stack.set_visible_child_name("rows" if page.rows else "empty")
+
+    # feature: SOURCES_OVERVIEW
+    def _show_overview(self, page: Page) -> None:
+        self.overview_title.set_text(page.name)
+        self.overview_description.set_text(page.description)
+        for card in self.cards:
+            self.cards_box.remove(card)
+        self.cards = [self._card(c) for c in page.cards]
+        for card in self.cards:
+            self.cards_box.append(card)
+        self.set_visible_child_name("overview")
+
+    def _card(self, card: Card) -> Gtk.Box:
+        """A source on the overview: its line with its icon, what it does, and its buttons."""
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        box.add_css_class("card")
+        inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=14, margin_end=14,
+                        margin_top=12, margin_bottom=12)
+        box.append(inner)
+        box.source_id = card.source_id  # for the tests
+        top = Gtk.Box(spacing=8)
+        image = Gtk.Image(pixel_size=24)
+        set_image(image, ("theme", card.icon))
+        top.append(image)
+        title = wrapped("heading")
+        title.set_text(card.title)
+        title.set_hexpand(True)
+        top.append(title)
+        inner.append(top)
+        box.texts = [card.title]  # for the tests
+        for text, css in ((card.description, ""), (card.detail, "dim-label")):
+            if text:
+                line = wrapped(css)
+                line.set_text(text)
+                inner.append(line)
+                box.texts.append(text)
+        buttons = Gtk.Box(spacing=8)
+        if not card.on:
+            turn_on = Gtk.Button(label=_("Turn On"))
+            turn_on.add_css_class("suggested-action")
+            turn_on.connect("clicked", lambda _b: self.on_turn_on(card.source_id))
+            buttons.append(turn_on)
+        settings = Gtk.Button(label=_("Configure…") if card.setup else _("Settings…"))
+        if card.setup:
+            settings.add_css_class("suggested-action")
+        settings.connect("clicked", lambda _b: self.on_settings(card.source_id, card.setup_key))
+        buttons.append(settings)
+        inner.append(buttons)
+        box.buttons = [turn_on, settings] if not card.on else [settings]  # for the tests
+        return box
 
     def _update(self, page: Page) -> bool:
         """The same rows again (a mark changed): new nodes for them (a list view binds a row again only for another

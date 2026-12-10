@@ -169,12 +169,13 @@ class SidebarModel:
         """The update sources' entries changed (a check ran, one was turned on, one came or went): redraw them if
         they are shown, without filtering again unless the source the list showed went away."""
         if self._view == "status":
-            gone = self._filter_view == "status" and self._current is not None \
-                and self._current.startswith((_SOURCE_PREFIX, _MARKED_PREFIX)) \
-                and self._current not in {e.id for e in self._status_entries()}
-            if gone:  # a source turned off; or the last update marked of one unmarked: back to Marked
+            ids = {e.id for e in self._status_entries()} if self._snap is not None else None
+            gone = ids is not None and self._filter_view == "status" and self._current is not None \
+                and self._current.startswith((_SOURCE_PREFIX, _MARKED_PREFIX)) and self._current not in ids
+            if gone:  # the last update marked of a source unmarked: back to Marked; a source turned off: back to
+                # Other Updates, which can turn it on again; its package removed with the last source: to All
                 self._selected["status"] = "status:marked" if self._current.startswith(_MARKED_PREFIX) \
-                    else "status:all"
+                    else _SOURCE_PREFIX if _SOURCE_PREFIX in ids else "status:all"
             self._rebuild(emit=gone)
         elif self._snap is not None:
             self.listed.emit(self._listing())
