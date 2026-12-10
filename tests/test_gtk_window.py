@@ -1114,7 +1114,7 @@ def test_other_updates_shows_a_source_s_list_in_place_of_the_packages(make_windo
     assert ids[-2:] == ["source:", "source:fake"] and win.sidebar.model._last.parents[-1] == len(ids) - 2
     win.sidebar.model.select("status", "source:fake")
     spin(seconds=0.1)
-    assert win.browser.filter.id == "source:fake" and source_checks_of(win, source_checks) == ["fake"]
+    assert win.browser.filter.id == "source:fake" and source_checks_of(win, source_checks) == []  # D29
     assert win.list_stack.get_visible_child_name() == "source" and not win.details.get_visible()
     page = win.source_page
     cols = page.table.get_columns()

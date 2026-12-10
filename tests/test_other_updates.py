@@ -253,6 +253,19 @@ def test_the_status_view_ends_with_the_sources_and_a_saved_other_view_opens_it(s
     assert sidebar.current_entry_id == "status:all" and "source:" not in [e.id for e in sidebar.entries]
 
 
+def test_opening_a_source_s_list_shows_its_last_check_and_runs_nothing(source_checks):
+    """D29: also the list a window restores at start; a source never checked waits for Reload."""
+    from kram.sources import state
+    other, _changed = make()
+    page = other.page("fake")
+    assert [r.id for r in page.rows] == ["one", "platform"] and source_checks == []
+    state.path("fake").unlink()
+    page = other.page("fake")
+    assert page.rows == [] and page.empty_text == "Not checked yet" and source_checks == []
+    other.reload()
+    assert source_checks == [(other, "fake")]
+
+
 def test_reload_s_action_checks_the_sources_whatever_qt_gives_it(source_checks):
     """Qt calls a slot with `checked`: Reload's sources are keyword only."""
     import inspect

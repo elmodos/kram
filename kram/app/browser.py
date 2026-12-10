@@ -473,8 +473,7 @@ class Browser:
             if page is not None:
                 self.details_loader.clear()
                 self.view.show_source(page)
-                self.view.set_status(page.status)
-                self.other.opened(source_id)
+                self.view.set_status(page.status)  # the last check's list: opening it runs nothing (D29)
             return
         if was is not None:
             self.view.show_source(None)

@@ -41,13 +41,14 @@ three front ends.
 | D19 | The apply summary names the apps that were running: updated on their next start. | 2026-12-03 |
 | D20 | Every source is off until the user turns it on; nothing of a source runs before (Q6). | 2026-12-03 |
 | D21 | Discovery: Other Updates shows installed sources that are off, with Turn On; its button has an attention indicator until clicked, again for each newly installed source (Q8). | 2026-12-03 |
-| D22 | A common `background` setting per source (checked in the background, or only on Reload / opening its view), its default from the manifest's `background_check`; for a source that is not checked in the background the tray shows nothing. For pip, npm, go and the like. | 2026-12-03 |
+| D22 | A common `background` setting per source (checked in the background, or only on Reload; D29), its default from the manifest's `background_check`; for a source that is not checked in the background the tray shows nothing. For pip, npm, go and the like. | 2026-12-03 |
 | D23 | Reload ignores `skip_metered`: it is the user's own request; only background runs skip metered connections. | 2026-12-03 |
 | D24 | Generic per-user package managers: an item may say which system packages it shadows (`shadows`); Kram warns on the row. Such sources list only what the user installed. | 2026-12-03 |
 | D25 | Other Updates moves into the Status view: a parent entry "Other Updates" after "Marked", the sources as its children (as "Upgradable" has its advisories); the separate view button goes. Revises D11, D16, D21. Built 2026-12-08 (`feature/other-updates-status`). | 2026-12-08 |
 | D26 | Reload checks the sources that are on in its progress window, one after another after the repositories (even when those failed), their `log` lines in the details and the number of updates at the end; Check for <Source> Updates (Reload's arrow) checks that source alone in the same window; the background and opening a source's list stay silent. | 2026-12-09 |
 | D27 | "Marked" has a child per source that has updates marked, with their count; it lists those updates alone and goes with the last mark. Marked's own count stays the packages' (it filters them). | 2026-12-09 |
 | D28 | A source that is off is not in the sidebar: one the user keeps off adds nothing there. Other Updates itself shows a card per installed source: its count or its state, what it does, Turn On or Settings… (Configure… while it needs setup). A source turned off while its list is shown goes back to Other Updates. Revises D21, D25. | 2026-12-10 |
+| D29 | Opening a source's list runs nothing, also when the window restores it at start: it shows the last check Kram kept (from Reload, Check for … Updates or the background checker), or "Not checked yet" until the user checks. Only the user's own action checks from the window: Reload, Check for … Updates, turning a source on or giving its setup, and the check after an apply. Revises D22. | 2026-12-10 |
 
 ## 2. What is already there
 
@@ -160,7 +161,7 @@ Each step is one commit on the branch (or a few), with tests; parity markers as 
     fixed columns and its own, formatted and sorted by their type (`cell_text`, `sort_key`: versions by rpm's
     rules, sizes as numbers), with the failed check's error and the source's warnings over the list, the note and
     the shadows warning (D24, the installed packages it names) on lines of their own under the row. Opening a
-    source's list checks it once per run, Reload checks every source that is on (trigger `user`, D22, D23), in its
+    source's list runs nothing, it shows the last check (D29); Reload checks every source that is on (trigger `user`, D22, D23), in its
     progress window after the repositories (D26); turning a source on (here or in the settings window) checks it at once. The search does
     not filter a source's list; the status line says its count and when it was checked. Qt: a `QTreeWidget` (the
     lines under a row are spanned children); GTK: a `Gtk.ColumnView` over a `Gtk.SortListModel` (the lines are in

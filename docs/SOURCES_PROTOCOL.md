@@ -106,7 +106,7 @@ default = true
   translated. The front end opens them in the browser (in the terminal: the addresses, to copy).
 - `background_check` (bool, default true): the default of the `background` setting. A source whose check is slow or
   heavy on the network for little gain (pip, npm, go: a request per package) sets it false: it is then checked only
-  on Reload or when its view is opened, and the tray shows nothing for it rather than a count that is not fresh.
+  on Reload or with Check for … Updates, and the tray shows nothing for it rather than a count that is not fresh.
 - **Translations**: Kram translates the manifest's texts through `gettext_domain`, looked up in
   `/usr/share/locale/<lang>/LC_MESSAGES/<domain>.mo`; every source has its own domain, `kram-source-<id>` for those
   in Kram's repository. The program translates its own messages (errors, notes, warnings) in the language of the

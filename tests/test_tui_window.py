@@ -753,7 +753,8 @@ def test_other_updates_shows_a_source_s_list_in_the_packages_panel(monkeypatch, 
         pane = main.source_pane
         assert pane.display and not main.list.display and app.list_widget is pane
         assert app.window.query_one("#packages").border_title == "Fake"
-        assert [o for o, s in source_checks if o is main.browser.other] and pane.row_ids() == ["one", "platform"]
+        assert not [o for o, s in source_checks if o is main.browser.other]  # the last check's list (D29)
+        assert pane.row_ids() == ["one", "platform"]
         text = [pane.table.render_line(y).text for y in range(6)]
         assert text[0].split()[:3] == ["Name", "Installed", "Available"]
         assert text[1].split()[1:4] == ["One", "1.0", "1.10"]  # after the mark's column

@@ -8,9 +8,9 @@ fixed columns and its own, sorted by their type); choosing "Other Updates" itsel
 card: its count or its state, what it does, Turn On or Settings… (`Page.cards`). Toolkit-free: each front end draws
 the `Page`.
 
-The counts come from Kram's record of each source's last check (`kram.sources.state`) at start; a source's list,
-when it is first opened in a run, and every source that is on, on Reload, are checked again in a thread of their own
-with the trigger `user` (D22, D23). Nothing of a source that is off ever runs (D20), nor of one that needs setup (a
+The counts and the lists come from Kram's record of each source's last check (`kram.sources.state`): opening a
+source's list, at start or later, runs nothing (D29); a source never checked says "Not checked yet" until Reload or
+its Check for … Updates, which check it in a thread of their own with the trigger `user` (D22, D23). Nothing of a source that is off ever runs (D20), nor of one that needs setup (a
 required setting empty, SOURCES_PROTOCOL.md §2): its entry and page say so, and its last check is not counted.
 """
 import json
@@ -263,7 +263,6 @@ class OtherUpdates:
         self._network = network
         self.sources: list[Manifest] = installed()
         self._checking: set[str] = set()
-        self._checked: set[str] = set()  # checked in this run: opening the list again does not run it again
         self.marks: dict[str, set[str]] = {}  # source id → the ids of its updates marked (S7b)
         self.changed = Signal()
         self.marks_changed = Signal()  # (source_id | None): the marks of a source, or of all, changed
@@ -527,7 +526,6 @@ class OtherUpdates:
             if self.marks.get(job.source_id):
                 self.marks[job.source_id] -= job.done_ids()
                 self._prune(job.source_id, set(self._items(job.source_id)))
-            self._checked.discard(job.source_id)
             self.check(job.source_id)
         self.marks_changed.emit(None)
 
@@ -550,12 +548,6 @@ class OtherUpdates:
                            "its settings say how often."))
         return "\n".join(lines)
 
-    def opened(self, source_id: str) -> None:
-        """Its list is shown: a source that is on is checked once per run (D22: also one not checked in the
-        background)."""
-        if source_id not in self._checked and self.ready(source_id):
-            self.check(source_id)
-
     def reload(self) -> None:
         """Reload: every source that is on, the user's own request (D23)."""
         for m in self.sources:
@@ -572,7 +564,6 @@ class OtherUpdates:
             return None
         for job in jobs:
             self._checking.add(job.source_id)
-            self._checked.add(job.source_id)
             self.changed.emit(job.source_id)
 
         def ended(job: SourceJob) -> None:
@@ -596,7 +587,6 @@ class OtherUpdates:
         if m is None or source_id in self._checking or config.missing(m):
             return
         self._checking.add(source_id)
-        self._checked.add(source_id)
         self.changed.emit(source_id)
 
         def run() -> None:
@@ -623,9 +613,8 @@ class OtherUpdates:
         if not key.startswith(prefix) or "/" not in key[len(prefix):]:
             return
         source_id, setting = key[len(prefix):].rsplit("/", 1)
-        if setting == config.ENABLED:
-            self._checked.discard(source_id)
-        elif (m := self.manifest(source_id)) is None or not any(s.id == setting and s.required for s in m.settings):
+        if setting != config.ENABLED and ((m := self.manifest(source_id)) is None
+                                          or not any(s.id == setting and s.required for s in m.settings)):
             return  # another of its settings: only a required one (its setup) changes what is shown
         if not self.ready(source_id) and self.marks.pop(source_id, None):
             self.marks_changed.emit(source_id)

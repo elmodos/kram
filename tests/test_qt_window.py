@@ -920,7 +920,7 @@ def test_other_updates_shows_a_source_s_list_in_place_of_the_packages(window, so
     assert "Other Updates" not in [b.text() for b in window.sidebar._buttons.buttons()]  # in Status (D25)
     window.sidebar.select("status", "source:fake")
     assert window.list_stack.currentWidget() is window.source_page and not window.details.isVisibleTo(window)
-    assert checks(window, source_checks) == ["fake"]  # opened: checked once in this run
+    assert checks(window, source_checks) == []  # opening it shows the last check, runs nothing (D29)
     parent = window.sidebar.item_of("source:")
     assert parent.text(0) == "Other Updates   (2)" and parent.parent() is None
     assert parent.child(0) is window.sidebar.item_of("source:fake") and parent.child(0).text(0) == "Fake   (2)"
@@ -938,6 +938,8 @@ def test_other_updates_shows_a_source_s_list_in_place_of_the_packages(window, so
     assert page.row_ids() == ["one", "platform"]
     table.sortByColumn(5, Qt.SortOrder.AscendingOrder)  # sizes as numbers
     assert page.row_ids() == ["platform", "one"]
+    assert window.status_text() == "2 updates · checked 2026-12-03 " + window.status_text()[-5:]
+    window.browser.other.check("fake")  # as Reload would
     assert window.status_text() == "Checking Fake for updates…"
     window.browser.other._done("fake")
     assert window.status_text() == "2 updates · checked 2026-12-03 " + window.status_text()[-5:]
