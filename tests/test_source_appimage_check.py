@@ -184,6 +184,72 @@ def test_without_the_pattern_the_only_appimage_of_the_architecture():
     assert pick.asset_for(release("App-2-aarch64.AppImage"), binding, "x86_64") is None
 
 
+def test_several_builds_in_one_repository_each_follow_their_own():
+    """ivan-hc/Firefox-appimage: a daily snapshot holds every build (beta, ESR, stable), "continuous-stable" the
+    stable one only and is published last; ivan-hc/GIMP-appimage: stable, git and hybrid in releases of their own;
+    the tags say no version (names trimmed from the real ones, 2026-12-10)."""
+    def release(tag, published, *names, prerelease=False):
+        return Release(tag, prerelease, published, "",
+                       tuple(Asset(n, "https://x/" + tag + "/" + n, 1, {"sha256": f"{tag}/{n}"}) for n in names))
+    old = release("20261202-160815", "2026-12-02T16:08:31Z", "Firefox-beta-162.0-x86_64.AppImage",
+                  "Firefox-esr-153.8.0-aarch64.AppImage", "Firefox-esr-153.8.0-x86_64.AppImage",
+                  "Firefox-stable-161.0.1-x86_64.AppImage", "Firefox-stable-161.0.1-x86_64.AppImage.zsync")
+    new = release("20261210-085326", "2026-12-10T08:53:41Z", "Firefox-beta-163.0-x86_64.AppImage",
+                  "Firefox-esr-153.9.0-aarch64.AppImage", "Firefox-esr-153.9.0-x86_64.AppImage",
+                  "Firefox-stable-162.0-x86_64.AppImage")
+    stable = release("continuous-stable", "2026-12-10T08:53:46Z", "Firefox-stable-162.0-x86_64.AppImage")
+    windows = release("continuous-windows", "2026-12-10T09:00:00Z", "Firefox-162.0.exe")  # no Linux build
+    found, origin = [windows, stable, new, old], Origin("github", "ivan-hc/Firefox-appimage")
+
+    def updated(name, arch="x86_64"):
+        binding = pick.bind(origin, found, f"20261202-160815/{name}")
+        r, a = pick.update(found, binding, arch)
+        return pick.shown(binding.tag, binding.asset), pick.shown(r.tag, a.name), a.name
+
+    assert updated("Firefox-beta-162.0-x86_64.AppImage") == ("162.0", "163.0", "Firefox-beta-163.0-x86_64.AppImage")
+    assert updated("Firefox-esr-153.8.0-aarch64.AppImage", "aarch64") == (
+        "153.8.0", "153.9.0", "Firefox-esr-153.9.0-aarch64.AppImage")
+    assert updated("Firefox-stable-161.0.1-x86_64.AppImage") == (
+        "161.0.1", "162.0", "Firefox-stable-162.0-x86_64.AppImage")
+    assert not pick.bind(origin, found, "20261202-160815/Firefox-beta-162.0-x86_64.AppImage").single
+
+    # Chromium's "continuous" built again: the same name, a new hash; not an update
+    rebuilt = release("continuous", "2026-12-10T04:56:14Z", "Chromium-stable-158.0.8127.88-x86_64.AppImage")
+    first = release("20261208-032501", "2026-12-08T03:25:15Z", "Chromium-stable-158.0.8127.88-x86_64.AppImage",
+                    "Chromium-beta-159.0.8154.13-x86_64.AppImage")
+    binding = pick.bind(Origin("github", "ivan-hc/Chromium-Web-Browser-appimage"), [rebuilt, first],
+                        "20261208-032501/Chromium-stable-158.0.8127.88-x86_64.AppImage")
+    _, asset = pick.update([rebuilt, first], binding, "x86_64")
+    assert asset.sha256 != binding.digest and pick.rebuild(asset, binding)
+
+    # GIMP: the hybrid build is the only AppImage of its release, git's is newer: still the hybrid
+    gimp = [release("continuous-git", "2026-12-10T00:00:00Z",
+                    "GNU-Image-Manipulation-Program_GIT_59907.192c9cfc522-1-archimage5.0-x86_64.AppImage",
+                    prerelease=True),
+            release("continuous-stable", "2026-12-06T00:00:00Z",
+                    "GNU-Image-Manipulation-Program_3.2.8-2-archimage5.0-x86_64.AppImage"),
+            release("continuous-hybrid", "2026-01-01T00:00:00Z",
+                    "GNU-Image-Manipulation-Program_2.10.38-5-Hybrid-with-python2-from-Debian-Buster-archimage4.9-"
+                    "x86_64.AppImage", prerelease=True)]
+    hybrid = gimp[2].assets[0]
+    binding = pick.bind(Origin("github", "ivan-hc/GIMP-appimage"), gimp, hybrid.sha256)
+    assert binding.single and pick.update(gimp, binding, "x86_64")[1] == hybrid
+    assert pick.shown(binding.tag, binding.asset) == "2.10.38-5"
+    git = pick.bind(Origin("github", "ivan-hc/GIMP-appimage"), gimp, gimp[0].assets[0].sha256)
+    assert pick.update(gimp, git, "x86_64")[1] == gimp[0].assets[0]  # the next commit's name has the same shape
+    assert pick.shape(gimp[0].assets[0].name) == pick.shape(
+        "GNU-Image-Manipulation-Program_GIT_59950.0a1b2c3d4e-1-archimage5.0-x86_64.AppImage")
+
+
+def test_versions_said_by_asset_names():
+    assert pick.name_version("Chromium-stable-158.0.8127.88-x86_64.AppImage") == "158.0.8127.88"
+    assert pick.name_version("Firefox-nightly-164.0a1-x86_64.AppImage") == "164.0a1"
+    assert pick.name_version("app-x86_64.AppImage") == ""
+    assert pick.shown("v0.1.59", "OpenIDEA_0.1.59_amd64.AppImage") == "0.1.59"  # the tag's when it says one
+    assert pick.shown("continuous", "app-x86_64.AppImage") == "continuous"
+    assert pick.shape("Firefox-esr-153.8.0-aarch64.AppImage") != pick.shape("Firefox-esr-153.9.0-x86_64.AppImage")
+
+
 def test_the_bindings_are_kept(tmp_path):
     bindings = {"/a.AppImage": pick.Binding("github", "o/r", "v1", "release", "a-{version}.AppImage", "0" * 64)}
     pick.save(tmp_path, bindings)
@@ -261,12 +327,25 @@ def test_a_file_of_an_older_release_has_an_update_and_the_check_without_network_
     assert home["get"].asked() == ["l0ng-ai/openidea/releases?per_page=30&page=1"]  # bound from the newest page
     plan = json.loads((home["state"] / source.PLAN).read_text())[str(path)]
     assert plan["url"] == new["browser_download_url"] and plan["sha256"] == new["digest"].removeprefix("sha256:")
-    assert (plan["file_size"], plan["tag"]) == (path.stat().st_size, "v0.1.59")
-    assert pick.load(home["state"])[str(path)].tag == "v0.1.57"
+    assert (plan["file_size"], plan["tag"], plan["asset"]) == (path.stat().st_size, "v0.1.59", new["name"])
+    kept = pick.load(home["state"])[str(path)]
+    assert (kept.tag, kept.asset, kept.single) == ("v0.1.57", "OpenIDEA_0.1.57_amd64.AppImage", True)
 
     home["get"].requests.clear()
     offline = answer(request(home, network=False, token=""), capsys)
     assert offline["items"] == out["items"] and offline["cached"] is True and home["get"].requests == []
+
+
+def test_a_binding_kept_without_the_asset_s_name_is_bound_again_when_online(home, capsys):
+    path, sha = image(home["apps"], "OpenIDEA_0.1.57_amd64.appimage")
+    home["get"].pages[OPENIDEA] = with_digest(recorded(OPENIDEA), "v0.1.57", "OpenIDEA_0.1.57_amd64.AppImage", sha)
+    old = pick.Binding("github", OPENIDEA, "v0.1.57", "release", "OpenIDEA_{version}_amd64.AppImage", sha)
+    pick.save(home["state"], {str(path): old})  # as 0.19 kept it
+    offline = answer(request(home, network=False, token=""), capsys)
+    assert pick.load(home["state"])[str(path)] == old and offline["warnings"] == []  # offline: kept as it is
+    [item] = answer(request(home), capsys)["items"]
+    assert item["available"] == "0.1.59"
+    assert pick.load(home["state"])[str(path)].asset == "OpenIDEA_0.1.57_amd64.AppImage"
 
 
 def test_a_file_of_a_pre_release_follows_the_pre_releases(home, capsys):

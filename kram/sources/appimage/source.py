@@ -2,8 +2,8 @@
 
 - check: the AppImage files of the folders (inventory), each bound to where it is published by its sha256 (a kept
   binding while the hash is the one bound; else the origin `.upd_info` names, then those the index finds for its
-  .desktop name and its file name); for each binding the newest release of its channel and the asset that replaces
-  the file. With `network` false, from the releases kept by the last check. What `apply` needs is kept in plan.json.
+  .desktop name and its file name); for each binding the newest release of its channel with an asset of the
+  bound build (pick.py), the asset that replaces the file. With `network` false, from the releases kept by the last check. What `apply` needs is kept in plan.json.
 - apply: for each id, the file must still be the one checked (size and mtime); the asset is downloaded beside it,
   verified against its digest and renamed over it (replace.py). The binding follows: the new release, the new hash.
 
@@ -165,7 +165,8 @@ def bind(f: inventory.AppFile, found: index.Index | None, releases: Releases) ->
             binding = pick.bind(origin, releases.search(origin, f.sha256, f.size), f.sha256, f.size, f.sha1,
                                 releases.zsync)
         if binding is not None:
-            detail(_("Found: {repo}, release {version}").format(repo=binding.repo, version=pick.version(binding.tag)))
+            detail(_("Found: {repo}, release {version}").format(repo=binding.repo,
+                                                                 version=pick.shown(binding.tag, binding.asset)))
             return binding
     if origins:
         detail(_("No release there has this very file"))
@@ -208,7 +209,8 @@ def check(req: dict) -> None:
                 sdk.error("cancelled", _("Cancelled."))
             sdk.log(_("Reading {file}").format(file=os.path.basename(f.path)))
             binding = kept_bindings.get(f.path)
-            if binding is None or binding.digest != f.sha256:
+            # a binding kept by 0.19 or older has no asset's name: bound again when there is network
+            if binding is None or binding.digest != f.sha256 or (network and not binding.asset):
                 before = unbound_before.get(f.path, {})
                 if (before.get("sha256") == f.sha256 and before.get("rules") == BIND_RULES
                         and time.time() - before.get("at", 0) < SEARCH_AGAIN):
@@ -225,23 +227,22 @@ def check(req: dict) -> None:
                         unbound[f.path] = {"sha256": f.sha256, "at": 0}
                     continue
             else:
-                detail(_("Known: {repo}, release {version}").format(repo=binding.repo,
-                                                                     version=pick.version(binding.tag)))
+                detail(_("Known: {repo}, release {version}").format(
+                    repo=binding.repo, version=pick.shown(binding.tag, binding.asset)))
             bindings[f.path] = binding
-            newer = pick.newest(releases.newest(binding.origin) or [], binding.channel)
-            asset = pick.asset_for(newer, binding, f.arch) if newer is not None else None
-            if asset is None or asset.sha256 == f.sha256:
+            found = pick.update(releases.newest(binding.origin) or [], binding, f.arch)
+            if found is None or found[1].sha256 == f.sha256 or pick.rebuild(found[1], binding):
                 detail(_("Up to date"))
                 continue
+            newer, asset = found
+            installed, available = pick.shown(binding.tag, binding.asset), pick.shown(newer.tag, asset.name)
             if not asset.sha256:  # nothing to verify the download against: not offered
                 no_digest += 1
-                detail(_("Release {version} has no checksum to verify it: not offered").format(
-                    version=pick.version(newer.tag)))
+                detail(_("Release {version} has no checksum to verify it: not offered").format(version=available))
                 continue
-            detail(_("Update available: {installed} → {available}").format(
-                installed=pick.version(binding.tag), available=pick.version(newer.tag)))
+            detail(_("Update available: {installed} → {available}").format(installed=installed, available=available))
             item = {"id": f.path, "name": f.name or binding.repo.split("/")[-1],
-                    "installed": pick.version(binding.tag), "available": pick.version(newer.tag),
+                    "installed": installed, "available": available,
                     "fields": {"origin": binding.repo, "folder": display_folder(f.path), "download": asset.size}}
             if newer.url:
                 item["url"] = newer.url
@@ -249,6 +250,7 @@ def check(req: dict) -> None:
                 item["note"] = _("No permission to replace this file.")
             items.append(item)
             plan[f.path] = {"url": asset.url, "size": asset.size, "sha256": asset.sha256, "tag": newer.tag,
+                            "asset": asset.name,
                             "file_size": f.size, "file_mtime_ns": f.mtime_ns}
     except ProviderError:  # auth: the token was refused
         sdk.error("auth", _("GitHub refused the token: it may have expired or been revoked."), setting=TOKEN,
@@ -331,7 +333,8 @@ def apply(req: dict) -> None:
             del plan[ident]
             if (binding := bindings.get(ident)) is not None:
                 bindings[ident] = pick.Binding(binding.kind, binding.repo, entry["tag"], binding.channel,
-                                               binding.pattern, entry["sha256"])
+                                               binding.pattern, entry["sha256"],
+                                               str(entry.get("asset", binding.asset)), binding.single)
             sdk.item(ident, True)
     except replace.ReplaceError:
         _after_apply(state, plan, bindings, ok)

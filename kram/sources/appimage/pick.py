@@ -8,8 +8,16 @@ A5; §3 "Binding a file to an origin", `check`).
   MAX_ZSYNC a file.
 - The channel follows the file (A5): a file from a pre-release follows pre-releases (and the releases between them),
   one from a release follows releases only.
-- The asset of a newer release is the one whose name matches the pattern with that release's version; when none
-  does, the only AppImage of the file's architecture.
+- A repository may publish several builds of one app in each release (Firefox beta, ESR and stable; GIMP stable,
+  git and hybrid), and its tags may say nothing of the version ("continuous", "20261202-160815"). So the build
+  follows the name of the asset the file was bound to: the asset of a newer release is the one whose name matches
+  the pattern with that release's version, else the one whose name has the same shape (`shape`: the versions,
+  dates and commit hashes in it masked). Only when no release read has such an asset (the app renamed its files)
+  and the bound release had a single AppImage of the file's architecture: the only AppImage of that architecture.
+  The update is the newest release of the channel with such an asset, so a release without a Linux build is passed
+  over.
+- An asset of the same name as the installed one is a rebuild of the same version (a "continuous" release built
+  again), not an update, when the name says a version: AM's scripts see it so too.
 
 The bindings are kept in the state folder (bindings.json), valid while the file's sha256 is the one bound.
 """
@@ -44,6 +52,8 @@ class Binding:
     channel: str        # RELEASE or PRERELEASE
     pattern: str        # the asset's name with the version as VERSION
     digest: str         # the file's sha256 when it was bound
+    asset: str = ""     # the asset's name ("" in bindings kept by older versions: bound again)
+    single: bool = False  # the release had no other AppImage of the asset's architecture
 
     @property
     def origin(self) -> Origin:
@@ -53,6 +63,33 @@ class Binding:
 def version(tag: str) -> str:
     """A tag as a version to show: without a leading "v" ("v0.1.33" → "0.1.33")."""
     return tag[1:] if len(tag) > 1 and tag[0] in "vV" and tag[1].isdigit() else tag
+
+
+_VERSION_IN_NAME = re.compile(r"(?<![0-9A-Za-z])v?(\d+(?:\.\d+)+(?:[a-z]+\d+)?(?:-\d+)?)(?![0-9A-Za-z.])", re.I)
+_COMMIT = re.compile(r"(?<![0-9a-z])(?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{7,}(?![0-9a-z])")
+
+
+def name_version(name: str) -> str:
+    """The version an asset's name says: the first dotted number, with a package release ("Firefox-beta-162.0-x86_64.
+    AppImage" → "162.0", "GIMP_3.2.8-2-archimage5.0-x86_64.AppImage" → "3.2.8-2"); "" when none."""
+    m = _VERSION_IN_NAME.search(name)
+    return m.group(1) if m else ""
+
+
+def shown(tag: str, name: str = "") -> str:
+    """The version to show of a release's asset: the tag's when the tag says one, else the asset name's
+    ("continuous", "Chromium-stable-158.0.8127.88-x86_64.AppImage" → "158.0.8127.88"), else the tag."""
+    if re.search(r"\d\.\d", tag) or not name_version(name):
+        return version(tag)
+    return name_version(name)
+
+
+def shape(name: str) -> str:
+    """An asset's name with its versions, dates and commit hashes masked: the same for every release of one build
+    ("Firefox-beta-#-x#_#.appimage"), different between builds ("Firefox-esr-…", "…-aarch#…")."""
+    s = _COMMIT.sub("#", name.lower())
+    s = re.sub(r"\d+(?:\.\d+)*(?:[a-z]\d+)?", "#", s)
+    return re.sub(r"#(?:[._]#)+(?![a-z])", "#", s)
 
 
 def _versions(tag: str) -> list[str]:
@@ -77,8 +114,9 @@ def bind(origin: Origin, releases: list[Release], sha256: str, size: int = 0, sh
     (an asset's `.zsync` header), the release whose asset without a hash has the file's `size` and a `.zsync` naming
     its `sha1`. None when none has."""
     def binding(r: Release, a: Asset) -> Binding:
+        same_arch = [x for x in r.assets if _is_appimage(x) and _arches(x.name) == _arches(a.name)]
         return Binding(origin.kind, origin.repo, r.tag, PRERELEASE if r.prerelease else RELEASE,
-                       pattern(a.name, r.tag), sha256)
+                       pattern(a.name, r.tag), sha256, a.name, len(same_arch) <= 1)
 
     for r in releases:
         for a in r.assets:
@@ -103,8 +141,25 @@ def bind(origin: Origin, releases: list[Release], sha256: str, size: int = 0, sh
 
 def newest(releases: list[Release], channel: str) -> Release | None:
     """The newest release of the channel, by publication."""
-    shown = [r for r in releases if channel == PRERELEASE or not r.prerelease]
-    return max(shown, key=lambda r: r.published) if shown else None
+    of_channel = [r for r in releases if channel == PRERELEASE or not r.prerelease]
+    return max(of_channel, key=lambda r: r.published) if of_channel else None
+
+
+def update(releases: list[Release], binding: Binding, arch: str) -> tuple[Release, Asset] | None:
+    """The newest release of the binding's channel with an asset of the bound build, and that asset. None when no
+    release has one."""
+    of_channel = sorted((r for r in releases if binding.channel == PRERELEASE or not r.prerelease),
+                        key=lambda r: r.published, reverse=True)
+    for loose in (False, True):
+        for r in of_channel:
+            if (a := asset_for(r, binding, arch, loose)) is not None:
+                return r, a
+    return None
+
+
+def rebuild(asset: Asset, binding: Binding) -> bool:
+    """`asset` is the installed build made again: the same name, and the name says the version."""
+    return asset.name == binding.asset and bool(name_version(asset.name))
 
 
 def _is_appimage(asset: Asset) -> bool:
@@ -118,14 +173,24 @@ def _arches(name: str) -> set[str]:
             if any(re.search(rf"(?<![a-z0-9]){re.escape(n)}(?![a-z0-9])", lower) for n in names)}
 
 
-def asset_for(release: Release, binding: Binding, arch: str) -> Asset | None:
-    """The asset of `release` that replaces the bound file: the pattern's, else the only AppImage of `arch`."""
+def asset_for(release: Release, binding: Binding, arch: str, loose: bool = True) -> Asset | None:
+    """The asset of `release` that replaces the bound file: the pattern's; else the one of the bound asset's shape;
+    else, when `loose` and the bound release had a single AppImage of its architecture, the only AppImage of
+    `arch`."""
     for v in _versions(release.tag):
         wanted = binding.pattern.replace(VERSION, v)
         for a in release.assets:
             if a.name == wanted:
                 return a
     images = [a for a in release.assets if _is_appimage(a)]
+    if binding.asset:
+        alike = [a for a in images if shape(a.name) == shape(binding.asset)]
+        if len(alike) == 1:
+            return alike[0]
+        if alike or not binding.single:
+            return None
+    if not loose:
+        return None
     mine = [a for a in images if arch in _arches(a.name)]
     if len(mine) == 1:
         return mine[0]
@@ -143,8 +208,9 @@ def load(state_dir: Path) -> dict[str, Binding]:
     out = {}
     for path, b in (raw.get("files", {}) if isinstance(raw, dict) else {}).items():
         try:
-            out[path] = Binding(**{k: str(b[k]) for k in Binding.__dataclass_fields__})
-        except (KeyError, TypeError):
+            fields = {k: str(b[k]) for k in ("kind", "repo", "tag", "channel", "pattern", "digest")}
+            out[path] = Binding(**fields, asset=str(b.get("asset", "")), single=b.get("single") is True)
+        except (KeyError, TypeError, AttributeError):
             continue
     return out
 
