@@ -1,5 +1,5 @@
 %global appid io.github.elmodos.Kram
-%global base_version 0.18.4
+%global base_version 0.19.0
 # the first version that is split into kram-common + kram-qt + kram-gtk; the single kram package before it is
 # obsoleted by kram-qt
 %global split_version 0.12.0
@@ -392,6 +392,22 @@ rm -f "$state"
 %{python3_sitelib}/kram/tui/
 
 %changelog
+* Thu Dec 10 2026 Modo Ltunzher <offnormal@gmail.com> - 0.19.0-1
+- Marked has a child per update source (Flatpak, AppImage) that has updates marked, with their count; choosing it lists those updates
+- Check for Flatpak Updates and Check for AppImage Updates in Reload's arrow open a progress window with the check's log instead of only writing to the status bar
+- Reload shows the update sources' check log in its window (it was not shown in Qt, where the action's first argument was taken for "without sources")
+- Reload checks Flatpak and AppImage in its own window after the repositories; Details show what each did (AppImage: each file, where it is published, what GitHub answered) and how many updates it has
+- Preferences: while an update source is off, its page hides the settings that would not work yet
+- Preferences: an update source's page says how it works, with links (Flatpak and Flathub; AM, the AppImage index and AppImage)
+- Other Updates: the arrow next to Mark All Upgrades marks one update source's updates alone (Mark All Flatpak Updates, Mark All AppImage Updates)
+- Other Updates: while an update source is on, Reload has an arrow: Reload DNF alone, or Check for Flatpak Updates and the like
+- Other Updates: new package kram-source-appimage updates the AppImage files in your folders from their GitHub releases, replacing them in place (needs a GitHub token)
+- A turned-off update source is no longer listed in the sidebar; Other Updates shows every source with its state and Turn On
+- Other Updates has an Update Sources Settings… button that opens the settings of every update source
+- Terminal: Other Updates says that the arrow keys choose the source that t and o act on
+- Terminal: Other Updates has a glyph (▣) in the Status view like the entries above it
+- Terminal: Flatpak and AppImage under Marked are indented under it, not level with it
+
 * Tue Dec 08 2026 Modo Ltunzher <offnormal@gmail.com> - 0.18.4-1
 - TUI: Preferences no longer crashes when the cursor moves from one update source page to another
 
