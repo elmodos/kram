@@ -77,6 +77,16 @@
   <content_rating type="oars-1.1"/>
   <translation type="gettext">kram</translation>
   <releases>
+    <release version="0.19.1" date="2026-12-10">
+      <description>
+        <ul>
+          <li>AppImage: a Firefox beta or ESR (and any build of a repository that publishes several) is no longer offered the stable build as its update.</li>
+          <li>AppImage: a "continuous" release built again with the same version is no longer shown as an update.</li>
+          <li>AppImage: the versions shown come from the file names when the release tags are dates or "continuous".</li>
+          <li>Opening an update source's list (also the one Kram restores at start) no longer checks it: it shows the last check until you choose Reload.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.19.0" date="2026-12-10">
       <description>
         <ul>

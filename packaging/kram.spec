@@ -1,5 +1,5 @@
 %global appid io.github.elmodos.Kram
-%global base_version 0.19.0
+%global base_version 0.19.1
 # the first version that is split into kram-common + kram-qt + kram-gtk; the single kram package before it is
 # obsoleted by kram-qt
 %global split_version 0.12.0
@@ -392,6 +392,12 @@ rm -f "$state"
 %{python3_sitelib}/kram/tui/
 
 %changelog
+* Thu Dec 10 2026 Modo Ltunzher <offnormal@gmail.com> - 0.19.1-1
+- AppImage: a Firefox beta or ESR (and any build of a repository that publishes several) is no longer offered the stable build as its update
+- AppImage: a "continuous" release built again with the same version is no longer shown as an update
+- AppImage: the versions shown come from the file names when the release tags are dates or "continuous"
+- Opening an update source's list (also the one Kram restores at start) no longer checks it: it shows the last check until you choose Reload
+
 * Thu Dec 10 2026 Modo Ltunzher <offnormal@gmail.com> - 0.19.0-1
 - Marked has a child per update source (Flatpak, AppImage) that has updates marked, with their count; choosing it lists those updates
 - Check for Flatpak Updates and Check for AppImage Updates in Reload's arrow open a progress window with the check's log instead of only writing to the status bar
