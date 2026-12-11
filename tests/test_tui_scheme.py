@@ -185,11 +185,11 @@ def test_each_panel_has_its_own_frame_title_and_body_in_the_css():
     text = text.replace("[panel]", "[panel.sidebar]\nframe = \"red\"\ntext = \"white;magenta\"\ntext-focus = \"white;cyan\"\n"
                         "title = \"red\"\ntitle-focus = \"red\"\ntitle-search = \"red\"\nframe-focus = \"red\"\n[panel]", 1)
     css = generate(parse(text), "-kram-turbo")
-    sidebar = next(r for r in css.split("}") if "-kram-turbo #sidebar {" in r)
-    packages = next(r for r in css.split("}") if "-kram-turbo #packages {" in r)
+    sidebar = next(r for r in css.split("}") if "-kram-turbo .panel#sidebar {" in r)
+    packages = next(r for r in css.split("}") if "-kram-turbo .panel#packages {" in r)
     assert "$tv-magenta" in sidebar and "$tv-red" in sidebar
     assert "$tv-blue" in packages and "$tv-magenta" not in packages
-    assert "#sidebar:focus-within { background: $tv-cyan" in css
+    assert ".panel#sidebar:focus-within { background: $tv-cyan" in css
 
 
 # ---------------------------------------------------------------- the shadow

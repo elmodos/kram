@@ -10,14 +10,13 @@ text:
 |│ ◆ O║ Installation                                                                           ║ 4. │|
 |│ ▼ N║ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   0% ║ 5. │|
 |│ L L║                                                                                        ║ 6. │|
-|│ ✓ M║ ┌─────────┐                                                                            ║ 7. │|
-|│    ║ └─────────┘                                                                            ║ 8. │|
-|│    ║ ┌────────────────────────────────────────────────────────────────────────────────────┐ ║ 9. │|
-|│    ║ │ 12:00:05  install  virt-manager-5.1.0-1.noarch                                     │ ║10. │|
-|│    ║ │ 12:00:05  install  virt-viewer-11.0-1.x86_64                                       │ ║    │|
-|│    ║ │ 12:00:05  Downloading virt-manager-5.1.0-1.noarch                                  │ ║py ─┘|
+|│ ✓ M║ - Details                                                                              ║ 7. │|
+|│    ║ ┌────────────────────────────────────────────────────────────────────────────────────┐ ║ 8. │|
+|│    ║ │ 12:00:05  install  virt-manager-5.1.0-1.noarch                                     │ ║ 9. │|
+|│    ║ │ 12:00:05  install  virt-viewer-11.0-1.x86_64                                       │ ║10. │|
+|│    ║ │ 12:00:05  Downloading virt-manager-5.1.0-1.noarch                                  │ ║    │|
+|│    ║ │                                                                                    │ ║py ─┘|
 |│    ║ │                                                                                    │ ║────┐|
-|│    ║ │                                                                                    │ ║    │|
 |│    ║ │                                                                                    │ ║    │|
 |│    ║ │                                                                                    │ ║    │|
 |│    ║ │                                                                                    │ ║    │|
@@ -27,6 +26,7 @@ text:
 |│    ║                                                                                        ║    │|
 |│    ║                                                                             < Cancel > ║    │|
 |│    ╚═════════════════════════════════════════════════════════ esc cancel  d details  l log ═╝    │|
+|│                          ││                                                                      │|
 |└── [ prev  ] next  v all ─┘└───────────────────────────────────────────── [ prev  ] next  t tabs ─┘|
 | s Sort                                                                                             |
 styles:
@@ -41,14 +41,13 @@ styles:
 |deseealcccccccccccclllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllammeee|
 |deieealqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqrrrcclammeee|
 |deoeeallllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllammeee|
-|deieealdddddddddddllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllammeee|
-|deeeealdddddddddddllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllammeee|
+|deieealcccccccccllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllammeee|
 |deeeealaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaalammeee|
 |deeeealalcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccclalammeee|
 |deeeealalcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccclalammeee|
 |deeeealalcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccclalammeee|
+|deeeealalcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccclalammeee|
 |deeeealalcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccclalammddd|
-|deeeealalcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccclalammeed|
 |deeeealalcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccclalammeed|
 |deeeealalcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccclalammeed|
 |deeeealalcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccclalammeed|
@@ -58,8 +57,9 @@ styles:
 |deeeeallllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllammeed|
 |deeeealllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllnnnnnnnnnnlammeed|
 |deeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacuuucccccccccuccccccccccucccccaammeed|
-|ddddvddmmmmmwmmmmmmmwmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmwmmmmmmmwmmmmmmmwmmmmmddd|
-|axccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
+|deeeeeemmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmeed|
+|ddddvdddddddvdddddddvddddddddddddddddddddddddddddddddddddddddddddddddddddddvdddddddvdddddddvdddddddd|
+|awccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
 legend:
 a: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(7)', ColorType.STANDARD, number=7))
 b: Style(color=Color('color(0)', ColorType.STANDARD, number=0), bgcolor=Color('color(7)', ColorType.STANDARD, number=7), bold=True)
@@ -83,5 +83,4 @@ s: Style(color=Color('color(9)', ColorType.STANDARD, number=9), bgcolor=Color('c
 t: Style(color=Color('color(0)', ColorType.STANDARD, number=0), bgcolor=Color('color(6)', ColorType.STANDARD, number=6))
 u: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bgcolor=Color('color(7)', ColorType.STANDARD, number=7), bold=True)
 v: Style(color=Color('color(11)', ColorType.STANDARD, number=11), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
-w: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(0)', ColorType.STANDARD, number=0), bold=True)
-x: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bgcolor=Color('color(7)', ColorType.STANDARD, number=7))
+w: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bgcolor=Color('color(7)', ColorType.STANDARD, number=7))
