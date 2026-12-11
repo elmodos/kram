@@ -270,6 +270,132 @@ def test_turbo_s_bars_are_grey_only_while_it_is_on():
     run(test)
 
 
+def test_turbo_s_roles_are_written_for_each_surface():
+    """A dialog, a menu and the settings window are grey: their roles are dark ones, said by the scheme's file for
+    that surface (nothing turns a light colour dark after the drawing); the window's and the panels' stay light."""
+    def colour(style):
+        c = style.color
+        return c.number if c.triplet is None else str(c.get_truecolor().hex)
+
+    async def test(app, pilot):
+        for name, light, dark, red in (("kram-turbo", 7, 8, 1), ("kram-turbo-tango", "#d3d7cf", "#555753", "#cc0000")):
+            app.set_scheme(name, save=False)
+            await pilot.pause()
+            assert colour(role("muted")) == light
+            for surface in ("dialog", "settings"):
+                assert colour(role("muted", surface=surface)) == dark
+            assert colour(role("muted", surface="menu")) in (0, "#2e3436")  # a disabled entry is dim as a whole
+            for surface in ("dialog", "menu", "settings"):
+                assert role("key", surface=surface).bold and colour(role("key", surface=surface)) == red
+            assert colour(role("muted", surface="panel.packages")) == light
+            assert colour(role("key", bar=True)) == red
+    run(test)
+
+
+def test_a_widget_is_on_the_surface_that_holds_it():
+    from kram.tui.palette import surface_of
+
+    async def test(app, pilot):
+        for panel in ("packages", "sidebar", "details"):
+            assert surface_of(app.query_one(f"#{panel}")) == f"panel.{panel}"
+        assert surface_of(app.query_one("#top")) == "bars"
+        assert surface_of(app.query_one("#views")) == "panel.sidebar"  # inside a panel: its surface
+        assert surface_of(app.screen) == "core"
+    run(test)
+
+
+def test_each_scheme_has_its_own_class():
+    async def test(app, pilot):
+        app.set_scheme("kram-turbo", save=False)
+        await pilot.pause()
+        assert app.has_class("-kram-turbo") and not app.has_class("-kram-turbo-tango")
+        app.set_scheme("kram-turbo-tango", save=False)
+        await pilot.pause()
+        assert app.has_class("-kram-turbo-tango") and not app.has_class("-kram-turbo") and not app.ansi_color
+        app.theme = "kram-console"
+        await pilot.pause()
+        assert app.has_class("-kram-console") and not app.has_class("-kram-turbo-tango")
+    run(test)
+
+
+def test_only_the_scheme_in_use_has_its_rules_in_the_stylesheet():
+    from kram.tui.app import SCHEME_SOURCE
+
+    async def test(app, pilot):
+        for name in ("kram-turbo", "kram-ayu-dark", "kram-terminal"):
+            app.set_scheme(name, save=False)
+            await pilot.pause()
+            css = app.stylesheet.source[SCHEME_SOURCE].content
+            assert f"App.-{name} " in css
+            assert all(f"App.-{other} " not in css for other in ("kram-turbo", "kram-ayu-dark", "kram-terminal")
+                       if other != name)
+            assert app.has_class(f"-{name}")
+    run(test)
+
+
+def _user_scheme(tmp_path, monkeypatch, name, text):
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    folder = tmp_path / "kram" / "tui-schemes"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"{name}.toml").write_text(text, encoding="utf-8")
+    return folder / f"{name}.toml"
+
+
+def _mine(label="Mine", text="#FFFFFF"):
+    from kram.tui.scheme import BUILTIN_DIR
+    return (BUILTIN_DIR / "ayu-dark.toml").read_text().replace('name = "Ayu dark"', f'name = "{label}"').replace(
+        'text = "#BFBDB6"', f'text = "{text}"')
+
+
+@pytest.mark.feature(Feature.SETTINGS_COLOUR_SCHEME_FILES, front="tui")
+def test_a_scheme_of_the_users_file_is_listed_read_when_chosen_and_read_again(tmp_path, monkeypatch):
+    from kram.tui.palette import schemes
+    path = _user_scheme(tmp_path, monkeypatch, "mine", _mine())
+
+    async def test(app, pilot):
+        assert ("user-mine", "Mine") in schemes()
+        assert app.set_scheme("user-mine", save=False) and app.has_class("-user-mine")
+        assert role("muted").color is not None and app.get_theme("user-mine").foreground == "#FFFFFF"
+        # edited, then another scheme and this one again: the file is read anew
+        path.write_text(_mine("Mine", "#00FF00"), encoding="utf-8")
+        app.set_scheme("kram-console", save=False)
+        await pilot.pause()
+        assert not app.has_class("-user-mine")
+        app.set_scheme("user-mine", save=False)
+        await pilot.pause()
+        assert app.get_theme("user-mine").foreground == "#00FF00"
+        assert app.set_scheme("user-mine") and preferences.value(preferences.TUI_SCHEME) == "user-mine"
+    run(test)
+
+
+def test_a_wrong_file_keeps_the_scheme_before_and_says_what_is_wrong(tmp_path, monkeypatch):
+    _user_scheme(tmp_path, monkeypatch, "broken", "[scheme]\nformat = 1\nname = \"B\"\nkind = \"ansi\"\n[core]\n"
+                 "text = \"#112233\"\n")
+
+    async def test(app, pilot):
+        app.set_scheme("kram-console", save=False)
+        await pilot.pause()
+        assert app.set_scheme("user-broken", save=False) is False
+        assert app.scheme == "kram-console" and app.has_class("-kram-console")
+        assert "broken.toml" in app.top_line.message and "core.text" in app.top_line.message
+        assert app.set_scheme("user-gone", save=False) is False
+    run(test)
+
+
+def test_a_saved_scheme_whose_file_is_gone_or_wrong_starts_the_terminal_scheme(monkeypatch, tmp_path):
+    _user_scheme(tmp_path, monkeypatch, "broken", "not toml [[")
+    preferences.store.set(preferences.TUI_SCHEME, "user-gone")  # no file: as a scheme that is not known
+
+    async def gone(app, pilot):
+        assert app.scheme == "kram-terminal"
+    run(gone)
+    preferences.store.set(preferences.TUI_SCHEME, "user-broken")
+
+    async def broken(app, pilot):
+        assert app.scheme == "kram-terminal" and "broken.toml" in app.top_line.message
+    run(broken)
+
+
 def test_a_theme_changed_elsewhere_is_followed_and_saved():
     async def test(app, pilot):
         app.theme = "kram-turbo"  # as Textual's command palette does

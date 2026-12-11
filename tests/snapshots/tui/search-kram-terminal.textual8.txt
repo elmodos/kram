@@ -70,7 +70,7 @@ f: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', Col
 g: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), dim=True, underline=True)
 h: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), bold=True, underline=True)
 i: Style(bgcolor=Color('default', ColorType.DEFAULT))
-j: Style(color=Color('color(0)', ColorType.STANDARD, number=0), bgcolor=Color('color(7)', ColorType.STANDARD, number=7), dim=True, reverse=True)
+j: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('color(7)', ColorType.STANDARD, number=7), dim=True, reverse=True)
 k: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), bold=True, dim=True)
 l: Style(color=Color('color(4)', ColorType.STANDARD, number=4), bgcolor=Color('default', ColorType.DEFAULT), reverse=True)
 m: Style(color=Color('color(2)', ColorType.STANDARD, number=2), bgcolor=Color('default', ColorType.DEFAULT))

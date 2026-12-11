@@ -28,9 +28,10 @@ from ...app.progress import Bar
 from ...app.upgrade import Finding, UpgradeCheck, have_text, intro
 from ...core import distro, proc
 from ...i18n import _
-from ..palette import role
+from ..palette import dialog_role as role
 from ..ui_port import has_desktop
-from ..widgets import Button, ButtonBar, hint
+from ..widgets import Button, ButtonBar
+from ..widgets import dialog_hint as hint
 from .about import LinkLine
 from .apply import Lines
 

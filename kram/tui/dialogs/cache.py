@@ -35,9 +35,10 @@ from ...app.cache import CACHES, METADATA, CacheLine, Cleanup, LeftoverLine, Run
 from ...app.source_cleanup import SourceSection
 from ...core.leftovers import Leftover
 from ...i18n import _
-from ..palette import role
+from ..palette import dialog_role as role
 from ..table import Column, Table
-from ..widgets import Button, ButtonBar, hint
+from ..widgets import Button, ButtonBar
+from ..widgets import dialog_hint as hint
 from .apply import Lines
 
 LEFTOVER_ROWS = 10  # rows of the leftovers' table before it scrolls by itself

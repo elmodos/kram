@@ -28,9 +28,10 @@ from ...core.mirrors import MirrorSource
 from ...core.model import RepoInfo
 from ...i18n import _
 from .. import loop
-from ..palette import role
+from ..palette import dialog_role as role
 from ..table import Column, Table
-from ..widgets import Button, ButtonBar, CheckBox, hint
+from ..widgets import Button, ButtonBar, CheckBox
+from ..widgets import dialog_hint as hint
 from .apply import Lines
 from .repos import reasons_text
 

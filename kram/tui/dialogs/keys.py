@@ -19,8 +19,8 @@ from textual.widgets import Static
 from ...i18n import _
 from ..glyphs import Glyphs
 from ..keymap import key_name
-from ..palette import role
-from ..widgets import hint
+from ..palette import dialog_role as role
+from ..widgets import dialog_hint as hint
 
 Section = tuple[str, list[tuple[str, str]]]  # a heading, and (keys, what they do) under it
 

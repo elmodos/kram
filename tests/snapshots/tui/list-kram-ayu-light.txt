@@ -15,14 +15,14 @@ styles:
 legend:
 a: header
 b: cursor
-c: Style(color=Color('#537a00', ColorType.TRUECOLOR, triplet=ColorTriplet(red=83, green=122, blue=0)), bgcolor=Color('#d6e6f5', ColorType.TRUECOLOR, triplet=ColorTriplet(red=214, green=230, blue=245)), bold=True)
+c: Style(color=Color('#547a00', ColorType.TRUECOLOR, triplet=ColorTriplet(red=84, green=122, blue=0)), bgcolor=Color('#d6e6f5', ColorType.TRUECOLOR, triplet=ColorTriplet(red=214, green=230, blue=245)), bold=True)
 d: Style(color=Color('#646464', ColorType.TRUECOLOR, triplet=ColorTriplet(red=100, green=100, blue=100)), bgcolor=Color('#d6e6f5', ColorType.TRUECOLOR, triplet=ColorTriplet(red=214, green=230, blue=245)), bold=True)
 e: tint-marked
-f: Style(color=Color('#866a00', ColorType.TRUECOLOR, triplet=ColorTriplet(red=134, green=106, blue=0)), bgcolor=Color('#d8d0b0', ColorType.TRUECOLOR, triplet=ColorTriplet(red=216, green=208, blue=176)), bold=True)
+f: Style(color=Color('#876a00', ColorType.TRUECOLOR, triplet=ColorTriplet(red=135, green=106, blue=0)), bgcolor=Color('#d8d0b0', ColorType.TRUECOLOR, triplet=ColorTriplet(red=216, green=208, blue=176)), bold=True)
 g: Style(color=Color('#646464', ColorType.TRUECOLOR, triplet=ColorTriplet(red=100, green=100, blue=100)), bgcolor=Color('#d8d0b0', ColorType.TRUECOLOR, triplet=ColorTriplet(red=216, green=208, blue=176)))
 h: Style(bgcolor=Color('#d8d0b0', ColorType.TRUECOLOR, triplet=ColorTriplet(red=216, green=208, blue=176)), bold=True)
 i: tint-danger
-j: Style(color=Color('#c94646', ColorType.TRUECOLOR, triplet=ColorTriplet(red=201, green=70, blue=70)), bgcolor=Color('#edc5c5', ColorType.TRUECOLOR, triplet=ColorTriplet(red=237, green=197, blue=197)), bold=True)
+j: Style(color=Color('#ca4646', ColorType.TRUECOLOR, triplet=ColorTriplet(red=202, green=70, blue=70)), bgcolor=Color('#edc5c5', ColorType.TRUECOLOR, triplet=ColorTriplet(red=237, green=197, blue=197)), bold=True)
 k: Style(color=Color('#646464', ColorType.TRUECOLOR, triplet=ColorTriplet(red=100, green=100, blue=100)), bgcolor=Color('#edc5c5', ColorType.TRUECOLOR, triplet=ColorTriplet(red=237, green=197, blue=197)))
 l: plain
 m: muted

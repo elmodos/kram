@@ -27,9 +27,10 @@ from textual.widgets import Input
 from ...app.history import History, PackageLine, TransactionLine, UndoButton, failed_tip
 from ...core.history import HistoryRow
 from ...i18n import _
-from ..palette import role
+from ..palette import dialog_role as role
 from ..table import Column, Table
-from ..widgets import Button, ButtonBar, hint
+from ..widgets import Button, ButtonBar
+from ..widgets import dialog_hint as hint
 from .apply import Lines
 
 

@@ -16,8 +16,9 @@ from ...app.whats_new import whats_new_doc
 from ...core import releases
 from ...core.releases import Release
 from ...i18n import _
-from ..palette import role
-from ..widgets import Button, hint
+from ..palette import dialog_role as role
+from ..widgets import Button
+from ..widgets import dialog_hint as hint
 from .install import DocBlock
 
 

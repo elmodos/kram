@@ -31,9 +31,10 @@ from ...app.ports import CANCEL, Question
 from ...app.ports import Button as QuestionButton
 from ...app.repos import RepoLine, Repos, ReposData, matches
 from ...i18n import _, pgettext
-from ..palette import role
+from ..palette import dialog_role as role
 from ..table import Column, Table
-from ..widgets import Button, ButtonBar, CheckBox, hint
+from ..widgets import Button, ButtonBar, CheckBox
+from ..widgets import dialog_hint as hint
 from .apply import Lines
 
 

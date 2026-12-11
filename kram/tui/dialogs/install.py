@@ -38,8 +38,9 @@ from ...i18n import _, pgettext
 from .. import loop
 from ..doc_view import doc_lines, spans_text
 from ..files import list_rows, tree_rows
-from ..palette import role
-from ..widgets import Button, ButtonBar, CheckBox, hint
+from ..palette import dialog_role as role
+from ..widgets import Button, ButtonBar, CheckBox
+from ..widgets import dialog_hint as hint
 from .apply import ChangeList, Lines, RecBox, RecList
 
 

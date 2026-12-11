@@ -4,6 +4,7 @@ from ..app.parity import Feature
 
 NOT_INTENDED = {
     Feature.MENU_HAMBURGER: "the Qt front end has the menu bar only; the hamburger is GTK's (D12)",
+    Feature.SETTINGS_COLOUR_SCHEME_FILES: "the colour schemes of the terminal front end; Qt takes the desktop's theme",
     Feature.SETTINGS_MENU_BAR: "a GTK setting; the Qt front end always has the menu bar",
     Feature.WINDOW_ROOT_INDICATOR: "not built in the Qt front end for now; to be decided",
 }

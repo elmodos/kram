@@ -38,14 +38,17 @@ from .palette import (
     DEFAULT_SCHEME,
     PALETTE_CSS,
     SCHEME_CLASSES,
-    SCHEME_CSS,
     THEMES,
+    TURBO_ANSI,
     Palette,
     is_ansi,
+    prepare,
     role,
-    scheme_class,
+    scheme_classes,
+    scheme_css,
     schemes,
 )
+from .scheme import SchemeError
 from .ui_port import TuiUi
 from .widgets import KeyFooter, hint
 
@@ -57,6 +60,7 @@ SLIDE_HEIGHT = 11  # the details slide-over; at most 3/5 of the body, so that ro
 PANELS = ("sidebar", "details")
 PINNED = {"both": {"sidebar", "details"}, "sidebar": {"sidebar"}, "details": {"details"}, "none": set()}
 # the window's own keys: off while another screen is up or a text field has the focus (the module's docstring)
+SCHEME_SOURCE = ("kram-scheme", "")  # the stylesheet source of the scheme in use
 WINDOW_ACTIONS = frozenset({"toggle_panel", "find", "back_to_list", "quit", "back", "menu", "keys", "run",
                             "mark_upgrades", "reload_list", "release"})
 
@@ -191,7 +195,7 @@ App:ansi .dialog.progress #log:focus, App:ansi .dialog.apply #apply-scroll:focus
 
 TooSmall { align: center middle; }
 TooSmall > Static { width: 100%; height: auto; }
-""" + SCHEME_CSS
+"""
 
 
 class Body(Horizontal):
@@ -335,6 +339,13 @@ class KramApp(App, inherit_bindings=False):
         # NO_COLOR: the Terminal scheme, whatever was saved; `role` drops the colours of the roles (§9.6)
         no_colour = os.environ.get("NO_COLOR") is not None
         scheme = DEFAULT_SCHEME if no_colour else preferences.value(preferences.TUI_SCHEME)
+        self._scheme_error = ""
+        self._user_theme = None
+        if scheme not in {theme.name for theme in THEMES}:  # a user's file: read now, the Terminal scheme if it fails
+            try:
+                self._user_theme = prepare(scheme)
+            except SchemeError as e:
+                self._scheme_error, scheme = str(e), DEFAULT_SCHEME
         # with NO_COLOR Textual picks its colour filter by `ansi_color` here, once: the 16-colour one drops colours
         # and keeps the rest, the other one would turn everything grey
         super().__init__(ansi_color=is_ansi(scheme))
@@ -346,6 +357,8 @@ class KramApp(App, inherit_bindings=False):
         self.quitting = False  # the quit question is up: a second q does not ask again
         for theme in THEMES:
             self.register_theme(theme)
+        if self._user_theme is not None:
+            self.register_theme(self._user_theme)
         self.main = self.make_main()
 
     def make_main(self):
@@ -356,8 +369,10 @@ class KramApp(App, inherit_bindings=False):
 
     def get_css_variables(self) -> dict[str, str]:
         # the border types: box drawing, or plain ASCII where the terminal is not UTF-8 (§9.6)
-        return {**super().get_css_variables(), "panel-border": self.glyphs.panel_border,
-                "window-border": self.glyphs.modal_border}
+        # SCHEME_CSS names Turbo's colours as variables, whatever the scheme: a theme that is not Turbo's has the
+        # 16-colour ones, its rules never matching
+        return {**{f"tv-{name}": colour for name, colour in TURBO_ANSI.items()}, **super().get_css_variables(),
+                "panel-border": self.glyphs.panel_border, "window-border": self.glyphs.modal_border}
 
     def compose(self) -> ComposeResult:
         yield Palette()
@@ -375,6 +390,8 @@ class KramApp(App, inherit_bindings=False):
         loop.attach(self)
         self.theme_changed_signal.subscribe(self, self._theme_changed)
         self.set_scheme(self._scheme, save=False)
+        if self._scheme_error:  # the saved scheme's file could not be read: the Terminal scheme is on
+            self.show_status(self._scheme_error, 8000)
         preferences.watch(self._pref_changed)
         self.window.query_one("#packages").border_title = _("Packages")
         self.window.query_one("#details").border_title = _("Details")
@@ -405,11 +422,17 @@ class KramApp(App, inherit_bindings=False):
     def scheme(self) -> str:
         return self._scheme
 
-    def set_scheme(self, name: str, save: bool = True) -> None:
-        """A colour scheme (palette.schemes), at once: no restart. `save` False for a preview."""
-        if name not in self.available_themes:
-            name = DEFAULT_SCHEME
+    def set_scheme(self, name: str, save: bool = True) -> bool:
+        """A colour scheme (palette.schemes), at once: no restart. `save` False for a preview. A scheme from a file is
+        read now; if that fails the scheme before stays, the error is shown on the top line, and the answer is False."""
+        try:
+            theme = prepare(name)
+        except SchemeError as e:
+            self.show_status(str(e), 8000)
+            return False
+        self.register_theme(theme)  # again: the file may have changed
         self._scheme = name
+        self.use_scheme_css(name)
         self.theme = name
         # Textual applies the new theme's CSS on its next turn, its colour filter at once: a frame drawn in between
         # (the window under the Colours preview) had a 16-colour scheme's colours under the true-colour filter,
@@ -427,16 +450,22 @@ class KramApp(App, inherit_bindings=False):
             self.refresh_css(animate=False)
         if save:
             preferences.set_value(preferences.TUI_SCHEME, name)
+        return True
+
+    def use_scheme_css(self, theme_name: str) -> None:
+        """The scheme's own rules (palette.scheme_css) are the app's stylesheet's source of their own, which the next
+        scheme replaces: they are read by `refresh_css`, which follows every change of the theme."""
+        self.stylesheet.add_source(scheme_css(theme_name), read_from=SCHEME_SOURCE, tie_breaker=1)
 
     def watch_theme(self, theme_name: str) -> None:
         """Right after Textual's own watcher, which before Textual 8.2 turns ANSI colours off for every theme but its
         own ANSI one: ours need them on before the next frame. A frame drawn in between, with ANSI colours in the theme and Textual's
         filters for true colour, stopped the app (a scheme picked in Textual's command palette)."""
         self.ansi_color = is_ansi(theme_name)
-        # the scheme's own rules (palette.SCHEME_CSS)
-        own = scheme_class(theme_name)
-        for name in SCHEME_CLASSES:
-            self.set_class(name == own, name)
+        self.use_scheme_css(theme_name)
+        own = scheme_classes(theme_name)
+        for name in {*SCHEME_CLASSES, *(c for c in self.classes if c.startswith("-user-")), *own}:
+            self.set_class(name in own, name)
 
     def _theme_changed(self, theme: Theme) -> None:
         if theme.name != self.theme:

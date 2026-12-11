@@ -28,8 +28,9 @@ from textual.widgets.option_list import Option
 from ..app.actions import DynamicItem, Menu, MenuItem, menu_bar, table_menu
 from ..i18n import _
 from .keymap import action_key
-from .palette import role
-from .widgets import PopupMenu, hint
+from .palette import menu_role as role
+from .widgets import PopupMenu
+from .widgets import menu_hint as hint
 
 ENTRIES_MAX = 64  # the entries' column at most, in cells; less when the terminal is narrower
 STATUS_LINES = 3  # the status line under the columns: its rule and two lines of text (the app's CSS)
@@ -113,7 +114,7 @@ def entry_line(e: Entry, width: int, g) -> Text:
     line.append(label, base + Style(bold=True) if e.kind == "back" else base)
     if right:
         line.append(" " * (width - line.cell_len - cell_len(right)), base)
-        line.append(right, base + role("muted"))
+        line.append(right, base + role("shortcut" if e.enabled else "muted"))
     return line
 
 

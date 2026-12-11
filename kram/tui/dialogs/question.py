@@ -14,7 +14,8 @@ from textual.widgets import Static
 from ...app.ports import STANDARD, Question
 from ...app.ports import Button as QuestionButton
 from ...i18n import _
-from ..widgets import Button, hint
+from ..widgets import Button
+from ..widgets import dialog_hint as hint
 
 
 def standard_labels() -> dict[str, str]:

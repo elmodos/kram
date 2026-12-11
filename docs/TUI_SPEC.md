@@ -405,7 +405,8 @@ plain theme colours (T19).
 | Scheme | Kind | Notes |
 |---|---|---|
 | Terminal (default) | 16 colours | `kram-terminal`: the terminal's palette, background and text; light and dark follow the terminal, live. |
-| Turbo | 16 colours | as Turbo Vision and the Turbo Pascal 7.0 IDE: yellow on blue, white frames, top line and footer black and red on grey, the cursor black on green. |
+| Turbo | 16 colours | as Turbo Vision and the Turbo Pascal 7.0 IDE: white text on blue windows, white frames (the focused one bright), dialogs, menus and the settings window grey with black text and Turbo Vision's drop shadow (two columns right, one row down), top line and footer black and red on grey, the cursor, buttons and the selected entry black on green. |
+| Turbo (Tango dark) | high colour | Turbo with its 16 colours in the values of Tango dark (GNOME Terminal's); the cursor without the focus grey. |
 | Console | 16 colours | black background, green accents. |
 | Ayu dark, Ayu light | high colour | the [ayu](https://github.com/ayu-theme/ayu-colors) palette; the light one in darker shades, ayu's own being too pale for text. |
 | Catppuccin Mocha, Catppuccin Latte | high colour | the [Catppuccin](https://catppuccin.com/palette) palette. |
@@ -417,7 +418,13 @@ plain theme colours (T19).
 
 In every high-colour scheme text colours are at least 4.5:1 on the background and 3.5:1 on the cursor; where a
 palette's own shade is paler than that, a lighter (dark schemes) or darker (light schemes) shade of the same hue
-stands in for it (`palette._theme`).
+stands in for it. A high-colour scheme dims the window under a dialog by 50% (`shadow-type = "dim"`); the 16-colour
+ones do not dim it: Turbo draws a drop shadow, Terminal and Console none.
+
+Every scheme is a file (`kram/tui/schemes/<id>.toml`, docs/TUI_COLOUR_SCHEMES.md): one template makes its CSS, its
+theme and the roles of each surface (window, bars, panels, dialog, menu, settings) from it; only the scheme in use is in
+the app's stylesheet. Controls (buttons, checks, choices, fields) are flat colours of the file in every scheme. The
+user's own files (`~/.config/kram/tui-schemes/`) are listed after the built-ins and read when chosen.
 
 Every scheme is a theme of Kram's own (`palette.THEMES`), none of Textual's built-in ones, which change between
 its versions (8.2 renamed `textual-ansi`). A 16-colour scheme is a `Theme` whose colours are all ANSI names; Kram
