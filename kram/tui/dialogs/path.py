@@ -18,7 +18,8 @@ from textual.widgets import Input, Static
 from ...app.ports import CANCEL, Question, parse_filters
 from ...app.ports import Button as QuestionButton
 from ...i18n import _
-from ..widgets import Button, hint
+from ..widgets import Button
+from ..widgets import dialog_hint as hint
 from .question import QuestionDialog
 
 SHOWN_MATCHES = 8  # names listed on the status line when Tab cannot choose one

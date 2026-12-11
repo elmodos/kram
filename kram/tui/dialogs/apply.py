@@ -38,8 +38,9 @@ from ...core.model import TransactionPreview
 from ...i18n import _, ngettext
 from ..doc_view import spans_text
 from ..package_list import fit
-from ..palette import role
-from ..widgets import Button, CheckBox, hint
+from ..palette import dialog_role as role
+from ..widgets import Button, CheckBox
+from ..widgets import dialog_hint as hint
 
 NARROW = 80            # cells of the list below which a row shows only the name, the new version and the size
 NAME_WIDTHS = (12, 40)  # the name column's narrowest and widest

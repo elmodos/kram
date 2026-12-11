@@ -26,6 +26,10 @@ Issues = "https://github.com/elmodos/kram/issues"
 [tool.setuptools.packages.find]
 include = ["kram*"]
 
+# the colour scheme files of kram-tui
+[tool.setuptools.package-data]
+"kram.tui" = ["schemes/*.toml"]
+
 [tool.ruff]
 line-length = 120
 

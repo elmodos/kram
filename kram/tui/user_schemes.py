@@ -1,0 +1,75 @@
+"""The colour schemes of the user's own files (docs/TUI_COLOUR_SCHEMES.md §6): `~/.config/kram/tui-schemes/<id>.toml`,
+and a distribution's `/usr/share/kram/tui-schemes/<id>.toml`. A file's id is its name; a file of a built-in scheme's id
+replaces that scheme, any other is a scheme of its own, whose theme is called `user-<id>`.
+
+Nothing is watched: a file is read when its scheme is chosen (in Settings, when its row is highlighted), so choosing
+another scheme and then this one reads it again. A file that cannot be read is an error the caller shows; the scheme
+before stays.
+"""
+import tomllib
+from pathlib import Path
+
+from ..core import settings
+from .scheme import Scheme, SchemeError, parse
+
+SYSTEM_DIR = Path("/usr/share/kram/tui-schemes")
+PREFIX = "user-"
+
+
+def directories() -> list[Path]:
+    """Where files are looked for, the user's first: a file of the same id in an earlier folder wins."""
+    return [settings.default_path().parent / "tui-schemes", SYSTEM_DIR]
+
+
+def find(file_id: str) -> Path | None:
+    for folder in directories():
+        path = folder / f"{file_id}.toml"
+        if path.is_file():
+            return path
+    return None
+
+
+def theme_name(file_id: str, builtin_ids: frozenset[str]) -> str:
+    """The theme a file is: a built-in's own name for the file that replaces it, `user-<id>` for the others."""
+    return f"kram-{file_id}" if file_id in builtin_ids else f"{PREFIX}{file_id}"
+
+
+def file_id(theme: str) -> str:
+    return theme.removeprefix(PREFIX).removeprefix("kram-")
+
+
+def listing(builtin_ids: frozenset[str]) -> list[tuple[str, str]]:
+    """(theme name, label) of every file that is a scheme of its own, by label; read each time, not watched. A file
+    that is not valid TOML is listed by its id, so that choosing it says what is wrong."""
+    found: dict[str, str] = {}
+    for folder in directories():
+        try:
+            paths = sorted(folder.glob("*.toml"))
+        except OSError:
+            continue
+        for path in paths:
+            if path.stem in builtin_ids or path.stem in found:
+                continue
+            try:
+                label = str(tomllib.loads(path.read_text(encoding="utf-8")).get("scheme", {}).get("name") or path.stem)
+            except (OSError, ValueError):
+                label = path.stem
+            found[path.stem] = label
+    return sorted(((f"{PREFIX}{i}", label) for i, label in found.items()), key=lambda item: item[1].lower())
+
+
+def read(file_id: str) -> Scheme:
+    """The file's scheme, read now. Raises SchemeError, whose message names the file and the key or line."""
+    path = find(file_id)
+    if path is None:
+        raise SchemeError(f"{file_id}.toml: no such scheme file")
+    try:
+        scheme = parse(path.read_text(encoding="utf-8"))
+    except OSError as e:
+        raise SchemeError(f"{path.name}: {e.strerror or e}") from e
+    except SchemeError as e:
+        raise SchemeError(f"{path.name}: {e}") from e
+    text = scheme.style("core", "text")
+    if scheme.kind == "truecolor" and (text.fg is None or text.bg is None):
+        raise SchemeError(f"{path.name}: core.text needs both colours in a scheme of kind \"truecolor\"")
+    return scheme

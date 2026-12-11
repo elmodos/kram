@@ -47,7 +47,7 @@ styles:
 |daaaaaaaaaaaescccccccccccccccccccccccccccccsssssssssssssssssssssssssssssssssssssssssssseaaaaaaaaaaae|
 |daaaaaaaaaaaesccccccccccccccccccccccccccccccccssssssssssssssssssssssssssssssssssssssssseaaaaaaaaaaae|
 |daaaaaaaaaaaesssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssseeeeteeeeeeee|
-|daaaaaaaaaaaesssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssllllllsedddddddddddd|
+|daaaaaaaaaaaesssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssuuuuuusedddddddddddd|
 |daaaaaaaaaaaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeettttteeeeeeeeettteeeeeeeeeaaaaaaaaaaad|
 |daaaaaaaaaaaaaaaaaaaaaaaaaaddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
 |daaaaaaaaaaaaaaaaaaaaaaaaaaddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
@@ -58,7 +58,7 @@ styles:
 |daaaaaaaaaaaaaaaaaaaaaaaaaaddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
 |daaaaaaaaaaaaaaaaaaaaaaaaaaddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
 |daaaaaaaaaaaaaaaaaaaaaaaaaaddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
-|dddcucccccccucccccccucccccddddddddddddddddddddddddddddddddddddddddddddddddcucccccccucccccccuccccccdd|
+|dddcvcccccccvcccccccvcccccddddddddddddddddddddddddddddddddddddddddddddddddcvcccccccvcccccccvccccccdd|
 |ataaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 legend:
 a: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT))
@@ -81,4 +81,5 @@ q: Style(color=Color('color(4)', ColorType.STANDARD, number=4), bgcolor=Color('d
 r: Style(color=Color('color(12)', ColorType.STANDARD, number=12), bgcolor=Color('default', ColorType.DEFAULT), bold=True)
 s: Style(bgcolor=Color('default', ColorType.DEFAULT))
 t: Style(color=Color('color(3)', ColorType.STANDARD, number=3), bgcolor=Color('default', ColorType.DEFAULT), bold=True)
-u: Style(color=Color('color(3)', ColorType.STANDARD, number=3), bgcolor=Color('default', ColorType.DEFAULT), bold=True, dim=True)
+u: Style(color=Color('color(12)', ColorType.STANDARD, number=12), bgcolor=Color('default', ColorType.DEFAULT), bold=True, reverse=True)
+v: Style(color=Color('color(3)', ColorType.STANDARD, number=3), bgcolor=Color('default', ColorType.DEFAULT), bold=True, dim=True)

@@ -31,8 +31,8 @@ from ..app.package_list import Sort
 from ..core.search import MODE_LABELS, Mode
 from ..i18n import _, ngettext, pgettext
 from .glyphs import Glyphs
-from .palette import role
-from .widgets import hint
+from .palette import dialog_role as role
+from .widgets import dialog_hint as hint
 
 
 def placeholders() -> dict[Mode, str]:

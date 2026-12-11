@@ -163,6 +163,7 @@ def _tui_prefs() -> tuple[Pref, ...]:
         Pref(TUI_SCHEME, "choice", TUI_SCHEME_DEFAULT, _("Colour scheme"), toolkits=TUI, page=APPEARANCE, choices=(
             ("kram-terminal", _("Terminal: 16 colours, follows the terminal")),
             ("kram-turbo", _("Turbo: 16 colours, blue")),
+            ("kram-turbo-tango", "Turbo (Tango dark)"),  # high colour, by the palette's own name
             ("kram-console", _("Console: 16 colours, black")),
             # high colour, by the palette's own name
             ("kram-ayu-dark", "Ayu dark"),
@@ -329,10 +330,16 @@ def _store_of(p: Pref):
     return store
 
 
+# values a choice may have besides its `choices`, known only at run time (the TUI's colour schemes from the user's files):
+# key -> a function that gives them
+extra_choices: dict[str, Callable[[], set[str]]] = {}
+
+
 def value(p: Pref | str) -> Any:
     p = pref(p) if isinstance(p, str) else p
     v = _store_of(p).get(p.key, p.default)
-    if p.kind == "choice" and v not in {c for c, _label in p.choices}:
+    if p.kind == "choice" and v not in {c for c, _label in p.choices} \
+            and v not in extra_choices.get(p.key, set)():
         return p.default
     if p.kind == "int" and p.range != (0, 0):
         return min(max(v, p.range[0]), p.range[1])

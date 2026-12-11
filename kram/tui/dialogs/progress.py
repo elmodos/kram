@@ -26,8 +26,9 @@ from ...app import preferences
 from ...app.progress import BUSY_BAR, LOG_SHOWN_KEY, WAITING, Bar, Progress, Stage
 from ...core.settings import store as settings
 from ...i18n import _
-from ..palette import role
-from ..widgets import Button, CheckBox, Disclosure, hint
+from ..palette import dialog_role as role
+from ..widgets import Button, CheckBox, Disclosure
+from ..widgets import dialog_hint as hint
 
 AUTO_CLOSE_KEY = preferences.PROGRESS_AUTO_CLOSE  # shared with the GUIs
 LOG_ROWS = 10  # the log under the bars with its frame, at most; a short terminal gives it less

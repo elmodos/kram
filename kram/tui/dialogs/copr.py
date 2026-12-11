@@ -33,9 +33,10 @@ from ...core.copr import DEFAULT_HUB, PROJECT_RE, CoprProject
 from ...core.model import CatalogSnapshot
 from ...i18n import _, pgettext
 from .. import loop
-from ..palette import role
+from ..palette import dialog_role as role
 from ..table import Column, Table
-from ..widgets import Button, ButtonBar, hint
+from ..widgets import Button, ButtonBar
+from ..widgets import dialog_hint as hint
 from .apply import Lines
 from .repos import reasons_text
 

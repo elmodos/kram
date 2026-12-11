@@ -135,7 +135,7 @@ def test_an_entry_line_fits_its_width(scheme):
     e = Entry("action", "Mark Upgrades of Every Kind, Security and Bug Fixes", "U")
     line = entry_line(e, 30, UNICODE)
     assert line.cell_len == 30 and plain(line).rstrip().endswith(f"{UNICODE.ellipsis}  U")
-    assert cells(line)[-1] == ("U", role("muted"))
+    assert cells(line)[-1] == ("U", role("shortcut"))
     sub = entry_line(Entry("submenu", "Status glyphs", UNICODE.right), 30, UNICODE)
     assert plain(sub).rstrip().endswith(UNICODE.right)
 

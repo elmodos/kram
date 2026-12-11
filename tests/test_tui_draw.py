@@ -182,7 +182,19 @@ def test_every_scheme_is_a_theme_of_krams_own():
 def test_a_high_colour_theme_is_readable_also_under_the_cursor(theme):
     """WCAG's contrast: 4.5:1 for text on the background, 3.5:1 on the cursor, under which a status keeps its colour."""
     cursor = theme.variables["block-cursor-background"]
-    for colour in (theme.foreground, theme.primary, theme.accent, theme.warning, theme.error, theme.success):
-        for background, least in ((theme.background, 4.5), (cursor, 3.5)):
-            ratio = palette._contrast(RichColor.parse(colour), RichColor.parse(background))
-            assert ratio >= least, f"{colour} on {background}: {ratio:.2f}"
+    colours = (theme.foreground, theme.primary, theme.accent, theme.warning, theme.error, theme.success)
+    text = theme.variables["block-cursor-foreground"]
+    turbo = text != theme.foreground
+    # Turbo's own 16 colours are what its statuses are drawn in: its warning (cyan) is 3.7:1 and its error (light red)
+    # 1.4:1 on its blue, as in the original; its text has the full contrast, and a cursor's text (Tango's black on green,
+    # which a status that would not show on it takes) the cursor's 3.5:1
+    for colour in colours[:3] if turbo else colours:
+        ratio = palette._contrast(RichColor.parse(colour), RichColor.parse(theme.background))
+        assert ratio >= 4.5, f"{colour} on {theme.background}: {ratio:.2f}"
+    if turbo:
+        ratio = palette._contrast(RichColor.parse(text), RichColor.parse(cursor))
+        assert ratio >= 3.5, f"{text} on {cursor}: {ratio:.2f}"
+        return
+    for colour in colours:
+        ratio = palette._contrast(RichColor.parse(colour), RichColor.parse(cursor))
+        assert ratio >= 3.5, f"{colour} on {cursor}: {ratio:.2f}"

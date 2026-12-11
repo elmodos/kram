@@ -22,7 +22,7 @@ f: Style(color=Color('#8839ef', ColorType.TRUECOLOR, triplet=ColorTriplet(red=13
 g: Style(color=Color('#5f6062', ColorType.TRUECOLOR, triplet=ColorTriplet(red=95, green=96, blue=98)), bgcolor=Color('#d0b9f3', ColorType.TRUECOLOR, triplet=ColorTriplet(red=208, green=185, blue=243)))
 h: Style(bgcolor=Color('#d0b9f3', ColorType.TRUECOLOR, triplet=ColorTriplet(red=208, green=185, blue=243)), bold=True)
 i: tint-danger
-j: Style(color=Color('#d10f39', ColorType.TRUECOLOR, triplet=ColorTriplet(red=209, green=15, blue=57)), bgcolor=Color('#e6adbc', ColorType.TRUECOLOR, triplet=ColorTriplet(red=230, green=173, blue=188)), bold=True)
+j: Style(color=Color('#d20f39', ColorType.TRUECOLOR, triplet=ColorTriplet(red=210, green=15, blue=57)), bgcolor=Color('#e6adbc', ColorType.TRUECOLOR, triplet=ColorTriplet(red=230, green=173, blue=188)), bold=True)
 k: Style(color=Color('#5f6062', ColorType.TRUECOLOR, triplet=ColorTriplet(red=95, green=96, blue=98)), bgcolor=Color('#e6adbc', ColorType.TRUECOLOR, triplet=ColorTriplet(red=230, green=173, blue=188)))
 l: plain
 m: muted

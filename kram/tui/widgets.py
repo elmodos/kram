@@ -33,16 +33,31 @@ from ..i18n import _
 from .palette import role
 
 
-def hint(*pairs: tuple[str, str], bar: bool = False) -> Text:
+def hint(*pairs: tuple[str, str], bar: bool = False, surface: str | None = None) -> Text:
     """Key hints: each key in the key role, then the word for what it does; lower case, as the key is typed. A Text,
     not markup: Textual's markup has no working escape for "[", and "[ prev  ] next" is a common hint."""
     t = Text()
     for i, (key, label) in enumerate(pairs):
         if i:
             t.append("  ")
-        t.append(key, role("key", bar))
+        t.append(key, role("key", bar, surface))
         t.append(f" {label}")
     return t
+
+
+def dialog_hint(*pairs: tuple[str, str]) -> Text:
+    """`hint` for a dialog's border (a module of kram.tui.dialogs imports it as `hint`)."""
+    return hint(*pairs, surface="dialog")
+
+
+def menu_hint(*pairs: tuple[str, str]) -> Text:
+    """`hint` for the Menu window's border."""
+    return hint(*pairs, surface="menu")
+
+
+def settings_hint(*pairs: tuple[str, str]) -> Text:
+    """`hint` for the settings window's border."""
+    return hint(*pairs, surface="settings")
 
 
 class KeyFooter(Widget):
@@ -545,7 +560,7 @@ class PopupMenu(ModalScreen):
             line = Text(item[0])
             if len(item) > 2 and item[2]:
                 line.append(" " * (width - line.cell_len - cell_len(item[2])))
-                line.append(item[2], role("muted"))
+                line.append(item[2], role("shortcut" if item[1] else "muted"))
             options.append(Option(line, id=str(i), disabled=not item[1]))
         while options and options[-1] is None:
             options.pop()

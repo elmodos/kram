@@ -27,7 +27,8 @@ from ...i18n import _
 from ...sources import secrets
 from ..columns_editor import ColumnsEditor, ColumnsTable
 from ..palette import schemes
-from ..widgets import Button, CheckBox, Choice, Radio, Stepper, hint
+from ..widgets import Button, CheckBox, Choice, Radio, Stepper
+from ..widgets import settings_hint as hint
 from .colours import ColoursDialog
 
 TOOLKIT = "tui"

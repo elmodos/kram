@@ -29,9 +29,10 @@ from ...core.custom_filters import FIELD_LABELS, OP_LABELS, Condition, CustomFil
 from ...core.model import CatalogSnapshot
 from ...i18n import _
 from .. import loop
-from ..palette import role
+from ..palette import dialog_role as role
 from ..table import Column, Table
-from ..widgets import Button, ButtonBar, Choice, ChoiceList, Radio, hint
+from ..widgets import Button, ButtonBar, Choice, ChoiceList, Radio
+from ..widgets import dialog_hint as hint
 from .apply import Lines
 
 FIELDS = list(Field)

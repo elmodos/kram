@@ -7,17 +7,15 @@ text:
 | □  tree                            1.0-1            fedora          2.0 kB The tree package        |
 styles:
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|bbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
-|defdeeeeeeeeeeeeeeddddddddddddddddddggggggggggggggggdddddddddddddddddddddddddddddddddddddddddddddddd|
-|defdeeeeeeeeeeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|dhfdhhhhhhhhhhhhhhdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|dffddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb|
+|cadcaaaaaaaaaaaaaacccccccccccccccccceeeeeeeeeeeeeeeecccccccccccccccccccccccccccccccccccccccccccccccc|
+|cadcaaaaaaaaaaaaaacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
+|cfdcffffffffffffffcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
+|cddccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
 legend:
 a: header
-b: cursor
-c: Style(color=Color('color(11)', ColorType.STANDARD, number=11), bgcolor=Color('color(2)', ColorType.STANDARD, number=2), dim=True)
-d: plain
-e: marked
-f: muted
-g: Style(bold=True)
-h: danger
+b: current
+c: plain
+d: muted
+e: Style(bold=True)
+f: danger

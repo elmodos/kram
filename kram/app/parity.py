@@ -123,6 +123,7 @@ class Feature(Enum):
     SEARCH_FILTER_WHILE_TYPING = "search_filter_while_typing"
     SEARCH_MODES = "search_modes"
     SEARCH_RESULTS_BANNER = "search_results_banner"
+    SETTINGS_COLOUR_SCHEME_FILES = "settings_colour_scheme_files"
     SETTINGS_COLUMNS = "settings_columns"
     SETTINGS_FILES_VIEW = "settings_files_view"
     SETTINGS_MENU_BAR = "settings_menu_bar"
@@ -302,6 +303,9 @@ DESCRIPTIONS: dict[Feature, str] = {
     Feature.SEARCH_MODES: 'Search modes: Name, Name + summary, Description, Provides, File',
     Feature.SEARCH_RESULTS_BANNER: 'A band over the list while a search filters it: the search, the sidebar entry, '
                                    'the count, Clear',
+    Feature.SETTINGS_COLOUR_SCHEME_FILES:
+        "Colour schemes are files (kram-tui): the built-in schemes and the user's own, in a format described in "
+        "docs/TUI_COLOUR_SCHEMES.md; chosen in Appearance and read when chosen",
     Feature.SETTINGS_COLUMNS:
         "Appearance: which columns the package list shows and their order; an open window follows at once",
     Feature.SETTINGS_FILES_VIEW:

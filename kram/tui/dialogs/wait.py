@@ -9,7 +9,8 @@ from textual.widgets import LoadingIndicator, Static
 
 from ...app.browser import Wait
 from ...i18n import _
-from ..widgets import Button, hint
+from ..widgets import Button
+from ..widgets import dialog_hint as hint
 
 PAINT_SECONDS = 0.05  # after the first refresh, for the terminal to get what was drawn
 

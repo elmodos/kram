@@ -23,9 +23,10 @@ from ..core.model import Status
 from ..i18n import _
 from .glyphs import UNICODE, status_glyphs
 from .keymap import CONTEXT_KEYS
-from .palette import role
+from .palette import settings_role as role
 from .table import Column, Table
-from .widgets import ChoiceList, PopupMenu, hint
+from .widgets import ChoiceList, PopupMenu
+from .widgets import settings_hint as hint
 
 NOTE, WARNING = "note", "warning"  # the keys of the lines under a row: (kind, row id)
 LINE = "line"  # the cell of such a line: the table's whole width

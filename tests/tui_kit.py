@@ -111,9 +111,9 @@ def role_names(style: Style, roles: Roles) -> str:
     """The roles a style is, as "cursor" or "cursor+installed"; its repr when it is none of them."""
     if not style:
         return "plain"
-    for (name, bar), known in roles.styles.items():
+    for (name, surface), known in roles.styles.items():
         if look(known) == style:
-            return f"bar-{name}" if bar else name
+            return name if surface == "core" else f"{'bar' if surface == 'bars' else surface}-{name}"
     return repr(style)
 
 
