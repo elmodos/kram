@@ -396,6 +396,33 @@ def test_a_saved_scheme_whose_file_is_gone_or_wrong_starts_the_terminal_scheme(m
     run(broken)
 
 
+def test_a_dialogs_widget_with_a_panels_id_is_not_drawn_as_the_panel():
+    """The COPR dialog's Packages button and the progress dialog's Details line have the ids of two panels: a scheme's
+    panel rules are for the panels only (they drew those blue and empty)."""
+    from kram.tui.widgets import Button as KramButton
+
+    class Probe(ModalScreen):
+        def compose(self) -> ComposeResult:
+            with Vertical(classes="window dialog"):
+                yield KramButton("Packages", id="packages")
+                yield KramButton("Details", id="details")
+
+    async def test(app, pilot):
+        for name in ("kram-turbo", "kram-ayu-dark"):
+            app.set_scheme(name, save=False)
+            await pilot.pause()
+            probe = Probe()
+            await app.push_screen(probe)
+            await pilot.pause()
+            for panel in ("packages", "details"):
+                button = probe.query_one(f"#{panel}")
+                assert button.styles.background != app.panel(panel).styles.background, (name, panel)
+                assert not button.styles.border_top[0], (name, panel)
+            probe.dismiss()
+            await pilot.pause()
+    run(test)
+
+
 def test_a_theme_changed_elsewhere_is_followed_and_saved():
     async def test(app, pilot):
         app.theme = "kram-turbo"  # as Textual's command palette does

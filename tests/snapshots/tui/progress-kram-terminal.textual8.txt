@@ -10,14 +10,13 @@ text:
 |│ ◆ O║ Installation                                                                           ║ 4. │|
 |│ ▼ N║ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   0% ║ 5. │|
 |│ L L║                                                                                        ║ 6. │|
-|│ ✓ M║ ┌─────────┐                                                                            ║ 7. │|
-|│    ║ └─────────┘                                                                            ║ 8. │|
-|│    ║ ┌────────────────────────────────────────────────────────────────────────────────────┐ ║ 9. │|
-|│    ║ │ 12:00:05  install  virt-manager-5.1.0-1.noarch                                     │ ║10. │|
-|│    ║ │ 12:00:05  install  virt-viewer-11.0-1.x86_64                                       │ ║    │|
-|│    ║ │ 12:00:05  Downloading virt-manager-5.1.0-1.noarch                                  │ ║py ─┘|
+|│ ✓ M║ - Details                                                                              ║ 7. │|
+|│    ║ ┌────────────────────────────────────────────────────────────────────────────────────┐ ║ 8. │|
+|│    ║ │ 12:00:05  install  virt-manager-5.1.0-1.noarch                                     │ ║ 9. │|
+|│    ║ │ 12:00:05  install  virt-viewer-11.0-1.x86_64                                       │ ║10. │|
+|│    ║ │ 12:00:05  Downloading virt-manager-5.1.0-1.noarch                                  │ ║    │|
+|│    ║ │                                                                                    │ ║py ─┘|
 |│    ║ │                                                                                    │ ║────┐|
-|│    ║ │                                                                                    │ ║    │|
 |│    ║ │                                                                                    │ ║    │|
 |│    ║ │                                                                                    │ ║    │|
 |│    ║ │                                                                                    │ ║    │|
@@ -27,6 +26,7 @@ text:
 |│    ║                                                                                        ║    │|
 |│    ║                                                                             < Cancel > ║    │|
 |│    ╚═════════════════════════════════════════════════════════ esc cancel  d details  l log ═╝    │|
+|│                          ││                                                                      │|
 |└── [ prev  ] next  v all ─┘└───────────────────────────────────────────── [ prev  ] next  t tabs ─┘|
 | s Sort                                                                                             |
 styles:
@@ -41,14 +41,13 @@ styles:
 |daqaaelaaaaaaaaaaaallllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllleaaaae|
 |daraaelooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooopppaaleaaaae|
 |danaaelllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllleaaaae|
-|dasaaeldddddddddddlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllleaaaae|
-|daaaaeldddddddddddlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllleaaaae|
+|dasaaelaaaaaaaaalllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllleaaaae|
 |daaaaeleeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeleaaaae|
+|daaaaelelaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaleleaaaae|
 |daaaaelelaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaleleaaaae|
 |daaaaelelaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaleleaaaae|
 |daaaaelelaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaleleeeeee|
 |daaaaelelaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaleleddddd|
-|daaaaelelaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaleleaaaad|
 |daaaaelelaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaleleaaaad|
 |daaaaelelaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaleleaaaad|
 |daaaaelelaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaleleaaaad|
@@ -58,6 +57,7 @@ styles:
 |daaaaelllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllleaaaad|
 |daaaaelllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllttttttttttleaaaad|
 |daaaaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeuuueeeeeeeeeueeeeeeeeeeueeeeeeeaaaad|
+|daaaaaaaaaaaaaaaaaaaaaaaaaaddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
 |dddcvcccccccvcccccccvcccccddddddddddddddddddddddddddddddddddddddddddddddddcvcccccccvcccccccvccccccdd|
 |auaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 legend:

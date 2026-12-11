@@ -117,13 +117,13 @@ PANEL_NAMES = ("sidebar", "packages", "details")
 # one panel: the frame and the title in both states, the title of a search, and the body, which the panel carries and
 # the lists in it (their own background is the theme's, the same colour) show through
 PANEL_TEMPLATE = """
-App.<<cls>> #@ { background: <<panel.@.text.bg>>; border: $panel-border <<panel.@.frame.fg>>;
+App.<<cls>> .panel#@ { background: <<panel.@.text.bg>>; border: $panel-border <<panel.@.frame.fg>>;
                     border-title-color: <<panel.@.title.fg>>; border-subtitle-color: <<panel.@.title.fg>>;
                     border-title-style: <<panel.@.title.ts>>; border-subtitle-style: <<panel.@.title.ts>>; }
-App.<<cls>> #@:focus-within { background: <<panel.@.text-focus.bg>>; border: $panel-border <<panel.@.frame-focus.fg>>;
+App.<<cls>> .panel#@:focus-within { background: <<panel.@.text-focus.bg>>; border: $panel-border <<panel.@.frame-focus.fg>>;
                     border-title-color: <<panel.@.title-focus.fg>>; border-subtitle-color: <<panel.@.title-focus.fg>>;
                     border-title-style: <<panel.@.title-focus.ts>>; border-subtitle-style: <<panel.@.title-focus.ts>>; }
-App.<<cls>> #@.searching, App.<<cls>> #@.searching:focus-within {
+App.<<cls>> .panel#@.searching, App.<<cls>> .panel#@.searching:focus-within {
     border-title-color: <<panel.@.title-search.fg>>; border-title-style: <<panel.@.title-search.ts>>; }
 """
 ROLE_NAMES = ("muted", "rule", "key", "header", "cursor", "cursor-blurred", "current", "installed", "upgradable", "ok",
