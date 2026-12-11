@@ -2,6 +2,9 @@
 
 **Repositories** (Settings menu or toolbar) enables and disables the configured repositories.
 
+![The Repositories window: each repository with its ID, name, package count, priority, origin, mirror setting
+and .repo file](../screenshots/qt/repositories.png)
+
 - *Show packages* filters the main table to a repository's packages.
 - *Remove…* deletes a repository you added yourself: its `.repo` file in `/etc/yum.repos.d`. When the file
   configures several repositories (often with `-debuginfo` and `-source` ones), they all go, and the confirmation
@@ -16,8 +19,8 @@
 
 **COPR** manages COPR projects, the community repositories built on Fedora's Copr.
 
-![The COPR repositories window: four enabled projects with their packages, and a search of Copr for
-elmodos/kram](../screenshots/copr.png)
+![The COPR repositories window: the enabled project elmodos/Kram with its packages, and the search of Copr
+below](../screenshots/copr.png)
 
 *Enabled COPR projects with how many of their packages you have installed; below, a search of Copr that shows
 whether a project builds for this system.*

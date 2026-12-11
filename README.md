@@ -22,7 +22,7 @@ left, the selected package's details below](docs/screenshots/main.png)
 
 **GTK 4 front end** (GNOME):
 
-![Kram's main window in GTK 4 and libadwaita, the same package list with filters and details](docs/screenshots/main-gtk.png)
+![Kram's main window in GTK 4 and libadwaita, the same package list with filters and details](docs/screenshots/gtk/main.png)
 
 **Terminal front end** (a text console, over ssh):
 

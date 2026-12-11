@@ -103,3 +103,18 @@ The package installs the root helper as `/usr/libexec/kram-helper` with its own 
 `docs/screenshots/` holds the screenshots of the README and the [user guide](README.md#user-guide). The AppStream
 metainfo links some of them by URL on `main` (Discover and GNOME Software show them), so keep their file names:
 replace a file in place rather than renaming it.
+
+`scripts/screenshots/run.sh` takes native screenshots of both desktop front ends without touching your desktop: the
+Qt one in KWin with the default Breeze look, the GTK one in GNOME Shell, both at scale 2, in English, from this
+checkout. One Fedora container image holds both desktops, so the two show the same packages; your theme and your
+packages never appear. It writes `docs/screenshots/qt/` and `docs/screenshots/gtk/`:
+
+```sh
+scripts/screenshots/run.sh                  # both front ends, every scene
+scripts/screenshots/run.sh gtk history copr # one front end, some scenes (the names: SCENES in driver.py)
+```
+
+It needs rootless podman and `/dev/dri`; the first run builds the `kram-shots:45` image. The package metadata is the
+one of the day the image was built: `podman rmi kram-shots:45` takes a fresh copy on the next run. To add a scene,
+add a line to `SCENES` in `scripts/screenshots/driver.py`: it calls the main window's own methods, the same in both
+front ends.

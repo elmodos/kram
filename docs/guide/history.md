@@ -18,6 +18,11 @@ The field at the top filters by package name: only the transactions that changed
 each, the matching packages are in bold. **Package → Show in History** opens the window filtered by the selected
 package.
 
+![The Transaction History window: the transactions with their dates, changes, users and commands; below, the
+packages of the selected one](../screenshots/qt/history.png)
+
+*The newest transaction is selected; its packages are listed below with the version, repository and reason.*
+
 ## Undoing a transaction
 
 **Mark Changes to Undo** marks the changes that take the packages of the selected transaction back to where they

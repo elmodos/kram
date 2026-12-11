@@ -33,7 +33,7 @@ Kram says so before, and closes after the changes are applied; start it again.
 
 ## Reviewing the transaction
 
-![The Apply changes window with four upgrades, the sizes, and the equivalent dnf5
+![The Apply changes window with 21 upgrades, their sizes, and the equivalent dnf5
 command](../screenshots/apply-preview.png)
 
 *Before anything happens: every change with its version and size, what it downloads, the disk space it

@@ -42,6 +42,12 @@ one, all of their advisories count: a security fix in one of them is shown even 
 fix. Repositories that publish no advisories (RPM Fusion, COPR, most third-party ones) leave both empty.
 Sorting by the column puts the most important upgrades first; right-click the table header to hide it.
 
+![The Upgradable filter: 21 upgrades with their update types, the Advisories tab of audit-libs
+below](../screenshots/qt/upgradable.png)
+
+*The Upgradable filter, with the security and bug fix updates under it, and the advisory of the selected
+upgrade.*
+
 ## Locking a version
 
 *Package → Lock Version* keeps an installed package at its installed version, as `dnf5 versionlock add` does:
@@ -93,6 +99,12 @@ When nothing is found, the empty list says why and offers what would help: the s
 sidebar filter hid the results, a search of the descriptions when the name gave nothing, and Reload when some
 repositories have no metadata, so their packages are missing.
 
+![Search results for "editor" in name and summary: the band above the table says what was searched and
+where](../screenshots/qt/search.png)
+
+*A search for "editor" in names and summaries; the band above the table says what was searched, in which
+filter, and clears it.*
+
 ## Package details
 
 The tabs under the table show the selected package: its description, general information (origin,
@@ -105,5 +117,9 @@ or the ones matching a pattern such as `*.so*`, `libfoo*` or `/usr/bin/*`; what 
 file that is there only because of its folder's name is easy to tell. It stays when you select another
 package, to look for the same file there. Right-click a file to copy its path or, for an installed package, to
 show it in the file manager.
+
+| Dependencies | Files | Versions |
+|---|---|---|
+| ![The Dependencies tab of bash: what it requires, each one a link](../screenshots/qt/details-dependencies.png) | ![The Files tab of bash: its files in their folders](../screenshots/qt/details-files.png) | ![The Versions tab of bash: the installed version and the one in the repository](../screenshots/qt/details-versions.png) |
 
 Next: [Marking and applying changes](applying-changes.md).

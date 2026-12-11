@@ -1,0 +1,26 @@
+# The screenshot image: KWin with the default Breeze look and GNOME Shell with libadwaita in one Fedora, so the Qt and
+# the GTK front ends show the same packages and the same metadata. Built by run.sh; the metadata is the one of the
+# build day: `podman rmi kram-shots:45` to take a fresh copy.
+FROM registry.fedoraproject.org/fedora:45
+RUN dnf5 -y install --setopt=install_weak_deps=False \
+      python3-libdnf5 python3-rpm python3-gobject-base libsecret polkit dnf5-plugins hicolor-icon-theme \
+      kwin-wayland plasma-breeze plasma-integration breeze-icon-theme kf6-frameworkintegration kscreen libkscreen \
+      python3-pyside6 qt6-qtwayland xorg-x11-server-Xwayland \
+      gnome-shell mutter gsettings-desktop-schemas adwaita-icon-theme adwaita-fonts-all \
+      python3-gobject gtk4 libadwaita gobject-introspection \
+      google-noto-sans-fonts google-noto-sans-mono-fonts dbus-daemon dbus-tools libcap \
+ # a file capability: a rootless container refuses to start KWin with it
+ && setcap -r /usr/bin/kwin_wayland \
+ && dnf5 -y makecache \
+ # the installer scene: the same .rpm for both front ends
+ && dnf5 -q download --destdir /rpms htop && chmod -R a+rX /rpms \
+ && dnf5 clean packages \
+ # not root: as root Kram marks its window
+ && useradd -m demo \
+ # KWin lets only programs whose .desktop file lists ScreenShot2 take screenshots
+ && printf '%s\n' '[Desktop Entry]' Type=Application Name=kwin-shot Exec=/usr/bin/python3 NoDisplay=true \
+      X-KDE-DBUS-Restricted-Interfaces=org.kde.KWin.ScreenShot2 >/usr/share/applications/kwin-shot.desktop
+# a COPR project with something installed from it, for the origin icons and the COPR window: Kram's own
+RUN dnf5 -y copr enable elmodos/Kram \
+ && dnf5 -y install --setopt=install_weak_deps=False kram-qt \
+ && dnf5 -y makecache && dnf5 clean packages

@@ -3,11 +3,11 @@
 Settings → Cleanup… shows what the package caches take, where they are, and cleans them. Below them it lists
 the leftover configuration files rpm keeps.
 
-![The Package Cache window: dnf's downloaded packages, repository metadata, your user's dnf cache, and 3.3 GB
-left behind by Discover and GNOME Software](../screenshots/package-cache.png)
+![The Cleanup window: dnf's downloaded packages and repository metadata with their sizes and folders, and the
+search for leftover configuration files](../screenshots/qt/package-cache.png)
 
-*Each cache with its size and folder. Here the biggest one is not dnf's: Discover left 3.3 GB of offline
-updates behind.*
+*Each cache with its size and folder, and what cleans it. The caches of Discover, GNOME Software and your own
+user show here too when they hold something.*
 
 - **DNF: downloaded packages**: left by interrupted transactions and by "download packages only".
 - **DNF: repository metadata**: what Kram and dnf know about the available packages. Kram can download it

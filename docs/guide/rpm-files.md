@@ -3,11 +3,11 @@
 Open a file with File → Open Package File…, drop it on the Kram window, or choose "Open with Kram" in the file
 manager. `kram ~/Downloads/some-package.rpm` on the command line opens only the installer for that file.
 
-![The Install Package File window for agave-nf: not installed yet, signed with an unknown key, in no
-repository, runs scripts as root](../screenshots/install-file.png)
+![The Install Package File window for htop: not installed yet, signed by Fedora, also available from the fedora
+repository](../screenshots/install-file.png)
 
-*Before installing, Kram says what it will do and what to watch out for: here a font package signed with a
-key this system does not know, which no repository has.*
+*Before installing, Kram says what it will do and what to watch out for: here a package signed by Fedora that
+the fedora repository also has.*
 
 Before anything happens Kram shows:
 
