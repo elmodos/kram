@@ -287,3 +287,22 @@ def test_every_scheme_states_every_surface():
                 assert role in scheme.styles[section], (file, section, role)
         for section in ("dialog", "menu", "settings"):
             assert scheme.shadow_type(section) != "none" or scheme.kind == "ansi", (file, section)
+
+
+# ---------------------------------------------------------------- kram-tui --check-scheme
+
+def test_check_scheme_refuses_a_wrong_file_and_lists_the_warnings_of_a_usable_one(tmp_path, capsys):
+    from kram.tui.__main__ import main, parse_args
+    from kram.tui.scheme import BUILTIN_DIR
+
+    assert parse_args(["--check-scheme", "x.toml"]).check_scheme == "x.toml"
+    wrong = tmp_path / "wrong.toml"
+    wrong.write_text("[scheme]\nformat = 1\nname = \"W\"\nkind = \"ansi\"\n[core]\ntext = \"#112233\"\n")
+    assert main(["--check-scheme", str(wrong)]) == 1
+    assert capsys.readouterr().out.startswith("refused: wrong.toml: core.text")
+    assert main(["--check-scheme", str(BUILTIN_DIR / "turbo.toml")]) == 0
+    out = capsys.readouterr().out
+    assert "controls.button-default: brightgreen on green" in out and "Turbo, ansi, " in out.splitlines()[-1]
+    # a key that is a background only is not a text without colour
+    assert main(["--check-scheme", str(BUILTIN_DIR / "ayu-dark.toml")]) == 0
+    assert "core.surface" not in capsys.readouterr().out

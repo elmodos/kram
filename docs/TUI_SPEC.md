@@ -682,6 +682,9 @@ right; no string concatenation that breaks word order.
 15.1 `packaging/kram.spec` gains the `kram-tui` subpackage (§2.2). `kram-common`'s files are unchanged.
 
 15.2 `kram-tui [--upgradable] [FILE.rpm]`. With a file: the installer alone (§10.8), Kram ends when it closes.
+`kram-tui --check-scheme FILE.toml` checks a colour scheme file (docs/TUI_COLOUR_SCHEMES.md) without starting: what
+it would be refused for (exit status 1), or its warnings, one line each (a low contrast, a text with no colour of its
+own over a background), and a summary line (exit status 0).
 `--version`, `--help`. Exit status 0, or 1 on a failed catalog load.
 
 15.3 Man page `kram-tui.1` with the keys of §6.5. No desktop file.

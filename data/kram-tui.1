@@ -7,6 +7,10 @@ kram-tui \- Synaptic-style package manager for Fedora, in a terminal
 .RI [ FILE.rpm ]
 .br
 .B kram-tui
+.B \-\-check\-scheme
+.I FILE.toml
+.br
+.B kram-tui
 .BR \-\-version " | " \-\-help
 .SH DESCRIPTION
 .B kram-tui
@@ -37,6 +41,12 @@ Install a package file: only the installer opens, and Kram ends when it closes.
 A
 .B file:
 URL is taken too.
+.TP
+.BI \-\-check\-scheme " FILE.toml"
+Check a colour scheme file without starting.
+A file that cannot be used is refused with the reason (the key or the line) and exit status 1;
+a usable one gets its warnings, one per line (a low contrast, a text with no colour over a background),
+then a summary line, and exit status 0.
 .TP
 .B \-\-version
 Print the version and exit.
@@ -168,11 +178,20 @@ Next, previous field or button.
 .B Esc
 Close or cancel (not while a transaction runs).
 .SH EXIT STATUS
-0 on success.
+0 on success; 1 when
+.B \-\-check\-scheme
+refuses the file.
 .SH FILES
 .TP
 .I ~/.config/kram/kram.conf
 Settings, shared with the graphical front ends.
+.TP
+.I ~/.config/kram/tui-schemes/*.toml
+The user's own colour schemes, listed in the settings after the built-in ones and read when chosen.
+A file named as a built-in scheme replaces it.
+.TP
+.I /usr/share/kram/tui-schemes/*.toml
+Colour schemes of the distribution; a file of the same name in the user's folder wins.
 .SH SEE ALSO
 .BR dnf5 (8),
 .BR pkexec (1)

@@ -375,8 +375,12 @@ Done (uncommitted, worktree `turbo-scheme`):
   before in place and shows the error on the top line; a saved scheme whose file is gone or wrong starts the Terminal
   scheme (the error is shown for a wrong file). Feature `SETTINGS_COLOUR_SCHEME_FILES` is done in the TUI.
 
-Not done: `--check-scheme`, the Turbo snapshots and `TUI_SPEC.md` §9.4 (10 Turbo snapshot tests fail until the look is
-approved), the inner widgets of dialogs made transparent, a reference of the keys for scheme authors (this file is it
+* `kram-tui --check-scheme FILE.toml`: the file read as Settings reads it (`user_schemes.load`); refused → the reason
+  and exit status 1; usable → its warnings (`scheme.check`: contrast under 3:1, a text with no colour over a
+  background; keys that are a background only are not warned about) and a summary, exit status 0.
+* The Turbo snapshots and `TUI_SPEC.md` §9.4 are updated (the look approved 2026-12-11).
+
+Not done: the inner widgets of dialogs made transparent, a reference of the keys for scheme authors (this file is it
 for now).
 
 ## 8. Decisions and open questions
