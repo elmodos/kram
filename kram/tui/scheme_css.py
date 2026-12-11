@@ -60,8 +60,9 @@ App.<<cls>> OptionList:focus > .option-list--option-highlighted,
 App.<<cls>> OptionList > .option-list--option-hover { background: <<core.cursor.bg>>; color: <<core.cursor.fg>>; text-style: <<core.cursor.ts>>; }
 App.<<cls>> Bar > .bar--bar, App.<<cls>> Bar > .bar--indeterminate, App.<<cls>> Bar > .bar--complete {
     color: <<controls.progress-bar.fg>>; background: <<controls.progress-bar.bg>>; }
-/* the menu window as a Turbo dialog: grey all over, black text, the frame's title black. Its highlighted entry and
-   title are black on green, in the list's focused and unfocused states alike */
+/* the menu window as a Turbo dialog: grey all over, black text, the frame's title black. The highlighted line of the
+   column that has the focus is black on green; the other column's is as a list's cursor without the focus
+   (`menu.cursor-blurred`), so that one column only is lit */
 App.<<cls>> .menu { background: <<menu.text.bg>>; color: <<menu.text.fg>>; border: $window-border <<menu.frame.fg>>;
                         border-title-color: <<menu.title.fg>>; border-subtitle-color: <<menu.title.fg>>; }
 /* quiet text on the blue: light grey, not dim, which terminals draw too dark to read there. The panels' titles and
@@ -71,7 +72,8 @@ App.<<cls>> .menu *, App.<<cls>> .menu OptionList { background: <<menu.text.bg>>
 App.<<cls>> .menu OptionList > .option-list--option, App.<<cls>> .menu OptionList > .option-list--option-disabled
 { color: <<menu.item.fg>>; background: <<menu.item.bg>>; }
 App.<<cls>> .menu OptionList > .option-list--option-disabled { text-style: <<menu.item-disabled.ts>>; }
-App.<<cls>> .menu OptionList > .option-list--option-highlighted,
+App.<<cls>> .menu OptionList > .option-list--option-highlighted {
+    background: <<menu.cursor-blurred.bg>>; color: <<menu.cursor-blurred.fg>>; text-style: <<menu.cursor-blurred.ts>>; }
 App.<<cls>> .menu OptionList:focus > .option-list--option-highlighted,
 App.<<cls>> .menu OptionList > .option-list--option-hover {
     background: <<menu.item-selected.bg>>; color: <<menu.item-selected.fg>>; text-style: <<menu.item-selected.ts>>; }

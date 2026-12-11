@@ -32,34 +32,34 @@ text:
 styles:
 |abbbbbbbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
 |cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccddddddddddddddddddddddddddddddddddddd|
-|ceccccccccefegggggggggggggggggggggggggggggggggggggggggggggggheciijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjkd|
-|ceccccccccefelllllllllllllllllllllllllllllllllllllllllllllllcecmmhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkd|
-|cehhhhhhhhefeccccccccccccccccccccccccccccccccccccccccccccccccecmmdddddddddddddddddddddddddddddddddkd|
-|ceccccccccefeccccccccccccccccccccccccccccccccccccccccccccccncecmmddddddddddddddddddddddddddddddddddd|
-|ceccccccccefeccccccccccccccccccccccccccccccccccccccccccccccccecmmddddddddddddddddddddddddddddddddddd|
-|ceeeeeeeeeeeellllllllllllllllllccccccccccccccccccccccccccccccecmmddddddddddddddddddddddddddddddddddd|
-|ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccccccncecmmddddddddddddddddddddddddddddddddddd|
-|ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccccccccecmmddddddddddddddddddddddddddddddddddd|
-|ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccccccncecmmddddddddddddddddddddddddddddddddddd|
-|ceeeeeeeeeeeelllllllllllllllllllllllllllllllllllllllllllllllcecmmddddddddddddddddddddddddddddddddddd|
-|ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccccccccecmmddddddddddddddddddddddddddddddddddd|
-|ceeeeeeeeeeeelllllllllllllllllllllllllllllllllllllllllllllllcecmmddddddddddddddddddddddddddddddddddd|
-|ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccccccccecmmddddddddddddddddddddddddddddddddddd|
-|ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccccccccecookkkkkkkkkkkkkkpdddddddddddddddddddd|
-|ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccccccccecmmddddddddddddddddddqdddddddqdddddddd|
-|ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccccccccecmmppppppppppppppppppppppppppppppppppp|
-|ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccnnnnncecmmddddddddddddddddddddddddddddddddddp|
-|cfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffcmmddddddddddddddddddddddddddddddddddp|
-|celllllllllllllllllllleeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecmmddddddddddddddddddddddddddddddddddp|
-|celllllllllllllllllllllllllllllllllllllllllllllllllllllllllllecmmddddddddddddddddddddddddddddddddddp|
-|ccccccccccccccccccccccccccccccrrrrrccccccrrrcccccccrrrcccccccccmmddddddddddddddddddddddddddddddddddp|
-|pdmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddddddddddddddddddddddddp|
-|pddddddddddddddddddddddddddppddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddp|
-|pddddddddddddddddddddddddddppddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddp|
-|pddddddddddddddddddddddddddppddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddp|
-|pddddddddddddddddddddddddddppddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddp|
-|ppppqpppppppqpppppppqppppppppppppppppppppppppppppppppppppppppppppppppppppppqpppppppqpppppppqpppppppp|
-|asccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
+|ceccccccccefegggggggggggggggggggggggggggggggggggggggggggggghiecjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkld|
+|ceccccccccefemmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmcecnnooooooooooooooooooooooooooooooooold|
+|ceooooooooefeccccccccccccccccccccccccccccccccccccccccccccccccecnndddddddddddddddddddddddddddddddddld|
+|ceccccccccefeccccccccccccccccccccccccccccccccccccccccccccccpcecnnddddddddddddddddddddddddddddddddddd|
+|ceccccccccefeccccccccccccccccccccccccccccccccccccccccccccccccecnnddddddddddddddddddddddddddddddddddd|
+|ceeeeeeeeeeeemmmmmmmmmmmmmmmmmmccccccccccccccccccccccccccccccecnnddddddddddddddddddddddddddddddddddd|
+|ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccccccpcecnnddddddddddddddddddddddddddddddddddd|
+|ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccccccccecnnddddddddddddddddddddddddddddddddddd|
+|ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccccccpcecnnddddddddddddddddddddddddddddddddddd|
+|ceeeeeeeeeeeemmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmcecnnddddddddddddddddddddddddddddddddddd|
+|ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccccccccecnnddddddddddddddddddddddddddddddddddd|
+|ceeeeeeeeeeeemmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmcecnnddddddddddddddddddddddddddddddddddd|
+|ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccccccccecnnddddddddddddddddddddddddddddddddddd|
+|ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccccccccecqqllllllllllllllrdddddddddddddddddddd|
+|ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccccccccecnnddddddddddddddddddsdddddddsdddddddd|
+|ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccccccccecnnrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr|
+|ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccpppppcecnnddddddddddddddddddddddddddddddddddr|
+|cfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffcnnddddddddddddddddddddddddddddddddddr|
+|cemmmmmmmmmmmmmmmmmmmmeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecnnddddddddddddddddddddddddddddddddddr|
+|cemmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmecnnddddddddddddddddddddddddddddddddddr|
+|cccccccccccccccccccccccccccccctttttcccccctttccccccctttcccccccccnnddddddddddddddddddddddddddddddddddr|
+|rdnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnddddddddddddddddddddddddddddddddddr|
+|rddddddddddddddddddddddddddrrddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddr|
+|rddddddddddddddddddddddddddrrddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddr|
+|rddddddddddddddddddddddddddrrddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddr|
+|rddddddddddddddddddddddddddrrddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddr|
+|rrrrsrrrrrrrsrrrrrrrsrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrsrrrrrrrsrrrrrrrsrrrrrrrr|
+|auccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
 legend:
 a: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(7)', ColorType.STANDARD, number=7))
 b: Style(color=Color('color(0)', ColorType.STANDARD, number=0), bgcolor=Color('color(7)', ColorType.STANDARD, number=7), bold=True)
@@ -67,16 +67,18 @@ c: Style(color=Color('color(0)', ColorType.STANDARD, number=0), bgcolor=Color('c
 d: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
 e: Style(bgcolor=Color('color(7)', ColorType.STANDARD, number=7))
 f: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(7)', ColorType.STANDARD, number=7))
-g: Style(color=Color('color(0)', ColorType.STANDARD, number=0), bgcolor=Color('color(2)', ColorType.STANDARD, number=2), dim=True)
-h: current
-i: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(0)', ColorType.STANDARD, number=0), bold=True)
-j: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
-k: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), reverse=True)
-l: Style(color=Color('color(0)', ColorType.STANDARD, number=0), bgcolor=Color('color(7)', ColorType.STANDARD, number=7), dim=True)
-m: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(0)', ColorType.STANDARD, number=0))
-n: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bgcolor=Color('color(7)', ColorType.STANDARD, number=7), dim=True)
-o: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(0)', ColorType.STANDARD, number=0), reverse=True)
-p: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
-q: Style(color=Color('color(11)', ColorType.STANDARD, number=11), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
-r: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bgcolor=Color('color(7)', ColorType.STANDARD, number=7), bold=True)
-s: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bgcolor=Color('color(7)', ColorType.STANDARD, number=7))
+g: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(8)', ColorType.STANDARD, number=8), dim=True)
+h: Style(color=Color('color(0)', ColorType.STANDARD, number=0), bgcolor=Color('color(8)', ColorType.STANDARD, number=8), dim=True)
+i: menu-cursor-blurred
+j: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(0)', ColorType.STANDARD, number=0), bold=True)
+k: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
+l: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), reverse=True)
+m: Style(color=Color('color(0)', ColorType.STANDARD, number=0), bgcolor=Color('color(7)', ColorType.STANDARD, number=7), dim=True)
+n: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(0)', ColorType.STANDARD, number=0))
+o: current
+p: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bgcolor=Color('color(7)', ColorType.STANDARD, number=7), dim=True)
+q: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(0)', ColorType.STANDARD, number=0), reverse=True)
+r: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
+s: Style(color=Color('color(11)', ColorType.STANDARD, number=11), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
+t: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bgcolor=Color('color(7)', ColorType.STANDARD, number=7), bold=True)
+u: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bgcolor=Color('color(7)', ColorType.STANDARD, number=7))
