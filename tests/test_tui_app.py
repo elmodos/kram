@@ -787,7 +787,8 @@ def test_kram_tui_upgradable_opens_on_the_upgradable_filter(monkeypatch):
         await loaded(app, pilot)
         sidebar = app.main.browser.sidebar
         assert sidebar.current_view == "status" and sidebar.current_entry_id == "status:upgradable"
-    run(test, app=KramApp(**vars(parse_args(["--upgradable"]))))
+    args = parse_args(["--upgradable"])
+    run(test, app=KramApp(upgradable=args.upgradable, file=args.file))  # as main() starts it
 
 
 def test_a_modal_window_is_transparent_in_16_colours():

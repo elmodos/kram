@@ -287,7 +287,9 @@ def check(scheme: Scheme) -> list[str]:
             if style.bg is None or "reverse" in style.attrs:
                 continue
             if style.fg is None:
-                if key not in ("tint-marked", "tint-danger", "area", "scrollbar-track", "progress-track"):
+                # a background only, by design: the tints, the tracks, and the colours Textual's own widgets take
+                if key not in ("tint-marked", "tint-danger", "area", "scrollbar-track", "progress-track", "surface",
+                               "panel", "boost"):
                     notes.append(f"{section}.{key}: no text colour over {style.bg}: the terminal's own is used")
             elif contrast(style.fg, style.bg, scheme.palette) < MIN_CONTRAST:
                 notes.append(f"{section}.{key}: {style.fg} on {style.bg} has a contrast of "

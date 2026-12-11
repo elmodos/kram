@@ -63,6 +63,12 @@ def read(file_id: str) -> Scheme:
     path = find(file_id)
     if path is None:
         raise SchemeError(f"{file_id}.toml: no such scheme file")
+    return load(path)
+
+
+def load(path: Path) -> Scheme:
+    """A scheme file, checked for what would make it unusable (`--check-scheme` and the choice in Settings both). Raises
+    SchemeError, whose message names the file and the key or line."""
     try:
         scheme = parse(path.read_text(encoding="utf-8"))
     except OSError as e:
