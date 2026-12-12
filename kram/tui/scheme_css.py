@@ -190,10 +190,11 @@ def generate(scheme: Scheme, cls: str) -> str:
     def widget_style(section: str, key: str) -> Style:
         """The style of a widget's own rule. Textual loses `reverse` in the lists it draws itself (a later style with
         no reverse replaces it), so a reverse style with both colours is written with them swapped. The roles keep
-        it as the file says: Kram draws those, and NO_COLOR leaves them the reverse video only."""
+        it as the file says: Kram draws those, and NO_COLOR leaves them the reverse video only. A swapped style is
+        not bold: terminals draw bold black text in grey."""
         style = scheme.style(section, key)
         if "reverse" in style.attrs and style.fg is not None and style.bg is not None:
-            return Style(style.bg, style.fg, style.attrs - {"reverse"})
+            return Style(style.bg, style.fg, style.attrs - {"reverse", "bold"})
         return style
 
     def one(match: re.Match) -> str:

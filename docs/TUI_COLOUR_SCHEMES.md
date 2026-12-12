@@ -55,7 +55,7 @@ Shaped after Midnight Commander's skins (a section per part of the screen, one s
   menu. There is no table that turns one surface's colours into another's.
 * A style with both colours and `reverse` (`"white;black;bold,reverse"`) shows them swapped; with `NO_COLOR` the lists
   Kram draws itself keep the reverse video. In the lists Textual draws (menu, popups, choice lists) Textual loses
-  `reverse`, so the template writes the swapped colours there.
+  `reverse`, so the template writes the swapped colours there, without `bold`: terminals draw bold black in grey.
 * `kind = "ansi"`: only the 16 names and `default` are allowed (the terminal's own palette); `kind = "truecolor"`: anything.
 
 ### A scheme in full (shortened: Turbo, 16 colours)
