@@ -2729,18 +2729,6 @@ msgstr[1] ""
 msgid "Colour scheme"
 msgstr ""
 
-#: kram/app/preferences.py:164
-msgid "Terminal: 16 colours, follows the terminal"
-msgstr ""
-
-#: kram/app/preferences.py:165
-msgid "Turbo: 16 colours, blue"
-msgstr ""
-
-#: kram/app/preferences.py:166
-msgid "Console: 16 colours, black"
-msgstr ""
-
 #: kram/app/preferences.py:181
 msgid "Status glyphs"
 msgstr ""

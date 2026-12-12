@@ -2967,18 +2967,6 @@ msgstr[2] "dní"
 msgid "Colour scheme"
 msgstr "Barevné schéma"
 
-#: kram/app/preferences.py:164
-msgid "Terminal: 16 colours, follows the terminal"
-msgstr "Terminál: 16 barev, podle terminálu"
-
-#: kram/app/preferences.py:165
-msgid "Turbo: 16 colours, blue"
-msgstr "Turbo: 16 barev, modré"
-
-#: kram/app/preferences.py:166
-msgid "Console: 16 colours, black"
-msgstr "Konzole: 16 barev, černé"
-
 #: kram/app/preferences.py:181
 msgid "Status glyphs"
 msgstr "Symboly stavu"

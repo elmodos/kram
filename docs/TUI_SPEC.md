@@ -400,11 +400,12 @@ restart.
 a `transparent` background, so the window stays in sight under them; the footer, text fields and checkboxes use
 plain theme colours (T19).
 
-9.4 Schemes (Settings → Preferences… → Appearance → Colour scheme, §10.17), saved:
+9.4 Schemes (Settings → Preferences… → Appearance → Colour scheme, §10.17), saved. A scheme's name is its file's
+`name`, shown as written (not translated):
 
 | Scheme | Kind | Notes |
 |---|---|---|
-| Terminal (default) | 16 colours | `kram-terminal`: the terminal's palette, background and text; light and dark follow the terminal, live. |
+| Default 16 colors (default) | 16 colours | `kram-terminal`: the terminal's palette, background and text; light and dark follow the terminal, live. |
 | Turbo | 16 colours | as Turbo Vision and the Turbo Pascal 7.0 IDE: white text on blue windows, white frames (the focused one bright), dialogs, menus and the settings window grey with black text and Turbo Vision's drop shadow (two columns right, one row down), top line and footer black and red on grey, the cursor, buttons and the selected entry black on green. |
 | Turbo (Tango dark) | high colour | Turbo with its 16 colours in the values of Tango dark (GNOME Terminal's); the cursor without the focus grey. |
 | Console | 16 colours | black background, green accents. |
@@ -419,7 +420,7 @@ plain theme colours (T19).
 In every high-colour scheme text colours are at least 4.5:1 on the background and 3.5:1 on the cursor; where a
 palette's own shade is paler than that, a lighter (dark schemes) or darker (light schemes) shade of the same hue
 stands in for it. A high-colour scheme dims the window under a dialog by 50% (`shadow-type = "dim"`); the 16-colour
-ones do not dim it: Turbo draws a drop shadow, Terminal and Console none.
+ones do not dim it: Turbo draws a drop shadow, Default 16 colors and Console none.
 
 Every scheme is a file (`kram/tui/schemes/<id>.toml`, docs/TUI_COLOUR_SCHEMES.md): one template makes its CSS, its
 theme and the roles of each surface (window, bars, panels, dialog, menu, settings) from it; only the scheme in use is in
@@ -433,7 +434,7 @@ variables that Textual's own CSS needs (`$ansi-background`). A theme set elsewhe
 
 9.5 Meaning never by colour alone: glyphs (§7.3.4), words ("Not applied yet: …"), `*` after changed rows.
 
-9.6 `NO_COLOR` set: the Terminal scheme with every role's colour dropped (bold, dim, reverse, underline stay).
+9.6 `NO_COLOR` set: the Default 16 colors scheme with every role's colour dropped (bold, dim, reverse, underline stay).
 Not UTF-8 (`LANG=C`, the Linux console without a Unicode font): borders `ascii` (`+-|`), arrows `<- ->`, glyphs as
 letters (§7.3.4), ellipsis `...`.
 
@@ -631,7 +632,7 @@ from changing the system at once.
 the GUIs). A setting with a toolkit other than "tui" is ignored. The shared ones the terminal has (`ALL`): status
 click, close the progress window, Watch Fedora Releases, the Files tab's view, the stale days.
 
-13.2 TUI settings (toolkit "tui"): colour scheme (default Terminal); centre scrolling (on); status glyphs (automatic: symbols on UTF-8, letters otherwise / letters); sidebar width (28); details height (12); pinned panels (both); columns (order, shown, widths); progress
+13.2 TUI settings (toolkit "tui"): colour scheme (default: “Default 16 colors”); centre scrolling (on); status glyphs (automatic: symbols on UTF-8, letters otherwise / letters); sidebar width (28); details height (12); pinned panels (both); columns (order, shown, widths); progress
 auto-close (shared with the GUIs' meaning); confirm quit with marks (on).
 
 13.3 Saved on change, not on exit (a terminal may be closed under Kram). The settings window's Settings File page
@@ -672,7 +673,7 @@ scheme); reviewed by eye before a release.
 
 14.4 **Terminals** checked by hand before the first release: Konsole, GNOME Terminal / Ptyxis, kitty, foot,
 Alacritty, xterm, tmux and screen inside one of them, SSH, the Linux console (`TERM=linux`). Each with a light and a
-dark profile for the Terminal scheme.
+dark profile for the Default 16 colors scheme.
 
 14.5 **Translations**: every string through `kram.i18n`; widths measured in cells (`cell_len`), so CJK labels cut
 right; no string concatenation that breaks word order.
@@ -766,7 +767,7 @@ NOT_INTENDED (reason). This is the plan the front end was built from; what it su
 | SIDEBAR_SECTION_ICONS | — | N (already) |
 | SYSTEM_FILE_MANAGER, SYSTEM_WEB_LINKS | §12.2 | P: only with a desktop; else copied |
 | SYSTEM_POLKIT | §11 | S |
-| SYSTEM_THEME_FOLLOWS_DESKTOP | — | N (already); the Terminal scheme follows the terminal |
+| SYSTEM_THEME_FOLLOWS_DESKTOP | — | N (already); the Default 16 colors scheme follows the terminal |
 | TRANSLATIONS_CATALOGS | §14.5 | S |
 | WINDOW_CLOSE_PENDING | §10.19 | S |
 | WINDOW_FRACTIONAL_SCALE | — | N (already) |

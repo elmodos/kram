@@ -2730,18 +2730,6 @@ msgstr[0] "天"
 msgid "Colour scheme"
 msgstr "配色方案"
 
-#: kram/app/preferences.py:164
-msgid "Terminal: 16 colours, follows the terminal"
-msgstr "终端：16 色，跟随终端"
-
-#: kram/app/preferences.py:165
-msgid "Turbo: 16 colours, blue"
-msgstr "Turbo：16 色，蓝色"
-
-#: kram/app/preferences.py:166
-msgid "Console: 16 colours, black"
-msgstr "控制台：16 色，黑色"
-
 #: kram/app/preferences.py:181
 msgid "Status glyphs"
 msgstr "状态符号"

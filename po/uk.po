@@ -2989,18 +2989,6 @@ msgstr[2] "днів"
 msgid "Colour scheme"
 msgstr "Колірна схема"
 
-#: kram/app/preferences.py:164
-msgid "Terminal: 16 colours, follows the terminal"
-msgstr "Термінал: 16 кольорів, як у терміналі"
-
-#: kram/app/preferences.py:165
-msgid "Turbo: 16 colours, blue"
-msgstr "Turbo: 16 кольорів, синя"
-
-#: kram/app/preferences.py:166
-msgid "Console: 16 colours, black"
-msgstr "Консоль: 16 кольорів, чорна"
-
 #: kram/app/preferences.py:181
 msgid "Status glyphs"
 msgstr "Позначки стану"

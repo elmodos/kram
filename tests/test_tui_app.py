@@ -457,7 +457,7 @@ def test_no_color_drops_the_colours_of_the_roles(monkeypatch):
     preferences.set_value(preferences.TUI_SCHEME, "kram-ayu-dark")
 
     async def test(app, pilot):
-        assert app.theme == "kram-terminal"  # the Terminal scheme, whatever was saved
+        assert app.theme == "kram-terminal"  # the default scheme, whatever was saved
         assert role("key").bold and role("key").color is None
     run(test)
 

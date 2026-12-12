@@ -2933,18 +2933,6 @@ msgstr[1] "giorni"
 msgid "Colour scheme"
 msgstr "Schema di colori"
 
-#: kram/app/preferences.py:164
-msgid "Terminal: 16 colours, follows the terminal"
-msgstr "Terminale: 16 colori, segue il terminale"
-
-#: kram/app/preferences.py:165
-msgid "Turbo: 16 colours, blue"
-msgstr "Turbo: 16 colori, blu"
-
-#: kram/app/preferences.py:166
-msgid "Console: 16 colours, black"
-msgstr "Console: 16 colori, nero"
-
 #: kram/app/preferences.py:181
 msgid "Status glyphs"
 msgstr "Simboli di stato"

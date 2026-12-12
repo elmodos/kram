@@ -1,7 +1,7 @@
-# Terminal. Written from the theme Kram has shipped since 0.15; a scheme file is complete in itself.
+# Default 16 colors. Written from the theme Kram has shipped since 0.15; a scheme file is complete in itself.
 [scheme]
 format = 1
-name = "Terminal"
+name = "Default 16 colors"
 kind = "ansi"
 dark = false
 description = "Follows the terminal's own colours and background"

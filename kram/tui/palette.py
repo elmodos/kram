@@ -212,7 +212,7 @@ def filled(widget: Widget, strip: Strip) -> Strip:
     """A line drawn in Python (`render_line`) in the widget's own colours. Textual lays neither under such lines: a
     segment without a colour shows the terminal's default one, the terminal's own text colour and background
     (black on most terminals), whatever the scheme; only a modal screen on top put the scheme's back. The
-    terminal's own colours ("default", the Terminal scheme) are left unset: they are what shows anyway."""
+    terminal's own colours ("default", the default scheme) are left unset: they are what shows anyway."""
     style = widget.rich_style
     color = None if style.color is None or style.color.is_default else style.color
     bgcolor = None if style.bgcolor is None or style.bgcolor.is_default else style.bgcolor
@@ -366,7 +366,8 @@ BUILTIN_IDS = frozenset(FILE_IDS)
 def schemes() -> tuple[tuple[str, str], ...]:
     """(theme name, label) of every scheme Settings → Colours offers, in its order: the built-ins, then the user's
     files (read now, each time)."""
-    return (*preferences.pref(preferences.TUI_SCHEME).choices, *user_schemes.listing(BUILTIN_IDS))
+    return (*((theme, builtin(file).name) for theme, file in SCHEME_FILES.items()),
+            *user_schemes.listing(BUILTIN_IDS))
 
 
 preferences.extra_choices[preferences.TUI_SCHEME] = lambda: {name for name, _label in user_schemes.listing(BUILTIN_IDS)}

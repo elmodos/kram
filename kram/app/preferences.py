@@ -160,25 +160,13 @@ def _prefs() -> tuple[Pref, ...]:
 def _tui_prefs() -> tuple[Pref, ...]:
     """The terminal's own look, on its Appearance page; the GUIs never see them."""
     return (
-        Pref(TUI_SCHEME, "choice", TUI_SCHEME_DEFAULT, _("Colour scheme"), toolkits=TUI, page=APPEARANCE, choices=(
-            ("kram-terminal", _("Terminal: 16 colours, follows the terminal")),
-            ("kram-turbo", _("Turbo: 16 colours, blue")),
-            ("kram-turbo-tango", "Turbo (Tango dark)"),  # high colour, by the palette's own name
-            ("kram-console", _("Console: 16 colours, black")),
-            # high colour, by the palette's own name
-            ("kram-ayu-dark", "Ayu dark"),
-            ("kram-ayu-light", "Ayu light"),
-            ("kram-catppuccin-mocha", "Catppuccin Mocha"),
-            ("kram-catppuccin-latte", "Catppuccin Latte"),
-            ("kram-dracula", "Dracula"),
-            ("kram-gruvbox-dark", "Gruvbox dark"),
-            ("kram-gruvbox-light", "Gruvbox light"),
-            ("kram-monokai", "Monokai"),
-            ("kram-rose-pine", "Rosé Pine"),
-            ("kram-rose-pine-dawn", "Rosé Pine Dawn"),
-            ("kram-tango-dark", "Tango dark"),
-            ("kram-tango-light", "Tango light"),
-        )),
+        # the labels are the ids: the names shown come from the scheme files (kram.tui.palette.schemes)
+        Pref(TUI_SCHEME, "choice", TUI_SCHEME_DEFAULT, _("Colour scheme"), toolkits=TUI, page=APPEARANCE,
+             choices=tuple((i, i) for i in (
+                 "kram-terminal", "kram-turbo", "kram-turbo-tango", "kram-console", "kram-ayu-dark", "kram-ayu-light",
+                 "kram-catppuccin-mocha", "kram-catppuccin-latte", "kram-dracula", "kram-gruvbox-dark",
+                 "kram-gruvbox-light", "kram-monokai", "kram-rose-pine", "kram-rose-pine-dawn", "kram-tango-dark",
+                 "kram-tango-light"))),
         Pref(TUI_STATUS_GLYPHS, "choice", "auto", _("Status glyphs"), toolkits=TUI, page=APPEARANCE, choices=(
             ("auto", _("Symbols, or letters when the terminal is not UTF-8")),
             ("letters", _("Letters")),

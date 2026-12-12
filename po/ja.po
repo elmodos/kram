@@ -2836,18 +2836,6 @@ msgstr[0] "日"
 msgid "Colour scheme"
 msgstr "配色"
 
-#: kram/app/preferences.py:164
-msgid "Terminal: 16 colours, follows the terminal"
-msgstr "ターミナル: 16 色、ターミナルに従う"
-
-#: kram/app/preferences.py:165
-msgid "Turbo: 16 colours, blue"
-msgstr "Turbo: 16 色、青"
-
-#: kram/app/preferences.py:166
-msgid "Console: 16 colours, black"
-msgstr "コンソール: 16 色、黒"
-
 #: kram/app/preferences.py:181
 msgid "Status glyphs"
 msgstr "状態記号"

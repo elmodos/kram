@@ -336,12 +336,12 @@ class KramApp(App, inherit_bindings=False):
     def __init__(self, upgradable: bool = False, file: str | None = None):
         self.utf8 = is_utf8()
         self.glyphs = glyphs(self.utf8)  # before Textual's own init, which reads the CSS variables
-        # NO_COLOR: the Terminal scheme, whatever was saved; `role` drops the colours of the roles (§9.6)
+        # NO_COLOR: the default scheme, whatever was saved; `role` drops the colours of the roles (§9.6)
         no_colour = os.environ.get("NO_COLOR") is not None
         scheme = DEFAULT_SCHEME if no_colour else preferences.value(preferences.TUI_SCHEME)
         self._scheme_error = ""
         self._user_theme = None
-        if scheme not in {theme.name for theme in THEMES}:  # a user's file: read now, the Terminal scheme if it fails
+        if scheme not in {theme.name for theme in THEMES}:  # a user's file: read now, the default scheme if it fails
             try:
                 self._user_theme = prepare(scheme)
             except SchemeError as e:
@@ -390,7 +390,7 @@ class KramApp(App, inherit_bindings=False):
         loop.attach(self)
         self.theme_changed_signal.subscribe(self, self._theme_changed)
         self.set_scheme(self._scheme, save=False)
-        if self._scheme_error:  # the saved scheme's file could not be read: the Terminal scheme is on
+        if self._scheme_error:  # the saved scheme's file could not be read: the default scheme is on
             self.show_status(self._scheme_error, 8000)
         preferences.watch(self._pref_changed)
         self.window.query_one("#packages").border_title = _("Packages")
@@ -406,7 +406,7 @@ class KramApp(App, inherit_bindings=False):
             self.main.detach()
 
     def _pref_changed(self, key: str) -> None:
-        """The scheme restored to its default (Settings File): shown at once. NO_COLOR keeps the Terminal scheme."""
+        """The scheme restored to its default (Settings File): shown at once. NO_COLOR keeps the default scheme."""
         if key == preferences.TUI_SCHEME and os.environ.get("NO_COLOR") is None:
             if preferences.value(key) != self._scheme:
                 self.set_scheme(preferences.value(key), save=False)

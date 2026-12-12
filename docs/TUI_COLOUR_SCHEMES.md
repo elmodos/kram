@@ -60,7 +60,7 @@ Shaped after Midnight Commander's skins (a section per part of the screen, one s
 ```toml
 [scheme]
 format = 1
-name = "Turbo: 16 colours, blue"
+name = "Turbo"
 kind = "ansi"
 dark = true
 
@@ -356,7 +356,7 @@ Done (uncommitted, worktree `turbo-scheme`):
   window, bars, three panels, dialog, menu, settings and controls. One template generates the CSS of every scheme
   (class `-<theme name>`); the surfaces' roles come from the files for all of them. The 14 were first written from the
   old themes by a script, then given their sections by a second one (a high-colour scheme: text on `surface` in
-  dialogs, menus and settings, `panel` in bars, `shadow-type = "dim"` as the old 50% dimming; Terminal and Console:
+  dialogs, menus and settings, `panel` in bars, `shadow-type = "dim"` as the old 50% dimming; Default 16 colors and Console:
   the terminal's own colours, no shadow). `[core]` has `secondary`, `surface`, `panel`, `boost` (colours Textual's own
   widgets take), and `[textual]` holds raw theme variables.
 * Visible change, decided: controls (buttons, checks, choices, steppers, inputs) are flat colours from the file in every
@@ -372,7 +372,7 @@ Done (uncommitted, worktree `turbo-scheme`):
   (the list is read each time it is built). A file is read when its scheme is chosen, which for the Colours list is when the
   row is highlighted; so choosing another and then this one reads it anew. A file that fails (TOML syntax with its line,
   an unknown colour, a hex in an `ansi` scheme, a `truecolor` scheme without both `core.text` colours) leaves the scheme
-  before in place and shows the error on the top line; a saved scheme whose file is gone or wrong starts the Terminal
+  before in place and shows the error on the top line; a saved scheme whose file is gone or wrong starts the Default 16 colors
   scheme (the error is shown for a wrong file). Feature `SETTINGS_COLOUR_SCHEME_FILES` is done in the TUI.
 
 * `kram-tui --check-scheme FILE.toml`: the file read as Settings reads it (`user_schemes.load`); refused → the reason
