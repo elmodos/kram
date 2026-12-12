@@ -175,6 +175,15 @@ def _role_rule(scheme: Scheme, section: str, name: str) -> str:
 
 def generate(scheme: Scheme, cls: str) -> str:
     """The scheme's rules, for an app that has the class `cls`."""
+    def widget_style(section: str, key: str) -> Style:
+        """The style of a widget's own rule. Textual loses `reverse` in the lists it draws itself (a later style with
+        no reverse replaces it), so a reverse style with both colours is written with them swapped. The roles keep
+        it as the file says: Kram draws those, and NO_COLOR leaves them the reverse video only."""
+        style = scheme.style(section, key)
+        if "reverse" in style.attrs and style.fg is not None and style.bg is not None:
+            return Style(style.bg, style.fg, style.attrs - {"reverse"})
+        return style
+
     def one(match: re.Match) -> str:
         path = match.group(1)
         if path == "cls":
@@ -182,7 +191,7 @@ def generate(scheme: Scheme, cls: str) -> str:
         section, key, part = path.rsplit(".", 2) if path.count(".") > 2 else (path.split(".")[0], *path.split(".")[1:])
         if part not in ("fg", "bg", "ts"):
             raise KeyError(path)
-        return _part(scheme.style(section, key), part)
+        return _part(widget_style(section, key), part)
 
     panels = "".join(PANEL_TEMPLATE.replace("@", name) for name in PANEL_NAMES) + BODIES
     roles = "".join(_role_rule(scheme, section, name) for section in SURFACES if section in scheme.styles
