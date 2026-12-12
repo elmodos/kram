@@ -53,7 +53,7 @@ SECTIONS: dict[str, tuple[str, ...]] = {
 _PLAIN = frozenset({"shadow-type", "shadow-dim"})
 # [panel] writes the three panels alike: its keys are copied into each of them that does not have the key
 PANELS = tuple(name for name in SECTIONS if name.startswith("panel."))
-_SCHEME_KEYS = ("format", "name", "kind", "dark", "description", "author")
+_SCHEME_KEYS = ("format", "name", "kind", "dark", "description", "author", "bold", "underline")
 _HEX = re.compile(r"#[0-9a-fA-F]{6}")
 _REFERENCE = re.compile(r"\$([A-Za-z_][A-Za-z0-9_]*)")
 
@@ -84,6 +84,8 @@ class Scheme:
     dark: bool
     description: str = ""
     author: str = ""
+    bold: bool = True       # False: nothing is drawn bold, whatever says it (the code's own headings too)
+    underline: bool = True  # the same for underlines
     palette: dict[str, str] = field(default_factory=dict)
     styles: dict[str, dict[str, Style]] = field(default_factory=dict)  # section -> key -> style
     shadow_types: dict[str, str] = field(default_factory=dict)         # section -> none | drop | dim
@@ -174,6 +176,10 @@ def parse(text: str) -> Scheme:
         raise SchemeError("scheme.dark must be true or false")
     scheme = Scheme(meta["name"].strip(), kind, meta.get("dark", True), str(meta.get("description", "")),
                     str(meta.get("author", "")))
+    for key in ("bold", "underline"):
+        if not isinstance(meta.get(key, True), bool):
+            raise SchemeError(f"scheme.{key} must be true or false")
+        setattr(scheme, key, meta.get(key, True))
     for key in meta:
         if key not in _SCHEME_KEYS:
             scheme.warnings.append(f"scheme.{key}: unknown key, ignored")

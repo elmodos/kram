@@ -308,7 +308,9 @@ file ──parse──> validate ──resolve──> Scheme (every element: fg,
   file's name; a user's file of a built-in's id replaces it.
 * The saved scheme (`tui/scheme`) is the id. Settings → Appearance → Colour scheme lists the built-ins, then the user's
   files by their `name`; the list is read each time the window opens (no watching of the directory).
-* The file's `[scheme]` keys: `format` (1; a newer one is refused), `name`, `kind`, `dark`, `description`, `author`.
+* The file's `[scheme]` keys: `format` (1; a newer one is refused), `name`, `kind`, `dark`, `description`, `author`, `bold`, `underline`.
+  `bold = false` or `underline = false` (both true by default) draws nothing bold or underlined in that scheme: not
+  what a style says, nor the headings and names the code makes bold itself. With `NO_COLOR` they are ignored.
 
 * **No file watching** (decided 2026-12-09). A scheme is read once and kept in memory. It is read again when it is
   chosen: in Settings → Colour scheme the file is read when its row is highlighted (to preview it), so choosing

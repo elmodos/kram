@@ -46,9 +46,11 @@ from .palette import (
     role,
     scheme_classes,
     scheme_css,
+    scheme_file,
     schemes,
 )
 from .scheme import SchemeError
+from .text_filter import PlainText, plain_text
 from .ui_port import TuiUi
 from .widgets import KeyFooter, hint
 
@@ -456,6 +458,15 @@ class KramApp(App, inherit_bindings=False):
         """The scheme's own rules (palette.scheme_css) are the app's stylesheet's source of their own, which the next
         scheme replaces: they are read by `refresh_css`, which follows every change of the theme."""
         self.stylesheet.add_source(scheme_css(theme_name), read_from=SCHEME_SOURCE, tie_breaker=1)
+        self.use_text_filter(theme_name)
+
+    def use_text_filter(self, theme_name: str) -> None:
+        """A scheme without bold or underlines (its file says so) has them filtered off everything drawn. Not with
+        NO_COLOR, where they are all that is left to tell things apart (§9.6)."""
+        self._filters = [f for f in self._filters if not isinstance(f, PlainText)]
+        scheme = scheme_file(theme_name)
+        if scheme is not None and not (scheme.bold and scheme.underline) and not self.no_color:
+            self._filters.append(plain_text(scheme.bold, scheme.underline))
 
     def watch_theme(self, theme_name: str) -> None:
         """Right after Textual's own watcher, which before Textual 8.2 turns ANSI colours off for every theme but its
