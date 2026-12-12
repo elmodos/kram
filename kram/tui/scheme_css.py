@@ -45,7 +45,7 @@ App.<<cls>> .dialog, App.<<cls>> .dialog * {
     scrollbar-color-active: <<dialog.scrollbar-thumb-active.fg>>; }
 /* every control in Turbo: a button is black on green, the default one bright green, the focused one white on green;
    a focused check, radio, choice, stepper or link is black on green, as a focused list entry; a list's highlighted
-   entry the same, in windows and dialogs alike. A field, a tab or a mode that is current: the same green */
+   entry the same while the list has the focus (without it `cursor-blurred`), in windows and dialogs alike. A field, a tab or a mode that is current: the same green */
 App.<<cls>> Button { background: <<controls.button.bg>>; color: <<controls.button.fg>>; text-style: <<controls.button.ts>>; }
 App.<<cls>> Button.-primary { color: <<controls.button-default.fg>>; text-style: <<controls.button-default.ts>>; }
 App.<<cls>> Button.-error { color: <<controls.button-danger.fg>>; }
@@ -55,9 +55,21 @@ App.<<cls>> CheckBox:focus, App.<<cls>> Radio:focus, App.<<cls>> Choice:focus,
 App.<<cls>> Stepper:focus, App.<<cls>> Disclosure:focus, App.<<cls>> LinkLine:focus {
     background: <<controls.check-focus.bg>>; color: <<controls.check-focus.fg>>; text-style: <<controls.check-focus.ts>>; }
 App.<<cls>> Input:focus, App.<<cls>> FilterLine:focus { background: <<controls.input-focus.bg>>; color: <<controls.input-focus.fg>>; }
-App.<<cls>> OptionList > .option-list--option-highlighted,
+App.<<cls>> OptionList > .option-list--option-highlighted {
+    background: <<core.cursor-blurred.bg>>; color: <<core.cursor-blurred.fg>>; text-style: <<core.cursor-blurred.ts>>; }
 App.<<cls>> OptionList:focus > .option-list--option-highlighted,
-App.<<cls>> OptionList > .option-list--option-hover { background: <<core.cursor.bg>>; color: <<core.cursor.fg>>; text-style: <<core.cursor.ts>>; }
+App.<<cls>> OptionList > .option-list--option-hover {
+    background: <<core.cursor.bg>>; color: <<core.cursor.fg>>; text-style: <<core.cursor.ts>>; }
+App.<<cls>> .dialog OptionList > .option-list--option-highlighted {
+    background: <<dialog.cursor-blurred.bg>>; color: <<dialog.cursor-blurred.fg>>; text-style: <<dialog.cursor-blurred.ts>>; }
+App.<<cls>> .dialog OptionList:focus > .option-list--option-highlighted,
+App.<<cls>> .dialog OptionList > .option-list--option-hover {
+    background: <<dialog.cursor.bg>>; color: <<dialog.cursor.fg>>; text-style: <<dialog.cursor.ts>>; }
+App.<<cls>> SettingsScreen .window OptionList > .option-list--option-highlighted {
+    background: <<settings.cursor-blurred.bg>>; color: <<settings.cursor-blurred.fg>>; text-style: <<settings.cursor-blurred.ts>>; }
+App.<<cls>> SettingsScreen .window OptionList:focus > .option-list--option-highlighted,
+App.<<cls>> SettingsScreen .window OptionList > .option-list--option-hover {
+    background: <<settings.cursor.bg>>; color: <<settings.cursor.fg>>; text-style: <<settings.cursor.ts>>; }
 App.<<cls>> Bar > .bar--bar, App.<<cls>> Bar > .bar--indeterminate, App.<<cls>> Bar > .bar--complete {
     color: <<controls.progress-bar.fg>>; background: <<controls.progress-bar.bg>>; }
 /* the menu window as a Turbo dialog: grey all over, black text, the frame's title black. The highlighted line of the
