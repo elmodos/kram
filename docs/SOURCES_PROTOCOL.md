@@ -1,7 +1,7 @@
-# Update source protocol, version 1 (draft)
+# Update source protocol, version 1
 
-Status: **draft**, written 2026-12-03 before any code. It becomes binding when the first source (Flatpak) and the
-conformance test are built against it; until then a change here needs no version bump. The reasons behind it are in
+Status: **stable** since Kram 0.18.0, which shipped the first source (Flatpak) and the conformance test (§8) built
+against this document. Changes within version 1 are additions only (§7). The reasons behind the protocol are in
 [UPDATE_SOURCES.md](UPDATE_SOURCES.md) and in [PLAN.md](PLAN.md) §10 "Update sources".
 
 An *update source* checks, applies and cleans up updates of one non-dnf system (Flatpak, firmware, Plasma add-ons)
@@ -277,7 +277,7 @@ A new setting or column *type* is an addition too, but an older Kram lists a man
 | Minor | Kram | Added |
 |---|---|---|
 | 1.0 | 0.18.0 | everything above that is not marked |
-| 1.1 | (in development) | setting types `folders` and `secret`; setting keys `help`, `required`, `link`; manifest keys `about` and `links`; `log` events of `check`; request field `secrets`; item field `url`; error code `auth`; error fields `setting` and `url` |
+| 1.1 | 0.19.0 | setting types `folders` and `secret`; setting keys `help`, `required`, `link`; manifest keys `about` and `links`; `log` events of `check`; request field `secrets`; item field `url`; error code `auth`; error fields `setting` and `url` |
 
 ## 8. Conformance
 
