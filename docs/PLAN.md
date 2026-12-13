@@ -872,6 +872,18 @@ Notifications dialog. Changes apply at once (no OK/Cancel, only Close), as the m
 - **Tests**: a helper test with `skip_if_unavailable` and an unreachable `baseurl` in the container; presenter tests
   for `done` with `failed_repos` (stage, reveal, no auto-close).
 
+**Scriptlets count as progress steps** (asked 2026-12-13, not started). The Installation bar counts packages only:
+it moves when a package's install or removal starts (`_set_rpm_position` in `kram/app/progress.py`), so it shows
+100% while scriptlets are still to run — `%post` of the last package, `%posttrans`, file triggers — and these can
+take long. A full bar reads as "finished".
+- **Wanted**: post-install and other package scripts are steps of their own in the total, so the bar reaches 100%
+  only when the last one has ended.
+- **Open**: the number of scriptlets is not in the "resolved" event, and whether it can be known before the
+  transaction runs (package headers, triggers of already installed packages) is not checked. If it cannot: a
+  separate phase after the last package, or a share of the bar held back for it. Check in the test container which
+  `script_start`/`script_stop` events libdnf5 sends and when.
+- **Scope**: the presenter is shared by all three front ends; parity entry and tests first.
+
 **Reasonable, but not planned unless users ask for it** (2026-11-06): moving transactions from our helper to
 dnf5daemon, or supporting both. For: no root code of our own, standard dnf polkit actions, local .rpm and
 offline upgrades come almost for free. Against: dnf5daemon 5.4 has no `mark` (install reason) and cannot add
