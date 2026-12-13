@@ -87,7 +87,8 @@ the blurred cursor colour (high colour) when it has not.
 
 4.4 **Glyphs.** Arrows are the classic ones: `← → ↑ ↓` (T10); never `◂ ▸ ▾ ▴`. Ellipsis `…` cuts text. The status
 column uses the glyphs of §7.3.4 when the terminal speaks UTF-8, and letters when it does not (§9.6); a setting
-chooses letters on a UTF-8 terminal too (§13).
+chooses letters on a UTF-8 terminal too (§13). The wait dialog has a one-cell spinner before its title, in the
+title's colour: braille dots, `| / - \` when the terminal does not speak UTF-8.
 
 4.5 **Key hints.** Lower case, as the key is typed; the key in the key role (bold), then one word: `[ prev  ] next
 v all`. Keys are named as Textual names them on screen: `enter`, `esc`, `tab`, `space`, `ctrl+a`, `f5`, `← →`.

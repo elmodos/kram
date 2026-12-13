@@ -665,7 +665,7 @@ def test_the_wait_screen_is_as_wide_as_its_line(monkeypatch):
         dialog = app.screen
         box, title = dialog.query_one(".dialog"), dialog.query_one("#wait-title")
         short = box.outer_size.width
-        assert short < app.size.width // 2 and title.size.width == len("Loading the package catalog…")
+        assert short < app.size.width // 2 and title.size.width == len("⠋ Loading the package catalog…")
         assert title.region.x - box.region.x == box.region.right - title.region.right  # in the middle
         window.show_wait(Wait("Waiting… " * 30, can_quit=True))
         await pilot.pause()
