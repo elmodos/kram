@@ -72,6 +72,7 @@ class Feature(Enum):
     DIALOG_PROGRESS_KEY_QUESTION = "dialog_progress_key_question"
     DIALOG_PROGRESS_LOG = "dialog_progress_log"
     DIALOG_PROGRESS_LOG_COLLAPSE = "dialog_progress_log_collapse"
+    DIALOG_PROGRESS_PRELOAD = "dialog_progress_preload"
     DIALOG_PROGRESS_SCRIPTLETS = "dialog_progress_scriptlets"
     DIALOG_REPOSITORIES = "dialog_repositories"
     DIALOG_REPOSITORIES_FILTER = "dialog_repositories_filter"
@@ -250,6 +251,7 @@ DESCRIPTIONS: dict[Feature, str] = {
     Feature.DIALOG_PROGRESS_KEY_QUESTION: 'The GPG key question of a repository, answered in the dialog',
     Feature.DIALOG_PROGRESS_LOG: "'Details' log of the helper's events, timestamped",
     Feature.DIALOG_PROGRESS_LOG_COLLAPSE: "'Details' collapses and expands, remembered; it expands by itself on a warning or an error",
+    Feature.DIALOG_PROGRESS_PRELOAD: "Once a run that changes the catalog is over (Apply changes, Reload, COPR, repositories, mirrors, version lock), the package catalog loads while the dialog still shows its outcome: closing it shows the new list without the wait",
     Feature.DIALOG_PROGRESS_SCRIPTLETS: "Each rpm scriptlet that runs is a line of the log, with what it printed under it; a failed one is a warning or an error",
     Feature.DIALOG_REPOSITORIES: "Repositories: enable and disable, show packages, remove the user's own",
     Feature.DIALOG_REPOSITORIES_FILTER: 'Filter the repositories by id or name',

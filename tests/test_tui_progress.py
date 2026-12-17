@@ -324,6 +324,24 @@ def test_close_when_finished_successfully_is_remembered(monkeypatch):
     run(monkeypatch, test)
 
 
+@pytest.mark.feature(Feature.DIALOG_PROGRESS_PRELOAD, front="tui")
+def test_the_dialog_says_the_run_is_over_while_it_is_still_open(monkeypatch):
+    async def test(app, pilot):
+        settings.set(AUTO_CLOSE_KEY, False)
+        client, ended, finished = fake_client(), [], []
+        dialog = ProgressDialog(client, {"op": "transaction"}, "Applying changes",
+                                lambda ok, result: finished.append(ok), app.ui, ended=ended.append)
+        assert dialog.start()
+        dialog.show()
+        await pilot.pause()
+        client.event.emit({"event": "done", "ok": True})
+        await pilot.pause()
+        assert ended == [True] and not finished and app.screen is dialog  # the outcome stays on screen
+        dialog.close()
+        await until(pilot, lambda: finished)
+    run(monkeypatch, test)
+
+
 @pytest.mark.feature(Feature.DIALOG_PROGRESS_KEY_QUESTION, front="tui")
 def test_the_key_question_is_asked_over_the_dialog(monkeypatch):
     async def test(app, pilot):

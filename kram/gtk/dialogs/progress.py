@@ -8,6 +8,7 @@ from ...app.progress import LOG_SHOWN_KEY, WAITING, Bar, Progress, Stage
 from ...core.settings import store as settings
 from ...i18n import _
 from ...ipc.client import HelperClient
+from ..loop import when_gone
 from ..ui_port import GtkUi
 from .common import frame, standard_button, text_view, wrapped
 
@@ -21,16 +22,17 @@ class ProgressDialog(Adw.Dialog):
     """`done(ok, result)` once it closes. `start()` sends the request: False when the helper is busy with another."""
 
     def __init__(self, client: HelperClient, request: dict | None, title: str, done: Callable[[bool, dict], None],
-                 sources=None):
+                 sources=None, ended: Callable[[bool], None] | None = None):
         """`sources` (kram.app.source_apply.SourceRun): the update sources, after the request; `request` None: those
-        alone."""
+        alone. `ended(ok)`: everything is over, the dialog still open (kram.app.progress.Progress)."""
         super().__init__(title=title, content_width=720, content_height=HEIGHT, can_close=False)
         self.client, self.request = client, request
         self._done = done
         self._pulsing: dict[Gtk.ProgressBar, int] = {}
         # feature: DIALOG_PROGRESS_KEY_QUESTION
         # feature: SOURCES_APPLY_RUN
-        self.progress = Progress(client, request, self, GtkUi(self), sources=sources)
+        # feature: DIALOG_PROGRESS_PRELOAD
+        self.progress = Progress(client, request, self, GtkUi(self), sources=sources, ended=ended)
         p = self.progress
         header, body = frame(self)
         self.close_button = standard_button("_Close")
@@ -105,8 +107,8 @@ class ProgressDialog(Adw.Dialog):
             self._set_busy(bar, False)
         self.progress.stop()
         done, self._done = self._done, None
-        if done is not None:
-            done(self.progress.ok, self.progress.result)
+        if done is not None:  # once it is off the screen: what follows may keep the interface from drawing
+            when_gone(self, lambda: done(self.progress.ok, self.progress.result))
 
     # feature: DIALOG_PROGRESS_CLOSE_LOCK
     def _set_busy(self, bar: Gtk.ProgressBar, busy: bool) -> None:

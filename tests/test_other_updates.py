@@ -162,7 +162,7 @@ def _browser_with_sources(status: list):
     b.other, b.snapshot, b.ui, b.view = other_updates.OtherUpdates(lambda fn: fn()), None, ui, view
     b.helper, b._reviewing, b._source_run = SimpleNamespace(busy=False), False, None
     b.ran = []  # the progress windows opened: (request, title, sources)
-    b.run_helper = lambda request, title, done=None, sources=None: b.ran.append((request, title, sources))
+    b.run_helper = lambda request, title, done=None, sources=None, reload=None: b.ran.append((request, title, sources))
     return b
 
 

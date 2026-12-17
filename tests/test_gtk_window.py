@@ -1207,7 +1207,7 @@ def test_the_arrows_of_mark_all_upgrades_and_reload_list_the_sources(make_window
     reload = menu_items(win.reload_split.get_menu_model())
     assert [label for label, _a in reload] == ["Reload DNF", "Check for Fake Updates"]
     opened = []  # the progress window is not opened: what it would get
-    win.run_helper = lambda request, title, done, sources=None: opened.append(
+    win.run_helper = lambda request, title, done, sources=None, ended=None: opened.append(
         (request, title, [j.source_id for j in sources.jobs]))
     win.activate_action(reload[-1][1], None)
     assert opened == [(None, "Checking Fake for updates", ["fake"])]

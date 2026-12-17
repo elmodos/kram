@@ -75,7 +75,7 @@ def test_progress_belongs_to_the_dialog_that_started_it(window, monkeypatch):
         ok = True
         result = {"ok": True}
 
-        def __init__(self, _client, _request, _title, parent, sources=None):
+        def __init__(self, _client, _request, _title, parent, sources=None, ended=None):
             parents.append(parent)
 
         def exec(self):
@@ -162,7 +162,7 @@ def test_button_goes_when_the_system_gets_there_or_watching_stops(fedora):
 def test_only_reload_asks_and_only_when_watching(fedora, monkeypatch):
     asked, reloads = [], []
     monkeypatch.setattr(net, "fetch_json", lambda url, **kw: asked.append(urlsplit(url).hostname))
-    monkeypatch.setattr(fedora.browser, "run_helper", lambda request, title, done=None, **_kw: done and done({"ok": True}))
+    monkeypatch.setattr(fedora, "run_helper", lambda request, title, done, **_kw: done({"ok": True}))
     # a real load would outlive the test, and a garbage collection on the dnf thread then destroys Qt widgets there
     monkeypatch.setattr(fedora.browser, "reload", lambda: reloads.append(1))
     fedora.browser.refresh_metadata()
@@ -666,7 +666,7 @@ def test_sidebar_refreshes_only_an_enabled_repo(window, monkeypatch):
     assert window.browser.enabled_repo(entry("repo:old")) is None   # disabled: nothing to refresh
     assert window.browser.enabled_repo(entry("origin:copr")) is None
     sent, reloads = [], []
-    monkeypatch.setattr(window.browser, "run_helper", lambda request, _title, done=None, **_kw: (sent.append(request), done({"ok": True})))
+    monkeypatch.setattr(window, "run_helper", lambda request, _title, done, **_kw: (sent.append(request), done({"ok": True})))
     monkeypatch.setattr(window.browser, "reload", lambda: reloads.append(1))
     window.browser.refresh_repo_metadata("copr:a")
     assert sent == [{"op": "refresh", "repos": ["copr:a"]}] and reloads == [1]
@@ -734,7 +734,7 @@ def _preview_flow(window, monkeypatch, helper_ok):
     reloads, unmarked = [], []
     monkeypatch.setattr(window.browser, "reload", lambda: reloads.append(1))
     monkeypatch.setattr(window.marker, "unmark", lambda rs: unmarked.extend(r.key for r in rs))
-    monkeypatch.setattr(window.browser, "run_helper", lambda request, title, done=None, **_kw: done({"ok": True} if helper_ok else None))
+    monkeypatch.setattr(window, "run_helper", lambda request, title, done, **_kw: done({"ok": True} if helper_ok else None))
 
     class Accepting:
         Accepted = 1

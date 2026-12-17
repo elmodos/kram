@@ -392,11 +392,12 @@ class MainWindow:
 
     # feature: SYSTEM_POLKIT, SOURCES_RELOAD_LOG
     # (Reload's `sources` are the update sources' checks: their log in the details, kram.app.progress)
-    def run_helper(self, request: dict | None, title: str, done: Callable[[dict | None], None], sources=None) -> None:
+    def run_helper(self, request: dict | None, title: str, done: Callable[[dict | None], None], sources=None,
+                   ended=None) -> None:
         """The request with its progress dialog, shown by the root flow: at once, or when the authentication has
         something to say (kram.tui.root)."""
         dialog = ProgressDialog(self.browser.helper, request, title, lambda ok, result: done(result if ok else None),
-                                self.ui, self.root, sources=sources)
+                                self.ui, self.root, sources=sources, ended=ended)
         if not dialog.start():
             self.ui.warn(title, _(BUSY))
             done(None)

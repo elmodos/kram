@@ -192,3 +192,29 @@ def test_a_warning_or_an_error_expands_the_log_and_nothing_else_does():
     p.start()
     client.failed.emit("helper died")
     assert view.revealed == 1
+
+
+def test_ended_comes_once_before_the_view_hears_the_request_is_over():
+    order = []
+    p, client, view, _ui, _answered = progress()
+    p._ended = lambda ok: order.append(("ended", ok))
+    view.request_done = lambda ok: order.append(("done", ok))
+    p.start()
+    client.event.emit({"event": "done", "ok": False, "stage": "exception", "error": "boom"})
+    p.on_failed("pkexec died")  # a second end: no second ended
+    assert order == [("ended", False), ("done", False), ("done", False)]
+
+
+def test_ended_waits_for_the_update_sources_and_says_how_the_helper_went():
+    started, ended = [], []
+    job = SimpleNamespace(command="update", ok=False, started_text=lambda: "Updating Fake…",
+                          summary=lambda: "Fake: 1 failed", names=["a"])
+    sources = SimpleNamespace(jobs=[job], start=started.append)
+    view = View()
+    client = SimpleNamespace(event=Signal(), failed=Signal(), request=lambda _r: True)
+    p = Progress(client, {"op": "transaction"}, view, RecordingUi([]), sources=sources, ended=ended.append)
+    p.start()
+    client.event.emit({"event": "done", "ok": True})
+    assert started == [p] and ended == [] and view.done == []  # the sources run now, in the same dialog
+    p.sources_done(cancelled=False)
+    assert ended == [True] and view.done == [False]  # the packages went in; a source failed

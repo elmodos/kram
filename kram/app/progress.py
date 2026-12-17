@@ -116,10 +116,14 @@ class ProgressView(Protocol):
 
 class Progress:
     def __init__(self, client, request: dict | None, view: ProgressView, ui: Ui,
-                 now: Callable[[], datetime] = datetime.now, sources: SourceRun | None = None):
+                 now: Callable[[], datetime] = datetime.now, sources: SourceRun | None = None,
+                 ended: Callable[[bool], None] | None = None):
         """`client`: kram.ipc.client.HelperClient. `ui` asks the key question. `sources`: the update sources to
-        apply after the request went well; `request` None: those alone, without the helper."""
+        apply after the request went well; `request` None: those alone, without the helper. `ended(ok)`: once
+        everything is over (the request and the sources after it), before the dialog may close; `ok`: the helper's
+        request went well."""
         self.client, self.request, self._view, self._ui, self._now = client, request or {}, view_ref(view), ui, now
+        self._ended = ended
         self.sources = sources if sources is not None and sources.jobs else None
         self.helper = request is not None
         self.ok = False  # the helper's request went well (no request: True once the sources ran)
@@ -337,7 +341,7 @@ class Progress:
                                  "through.") if not self.ok else
                                _("The updates of other sources are not applied when the packages are only "
                                  "downloaded."))
-        self._view.request_done(self.ok)
+        self._request_done(self.ok)
 
     def on_failed(self, message: str) -> None:
         self.running = False
@@ -347,7 +351,7 @@ class Progress:
             self._skip_sources(_("The other update sources were not checked.") if self.checks else
                                _("The updates of other sources are not applied: the package changes did not go "
                                  "through."))
-        self._view.request_done(False)
+        self._request_done(False)
 
     # ---------------------------------------------------------------- the update sources (S8)
 
@@ -436,7 +440,7 @@ class Progress:
         if self.checks and not self.ok:  # the repositories failed: that error stays, the checks are in the log
             for job in jobs:
                 self._append(job.summary())
-            self._view.request_done(False)
+            self._request_done(False)
             return
         for job in jobs:
             self._append(job.summary())
@@ -449,7 +453,15 @@ class Progress:
         else:
             self._view.show_stage(Stage(_("Error:"), "error", summary))
             self._view.reveal_log()
-        self._view.request_done(self.ok and self.sources_ok)
+        self._request_done(self.ok and self.sources_ok)
+
+    def _request_done(self, ok: bool) -> None:
+        """First `ended`, then the view: the view may close the dialog at once (Close when finished
+        successfully), and what `ended` started is then already under way."""
+        if self._ended is not None:
+            ended, self._ended = self._ended, None
+            ended(self.ok)
+        self._view.request_done(ok)
 
     def _show_error(self, message: str, details: list[str]) -> None:
         self._view.show_download(Bar(0, 1), None)  # stops the busy animation

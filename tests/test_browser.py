@@ -52,7 +52,7 @@ class View:
         self.selected: list[PkgRow] = []
 
     def __getattr__(self, name):  # everything else is only recorded
-        return lambda *args: self.calls.append((name, *args))
+        return lambda *args, **_kw: self.calls.append((name, *args))
 
     def current_key(self):
         return None
@@ -82,9 +82,11 @@ class View:
         self.sources = list(sources)
         done(self.review)
 
-    def run_helper(self, request, title, done, sources=None):
+    def run_helper(self, request, title, done, sources=None, ended=None):
         self.calls.append(("helper", request))
         self.source_run = sources
+        if ended is not None:  # the progress shows the outcome; the user closes it later
+            ended(self.helper is not None)
         done(self.helper)
 
     def show_repos(self, data, done):
@@ -112,7 +114,7 @@ def browser(answers=()):
                 post=lambda fn: fn(), catalog=SimpleNamespace(), dnf=jobs, helper=Helper())
     b.snapshot = CatalogSnapshot(ROWS, 1, 0, 0.0)
     b.packages.set_rows(ROWS, "x86_64")
-    b.marker.set_snapshot = lambda snap: None
+    b.marker.set_snapshot = lambda snap, **kw: None
     return b, view, ui, jobs
 
 
@@ -389,3 +391,168 @@ def test_apply_with_the_update_sources_marks_alone_reviews_and_runs_them(source_
     b.apply()
     assert not jobs.jobs and [s.title for s in view.sources] == ["Fake: to be updated (1)"]
     assert views(view, "helper") == [("helper", None)] and view.source_run.jobs[0].names == {"platform": "Platform"}
+
+
+SNAP = CatalogSnapshot(ROWS, 1, 0, 0.0)
+
+
+def applying(request, answers=(), front_package=""):
+    """Apply up to the progress: the review answers `request`; the progress stays open, and `progress` holds its
+    `ended` and `done` for the test to call (the run is over, the user closes it). Loads go to `loaded`."""
+    b, view, ui, jobs = browser(answers)
+    b.front_package = front_package
+    progress, loaded = {}, []
+    view.run_helper = lambda req, title, done, sources=None, ended=None: progress.update(done=done, ended=ended)
+    b._on_loaded = lambda snap, resolved=None: loaded.append(snap)
+    b._on_error = lambda e: loaded.append(e)
+    b.packages.marks.set(ROWS[0], Action.INSTALL)
+    view.review = request
+    b.apply()
+    jobs.run(TransactionPreview([], [], 0, 0))
+    view.calls.clear()  # the resolve's wait is behind
+    return b, view, jobs, progress, loaded
+
+
+def test_the_catalog_loads_while_the_progress_of_apply_shows_the_outcome():
+    b, view, jobs, progress, loaded = applying({"op": "transaction", "install": ["fish.x86_64"]})
+    assert jobs.jobs == []  # nothing loads while the transaction runs
+    progress["ended"](True)
+    assert len(jobs.jobs) == 1 and views(view, "wait") == []  # loading, without a word on the screen
+    jobs.run((SNAP, None))
+    assert loaded == []  # kept: the list behind the progress stays the old one
+    shown = []
+    view.show_wait = lambda wait, then=None: shown.append((wait.title, then))
+    progress["done"]({"ok": True})
+    # the new list is shown once the wait is on screen: building it keeps the interface from drawing for a while,
+    # and the closed progress would stay on screen, frozen, meanwhile
+    assert [t for t, _then in shown] == ["Loading the package catalog…"] and loaded == []
+    assert len(b.packages.marks) == 0  # unmarked by the old catalog's rows, before the new one
+    shown[0][1]()
+    assert loaded == [SNAP]
+    b.reload()  # a later reload loads afresh
+    assert len(jobs.jobs) == 1 and shown[1] == ("Loading the package catalog…", None)
+
+
+def test_a_progress_closed_before_the_catalog_loaded_waits_for_it():
+    b, view, jobs, progress, loaded = applying({"op": "transaction", "install": ["fish.x86_64"]})
+    progress["ended"](False)  # loads after a failure too: part of the change may have happened
+    progress["done"](None)
+    assert loaded == [] and views(view, "wait") == [("wait", "Loading the package catalog…", False)]
+    fn, _done, _failed = jobs.jobs[0]
+    b.catalog.load = lambda queries, on_wait, cancel: on_wait() or SNAP  # akmods holds the lock for a while
+    jobs.run()
+    assert views(view, "wait")[-1] == ("wait", "Waiting for another package manager to finish…", True)
+    assert loaded == [SNAP]
+
+
+def test_a_failed_load_says_so_once_the_progress_has_closed():
+    b, view, jobs, progress, loaded = applying({"op": "transaction", "install": ["fish.x86_64"]})
+    progress["ended"](True)
+    error = RuntimeError("no metadata")
+    jobs.run(error=error)
+    assert loaded == []
+    progress["done"]({"ok": True})
+    assert loaded == [error]
+
+
+def test_no_load_ahead_after_a_download_or_once_the_front_end_is_removed():
+    b, view, jobs, progress, loaded = applying({"op": "transaction", "download_only": True})
+    progress["ended"](True)
+    progress["done"]({"ok": True})
+    assert jobs.jobs == [] and loaded == []
+    b, view, jobs, progress, loaded = applying({"op": "transaction", "remove": ["kram-qt.noarch"]}, answers=["ok"],
+                                               front_package="kram-qt")
+    progress["ended"](True)
+    assert jobs.jobs == []  # Kram closes: its code is gone
+    progress["ended"] = None
+    b2, view2, jobs2, progress2, _loaded = applying({"op": "transaction", "remove": ["kram-qt.noarch"]},
+                                                    front_package="kram-qt")
+    progress2["ended"](False)  # it failed: Kram stays, and loads
+    assert len(jobs2.jobs) == 1
+
+
+def test_reload_loads_the_catalog_while_its_progress_shows_the_outcome():
+    b, view, _ui, jobs = browser()
+    progress, loaded, refreshed = {}, [], []
+    view.run_helper = lambda req, title, done, sources=None, ended=None: progress.update(done=done, ended=ended)
+    b._on_loaded = lambda snap, resolved=None: loaded.append(snap)
+    b.refreshed.connect(lambda: refreshed.append(1))
+    b.refresh_metadata(sources=False)
+    assert jobs.jobs == []
+    progress["ended"](False)  # even after a failure: some repositories may have been refreshed
+    assert len(jobs.jobs) == 1 and views(view, "wait") == []
+    jobs.run((SNAP, None))
+    assert loaded == []
+    progress["done"](None)
+    assert loaded == [SNAP] and refreshed == [1] and views(view, "wait") == [("wait", "Loading the package catalog…", False)]
+
+
+def run_held(b, view):
+    """The progress of the next helper run stays open: `progress` holds its `ended` and `done`."""
+    progress = {}
+    view.run_helper = lambda req, title, done, sources=None, ended=None: progress.update(done=done, ended=ended)
+    return progress
+
+
+def test_every_run_that_changes_the_catalog_loads_it_while_its_progress_is_open():
+    for start in (lambda b: b.refresh_repo_metadata("copr:elmodos:Kram"),
+                  lambda b: b.run_helper_and_reload({"op": "repo_remove", "repos": ["x"]}, "Removing"),
+                  lambda b: b.refresh_metadata(sources=False)):
+        b, view, _ui, jobs = browser()
+        loaded = []
+        b._on_loaded = lambda snap, resolved=None, loaded=loaded: loaded.append(snap)
+        progress = run_held(b, view)
+        start(b)
+        progress["ended"](True)
+        assert len(jobs.jobs) == 1 and views(view, "wait") == []
+        jobs.run((SNAP, None))
+        progress["done"]({"ok": True})
+        assert loaded == [SNAP] and views(view, "wait") == [("wait", "Loading the package catalog…", False)]
+
+
+def test_run_helper_and_reload_says_how_it_went_before_the_new_catalog_arrives():
+    b, view, _ui, jobs = browser()
+    said = []
+    b._on_loaded = lambda snap, resolved=None: said.append("loaded")
+    progress = run_held(b, view)
+    b.run_helper_and_reload({"op": "mirrors", "fastestmirror": True}, "Changing", lambda ok: said.append(ok))
+    progress["ended"](False)
+    jobs.run((SNAP, None))
+    progress["done"](None)
+    assert said == [False, "loaded"]  # loaded even after a failure: part of the change may have happened
+
+
+def test_a_progress_that_never_said_the_run_is_over_still_reloads_and_nothing_is_left_behind():
+    b, view, _ui, jobs = browser()
+    progress = run_held(b, view)
+    b.refresh_repo_metadata("fedora")
+    progress["done"](None)  # the helper was busy: no progress, no `ended`
+    assert len(jobs.jobs) == 1 and views(view, "wait") == [("wait", "Loading the package catalog…", False)]
+    assert b._preload is None
+    jobs.jobs.clear()
+    progress = run_held(b, view)  # a run that does not reload: no load, whatever the progress says
+    b.run_helper({"op": "clean_cache", "target": "dnf_packages"}, "Cleaning")
+    progress["ended"](True)
+    progress["done"]({"ok": True})
+    assert jobs.jobs == [] and b._preload is None
+
+
+def test_a_load_ahead_resolves_the_blocked_upgrades_and_the_groups_before_the_progress_closes():
+    """libdnf5 holds the GIL while it resolves: run beside the list being shown, these resolves kept the interface
+    from drawing for seconds. Resolved with the load ahead, nothing is left for the dnf thread once it is shown."""
+    from kram.core.model import GroupInfo
+    newer = row("vim", Status.UPGRADABLE, "1-0")
+    group = GroupInfo("editors", "Editors", "", True, frozenset({"vim"}))
+    snap = CatalogSnapshot([newer], 1, 1, 0.0, groups=[group])
+    b, view, _ui, jobs = browser()
+    b.marker.set_snapshot = type(b.marker).set_snapshot.__get__(b.marker)
+    b.catalog.load = lambda queries, on_wait, cancel: snap
+    b.catalog.blocked_upgrades = lambda: {newer.key: "nothing provides libfoo"}
+    b.catalog.upgradable_groups = lambda keys: set(keys)
+    progress = run_held(b, view)
+    b.refresh_metadata(sources=False)
+    progress["ended"](True)
+    jobs.run()  # the load, and the resolves after it
+    progress["done"]({"ok": True})
+    assert jobs.jobs == []  # nothing resolves beside the list
+    assert b.packages.blocked == {newer.key: "nothing provides libfoo"} and group.upgradable

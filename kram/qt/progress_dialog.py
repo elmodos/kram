@@ -27,9 +27,10 @@ ERROR_COLOR = "#c03030"
 
 # feature: DIALOG_PROGRESS
 class ProgressDialog(QDialog):
-    def __init__(self, client: HelperClient, request: dict | None, title: str, parent=None, sources=None):
+    def __init__(self, client: HelperClient, request: dict | None, title: str, parent=None, sources=None,
+                 ended=None):
         """`sources` (kram.app.source_apply.SourceRun): the update sources, after the request; `request` None: those
-        alone."""
+        alone. `ended(ok)`: everything is over, the dialog still open (kram.app.progress.Progress)."""
         super().__init__(parent)
         self.setWindowTitle(title)
         self.resize(720, 460)
@@ -37,7 +38,8 @@ class ProgressDialog(QDialog):
         self.request = request
         # feature: DIALOG_PROGRESS_KEY_QUESTION
         # feature: SOURCES_APPLY_RUN
-        self.progress = Progress(client, request, self, QtUi(self), sources=sources)
+        # feature: DIALOG_PROGRESS_PRELOAD
+        self.progress = Progress(client, request, self, QtUi(self), sources=sources, ended=ended)
         p = self.progress
 
         lay = QVBoxLayout(self)

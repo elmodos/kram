@@ -913,7 +913,7 @@ def test_the_u_and_f5_lists_offer_the_sources(monkeypatch, source_checks):
         await pilot.pause()
         assert main.browser.other.marked_count() == 2 and "2 updates of Fake marked" in top(app)
         opened = []  # the progress window is not opened: what it would get
-        main.run_helper = lambda request, title, done, sources=None: opened.append(
+        main.run_helper = lambda request, title, done, sources=None, ended=None: opened.append(
             (request, title, [j.source_id for j in sources.jobs]))
         main.reload_list()
         await pilot.pause()

@@ -640,6 +640,21 @@ def test_the_progress_cannot_be_closed_while_it_runs_and_closes_itself_if_asked(
     assert not again.isVisible()
 
 
+@pytest.mark.feature(Feature.DIALOG_PROGRESS_PRELOAD, front="qt")
+def test_the_progress_says_the_run_is_over_while_it_is_still_open(app):
+    from kram.core.mainloop import Signal
+    from kram.qt.progress_dialog import ProgressDialog
+    client = SimpleNamespace(event=Signal(), failed=Signal(), request=lambda _request: True)
+    ended = []
+    dlg = ProgressDialog(client, {"op": "transaction"}, "Applying", ended=lambda ok: ended.append((ok, dlg.isVisible())))
+    dlg.auto_close.setChecked(False)
+    dlg.progress.start()
+    dlg.show()
+    client.event.emit({"event": "done", "ok": True})
+    assert ended == [(True, True)] and dlg.isVisible()  # the catalog loads while the outcome is on screen
+    dlg.reject()
+
+
 @pytest.mark.feature(Feature.DIALOG_PROGRESS_SCRIPTLETS, front="qt")
 def test_the_progress_log_shows_each_scriptlet_with_its_output(app):
     dlg, client, _answered = progress_dialog()
@@ -1023,7 +1038,7 @@ def test_a_source_s_updates_are_marked_with_what_they_require(window, source_che
 def test_the_arrows_of_mark_all_upgrades_and_reload_list_the_sources(window, source_checks, monkeypatch):
     from PySide6.QtWidgets import QToolButton
     opened = []  # the progress window (modal) is not opened: what it would get
-    monkeypatch.setattr(window, "run_helper", lambda request, title, done, sources=None: opened.append(
+    monkeypatch.setattr(window, "run_helper", lambda request, title, done, sources=None, ended=None: opened.append(
         (request, title, [j.source_id for j in sources.jobs])))
     load(window)
     menu = window.acts.mark_upgrades_menu

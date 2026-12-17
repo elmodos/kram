@@ -50,3 +50,53 @@ class GtkScheduler:
             fn()
             return GLib.SOURCE_REMOVE
         GLib.idle_add(run)
+
+
+# libadwaita's dialogs open and close with a spring (stiffness 500, damping 0.62, AdwFloatingSheet): settled after
+# about 0.35 s. Work that keeps the interface from drawing must wait for it: a frame stopped halfway stays on screen,
+# the dialog half shown, until the work is over.
+DIALOG_SPRING_MS = 400
+# a window that is not drawn (minimised) runs no animation and maps nothing: the work goes on after this all the same
+ANIMATION_TIMEOUT_MS = 1500
+
+
+def _once(fn: Callable[[], None]) -> Callable[[], None]:
+    ran = [False]
+
+    def run() -> None:
+        if not ran[0]:
+            ran[0] = True
+            fn()
+    return run
+
+
+def _later(ms: int, fn: Callable[[], None]) -> None:
+    GLib.timeout_add(ms, lambda: fn() or GLib.SOURCE_REMOVE)
+
+
+def when_opened(widget, fn: Callable[[], None]) -> None:
+    """`fn()` once `widget`, just presented, is on screen and its opening animation is over."""
+    run = _once(fn)
+    handler = [0]
+
+    def mapped(*_args) -> None:
+        widget.disconnect(handler[0])
+        _later(DIALOG_SPRING_MS, run)
+    handler[0] = widget.connect("map", mapped)
+    _later(ANIMATION_TIMEOUT_MS, run)
+
+
+def when_gone(widget, fn: Callable[[], None]) -> None:
+    """`fn()` once `widget` has left the screen: an Adw.Dialog says "closed" as its closing animation starts, and
+    unmaps when it is over."""
+    if not widget.get_mapped():
+        fn()
+        return
+    run = _once(fn)
+    handler = [0]
+
+    def unmapped(*_args) -> None:
+        widget.disconnect(handler[0])
+        run()
+    handler[0] = widget.connect("unmap", unmapped)
+    _later(ANIMATION_TIMEOUT_MS, run)

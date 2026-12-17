@@ -53,13 +53,15 @@ class Marker:
 
     # ---------------------------------------------------------------- catalog
 
-    def set_snapshot(self, snap: CatalogSnapshot) -> None:
-        """A (re)loaded catalog: drop the marks that no longer apply, find which groups can be upgraded."""
+    def set_snapshot(self, snap: CatalogSnapshot, check_groups: bool = True) -> None:
+        """A (re)loaded catalog: drop the marks that no longer apply, find which groups can be upgraded (unless
+        `check_groups` is False: the caller has found that already and says so with `group_upgrades_found`)."""
         self.snapshot = snap
         self._upgrades_of_kind = upgrades_by_kind(snap.rows)
         self.unneeded = [r for r in snap.rows if r.unneeded]
         self.revalidate()
-        self._check_group_upgrades(snap)
+        if check_groups:
+            self._check_group_upgrades(snap)
 
     def upgrades_of(self, kind: str) -> list[PkgRow]:
         """UPGRADES_SECURITY, UPGRADES_SECURITY_HIGH or UPGRADES_FIXES."""
@@ -84,18 +86,21 @@ class Marker:
     def _check_group_upgrades(self, snap: CatalogSnapshot) -> None:
         """Find which installed groups `dnf5 group upgrade` would change, after the list is shown (a dry-run
         resolve each, ~0.1 s); until then their Upgrade item is disabled."""
-        installed = [g.key for g in (*snap.groups, *snap.environments) if g.installed]
+        installed = installed_groups(snap)
         if not installed:
             return
+        self._dnf.submit(lambda: self._catalog.upgradable_groups(installed),
+                         lambda found: self.group_upgrades_found(snap, found), self.failed.emit)
 
-        def done(found: set[str]) -> None:
-            if self.snapshot is not snap:
-                return  # reloaded meanwhile: that load runs its own check
-            for g in (*snap.groups, *snap.environments):
-                if g.installed:
-                    g.upgradable = g.key in found
-            self.groups_changed.emit()
-        self._dnf.submit(lambda: self._catalog.upgradable_groups(installed), done, self.failed.emit)
+    def group_upgrades_found(self, snap: CatalogSnapshot, found: set[str]) -> None:
+        """Catalog.upgradable_groups of `snap`'s installed groups and environments."""
+        if self.snapshot is not snap or not installed_groups(snap):
+            return  # reloaded meanwhile: that load runs its own check
+        for g in (*snap.groups, *snap.environments):
+            if g.installed:
+                g.upgradable = g.key in found
+        self.groups_changed.emit()
+
 
     # ---------------------------------------------------------------- packages
 
@@ -254,3 +259,8 @@ def group_menu(group: GroupInfo, busy: bool, run: Callable[[GroupInfo, Action, b
         items.append(DynamicItem(_(text), lambda act=act, optional=optional: run(group, act, optional), icon,
                                  act in allowed and known and has_optional and not busy, tip))
     return items
+
+
+def installed_groups(snap: CatalogSnapshot) -> list[str]:
+    """The keys (GroupInfo.key) of the installed groups and environments: those an upgrade can change."""
+    return [g.key for g in (*snap.groups, *snap.environments) if g.installed]

@@ -37,7 +37,7 @@ from .apply_review import no_packages, source_sections
 from .columns import COL_NAME
 from .details import DetailsLoader, DetailsSink
 from .doc import Doc
-from .marking import Marker, group_menu
+from .marking import Marker, group_menu, installed_groups
 from .markings import ask_markings_file, save_markings
 from .mirrors import MirrorChoice
 from .package_list import PackageList, Sort
@@ -82,6 +82,84 @@ class Wait:
     long (another package manager holds the lock), so the dialog offers to quit."""
     title: str
     can_quit: bool = False
+
+
+@dataclass(frozen=True)
+class Resolved:
+    """What a load ahead also resolves on the dnf thread, while the progress is still open: libdnf5 holds the GIL
+    while it resolves, so these resolves, run beside _on_loaded as after any other load, kept the interface from
+    drawing for seconds once the progress had closed.
+
+    `blocked`: Catalog.blocked_upgrades; None when nothing is upgradable, or when it failed: then, as after any
+    other load, the blocked upgrades are not set (every upgrade looks installable). `groups`:
+    Catalog.upgradable_groups of the installed groups and environments, or what it raised."""
+    blocked: dict[tuple[str, str], str] | None
+    groups: set[str] | BaseException
+
+    @staticmethod
+    def of(catalog: Catalog, snap: CatalogSnapshot) -> "Resolved":
+        """On the dnf thread, right after `catalog` loaded `snap`."""
+        blocked: dict[tuple[str, str], str] | None = None
+        if any(r.status is Status.UPGRADABLE for r in snap.rows):
+            try:
+                blocked = catalog.blocked_upgrades()
+            except Exception:  # noqa: BLE001 - as after any load: every upgrade just looks installable
+                blocked = None
+        groups: set[str] | BaseException = set()
+        if installed := installed_groups(snap):
+            try:
+                groups = catalog.upgradable_groups(installed)
+            except Exception as e:  # noqa: BLE001 - reported as the marker reports it
+                groups = e
+        return Resolved(blocked, groups)
+
+
+def always(_ok: bool) -> bool:
+    """run_helper's `reload`: the catalog is loaded again whatever came of the run."""
+    return True
+
+
+class Preload:
+    """A catalog load started before anyone waits for it (Browser._start_preload). On the GUI thread: the load's
+    outcome is kept until `deliver` asks for it, or handed over then as soon as it comes."""
+
+    def __init__(self):
+        self.outcome: tuple[object, BaseException | None] | None = None
+        self.locked = False  # another package manager holds the lock: the load waits for it
+        self._receiver: Callable[[object, BaseException | None], None] | None = None
+        self._waiting: Callable[[Callable[[], None] | None], None] | None = None
+
+    def loaded(self, result) -> None:
+        """`result`: what the load job returned (Browser._start_preload: the snapshot and what was resolved)."""
+        self._end((result, None))
+
+    def failed(self, error: BaseException) -> None:
+        self._end((None, error))
+
+    def lock_wait(self) -> None:
+        self.locked = True
+        if self._waiting is not None:  # delivered already: the wait says what it waits for now
+            self._waiting(None)
+
+    def deliver(self, receiver: Callable[[object, BaseException | None], None],
+                waiting: Callable[[Callable[[], None] | None], None]) -> None:
+        """`receiver(result, error)` once the load is over. `waiting(then)` shows the wait: with the load over,
+        `then` hands its outcome over once the wait is on screen (showing the new catalog keeps the interface from
+        drawing for a second or more: the closed progress would stay on screen meanwhile, frozen); else `then` is
+        None, the outcome comes when the load is over, and `waiting(None)` is called again if the load starts to
+        wait for the lock meanwhile."""
+        if self.outcome is not None:
+            outcome = self.outcome
+            waiting(lambda: receiver(*outcome))
+            return
+        self._receiver, self._waiting = receiver, waiting
+        waiting(None)
+
+    def _end(self, outcome: tuple[object, BaseException | None]) -> None:
+        self.outcome = outcome
+        receiver, self._receiver, self._waiting = self._receiver, None, None
+        if receiver is not None:
+            receiver(*outcome)
 
 
 class BrowserView(Protocol):
@@ -152,9 +230,10 @@ class BrowserView(Protocol):
         ...
 
     def run_helper(self, request: dict | None, title: str, done: Callable[[dict | None], None],
-                   sources: SourceRun | None = None) -> None:
+                   sources: SourceRun | None = None, ended: Callable[[bool], None] | None = None) -> None:
         """Run a helper request with its progress; `done(final event)` if it succeeded, None if not. `sources`
-        (Progress): run after it in the same progress; `request` None: those alone."""
+        (Progress): run after it in the same progress; `request` None: those alone. `ended(ok)` (Progress): all
+        of it is over, the progress still open; `ok`: the helper's request went well."""
         ...
 
     def show_repos(self, data: ReposData, done: Callable[[ReposChoice | None], None]) -> None:
@@ -216,6 +295,7 @@ class Browser:
         self._reviewing = False
         self._source_run: SourceRun | None = None  # the update sources' part of the last Apply
         self._loads = 0  # catalog loads submitted and not finished: the wait dialog stays until the last one
+        self._preload: Preload | None = None  # a load started while the progress of Apply is still open
         self._restore_filter = ("status", "status:all")
         self.custom_filters = None  # set by the window: queries(), resolve_missing(done), menu_items(entry)
         self.catalog_loaded = Signal()
@@ -299,32 +379,68 @@ class Browser:
         self.view.set_reload_enabled(False)  # a second load at once would read the same catalog twice
         if self.snapshot is None:
             self.view.set_empty(empty_list.loading())
-        queries = self.custom_filters.queries() if self.custom_filters is not None else set()
         self._loads += 1
+        pre, self._preload = self._preload, None
+        if pre is not None:  # started when the run was over: what it loaded, or the wait for the rest
+            def waiting(then: Callable[[], None] | None) -> None:
+                if pre.locked and pre.outcome is None:
+                    self._show_lock_wait()
+                else:
+                    self.view.show_wait(Wait(_("Loading the package catalog…")), then)
+            pre.deliver(self._on_preloaded, waiting)
+            return
+        queries = self._queries()
         self.view.show_wait(Wait(_("Loading the package catalog…")))
         self.dnf.submit(lambda: self.catalog.load(queries, self._waiting_for_lock, self.dnf.cancelled),
                         self._on_loaded, self._on_error)
 
+    def _queries(self) -> set:
+        return self.custom_filters.queries() if self.custom_filters is not None else set()
+
+    def _start_preload(self) -> None:
+        """A helper run that changes the catalog is over and its progress still shows the outcome (the user reads
+        the log): the catalog starts to load now, on the dnf thread that is idle meanwhile, without a word on the
+        screen. The reload() after the run, when the progress has closed, takes it over (run_helper). Nothing else runs on the dnf thread while the progress is open: the
+        list behind it, which belongs to the old catalog, cannot be used."""
+        pre = self._preload = Preload()
+        queries = self._queries()
+
+        def lock_wait() -> None:  # on the dnf thread
+            self._post(pre.lock_wait)
+
+        def load() -> tuple[CatalogSnapshot, Resolved]:
+            snap = self.catalog.load(queries, lock_wait, self.dnf.cancelled)
+            return snap, Resolved.of(self.catalog, snap)
+        self.dnf.submit(load, pre.loaded, pre.failed)
+
+    def _on_preloaded(self, result: tuple[CatalogSnapshot, Resolved] | None, error: BaseException | None) -> None:
+        if error is not None:
+            self._on_error(error)
+        else:
+            self._on_loaded(*result)
+
     def _waiting_for_lock(self) -> None:
         """On the worker thread: another package manager holds the system repo lock, the load waits for it."""
-        def show() -> None:
-            text = _("Waiting for another package manager to finish…")
-            self.view.set_status(text)
-            self.view.show_wait(Wait(text, can_quit=True))
-        self._post(show)
+        self._post(self._show_lock_wait)
+
+    def _show_lock_wait(self) -> None:
+        text = _("Waiting for another package manager to finish…")
+        self.view.set_status(text)
+        self.view.show_wait(Wait(text, can_quit=True))
 
     def _load_ended(self) -> None:
         self._loads = max(0, self._loads - 1)
         if not self._loads:
             self.view.hide_wait()
 
-    def _on_loaded(self, snap: CatalogSnapshot) -> None:
+    def _on_loaded(self, snap: CatalogSnapshot, resolved: Resolved | None = None) -> None:
+        """`resolved`: what a load ahead resolved already (Resolved); else it is resolved now, on the dnf thread."""
         self._load_ended()  # first: what follows may show dialogs of its own
         keep = self.view.current_key()
         self.snapshot = snap
         self.view.set_reload_enabled(True)
         self.packages.set_rows(snap.rows, snap.basearch)
-        if any(r.status is Status.UPGRADABLE for r in snap.rows):
+        if resolved is None and any(r.status is Status.UPGRADABLE for r in snap.rows):
             # after the list is up: the full upgrade resolve takes a few tenths of a second
             self.dnf.submit(self.catalog.blocked_upgrades,
                             lambda blocked: self._on_blocked(blocked) if self.snapshot is snap else None,
@@ -332,7 +448,7 @@ class Browser:
         self.index = SearchIndex(snap.rows, snap.descriptions)
         self.narrowing = NarrowingSearch(self.index)
         self.key_index = {r.key: i for i, r in enumerate(snap.rows)}
-        self.marker.set_snapshot(snap)
+        self.marker.set_snapshot(snap, check_groups=resolved is None)
         self.update_actions()
         self.catalog_loaded.emit(snap)
         self.view.show_catalog(snap)
@@ -348,6 +464,13 @@ class Browser:
         # a filter edited while this catalog was loading
         if self.custom_filters is not None:
             self.custom_filters.resolve_missing(lambda: self.sidebar.set_view(self.sidebar.current_view))
+        if resolved is not None:  # last, as the answers of the resolves come after any other load
+            if resolved.blocked is not None:
+                self._on_blocked(resolved.blocked)
+            if isinstance(resolved.groups, BaseException):
+                self.marker.failed.emit(resolved.groups)
+            else:
+                self.marker.group_upgrades_found(snap, resolved.groups)
 
     def _on_error(self, e: BaseException) -> None:
         if isinstance(e, Cancelled):  # the window is closing: nothing to report
@@ -935,10 +1058,12 @@ class Browser:
                     self.marker.unmark([r for r in self.snapshot.rows if r.key in keys])
                 if result is not None and self._removes_front_end(final):
                     self._front_end_removed()
-                    return
-                # even after a failure: part of the change may have happened
-                self.reload()
-            self.run_helper(final, _("Applying changes"), ran, sources=sources)
+
+            def reloads(ok: bool) -> bool:
+                # even after a failure: part of the change may have happened; not after removing the running front
+                # end: Kram closes then, and its code is gone
+                return not final.get("download_only") and not (ok and self._removes_front_end(final))
+            self.run_helper(final, _("Applying changes"), ran, sources=sources, reload=reloads)
         self.view.review_changes(preview, request, self.snapshot.basearch, resolve, reviewed,
                                  sources=source_sections(jobs, self.other.versions(jobs)))
 
@@ -1028,28 +1153,39 @@ class Browser:
     # ---------------------------------------------------------------- the helper
 
     def run_helper(self, request: dict | None, title: str, done: Callable[[dict | None], None] | None = None,
-                   sources: SourceRun | None = None) -> None:
+                   sources: SourceRun | None = None, reload: Callable[[bool], bool] | None = None) -> None:
         """Run a helper request with its progress; `done(final event or None)` after it. `sources`: the update
-        sources' updates, run after it went well, in the same progress; `request` None: those alone."""
+        sources' updates, run after it went well, in the same progress; `request` None: those alone.
+
+        `reload(ok)`: whether the catalog is loaded again after the run (`ok`: the helper's request went well).
+        It is asked once the run is over, while the progress still shows the outcome: the load starts then
+        (_start_preload), and the reload after `done` takes it over. A progress that never says the run is over
+        (it did not start) is asked when it has closed, and the catalog loads then. The load belongs to this run
+        alone: nothing else takes it over."""
         self.view.set_apply_enabled(False)
         self.view.set_reload_enabled(False)
+        self._preload = None
+
+        def ended(ok: bool) -> None:
+            if reload is not None and reload(ok):
+                self._start_preload()
 
         def finished(result: dict | None) -> None:
             self.view.set_reload_enabled(True)
             self.update_actions()
             notifier_control.recheck()  # even after a failure: the metadata may have been refreshed
             if done is not None:
-                done(result)
+                done(result)  # first: Apply unmarks what it applied by the old catalog's rows
+            if self._preload is not None or (reload is not None and reload(result is not None)):
+                self.reload()
         self._source_run = sources
-        self.view.run_helper(request, title, finished, sources=sources)
+        self.view.run_helper(request, title, finished, sources=sources, ended=ended)
 
     def run_helper_and_reload(self, request: dict, title: str,
                               done: Callable[[bool], None] | None = None) -> None:
-        def ran(result: dict | None) -> None:
-            self.reload()  # even after a failure: part of the change may have happened
-            if done is not None:
-                done(result is not None)
-        self.run_helper(request, title, ran)
+        """Even after a failure: part of the change may have happened."""
+        self.run_helper(request, title, lambda result: done is not None and done(result is not None),
+                        reload=always)
 
     def refresh_metadata(self, *, sources: bool = True) -> None:
         """Reload: the repositories' metadata, the catalog and (`sources`) the update sources that are on. Keyword
@@ -1057,12 +1193,10 @@ class Browser:
         if self.busy():
             return
 
-        def ran(_result) -> None:
-            self.refreshed.emit()
-            self.reload()
-        # the update sources that are on are checked after the repositories, in the same window (D23)
-        self.run_helper({"op": "refresh"}, _("Refreshing metadata"), ran,
-                        sources=self.other.check_run() if sources else None)
+        # the update sources that are on are checked after the repositories, in the same window (D23); the catalog
+        # loads even after a failure: some repositories may have been refreshed
+        self.run_helper({"op": "refresh"}, _("Refreshing metadata"), lambda _result: self.refreshed.emit(),
+                        sources=self.other.check_run() if sources else None, reload=always)
 
     def check_source(self, source_id: str) -> None:
         """Check for <Source> Updates: that source alone, in the progress window with its log (SOURCES_RELOAD_LOG)."""
@@ -1074,7 +1208,7 @@ class Browser:
     def refresh_repo_metadata(self, repo_id: str) -> None:
         if self.busy():
             return
-        self.run_helper({"op": "refresh", "repos": [repo_id]}, _("Refreshing metadata"), lambda _r: self.reload())
+        self.run_helper({"op": "refresh", "repos": [repo_id]}, _("Refreshing metadata"), reload=always)
 
     def clean_cache(self, target: str, done: Callable[[], None] | None = None) -> None:
         """Clean a system cache with the helper (kram.app.cache); `done()` after it, whatever came of it."""

@@ -471,6 +471,25 @@ def test_the_progress_dialog_closes_itself_after_a_success_if_asked():
     win.destroy()
 
 
+@pytest.mark.feature(Feature.DIALOG_PROGRESS_PRELOAD, front="gtk")
+def test_the_progress_dialog_says_the_run_is_over_before_it_closes():
+    from kram.core.mainloop import Signal
+    from kram.gtk.dialogs.progress import ProgressDialog
+    win = Gtk.Window()
+    win.present()
+    client = SimpleNamespace(event=Signal(), failed=Signal(), request=lambda _r: True, answer=lambda *a: None)
+    finished, ended = [], []
+    dlg = ProgressDialog(client, {"op": "transaction"}, "Applying changes", lambda ok, r: finished.append(ok),
+                         ended=lambda ok: ended.append((ok, list(finished))))
+    dlg.auto_close.set_active(True)  # closes at once: the load has started by then
+    dlg.start()
+    dlg.present(win)
+    client.event.emit({"event": "done", "ok": True})
+    spin(lambda: bool(finished), 2)
+    assert ended == [(True, [])] and finished == [True]
+    win.destroy()
+
+
 @pytest.mark.feature(Feature.SETTINGS_PAGE_UPDATE_CHECKS, front="gtk")
 def test_the_update_checks_page_turns_things_on_and_off(monkeypatch, tmp_path):
     from kram.app.ports import FakeBus
@@ -1381,3 +1400,25 @@ def test_a_banner_over_the_list_says_a_search_filters_it_and_clears_it(monkeypat
     assert not win.banner.get_revealed() and win.browser.search.text() == "" and len(win.browser.packages) == 30
     win.close()
     spin(seconds=0.3)
+
+
+def test_work_after_a_dialog_waits_for_its_animation_to_end():
+    """libadwaita says "closed" as the closing animation starts: what follows a dialog waits for it to be gone,
+    and the work under a new wait dialog for it to be fully open (a blocked frame would stay half drawn)."""
+    from kram.gtk.loop import DIALOG_SPRING_MS, when_gone, when_opened
+    win = Gtk.Window()
+    calls = []
+    when_gone(win, lambda: calls.append("gone"))  # never shown: at once
+    assert calls == ["gone"]
+    when_opened(win, lambda: calls.append("opened"))
+    win.present()
+    spin(lambda: win.get_mapped(), 2)
+    started = time.monotonic()
+    spin(lambda: "opened" in calls, 3)
+    assert time.monotonic() - started >= DIALOG_SPRING_MS / 1000 * 0.8
+    when_gone(win, lambda: calls.append("gone again"))
+    spin(seconds=0.1)
+    assert calls == ["gone", "opened"]  # still on screen
+    win.set_visible(False)
+    assert calls[-1] == "gone again"
+    win.destroy()

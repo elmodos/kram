@@ -82,9 +82,9 @@ class ProgressDialog(ModalScreen):
     ]
 
     def __init__(self, client, request: dict | None, title: str, done: Callable[[bool, dict], None], ui, root=None,
-                 sources=None):
+                 sources=None, ended: Callable[[bool], None] | None = None):
         """`sources` (kram.app.source_apply.SourceRun): the update sources, after the request; `request` None: those
-        alone."""
+        alone. `ended(ok)`: everything is over, the dialog still open (kram.app.progress.Progress)."""
         super().__init__()
         self.client, self.request, self.title_text = client, request, title
         self._done: Callable[[bool, dict], None] | None = done
@@ -103,7 +103,8 @@ class ProgressDialog(ModalScreen):
         self._dismissing = self._close_pending = False  # not `_closing`: that is Textual's own
         # feature: DIALOG_PROGRESS_KEY_QUESTION
         # feature: SOURCES_APPLY_RUN
-        self.progress = Progress(client, request, self, ui, sources=sources)
+        # feature: DIALOG_PROGRESS_PRELOAD
+        self.progress = Progress(client, request, self, ui, sources=sources, ended=ended)
 
     # the outcome, for the callers
     ok = property(lambda self: self.progress.ok)

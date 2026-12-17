@@ -43,7 +43,7 @@ from .dialogs.settings import SettingsDialog
 from .dialogs.upgrade import UpgradeDialog
 from .dialogs.wait import WaitDialog
 from .doc_view import DocView, release_notes
-from .loop import GtkScheduler, post
+from .loop import GtkScheduler, post, when_opened
 from .package_list import PackageListView
 from .search import SearchBox
 from .sidebar import Sidebar
@@ -73,7 +73,7 @@ def header_icon(key: str) -> str:
 WINDOW_KEY = "gtk/window"             # {"width", "height", "maximized"}
 PANES_KEY = "gtk/panes"               # {"sidebar", "details"}: the two dividers' positions
 COLUMNS_KEY = preferences.GTK_COLUMNS  # the package list's {"order", "widths", "hidden"}
-WAIT_PAINT_MS = 100   # from showing the wait dialog to work that keeps the interface from drawing
+WAIT_PAINT_MS = 100   # from a new text of the open wait dialog to work that keeps the interface from drawing
 # the actions whose dialogs the GTK front end does not have yet (phase 2, §7.4 steps 4–5); not translated yet
 
 
@@ -474,7 +474,8 @@ class MainWindow(Adw.ApplicationWindow):
     # ---------------------------------------------------------------- BrowserView: the wait dialog
 
     def show_wait(self, wait: Wait, shown: Callable[[], None] | None = None) -> None:
-        if self._wait_dialog is None:
+        opening = self._wait_dialog is None
+        if opening:
             self._wait_dialog = WaitDialog(self.close)
             self._wait_dialog.set_wait(wait)
             self._wait_dialog.present(self)  # libadwaita stacks it over a dialog that is open
@@ -484,8 +485,10 @@ class MainWindow(Adw.ApplicationWindow):
             return
         if not self.get_mapped():
             shown()
-            return
-        GLib.timeout_add(WAIT_PAINT_MS, lambda: shown() or GLib.SOURCE_REMOVE)
+        elif opening:  # not before it is fully open: it would stay half shown while the work runs
+            when_opened(self._wait_dialog, shown)
+        else:  # open already: its new text only
+            GLib.timeout_add(WAIT_PAINT_MS, lambda: shown() or GLib.SOURCE_REMOVE)
 
     def hide_wait(self) -> None:
         dialog, self._wait_dialog = self._wait_dialog, None
@@ -501,9 +504,10 @@ class MainWindow(Adw.ApplicationWindow):
 
     # feature: SYSTEM_POLKIT, SOURCES_RELOAD_LOG
     # (Reload's `sources` are the update sources' checks: their log in the details, kram.app.progress)
-    def run_helper(self, request: dict | None, title: str, done: Callable[[dict | None], None], sources=None) -> None:
+    def run_helper(self, request: dict | None, title: str, done: Callable[[dict | None], None], sources=None,
+                   ended=None) -> None:
         dlg = ProgressDialog(self.helper, request, title, lambda ok, result: done(result if ok else None),
-                             sources=sources)
+                             sources=sources, ended=ended)
         if not dlg.start():
             self.ui.warn(title, _(BUSY))
             done(None)

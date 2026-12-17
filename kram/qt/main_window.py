@@ -429,9 +429,11 @@ class MainWindow(QMainWindow):
 
     # feature: SYSTEM_POLKIT, SOURCES_RELOAD_LOG
     # (Reload's `sources` are the update sources' checks: their log in the details, kram.app.progress)
-    def run_helper(self, request: dict | None, title: str, done: Callable[[dict | None], None], sources=None) -> None:
+    def run_helper(self, request: dict | None, title: str, done: Callable[[dict | None], None], sources=None,
+                   ended=None) -> None:
         # a child of the dialog that started it (COPR, Package Cache): as a sibling, that one could be raised over it
-        dlg = ProgressDialog(self.helper, request, title, QApplication.activeModalWidget() or self, sources=sources)
+        dlg = ProgressDialog(self.helper, request, title, QApplication.activeModalWidget() or self, sources=sources,
+                             ended=ended)
         dlg.exec()
         result = dlg.result if dlg.ok else None
         dlg.deleteLater()  # with its whole log
