@@ -77,6 +77,13 @@
   <content_rating type="oars-1.1"/>
   <translation type="gettext">kram</translation>
   <releases>
+    <release version="0.19.2" date="2026-12-17">
+      <description>
+        <ul>
+          <li>After Apply changes, Reload and the other actions that change the package list (refreshing one repository, COPR, the Repositories and Mirrors dialogs, the version lock, downloading the metadata again), the list comes back sooner: the catalog loads while the progress window shows the outcome.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.19.1" date="2026-12-10">
       <description>
         <ul>

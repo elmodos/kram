@@ -1,5 +1,5 @@
 %global appid io.github.elmodos.Kram
-%global base_version 0.19.1
+%global base_version 0.19.2
 # the first version that is split into kram-common + kram-qt + kram-gtk; the single kram package before it is
 # obsoleted by kram-qt
 %global split_version 0.12.0
@@ -394,6 +394,9 @@ rm -f "$state"
 %{python3_sitelib}/kram/tui/
 
 %changelog
+* Thu Dec 17 2026 Modo Ltunzher <offnormal@gmail.com> - 0.19.2-1
+- After Apply changes, Reload and the other actions that change the package list (refreshing one repository, COPR, the Repositories and Mirrors dialogs, the version lock, downloading the metadata again), the list comes back sooner: the catalog loads while the progress window shows the outcome
+
 * Thu Dec 10 2026 Modo Ltunzher <offnormal@gmail.com> - 0.19.1-1
 - AppImage: a Firefox beta or ESR (and any build of a repository that publishes several) is no longer offered the stable build as its update
 - AppImage: a "continuous" release built again with the same version is no longer shown as an update
