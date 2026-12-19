@@ -112,6 +112,11 @@ App.<<cls>> SettingsScreen CheckBox:focus, App.<<cls>> SettingsScreen Radio:focu
 App.<<cls>> SettingsScreen Choice:focus, App.<<cls>> SettingsScreen Stepper:focus {
     background: <<settings.check-focus.bg>>; color: <<settings.check-focus.fg>>; text-style: <<settings.check-focus.ts>>; }
 App.<<cls>> .menu OptionList > .option-list--separator { color: <<menu.separator.fg>>; }
+/* the menus and the settings window keep their own background under the focus: Textual tints a focused list, field
+   or button with the text's colour, which drew the focused column of a menu and of Preferences lighter or darker
+   than the rest */
+App.<<cls>> .menu *:focus, App.<<cls>> PopupMenu *:focus, App.<<cls>> ChoiceList *:focus,
+App.<<cls>> SettingsScreen .window *:focus { background-tint: transparent; }
 /* the context menu and the lists of choices: menus too, so the same grey, black frame and green entry */
 App.<<cls>> PopupMenu > OptionList.window, App.<<cls>> ChoiceList > OptionList.window {
     background: <<menu.text.bg>>; color: <<menu.text.fg>>; border: $window-border <<menu.frame.fg>>; border-title-color: <<menu.title.fg>>;
