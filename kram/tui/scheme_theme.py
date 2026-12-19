@@ -75,3 +75,44 @@ def theme(scheme: Scheme, name: str) -> Theme:
                  background=back, surface=bg("core", "surface") if scheme.style("core", "surface").bg else back,
                  panel=bg("core", "panel") if scheme.style("core", "panel").bg else back, boost=boost,
                  dark=scheme.dark, variables=extra)
+
+
+def textual_errors(scheme: Scheme) -> list[str]:
+    """The `[textual]` variables of a scheme that Textual's CSS cannot read (`block-cursor-text-style = "sparkly"`),
+    as "textual.<name>: <value>". Textual reads a variable only where its rules use it, so the default CSS of every
+    widget kram-tui has and the app's own CSS are parsed with the scheme's variables: a value Textual could not read
+    stopped kram-tui as it applied the scheme, at its start too when the scheme was the saved one."""
+    if not scheme.textual:
+        return []
+    from dataclasses import replace
+
+    from textual.css.stylesheet import Stylesheet, StylesheetParseError
+    from textual.css.tokenizer import TokenError
+    from textual.dom import DOMNode
+
+    from .app import CSS  # the app and its widgets: every DEFAULT_CSS kram-tui can show is defined then
+    from .palette import TURBO_ANSI
+
+    def subclasses(cls: type) -> list[type]:
+        return [c for sub in cls.__subclasses__() for c in (sub, *subclasses(sub))]
+    sources = [(c.__dict__["DEFAULT_CSS"], (c.__module__, c.__qualname__)) for c in set(subclasses(DOMNode))
+               if c.__dict__.get("DEFAULT_CSS")]
+    sources.append((CSS, ("kram.tui.app", "CSS")))
+
+    def readable(textual: dict[str, str]) -> bool:
+        made = theme(replace(scheme, textual=textual), "check")
+        # the variables KramApp.get_css_variables gives
+        sheet = Stylesheet(variables={**{f"tv-{name}": c for name, c in TURBO_ANSI.items()},
+                                      **made.to_color_system().generate(), **made.variables,
+                                      "panel-border": "solid", "window-border": "double"})
+        for css, where in sources:
+            sheet.add_source(css, read_from=where, is_default_css=True)
+        try:
+            sheet.parse()
+        except (StylesheetParseError, TokenError):
+            return False
+        return True
+
+    if readable(scheme.textual):
+        return []
+    return [f"textual.{key}: {value!r}" for key, value in scheme.textual.items() if not readable({key: value})]

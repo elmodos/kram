@@ -297,7 +297,10 @@ file ──parse──> validate ──resolve──> Scheme (every element: fg,
   the scheme is refused, the message naming the key (`dialog.muted`; a TOML syntax error has its own line); contrast below 3:1 for an element's text on its background, and an
   element with no fg over a surface with a background → warning (a check mode, `kram-tui --check-scheme FILE`,
   prints all of them). A refused or missing scheme falls back to the
-  default scheme (`kram-terminal`), as a saved scheme whose file is gone does today.
+  default scheme (`kram-terminal`), as a saved scheme whose file is gone does today. A `[textual]` variable is
+  passed to Textual as written: the file is refused when Textual's CSS (the default CSS of the widgets kram-tui has
+  and the app's own) cannot be parsed with it, the variable named; if the CSS still fails as the scheme is applied, the
+  scheme before stays (the default one at the start) and the top line says so.
 * **Not themable:** glyphs and borders' shapes (`glyphs.py`), widths, the terminal's own
   bold-brightening (documented, so that a scheme author knows `bold` on `black` may come out grey).
 

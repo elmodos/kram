@@ -95,4 +95,8 @@ def load(path: Path) -> Scheme:
     text = scheme.style("core", "text")
     if scheme.kind == "truecolor" and (text.fg is None or text.bg is None):
         raise SchemeError(f"{path.name}: core.text needs both colours in a scheme of kind \"truecolor\"")
+    from .scheme_theme import textual_errors  # Textual's CSS parser: only when a file is read
+    wrong = textual_errors(scheme)
+    if wrong:
+        raise SchemeError(f"{path.name}: {'; '.join(wrong)}: not a value Textual can use for that variable")
     return scheme

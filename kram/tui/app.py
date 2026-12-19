@@ -19,6 +19,8 @@ from textual import events
 from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
+from textual.css.stylesheet import StylesheetError
+from textual.css.tokenizer import TokenError
 from textual.screen import Screen
 from textual.theme import Theme
 from textual.timer import Timer
@@ -31,7 +33,7 @@ from ..app.actions import action_defs
 from ..app.ports import CANCEL, Button
 from ..app.progress import BUSY
 from ..i18n import _
-from . import loop
+from . import loop, user_schemes
 from .glyphs import glyphs, is_utf8
 from .keymap import KEYS_KEYS, MENU_KEYS, WINDOW_RUN, bindings_key
 from .palette import (
@@ -330,6 +332,9 @@ def _window_bindings() -> list[Binding]:
     ]
 
 
+_SCHEME_CSS_FAILED = "Textual cannot use this scheme's [textual] variables"
+
+
 class KramApp(App, inherit_bindings=False):
     CSS = CSS
     BINDINGS = _window_bindings()
@@ -433,7 +438,24 @@ class KramApp(App, inherit_bindings=False):
             self.show_status(str(e), 8000)
             return False
         self.register_theme(theme)  # again: the file may have changed
-        self._scheme = name
+        before, self._scheme = self._scheme, name
+        try:
+            self._apply_scheme(name)
+        except (StylesheetError, TokenError) as e:
+            # what the file check could not foresee: Textual cannot read the CSS with this scheme's variables. The
+            # scheme before stays (at the start, the default one) and the top line says why, rather than a stop
+            fallback = before if before != name else DEFAULT_SCHEME
+            if fallback == name:
+                raise
+            self._scheme = fallback
+            self._apply_scheme(fallback)
+            self.show_status(f"{user_schemes.file_id(name)}.toml: {_SCHEME_CSS_FAILED} ({type(e).__name__})", 8000)
+            return False
+        if save:
+            preferences.set_value(preferences.TUI_SCHEME, name)
+        return True
+
+    def _apply_scheme(self, name: str) -> None:
         self.use_scheme_css(name)
         self.theme = name
         # Textual applies the new theme's CSS on its next turn, its colour filter at once: a frame drawn in between
@@ -450,9 +472,6 @@ class KramApp(App, inherit_bindings=False):
             # that pass matched the `App:ansi` rules (the 16-colour cursors, reverse and underlined); Textual's own
             # pass after a theme change drops them, but none follows the scheme picked again (Enter in Colours…)
             self.refresh_css(animate=False)
-        if save:
-            preferences.set_value(preferences.TUI_SCHEME, name)
-        return True
 
     def use_scheme_css(self, theme_name: str) -> None:
         """The scheme's own rules (palette.scheme_css) are the app's stylesheet's source of their own, which the next

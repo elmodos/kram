@@ -394,6 +394,57 @@ def test_the_list_of_schemes_marks_the_users_own_files(tmp_path, monkeypatch, ut
     assert {"user-mine", "user-broken", "user-theirs"} <= preferences.extra_choices[preferences.TUI_SCHEME]()
 
 
+def _bad_textual():
+    return _mine("Bad") + '\n[textual]\nblock-cursor-text-style = "sparkly"\n'
+
+
+def test_a_bad_textual_variable_is_refused_when_chosen_at_the_start_and_by_check_scheme(tmp_path, monkeypatch,
+                                                                                      capsys):
+    """A `[textual]` value Textual's CSS cannot read stopped kram-tui as it applied the scheme, at its start too when
+    the scheme was the saved one: it is refused as the file is read, with the variable named."""
+    from kram.tui.__main__ import check_scheme
+    path = _user_scheme(tmp_path, monkeypatch, "bad", _bad_textual())
+    assert check_scheme(str(path)) == 1
+    assert "textual.block-cursor-text-style: 'sparkly'" in capsys.readouterr().out
+
+    async def chosen(app, pilot):
+        app.set_scheme("kram-console", save=False)
+        await pilot.pause()
+        assert app.set_scheme("user-bad", save=False) is False
+        assert app.scheme == "kram-console" and app.has_class("-kram-console")
+        assert "bad.toml" in app.top_line.message and "block-cursor-text-style" in app.top_line.message
+    run(chosen)
+    preferences.store.set(preferences.TUI_SCHEME, "user-bad")
+
+    async def saved(app, pilot):
+        assert app.scheme == "kram-terminal" and "block-cursor-text-style" in app.top_line.message
+    run(saved)
+
+
+def test_a_scheme_whose_css_textual_cannot_read_leaves_the_scheme_before(tmp_path, monkeypatch):
+    """What the file's check cannot foresee: the CSS fails as the scheme is applied. The scheme before stays (at the
+    start, the default one), and the top line says so, instead of a stop."""
+    from kram.tui import scheme_theme
+    monkeypatch.setattr(scheme_theme, "textual_errors", lambda scheme: [])  # the check passes it
+    _user_scheme(tmp_path, monkeypatch, "bad", _bad_textual())
+
+    async def chosen(app, pilot):
+        app.set_scheme("kram-console", save=False)
+        await pilot.pause()
+        assert app.set_scheme("user-bad") is False
+        await pilot.pause()
+        assert app.scheme == "kram-console" and app.theme == "kram-console" and app.has_class("-kram-console")
+        assert preferences.value(preferences.TUI_SCHEME) != "user-bad"
+        assert "bad.toml" in app.top_line.message and "[textual]" in app.top_line.message
+    run(chosen)
+    preferences.store.set(preferences.TUI_SCHEME, "user-bad")
+
+    async def saved(app, pilot):
+        assert app.scheme == "kram-terminal" and app.theme == "kram-terminal"
+        assert "[textual]" in app.top_line.message
+    run(saved)
+
+
 def test_a_wrong_file_keeps_the_scheme_before_and_says_what_is_wrong(tmp_path, monkeypatch):
     _user_scheme(tmp_path, monkeypatch, "broken", "[scheme]\nformat = 1\nname = \"B\"\nkind = \"ansi\"\n[core]\n"
                  "text = \"#112233\"\n")
