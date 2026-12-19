@@ -353,7 +353,7 @@ def test_a_scheme_of_the_users_file_is_listed_read_when_chosen_and_read_again(tm
     path = _user_scheme(tmp_path, monkeypatch, "mine", _mine())
 
     async def test(app, pilot):
-        assert ("user-mine", "Mine") in schemes()
+        assert ("user-mine", "* Mine") in schemes()
         assert app.set_scheme("user-mine", save=False) and app.has_class("-user-mine")
         assert role("muted").color is not None and app.get_theme("user-mine").foreground == "#FFFFFF"
         # edited, then another scheme and this one again: the file is read anew
@@ -366,6 +366,32 @@ def test_a_scheme_of_the_users_file_is_listed_read_when_chosen_and_read_again(tm
         assert app.get_theme("user-mine").foreground == "#00FF00"
         assert app.set_scheme("user-mine") and preferences.value(preferences.TUI_SCHEME) == "user-mine"
     run(test)
+
+
+@pytest.mark.feature(Feature.SETTINGS_COLOUR_SCHEME_FILES, front="tui")
+@pytest.mark.parametrize("utf8", [True, False])
+def test_the_list_of_schemes_marks_the_users_own_files(tmp_path, monkeypatch, utf8):
+    """A scheme of the user's own folder has the `own` mark before its name, one that replaces a built-in too (named
+    as its file says); a file that cannot be used the warning mark; the system's (built-ins, a distribution's folder)
+    a blank of the same width. The value is the theme's name, without a mark."""
+    from kram.tui import glyphs, user_schemes
+    from kram.tui.palette import schemes
+    from kram.tui.scheme import BUILTIN_DIR
+    _user_scheme(tmp_path, monkeypatch, "mine", _mine())
+    _user_scheme(tmp_path, monkeypatch, "turbo", (BUILTIN_DIR / "turbo.toml").read_text().replace(
+        'name = "Turbo"', 'name = "Turbo (mine)"'))
+    _user_scheme(tmp_path, monkeypatch, "broken", "not toml [[")
+    distro = tmp_path / "distro"
+    distro.mkdir()
+    (distro / "theirs.toml").write_text(_mine("Theirs"), encoding="utf-8")
+    monkeypatch.setattr(user_schemes, "SYSTEM_DIR", distro)
+    g = glyphs.UNICODE if utf8 else glyphs.ASCII
+    listed = dict(schemes(utf8))
+    assert listed["kram-turbo"] == f"{g.own} Turbo (mine)" and listed["user-mine"] == f"{g.own} Mine"
+    assert listed["user-broken"] == f"{g.warning} broken"
+    assert listed["kram-console"] == "  Console" and listed["user-theirs"] == "  Theirs"
+    assert len(g.own) == len(g.warning) == 1
+    assert {"user-mine", "user-broken", "user-theirs"} <= preferences.extra_choices[preferences.TUI_SCHEME]()
 
 
 def test_a_wrong_file_keeps_the_scheme_before_and_says_what_is_wrong(tmp_path, monkeypatch):

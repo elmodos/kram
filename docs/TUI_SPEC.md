@@ -402,7 +402,9 @@ a `transparent` background, so the window stays in sight under them; the footer,
 plain theme colours (T19).
 
 9.4 Schemes (Settings → Preferences… → Appearance → Colour scheme, §10.17), saved. A scheme's name is its file's
-`name`, shown as written (not translated):
+`name`, shown as written (not translated). In the list, a scheme of the user's own file
+(`~/.config/kram/tui-schemes/`, one that replaces a built-in too) has `*` before its name, a file that cannot be used
+`!`, the system's schemes a blank (docs/TUI_COLOUR_SCHEMES.md §6):
 
 | Scheme | Kind | Notes |
 |---|---|---|

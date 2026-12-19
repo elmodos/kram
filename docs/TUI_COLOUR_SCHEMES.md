@@ -307,7 +307,9 @@ file ──parse──> validate ──resolve──> Scheme (every element: fg,
 * User: `~/.config/kram/tui-schemes/<id>.toml` (and `/usr/share/kram/tui-schemes/` for a distribution's); an id is the
   file's name; a user's file of a built-in's id replaces it.
 * The saved scheme (`tui/scheme`) is the id. Settings → Appearance → Colour scheme lists the built-ins, then the user's
-  files by their `name`; the list is read each time the window opens (no watching of the directory).
+  files by their `name`; the list is read each time the window opens (no watching of the directory). A scheme of the
+  user's own folder is marked `*` before its name (one that replaces a built-in too, named as its file says), a file
+  that cannot be used `!`; the system's schemes (built-ins, a distribution's folder) have a blank there.
 * The file's `[scheme]` keys: `format` (1; a newer one is refused), `name`, `kind`, `dark`, `description`, `author`, `bold`, `underline`.
   `bold = false` or `underline = false` (both true by default) draws nothing bold or underlined in that scheme: not
   what a style says, nor the headings and names the code makes bold itself. With `NO_COLOR` they are ignored.

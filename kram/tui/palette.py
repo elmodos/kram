@@ -11,6 +11,7 @@ The rules live in `PALETTE_CSS`, which the app puts in its own CSS: a widget's D
 and Textual prefixes a rule starting with `App:ansi` there with the widget's name, so it never matches.
 """
 from contextvars import ContextVar
+from pathlib import Path
 
 from rich.color import Color as RichColor
 from rich.style import Style
@@ -20,6 +21,7 @@ from textual.widget import Widget
 
 from ..app import preferences
 from . import user_schemes
+from .glyphs import glyphs
 from .scheme import ROLES as scheme_roles
 from .scheme import Scheme, SchemeError, builtin
 from .scheme_css import SURFACES as SURFACE_PREFIXES
@@ -363,14 +365,26 @@ DEFAULT_SCHEME = preferences.TUI_SCHEME_DEFAULT
 BUILTIN_IDS = frozenset(FILE_IDS)
 
 
-def schemes() -> tuple[tuple[str, str], ...]:
+def schemes(utf8: bool | None = None) -> tuple[tuple[str, str], ...]:
     """(theme name, label) of every scheme Settings → Colours offers, in its order: the built-ins, then the user's
-    files (read now, each time)."""
-    return (*((theme, builtin(file).name) for theme, file in SCHEME_FILES.items()),
-            *user_schemes.listing(BUILTIN_IDS))
+    files (read now, each time). A label starts with a mark the width of one cell and a space: `own` (glyphs.py) for
+    a scheme of the user's own file, one that replaces a built-in too (named as its file says), `warning` for a file
+    that cannot be used (choosing it says why), blank for the system's schemes (the built-ins, a distribution's)."""
+    g = glyphs(utf8)
+
+    def label(name: str, path: Path | None) -> str:
+        if path is None:
+            return f"  {name}"
+        own_name, usable = user_schemes.describe(path)
+        if not usable:
+            return f"{g.warning} {own_name}"
+        return f"{g.own} {own_name}" if user_schemes.is_own(path) else f"  {own_name}"
+
+    return (*((theme, label(builtin(file).name, user_schemes.find(file))) for theme, file in SCHEME_FILES.items()),
+            *((theme, label(name, path)) for theme, name, path in user_schemes.listing(BUILTIN_IDS)))
 
 
-preferences.extra_choices[preferences.TUI_SCHEME] = lambda: {name for name, _label in user_schemes.listing(BUILTIN_IDS)}
+preferences.extra_choices[preferences.TUI_SCHEME] = lambda: {theme for theme, *_ in user_schemes.listing(BUILTIN_IDS)}
 
 
 def scheme_class(scheme: str) -> str:

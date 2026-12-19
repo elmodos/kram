@@ -29,6 +29,26 @@ def find(file_id: str) -> Path | None:
     return None
 
 
+def is_own(path: Path) -> bool:
+    """Whether a scheme file is the user's own (`~/.config/kram/tui-schemes`), not the system's (the built-ins, a
+    distribution's folder)."""
+    return path.parent == directories()[0]
+
+
+def describe(path: Path) -> tuple[str, bool]:
+    """(name, usable) of a scheme file, read now: the name its file gives, or its id when it has none that can be
+    read; usable False for a file choosing which would say what is wrong with it."""
+    try:
+        return load(path).name, True
+    except SchemeError:
+        pass
+    try:
+        name = tomllib.loads(path.read_text(encoding="utf-8")).get("scheme", {}).get("name")
+    except (OSError, ValueError, AttributeError):
+        name = None
+    return (name.strip() if isinstance(name, str) and name.strip() else path.stem), False
+
+
 def theme_name(file_id: str, builtin_ids: frozenset[str]) -> str:
     """The theme a file is: a built-in's own name for the file that replaces it, `user-<id>` for the others."""
     return f"kram-{file_id}" if file_id in builtin_ids else f"{PREFIX}{file_id}"
@@ -38,10 +58,10 @@ def file_id(theme: str) -> str:
     return theme.removeprefix(PREFIX).removeprefix("kram-")
 
 
-def listing(builtin_ids: frozenset[str]) -> list[tuple[str, str]]:
-    """(theme name, label) of every file that is a scheme of its own, by label; read each time, not watched. A file
-    that is not valid TOML is listed by its id, so that choosing it says what is wrong."""
-    found: dict[str, str] = {}
+def listing(builtin_ids: frozenset[str]) -> list[tuple[str, str, Path]]:
+    """(theme name, name, path) of every file that is a scheme of its own, by name; read each time, not watched. A
+    file whose name cannot be read is listed by its id, so that choosing it says what is wrong."""
+    found: dict[str, tuple[str, Path]] = {}
     for folder in directories():
         try:
             paths = sorted(folder.glob("*.toml"))
@@ -50,12 +70,9 @@ def listing(builtin_ids: frozenset[str]) -> list[tuple[str, str]]:
         for path in paths:
             if path.stem in builtin_ids or path.stem in found:
                 continue
-            try:
-                label = str(tomllib.loads(path.read_text(encoding="utf-8")).get("scheme", {}).get("name") or path.stem)
-            except (OSError, ValueError):
-                label = path.stem
-            found[path.stem] = label
-    return sorted(((f"{PREFIX}{i}", label) for i, label in found.items()), key=lambda item: item[1].lower())
+            found[path.stem] = describe(path)[0], path
+    return sorted(((f"{PREFIX}{i}", name, path) for i, (name, path) in found.items()),
+                  key=lambda item: item[1].lower())
 
 
 def read(file_id: str) -> Scheme:
