@@ -14,31 +14,32 @@ text:
 |     Tools              3 |
 |     Extra              1 |
 styles:
-|abaaaaaaaaaaaaaaaaaaaaaaaa|
-|cdccccccccccccccccccccceec|
-|ceccccccccccccccccccccceec|
-|cfccccccccccccccccccccccec|
-|cdccccccccccccccccccccccec|
-|ceccccccccccccccccccccccec|
-|cgccccccccccccccccccccccec|
-|chccccccccccccccccccccccec|
-|cfccccccccccccccccccccccec|
-|ciccccccccccccccccccccccec|
-|jjjjjjjjjjjjjjjjjjjjjjjjkj|
-|ccccccccccccccccccccccccec|
-|ccccclllllccccccccccccccec|
-|cccccmmmmmccccccccccccccec|
+|abacccaaaaaaaaaaaaaaaaaaaa|
+|dedddddddddddddddddddddffd|
+|dfdddddddddddddddddddddffd|
+|dgddddddddddddddddddddddfd|
+|deddddddddddddddddddddddfd|
+|dfddddddddddddddddddddddfd|
+|dhddddddddddddddddddddddfd|
+|diddddddddddddddddddddddfd|
+|dgddddddddddddddddddddddfd|
+|djddddddddddddddddddddddfd|
+|kkkkkkkkkkkkkkkkkkkkkkkklk|
+|ddddddddddddddddddddddddfd|
+|dddddmmmmmddddddddddddddfd|
+|dddddnnnnnddddddddddddddfd|
 legend:
-a: current
-b: Style(bold=True, dim=True, reverse=True)
-c: plain
-d: installed
-e: muted
-f: upgradable
-g: danger
-h: info
-i: marked
-j: cursor-blurred
-k: Style(dim=True, underline=True)
-l: Style(bold=True)
-m: Style(italic=True)
+a: cursor
+b: Style(color=Color('color(6)', ColorType.STANDARD, number=6), bgcolor=Color('color(0)', ColorType.STANDARD, number=0), dim=True, reverse=True)
+c: Style(color=Color('color(6)', ColorType.STANDARD, number=6), bgcolor=Color('color(0)', ColorType.STANDARD, number=0), bold=True, reverse=True)
+d: plain
+e: installed
+f: muted
+g: upgradable
+h: danger
+i: info
+j: marked
+k: cursor-blurred
+l: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(0)', ColorType.STANDARD, number=0), dim=True, reverse=True)
+m: Style(bold=True)
+n: Style(italic=True)

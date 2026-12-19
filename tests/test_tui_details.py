@@ -618,10 +618,11 @@ def test_the_list_cursor_is_blurred_in_high_colour_when_another_panel_has_the_fo
             focused = list(table.render_line(1))[4].style  # the name's cell
             await focus_details(app, pilot)
             blurred = list(table.render_line(1))[4].style
-            assert blurred.bgcolor != focused.bgcolor or blurred.reverse != focused.reverse, scheme
+            assert (blurred.bgcolor, blurred.color, blurred.reverse) != (focused.bgcolor, focused.color, focused.reverse), \
+                scheme
             assert blurred.bgcolor == role("cursor-blurred").bgcolor, scheme
             if scheme == "kram-ayu-dark":
                 assert blurred.bgcolor != role("cursor").bgcolor
             else:
-                assert blurred.underline and not blurred.reverse
+                assert blurred.reverse and not blurred.underline and blurred.color != focused.color  # a grey bar
     run(test)

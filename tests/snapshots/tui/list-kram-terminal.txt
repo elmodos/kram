@@ -14,9 +14,9 @@ styles:
 |eggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
 legend:
 a: header
-b: current
-c: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('color(2)', ColorType.STANDARD, number=2), bold=True, reverse=True)
-d: Style(bold=True, dim=True, reverse=True)
+b: cursor
+c: Style(color=Color('color(6)', ColorType.STANDARD, number=6), bgcolor=Color('color(2)', ColorType.STANDARD, number=2), reverse=True)
+d: Style(color=Color('color(6)', ColorType.STANDARD, number=6), bgcolor=Color('color(0)', ColorType.STANDARD, number=0), dim=True, reverse=True)
 e: plain
 f: marked
 g: muted

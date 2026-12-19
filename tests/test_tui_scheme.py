@@ -160,8 +160,12 @@ def test_the_css_of_turbo_has_every_placeholder_filled_and_both_turbo_files_say_
     css = generate(sc.builtin("turbo"), "-kram-turbo")
     assert "<<" not in css and "ansi_default" not in css
     same = "-cursor-blurred", "role--shortcut", "-shortcut", "role--tint-", ".dialog .note"
-    assert [r for r in css.split("\n") if not any(n in r for n in same)] == \
-           [r for r in generate(sc.builtin("turbo-tango"), "-kram-turbo").split("\n") if not any(n in r for n in same)]
+
+    def compared(text):  # the rules the files say alike: a list's highlighted entry without the focus is cursor-blurred
+        rows = text.split("\n")
+        return [r for i, r in enumerate(rows) if not any(n in r for n in same)
+                and not (i and rows[i - 1].endswith("> .option-list--option-highlighted {"))]
+    assert compared(css) == compared(generate(sc.builtin("turbo-tango"), "-kram-turbo"))
     assert "role--shortcut { color: $tv-red; text-style: dim; }" in css
     assert "role--dialog-muted { color: $tv-dark-grey;" in css and "role--bar-badge { background: $tv-red;" in css
     assert "role--tint-marked { background: #6B8EB9; }" in generate(sc.builtin("turbo-tango"), "-kram-turbo")

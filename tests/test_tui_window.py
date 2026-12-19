@@ -535,11 +535,13 @@ def test_the_cursor_is_reversed_with_the_focus_and_marked_without(monkeypatch):
 
     async def test(app, pilot):
         table = app.main.list
-        cursor = table.render_line(1)
-        assert all(s.style.reverse for s in cursor if s.text.strip())  # 16 colours: reverse, bold
+        cursor = [s.style for s in table.render_line(1) if s.text.strip()]
+        assert all(s.reverse for s in cursor)  # 16 colours: reverse video
         app.main.sidebar.entries.focus()  # another panel has the focus
         await pilot.pause()
-        assert all(s.style.underline for s in table.render_line(1) if s.text.strip())
+        blurred = [s.style for s in table.render_line(1) if s.text.strip()]
+        assert all(s.reverse and not s.underline for s in blurred)
+        assert blurred[0].color != cursor[0].color  # a quieter colour than the focused cursor
     run(test)
 
 

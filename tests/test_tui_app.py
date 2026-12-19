@@ -226,13 +226,13 @@ def test_set_scheme_turns_ansi_colours_on_for_16_colour_schemes_only():
 
 
 def test_a_true_colour_scheme_picked_after_a_16_colour_one_drops_the_16_colour_styles():
-    """The 16-colour cursor is reverse video and the blurred one underlined. A true-colour scheme picked with Enter
-    in Colours… after a 16-colour one kept them until a restart: Enter sets the previewed scheme again."""
+    """The 16-colour cursors are reverse video, and Console underlines the blurred one. A true-colour scheme picked
+    with Enter in Colours… after a 16-colour one kept them until a restart: Enter sets the previewed scheme again."""
     from kram.tui.dialogs.colours import ColoursDialog
 
     async def test(app, pilot):
         assert app.ansi_color
-        assert role("cursor-blurred").underline and role("cursor").reverse
+        assert role("cursor-blurred").reverse and role("cursor").reverse
         app.push_screen(ColoursDialog(app.theme))
         await pilot.pause()
         options = app.screen.query_one(OptionList)
@@ -242,7 +242,7 @@ def test_a_true_colour_scheme_picked_after_a_16_colour_one_drops_the_16_colour_s
         options.action_select()
         await pilot.pause()
         assert app.theme == "kram-ayu-dark" and not app.ansi_color and not app.has_pseudo_class("ansi")
-        assert not role("cursor-blurred").underline and not role("cursor").reverse
+        assert not role("cursor-blurred").reverse and not role("cursor").reverse
         assert role("cursor-blurred").bgcolor is not None
         app.set_scheme("kram-console", save=False)
         await pilot.pause()
