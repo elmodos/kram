@@ -31,24 +31,24 @@ text:
 | s Sort                                                                                             |
 styles:
 |abbbbbbbbbbbbbbbbaaaaaccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccca|
-|ddcccccceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
-|dfgfhhhfeijcccccccccccccccccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaiekkkkkkle|
-|damaaaaaeinnnnnnaaccccccccccccccccaacccccccccccccaaccccccccccaacccccciiiiiiiiiiiiiiiiiiiiiiennnnnnle|
-|dacaaaaaeiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiieaaaaaale|
-|daoaaaaaeiddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddieaaaaaaae|
-|damaaaaaeiaaaaaaaaaaaaaacccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaieaaaaaaae|
-|dacaaaaaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeepppeeeeeeepeeeeeeeeeepppppeeeeeeeeepppeeeeeeeeeaaaaaaae|
-|daqaaaaaaaaaaaaaaaaaaaaaacadeaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
-|daraaaaaaaaaaaaaaaaaaaaaacadeamcaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
-|daoaaaaaaaaaaaaaaaaaaaaaacadeaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
-|dasaaaaaaaaaaaaaaaaaaaaaacadeaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
-|daaaaaaaaaaaaaaaaaaaaaaaaaadeamcaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
-|daaaaaaaaaaaaaaaaaaaaaaaaaadeaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
-|daaaaaaaaaaaaaaaaaaaaaaaaaadeaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
-|daaaaaaaaaaaaaaaaaaaaaaaaaadelllllllllllllllllllllllllllllllllllllllllllllllllldaaaaaaaaaaaaaaaaaaae|
-|daaaaaaaaaaaaaaaaaaaaaaaaaadeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeepeeeeeeepeeeeeeee|
-|daaaaaaaaaaaaaaaaaaaaaaaaaadddcccccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|daaaaaaaaaaaaaaaaaaaaaaaaaaddacnnnnnnnnnnnnnnaccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
+|ddddddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|defegggeahicccccccccccccccccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaahajjjjjjka|
+|dalaaaaaahmmmmmmaaccccccccccccccccaacccccccccccccaaccccccccccaacccccchhhhhhhhhhhhhhhhhhhhhhannnnnnka|
+|dacaaaaaahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaaaaaka|
+|daoaaaaaahddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddhaaaaaaaaa|
+|dalaaaaaahaaaaaaaaaaaaaacccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaahaaaaaaaaa|
+|dacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaapppaaaaaaapaaaaaaaaaapppppaaaaaaaaapppaaaaaaaaaaaaaaaaa|
+|daqaaaaaaaaaaaaaaaaaaaaaacadaaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|daraaaaaaaaaaaaaaaaaaaaaacadaalcaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|daoaaaaaaaaaaaaaaaaaaaaaacadaaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|dasaaaaaaaaaaaaaaaaaaaaaacadaaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|daaaaaaaaaaaaaaaaaaaaaaaaaadaalcaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|daaaaaaaaaaaaaaaaaaaaaaaaaadaaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|daaaaaaaaaaaaaaaaaaaaaaaaaadaaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|daaaaaaaaaaaaaaaaaaaaaaaaaadakkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkdaaaaaaaaaaaaaaaaaaaa|
+|daaaaaaaaaaaaaaaaaaaaaaaaaadaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabpbbbbbbbpbbbbbbaa|
+|daaaaaaaaaaaaaaaaaaaaaaaaaaddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
+|daaaaaaaaaaaaaaaaaaaaaaaaaaddacmmmmmmmmmmmmmmaccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
 |daaaaaaaaaaaaaaaaaaaaaaaaaaddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
 |daaaaaaaaaaaaaaaaaaaaaaaaaaddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
 |daaaaaaaaaaaaaaaaaaaaaaaaaaddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
@@ -58,26 +58,25 @@ styles:
 |daaaaaaaaaaaaaaaaaaaaaaaaaaddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
 |daaaaaaaaaaaaaaaaaaaaaaaaaaddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
 |daaaaaaaaaaaaaaaaaaaaaaaaaaddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
-|dddctccccccctccccccctcccccddddddddddddddddddddddddddddddddddddddddddddddddctccccccctccccccctccccccdd|
+|ddddpdddddddpdddddddpddddddddddddddddddddddddddddddddddddddddddddddddddddddpdddddddpdddddddpdddddddd|
 |apaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 legend:
 a: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT))
-b: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), bold=True)
+b: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), bold=False, underline=False)
 c: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), dim=True)
-d: Style(color=Color('color(4)', ColorType.STANDARD, number=4), bgcolor=Color('default', ColorType.DEFAULT))
-e: Style(color=Color('color(12)', ColorType.STANDARD, number=12), bgcolor=Color('default', ColorType.DEFAULT))
-f: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), underline=True)
-g: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), dim=True, underline=True)
-h: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), bold=True, underline=True)
-i: Style(bgcolor=Color('default', ColorType.DEFAULT))
-j: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), dim=True, reverse=True)
-k: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), bold=True, dim=True)
-l: Style(color=Color('color(4)', ColorType.STANDARD, number=4), bgcolor=Color('default', ColorType.DEFAULT), reverse=True)
-m: Style(color=Color('color(2)', ColorType.STANDARD, number=2), bgcolor=Color('default', ColorType.DEFAULT))
-n: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), bold=True, reverse=True)
+d: Style(color=Color('color(8)', ColorType.STANDARD, number=8), bgcolor=Color('default', ColorType.DEFAULT))
+e: cursor-blurred
+f: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(0)', ColorType.STANDARD, number=0), dim=True, reverse=True)
+g: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(0)', ColorType.STANDARD, number=0), bold=False, underline=False, reverse=True)
+h: Style(bgcolor=Color('default', ColorType.DEFAULT))
+i: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), dim=True, reverse=True)
+j: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), bold=False, dim=True, underline=False)
+k: Style(color=Color('color(8)', ColorType.STANDARD, number=8), bgcolor=Color('default', ColorType.DEFAULT), reverse=True)
+l: Style(color=Color('color(2)', ColorType.STANDARD, number=2), bgcolor=Color('default', ColorType.DEFAULT))
+m: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), bold=False, underline=False, reverse=True)
+n: cursor
 o: Style(color=Color('color(3)', ColorType.STANDARD, number=3), bgcolor=Color('default', ColorType.DEFAULT))
-p: Style(color=Color('color(3)', ColorType.STANDARD, number=3), bgcolor=Color('default', ColorType.DEFAULT), bold=True)
-q: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bgcolor=Color('default', ColorType.DEFAULT), bold=True)
-r: Style(color=Color('color(4)', ColorType.STANDARD, number=4), bgcolor=Color('default', ColorType.DEFAULT), bold=True)
-s: Style(color=Color('color(12)', ColorType.STANDARD, number=12), bgcolor=Color('default', ColorType.DEFAULT), bold=True)
-t: Style(color=Color('color(3)', ColorType.STANDARD, number=3), bgcolor=Color('default', ColorType.DEFAULT), bold=True, dim=True)
+p: Style(color=Color('color(3)', ColorType.STANDARD, number=3), bgcolor=Color('default', ColorType.DEFAULT), bold=False, underline=False)
+q: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bgcolor=Color('default', ColorType.DEFAULT), bold=False, underline=False)
+r: Style(color=Color('color(4)', ColorType.STANDARD, number=4), bgcolor=Color('default', ColorType.DEFAULT), bold=False, underline=False)
+s: Style(color=Color('color(5)', ColorType.STANDARD, number=5), bgcolor=Color('default', ColorType.DEFAULT), bold=False, underline=False)
