@@ -76,9 +76,11 @@ text = "white;blue"
 text-focus = "white;blue"
 frame = "lightgray"
 frame-focus = "white"
-title = "lightgray;;"
-title-focus = "white"
-title-search = "brightcyan;;bold"
+title = "$grey_text"
+title-focus = "$selected"
+title-search = "black;brightcyan"
+hint = "lightgray"
+hint-focus = "white"
 
 [dialog]
 shadow-type = "drop"                     # Turbo Vision's: two columns right, one row down

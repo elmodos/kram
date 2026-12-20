@@ -425,7 +425,7 @@ class Details(Vertical):
             if i > 1:
                 full.append(g.separator, role("rule"))
             if name == self.tab:
-                style = role("current")
+                style = self.current_style()
             elif name == "advisories":
                 style = role("upgradable") + Style(bold=True)
             elif name == "dependencies" and self.blocked:
@@ -440,7 +440,7 @@ class Details(Vertical):
         compact = Text()
         compact.append(g.left, role("muted"))
         regions = [(0, compact.cell_len, -1)]
-        compact.append(f"  {titles[self.tab]} ", role("current"))
+        compact.append(f"  {titles[self.tab]} ", self.current_style())
         compact.append(" ")
         start = compact.cell_len
         compact.append(g.right, role("muted"))
@@ -454,6 +454,25 @@ class Details(Vertical):
             regions.append((start, compact.cell_len, "advisories"))
         compact.truncate(width)
         return compact, regions
+
+    def on_descendant_focus(self) -> None:
+        self.call_after_refresh(self.strip.refresh)  # the current tab follows the focus (`current_style`)
+
+    def on_descendant_blur(self) -> None:
+        self.call_after_refresh(self.strip.refresh)
+
+    def current_style(self) -> Style:
+        """The current tab's look: the panel's title chip (§4.2), the accent's while the panel has the focus and the quiet
+        one without, so that the tab says where the focus is as the title does. A scheme whose title is no chip (no
+        background, no reverse: Turbo's) gives the `current` role instead."""
+        styles = self.styles
+        fg, bg, flags = styles.border_title_color, styles.border_title_background, styles.border_title_style
+        if not bg.a and not flags.reverse:
+            return role("current")
+        no_colour = self.is_mounted and self.app.no_color
+        style = Style(color=None if no_colour or not fg.a or fg.ansi == -1 else fg.rich_color,
+                      bgcolor=None if no_colour or not bg.a or bg.ansi == -1 else bg.rich_color)
+        return style + flags
 
     # feature: DETAILS_REMEMBER_TAB
     def choose(self, name: str) -> None:

@@ -96,6 +96,7 @@ class Feature(Enum):
     LIST_EMPTY_EXPLANATION = "list_empty_explanation"
     LIST_LOCK_PADLOCK = "list_lock_padlock"
     LIST_MULTI_SELECT = "list_multi_select"
+    LIST_POSITION = "list_position"
     LIST_ROW_TINT = "list_row_tint"
     LIST_SORT = "list_sort"
     LIST_STATUS_CLICK = "list_status_click"
@@ -276,6 +277,7 @@ DESCRIPTIONS: dict[Feature, str] = {
     Feature.LIST_EMPTY_EXPLANATION: 'The empty list says why it is empty and links to the results',
     Feature.LIST_LOCK_PADLOCK: 'A padlock on a locked package, and the upgrade it holds back',
     Feature.LIST_MULTI_SELECT: 'Several rows selected at once; the actions apply to all of them',
+    Feature.LIST_POSITION: "The list says where the cursor is: row 12 of 3253",
     Feature.LIST_ROW_TINT: "Rows with a mark are tinted with the mark's colour",
     Feature.LIST_SORT: 'Sorting by a column header, one sort at a time',
     Feature.LIST_VERSION_LOCK: 'Lock Version and Unlock Version: keep a package at its installed version',

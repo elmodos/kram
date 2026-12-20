@@ -15,7 +15,7 @@ text:
 |│    ║ │ To be removed as dependent or no longer needed (1)                                 │ ║ 9. │|
 |│    ║ │   sudo           1.9-1            fedora          2.9 kB                           │ ║10. │|
 |│    ║ │                                                                                    │ ║    │|
-|│    ║ │ Recommended packages. Not required, but suggested by the packages being            │ ║py ─┘|
+|│    ║ │ Recommended packages. Not required, but suggested by the packages being            │ ║60 ─┘|
 |│    ║ │ installed. Uncheck what you do not want.                                           │ ║────┐|
 |│    ║ │     Recommended package  Recommended by  Adds                                      │ ║    │|
 |│    ║ │ [x] kvm                  virt-manager    +8.8 kB, 1 package                        │ ║    │|
@@ -31,32 +31,32 @@ text:
 | s Sort                                                                                             |
 styles:
 |abbbbbbbbbbbbbbbbaaaaaccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccca|
-|dddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|defegahaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbaaaaaaaaaaaaaaaaaaaaaaabbbbbhhhhaiiija|
-|dakaaahbbahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhalllja|
-|dacaaahmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmhhhhaaaaja|
-|danaaahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaaaa|
-|dakaaahddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddhaaaaaa|
-|dacaaahdhooooooooooooooooooohhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjhdhaaaaaa|
-|damaaahdhaaaaaaaaaaaaaaaaaccccccccccccccccaccccccccccccaaaaaaaaaahhhhhhhhhhhhhhhhhhhhhhhhhjhdhaaaaaa|
-|dapaaahdhooooooooooooooooooooooooooooooooooohhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjhdhaaaaaa|
-|danaaahdhaaaaaaaaaaaaaaaaaccccccccccccccccaccccccccccccaaaaaaaaaahhhhhhhhhhhhhhhhhhhhhhhhhjhdhaaaaaa|
-|daqaaahdhpppppppppppppppppphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjhdhaaaaaa|
-|daaaaahdhaaaaaaaaaaaaaaaaaccccccccccccccccaccccccccccccaaaaaaaaaahhhhhhhhhhhhhhhhhhhhhhhhhjhdhaaaaaa|
-|daaaaahdhmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjhdhaaaaaa|
-|daaaaahdhaaaaaaaaaaaaaaaaaccccccccccccccccaccccccccccccaaaaaaaaaahhhhhhhhhhhhhhhhhhhhhhhhhjhdhaaaaaa|
-|daaaaahdhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjhdhaaaaaa|
-|daaaaahdhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbhhhhhhhhhhjhdhabbbaa|
-|daaaaahdhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjhdhaddddd|
-|daaaaahdhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjhdhaaaaad|
-|daaaaahdhqqqaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaahhhhhhhhhhhhhhhhhhhhhhjhdhaaaaad|
-|daaaaahdhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjhdhaaaaad|
-|daaaaahdhiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjhdhaaaaad|
-|daaaaahddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddhaaaaad|
-|daaaaahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaaad|
-|daaaaahaaaaaaaaaaaaaaaaaaaaaaaaaahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaaad|
-|daaaaahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaaad|
-|daaaaahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrrhhsssssssssshaaaaad|
+|ddeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|dfgfhaiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbaaaaaaaaaaaaaaaaaaaaaaabbbbbiiiiajjjea|
+|dakaaaibbaiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiialllea|
+|dacaaaimmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmiiiiaaaaea|
+|danaaaiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiaaaaaa|
+|dakaaaiddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddiaaaaaa|
+|dacaaaidioooooooooooooooooooiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiieidiaaaaaa|
+|damaaaidiaaaaaaaaaaaaaaaaaccccccccccccccccaccccccccccccaaaaaaaaaaiiiiiiiiiiiiiiiiiiiiiiiiieidiaaaaaa|
+|dapaaaidioooooooooooooooooooooooooooooooooooiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiieidiaaaaaa|
+|danaaaidiaaaaaaaaaaaaaaaaaccccccccccccccccaccccccccccccaaaaaaaaaaiiiiiiiiiiiiiiiiiiiiiiiiieidiaaaaaa|
+|daqaaaidippppppppppppppppppiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiieidiaaaaaa|
+|daaaaaidiaaaaaaaaaaaaaaaaaccccccccccccccccaccccccccccccaaaaaaaaaaiiiiiiiiiiiiiiiiiiiiiiiiieidiaaaaaa|
+|daaaaaidimmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiieidiaaaaaa|
+|daaaaaidiaaaaaaaaaaaaaaaaaccccccccccccccccaccccccccccccaaaaaaaaaaiiiiiiiiiiiiiiiiiiiiiiiiieidiaaaaaa|
+|daaaaaidiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiieidiaaaaaa|
+|daaaaaidibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbiiiiiiiiiieidiabbbaa|
+|daaaaaidibbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiieidiaddddd|
+|daaaaaidijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiieidiaaaaad|
+|daaaaaidiqqqaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaiiiiiiiiiiiiiiiiiiiiiieidiaaaaad|
+|daaaaaidiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiieidiaaaaad|
+|daaaaaidijjjjjjjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiieidiaaaaad|
+|daaaaaiddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddiaaaaad|
+|daaaaaiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiaaaaad|
+|daaaaaiaaaaaaaaaaaaaaaaaaaaaaaaaaiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiaaaaad|
+|daaaaaiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiaaaaad|
+|daaaaaiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiirrrrrrrrriissssssssssiaaaaad|
 |daaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaatttttaaaaaaataaaaaaattttttaaaaaaaatttaaaaaaaaaaaaaad|
 |ddddtdddddddtdddddddtddddddddddddddddddddddddddddddddddddddddddddddddddddddtdddddddtdddddddtdddddddd|
 |ataaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
@@ -65,12 +65,12 @@ a: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', Col
 b: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), bold=False, underline=False)
 c: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), dim=True)
 d: Style(color=Color('color(8)', ColorType.STANDARD, number=8), bgcolor=Color('default', ColorType.DEFAULT))
-e: cursor-blurred
-f: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(0)', ColorType.STANDARD, number=0), dim=True, reverse=True)
-g: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(0)', ColorType.STANDARD, number=0), bold=False, underline=False, reverse=True)
-h: Style(bgcolor=Color('default', ColorType.DEFAULT))
-i: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), bold=False, dim=True, underline=False)
-j: Style(color=Color('color(8)', ColorType.STANDARD, number=8), bgcolor=Color('default', ColorType.DEFAULT), reverse=True)
+e: Style(color=Color('color(8)', ColorType.STANDARD, number=8), bgcolor=Color('default', ColorType.DEFAULT), reverse=True)
+f: cursor-blurred
+g: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(0)', ColorType.STANDARD, number=0), dim=True, reverse=True)
+h: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(0)', ColorType.STANDARD, number=0), bold=False, underline=False, reverse=True)
+i: Style(bgcolor=Color('default', ColorType.DEFAULT))
+j: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), bold=False, dim=True, underline=False)
 k: Style(color=Color('color(2)', ColorType.STANDARD, number=2), bgcolor=Color('default', ColorType.DEFAULT))
 l: cursor
 m: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bgcolor=Color('default', ColorType.DEFAULT), bold=False, underline=False)

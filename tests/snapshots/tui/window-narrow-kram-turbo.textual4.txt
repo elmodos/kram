@@ -19,41 +19,41 @@ text:
 |│ □  pkg0014                       1.0-1            fedora     │|
 |│ ■  pkg0015      1.0-1            1.0-1            fedora     │|
 |│                                       ▎                      │|
-|└───────────────────────────────────────────── s sort  y copy ─┘|
+|└─────────────────────────────────────── s sort  y copy  3/60 ─┘|
 | s Sort  g Sidebar  d Details  / Searc…  m Menu  ? Keys  q Quit |
 styles:
 |abbbbbbbbbbbbbbbbcccccccccccbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaa|
-|dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeefd|
-|ddghddddddddddddddddddddddddddddddddddddddddddddddddddddddddddfd|
-|ddehdeeeeeeeeeeeedddddddddddddddddddddddddddddddddddddddddddddfd|
-|diiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiifd|
-|ddjhdjjjjjjjjjjjjdddddddddddddddddddddddddddddddddddddddddddddfd|
-|ddhhdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|ddhhdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|ddghdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|ddhhdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|ddhhdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|ddghdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|ddhhdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|ddhhdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|ddghdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|ddhhdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|ddhhdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|ddghdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|dfffffffffffffffffffffffffffffffffffffffhdddddddddddddddddddddkd|
-|dddddddddddddddddddddddddddddddddddddddddddddddldddddddldddddddd|
+|ddeeeeeeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddd|
+|dfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgd|
+|ddhiddddddddddddddddddddddddddddddddddddddddddddddddddddddddddgd|
+|ddfidffffffffffffdddddddddddddddddddddddddddddddddddddddddddddgd|
+|deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegd|
+|ddjidjjjjjjjjjjjjdddddddddddddddddddddddddddddddddddddddddddddgd|
+|ddiidddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
+|ddiidddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
+|ddhidddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
+|ddiidddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
+|ddiidddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
+|ddhidddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
+|ddiidddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
+|ddiidddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
+|ddhidddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
+|ddiidddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
+|ddiidddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
+|ddhidddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
+|dgggggggggggggggggggggggggggggggggggggggidddddddddddddddddddddkd|
+|dddddddddddddddddddddddddddddddddddddddddldddddddldddddddddddddd|
 |amcccccccmccccccccccmccccccccccmcccccccccmcccccccmcccccccmccccca|
 legend:
 a: Style(bgcolor=Color('color(7)', ColorType.STANDARD, number=7))
 b: Style(color=Color('color(0)', ColorType.STANDARD, number=0), bgcolor=Color('color(7)', ColorType.STANDARD, number=7), bold=True)
 c: Style(color=Color('color(0)', ColorType.STANDARD, number=0), bgcolor=Color('color(7)', ColorType.STANDARD, number=7))
 d: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
-e: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
-f: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), reverse=True)
-g: Style(color=Color('color(10)', ColorType.STANDARD, number=10), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
-h: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
-i: current
+e: current
+f: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
+g: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), reverse=True)
+h: Style(color=Color('color(10)', ColorType.STANDARD, number=10), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
+i: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
 j: Style(color=Color('color(9)', ColorType.STANDARD, number=9), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
 k: tint-marked
 l: Style(color=Color('color(11)', ColorType.STANDARD, number=11), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)

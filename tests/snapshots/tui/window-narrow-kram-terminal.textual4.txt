@@ -19,43 +19,44 @@ text:
 |│ □  pkg0014                       1.0-1            fedora     │|
 |│ ■  pkg0015      1.0-1            1.0-1            fedora     │|
 |│                                       ▎                      │|
-|└───────────────────────────────────────────── s sort  y copy ─┘|
+|└─────────────────────────────────────── s sort  y copy  3/60 ─┘|
 | s Sort  g Sidebar  d Details  / Searc…  m Menu  ? Keys  q Quit |
 styles:
 |abbbbbbbbbbbbbbbbcccccddddcceeeeeeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaa|
-|ccbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccccccc|
-|cfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgc|
-|cahiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaagc|
-|caeiaeeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaagc|
-|cjkkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjgc|
-|caliallllllllllllaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaagc|
-|caiiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacc|
-|caiiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacc|
-|cahiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacc|
-|caiiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacc|
-|caiiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacc|
-|cahiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacc|
-|caiiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacc|
-|caiiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacc|
-|cahiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacc|
-|caiiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacc|
-|caiiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacc|
-|cahiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacc|
-|cgggggggggggggggggggggggggggggggggggggggmcccccccccccccccccccccac|
-|ccccccccccccccccccccccccccccccccccccccccccccccbnbbbbbbbnbbbbbbcc|
-|ancccccccnccccccccccnccccccccccncccccccccncccccccncccccccnccccca|
+|ccffffffffffcccccccccccccccccccccccccccccccccccccccccccccccccccc|
+|cggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghc|
+|caijaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaahc|
+|caejaeeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaahc|
+|ckllkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhc|
+|camjammmmmmmmmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaahc|
+|cajjaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacc|
+|cajjaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacc|
+|caijaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacc|
+|cajjaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacc|
+|cajjaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacc|
+|caijaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacc|
+|cajjaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacc|
+|cajjaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacc|
+|caijaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacc|
+|cajjaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacc|
+|cajjaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacc|
+|caijaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacc|
+|chhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhncccccccccccccccccccccac|
+|ccccccccccccccccccccccccccccccccccccccccbobbbbbbbobbbbbbbbbbbbcc|
+|aocccccccoccccccccccoccccccccccocccccccccocccccccocccccccoccccca|
 legend:
 a: Style(bgcolor=Color('default', ColorType.DEFAULT))
 b: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), bold=False, underline=False)
 c: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT))
 d: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), dim=True)
 e: Style(color=Color('color(5)', ColorType.STANDARD, number=5), bgcolor=Color('default', ColorType.DEFAULT), bold=False, underline=False)
-f: Style(bgcolor=Color('default', ColorType.DEFAULT), bold=False, dim=True, underline=False)
-g: Style(color=Color('color(8)', ColorType.STANDARD, number=8), bgcolor=Color('default', ColorType.DEFAULT), reverse=True)
-h: Style(color=Color('color(2)', ColorType.STANDARD, number=2), bgcolor=Color('default', ColorType.DEFAULT))
-i: Style(bgcolor=Color('default', ColorType.DEFAULT), dim=True)
-j: cursor
-k: Style(color=Color('color(6)', ColorType.STANDARD, number=6), bgcolor=Color('color(0)', ColorType.STANDARD, number=0), dim=True, reverse=True)
-l: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bgcolor=Color('default', ColorType.DEFAULT), bold=False, underline=False)
-m: Style(color=Color('color(8)', ColorType.STANDARD, number=8), bgcolor=Color('default', ColorType.DEFAULT))
-n: Style(color=Color('color(3)', ColorType.STANDARD, number=3), bgcolor=Color('default', ColorType.DEFAULT), bold=False, underline=False)
+f: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), bold=False, underline=False, reverse=True)
+g: Style(bgcolor=Color('default', ColorType.DEFAULT), bold=False, dim=True, underline=False)
+h: Style(color=Color('color(8)', ColorType.STANDARD, number=8), bgcolor=Color('default', ColorType.DEFAULT), reverse=True)
+i: Style(color=Color('color(2)', ColorType.STANDARD, number=2), bgcolor=Color('default', ColorType.DEFAULT))
+j: Style(bgcolor=Color('default', ColorType.DEFAULT), dim=True)
+k: cursor
+l: Style(color=Color('color(6)', ColorType.STANDARD, number=6), bgcolor=Color('color(0)', ColorType.STANDARD, number=0), dim=True, reverse=True)
+m: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bgcolor=Color('default', ColorType.DEFAULT), bold=False, underline=False)
+n: Style(color=Color('color(8)', ColorType.STANDARD, number=8), bgcolor=Color('default', ColorType.DEFAULT))
+o: Style(color=Color('color(3)', ColorType.STANDARD, number=3), bgcolor=Color('default', ColorType.DEFAULT), bold=False, underline=False)

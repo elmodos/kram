@@ -15,7 +15,7 @@ text:
 |│                          ││ □  pkg0010                       1.0-1            fedora          9. │|
 |│                          ││ □  pkg0011                       1.0-1            fedora         10. │|
 |│                          ││                                                  ▏                   │|
-|│                          │└───────────────────────────────────────────────────── s sort  y copy ─┘|
+|│                          │└─────────────────────────────────────────────── s sort  y copy  1/60 ─┘|
 |│                          │┌─ Details ────────────────────────────────────────────────────────────┐|
 |│                          ││ ←  Description  →  1/6                                               │|
 |│                          ││                                                                      │|
@@ -31,7 +31,7 @@ text:
 | s Sort                                                                                             |
 styles:
 |abbbbbbbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|ddddddddaaccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeee|
+|ddccccccaaccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeee|
 |dfgfhhhfaijkkkkkkkkkkkkkkkkkkkkkkkkklllllllllllllllllllllllllllllllllllllllllllllllllllllliammnnnnoe|
 |depeeeeeaiqqqqqqccrrrrrrrrrrrrrrrrccrrrrrrrrrrrrrccrrrrrrrrrrccrrrrrriiiiiiiiiiiiiiiiiiiiiiassqqqqoe|
 |dedeeeeeaiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiasseeeeoe|
@@ -46,9 +46,9 @@ styles:
 |deeeeeeeeeeeeeeeeeeeeeeeeeedeeddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
 |deeeeeeeeeeeeeeeeeeeeeeeeeedeeddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
 |deeeeeeeeeeeeeeeeeeeeeeeeeedeoooooooooooooooooooooooooooooooooooooooooooooooooodeeeeeeeeeeeeeeeeeeee|
-|deeeeeeeeeeeeeeeeeeeeeeeeeedeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeexeeeeeeexeeeeeeee|
-|deeeeeeeeeeeeeeeeeeeeeeeeeeddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|deeeeeeeeeeeeeeeeeeeeeeeeeeddedqqqqqqqqqqqqqqeddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeed|
+|deeeeeeeeeeeeeeeeeeeeeeeeeedeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeexeeeeeeexeeeeeeeeeeeeee|
+|deeeeeeeeeeeeeeeeeeeeeeeeeedddcccccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
+|deeeeeeeeeeeeeeeeeeeeeeeeeeddedcccccccccccccceddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeed|
 |deeeeeeeeeeeeeeeeeeeeeeeeeeddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeed|
 |deeeeeeeeeeeeeeeeeeeeeeeeeeddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeed|
 |deeeeeeeeeeeeeeeeeeeeeeeeeeddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeed|

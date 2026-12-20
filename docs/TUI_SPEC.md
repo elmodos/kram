@@ -70,8 +70,14 @@ lines on screen from `PackageList`. Small tables in dialogs (repositories, COPR,
 a double line (`╔═╗║╚╝`, Textual `double`). No rounded corners (`round`), no half blocks (`tall`, `wide`), no
 shadows. The title sits in the top border on the left, the key hints (§4.5) in the bottom border on the right.
 
-4.2 **Focus.** The panel that has the focus has its border, title and hints in the accent colour; the others are
-faint (§9.2). Inside a list the cursor row is reversed when its list has the focus, underlined (16 colours) or in
+4.2 **Focus.** The panel that has the focus has its border and hints in the accent colour and its title as a filled
+chip in the accent colour (the window's background colour on it, bold); the others have a faint border and a quiet
+grey chip (§9.2). A search that filters the list fills the Packages chip with the warning colour. In 16 colours the
+chips are reverse video (Terminal) or colour pairs of the scheme (Turbo: black on grey, black on green with the
+focus, black on bright cyan while a search filters). With `NO_COLOR` both
+chips are reverse video, the focused one bold.
+
+Inside a list the cursor row is reversed when its list has the focus, underlined (16 colours) or in
 the blurred cursor colour (high colour) when it has not.
 
 4.3 **Controls.**
@@ -288,10 +294,14 @@ key hints (e.g. "No package matches “vim” in Installed. a: all packages").
 
 7.3.9 The cursor never ends under a slide-over (§5.2): the list gets extra lines at its end while one is open.
 
+7.3.10 The bottom border ends with the cursor's position: `12/3253` (`LIST_POSITION`).
+
 ### 7.4 Details (`DETAILS_*`)
 
 7.4.1 Tabs: Description, General, Advisories (only when the package has advisories), Dependencies, Files,
-Versions, Changelog (`TABS`). All of them when they fit: `1 Description │ 2 General │ …`, the current one reversed,
+Versions, Changelog (`TABS`). All of them when they fit: `1 Description │ 2 General │ …`, the current one
+drawn as the panel's title chip (§4.2), so it follows the focus as the title does (the `current` role where the title
+is no chip),
 Advisories in the upgradable colour; else `← Description → 1/7  ! advisories`. `TabChoice` keeps the chosen tab
 across packages and sessions (`DETAILS_REMEMBER_TAB`).
 
@@ -741,6 +751,7 @@ NOT_INTENDED (reason). This is the plan the front end was built from; what it su
 | LIST_LOCK_PADLOCK | flag `L` | S |
 | LIST_MULTI_SELECT | §7.3.6 | S |
 | LIST_ROW_TINT | §7.3.5 | P: 16 colours tint glyph and name, not the row |
+| LIST_POSITION | §7.3.10 | S |
 | LIST_SORT | `s`/`S` | S |
 | LIST_STATUS_CLICK | `space`, click on `S` | S |
 | LIST_VERSION_LOCK | `=` | S |

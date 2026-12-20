@@ -11,6 +11,7 @@ import pytest
 
 pytest.importorskip("textual")
 
+from textual.content import Content  # noqa: E402
 from textual.widgets import OptionList  # noqa: E402
 from tui_kit import InlineWorker, ManualClock  # noqa: E402
 
@@ -419,6 +420,31 @@ def test_s_sorts_by_a_column_and_S_reverses(monkeypatch):
         app.screen.action_close()
         await pilot.pause()
         assert table.sort_shown == (COL_SIZE, False)
+    run(test)
+
+
+# ---------------------------------------------------------------- the position (§7.3.10)
+
+@pytest.mark.feature(Feature.LIST_POSITION, front="tui")
+def test_the_bottom_border_says_where_the_cursor_is(monkeypatch):
+    use_catalog(monkeypatch)
+
+    async def test(app, pilot):
+        b, panel = app.main.browser, app.query_one("#packages")
+
+        def hints() -> str:
+            value = panel.border_subtitle  # markup in newer Textual, a Text in older ones
+            return value.plain if hasattr(value, "plain") else Content.from_markup(value).plain
+        assert hints().endswith("  1/300")
+        await pilot.press("down", "down")
+        assert hints().endswith("  3/300")
+        await pilot.press("end")
+        assert hints().endswith("  300/300")
+        b.search.set_query("pkg01", Mode.NAME)  # a new list: the cursor back at its top
+        b.apply_filter()
+        await pilot.pause()
+        assert hints().endswith(f"  1/{len(b.packages)}") and len(b.packages) < 300
+        assert "esc clear search" in hints()
     run(test)
 
 

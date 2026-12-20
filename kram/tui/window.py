@@ -162,9 +162,10 @@ class MainWindow:
         b.custom_filters = CustomFilters(b.sidebar, b.catalog, b.dnf, lambda: b.snapshot, self.ui, self._edit_filters)
         self.sidebar = Sidebar(self, app.glyphs, id="sidebar", classes="panel")
         self.list = PackageTable(b.packages, self, app.glyphs, app.utf8, id="list")
-        self.list.on_current = lambda _pos: b.current_changed(self.list.current_row())
+        self.list.on_current = self._current_changed
         self.list.on_selection = b.update_actions
         self.list.show_sort(b.packages.sort_column)  # the sort the list starts with
+        b.packages.reset.connect(self.show_packages_hint)  # after the list's own handler: the cursor is back at 0
         self.source_pane = SourcePane(self, app.glyphs.ellipsis, app.glyphs.warning, id="source-pane")
         self.waiting_for_lock = False
         self._wait_dialog: WaitDialog | None = None
@@ -347,13 +348,23 @@ class MainWindow:
         if had_focus:
             pane.focus()
 
+    def _current_changed(self, _pos: int) -> None:
+        self.browser.current_changed(self.list.current_row())
+        self.show_packages_hint()
+
+    # feature: LIST_POSITION
     def show_packages_hint(self) -> None:
+        """The list's keys in its bottom border, then where the cursor is: `s sort  y copy  12/3253`."""
         if self.source_pane.display:
             return
         pairs = [("s", _("sort")), ("y", _("copy"))]
         if self._banner is not None:
             pairs.append(("esc", _("clear search")))
-        self.app.window.query_one("#packages").border_subtitle = hint(*pairs)
+        text = hint(*pairs)
+        n = len(self.browser.packages)
+        if n:
+            text.append(f"  {min(self.list.cursor, n - 1) + 1}/{n}")
+        self.app.window.query_one("#packages").border_subtitle = text
 
     def apply_actions(self, state: ActionState, catalog: bool, busy: bool) -> None:
         self.actions = state  # the menus (§7.7) and the keys (§6.5) read it when used

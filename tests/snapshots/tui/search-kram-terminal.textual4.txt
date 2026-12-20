@@ -15,7 +15,7 @@ text:
 |│                          ││ □  pkg0010                       1.0-1            fedora          9. │|
 |│                          ││ □  pkg0011                       1.0-1            fedora         10. │|
 |│                          ││                                                  ▏                   │|
-|│                          │└───────────────────────────────────────────────────── s sort  y copy ─┘|
+|│                          │└─────────────────────────────────────────────── s sort  y copy  1/60 ─┘|
 |│                          │┌─ Details ────────────────────────────────────────────────────────────┐|
 |│                          ││ ←  Description  →  1/6                                               │|
 |│                          ││                                                                      │|
@@ -31,12 +31,12 @@ text:
 | s Sort                                                                                             |
 styles:
 |abbbbbbbbbbbbbbbbaaaaaccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccca|
-|ddddddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|defegggeahicccccccccccccccccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaahajjjjjjka|
-|dalaaaaaahmmmmmmaaccccccccccccccccaacccccccccccccaaccccccccccaacccccchhhhhhhhhhhhhhhhhhhhhhannnnnnka|
-|dacaaaaaahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaaaaaka|
-|daoaaaaaahddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddhaaaaaaaaa|
-|dalaaaaaahaaaaaaaaaaaaaacccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaahaaaaaaaaa|
+|ddeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|dfgfhhhfaijcccccccccccccccccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaiakkkkkkea|
+|dalaaaaaaimmmmmmaaccccccccccccccccaacccccccccccccaaccccccccccaacccccciiiiiiiiiiiiiiiiiiiiiiannnnnnea|
+|dacaaaaaaiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiaaaaaaaea|
+|daoaaaaaaiddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddiaaaaaaaaa|
+|dalaaaaaaiaaaaaaaaaaaaaacccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaiaaaaaaaaa|
 |dacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaapppaaaaaaapaaaaaaaaaapppppaaaaaaaaapppaaaaaaaaaaaaaaaaa|
 |daqaaaaaaaaaaaaaaaaaaaaaacadaaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |daraaaaaaaaaaaaaaaaaaaaaacadaalcaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
@@ -45,10 +45,10 @@ styles:
 |daaaaaaaaaaaaaaaaaaaaaaaaaadaalcaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |daaaaaaaaaaaaaaaaaaaaaaaaaadaaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |daaaaaaaaaaaaaaaaaaaaaaaaaadaaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
-|daaaaaaaaaaaaaaaaaaaaaaaaaadakkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkdaaaaaaaaaaaaaaaaaaaa|
-|daaaaaaaaaaaaaaaaaaaaaaaaaadaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabpbbbbbbbpbbbbbbaa|
-|daaaaaaaaaaaaaaaaaaaaaaaaaaddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|daaaaaaaaaaaaaaaaaaaaaaaaaaddacmmmmmmmmmmmmmmaccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
+|daaaaaaaaaaaaaaaaaaaaaaaaaadaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedaaaaaaaaaaaaaaaaaaaa|
+|daaaaaaaaaaaaaaaaaaaaaaaaaadaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabpbbbbbbbpbbbbbbbbbbbbaa|
+|daaaaaaaaaaaaaaaaaaaaaaaaaadddeeeeeeeeeddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
+|daaaaaaaaaaaaaaaaaaaaaaaaaaddaceeeeeeeeeeeeeeaccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
 |daaaaaaaaaaaaaaaaaaaaaaaaaaddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
 |daaaaaaaaaaaaaaaaaaaaaaaaaaddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
 |daaaaaaaaaaaaaaaaaaaaaaaaaaddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
@@ -65,13 +65,13 @@ a: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', Col
 b: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), bold=False, underline=False)
 c: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), dim=True)
 d: Style(color=Color('color(8)', ColorType.STANDARD, number=8), bgcolor=Color('default', ColorType.DEFAULT))
-e: cursor-blurred
-f: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(0)', ColorType.STANDARD, number=0), dim=True, reverse=True)
-g: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(0)', ColorType.STANDARD, number=0), bold=False, underline=False, reverse=True)
-h: Style(bgcolor=Color('default', ColorType.DEFAULT))
-i: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), dim=True, reverse=True)
-j: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), bold=False, dim=True, underline=False)
-k: Style(color=Color('color(8)', ColorType.STANDARD, number=8), bgcolor=Color('default', ColorType.DEFAULT), reverse=True)
+e: Style(color=Color('color(8)', ColorType.STANDARD, number=8), bgcolor=Color('default', ColorType.DEFAULT), reverse=True)
+f: cursor-blurred
+g: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(0)', ColorType.STANDARD, number=0), dim=True, reverse=True)
+h: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(0)', ColorType.STANDARD, number=0), bold=False, underline=False, reverse=True)
+i: Style(bgcolor=Color('default', ColorType.DEFAULT))
+j: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), dim=True, reverse=True)
+k: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), bold=False, dim=True, underline=False)
 l: Style(color=Color('color(2)', ColorType.STANDARD, number=2), bgcolor=Color('default', ColorType.DEFAULT))
 m: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), bold=False, underline=False, reverse=True)
 n: cursor

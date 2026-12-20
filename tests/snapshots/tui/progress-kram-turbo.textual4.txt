@@ -15,7 +15,7 @@ text:
 |│    ║ │ 12:00:05  install  virt-manager-5.1.0-1.noarch                                     │ ║ 9. │|
 |│    ║ │ 12:00:05  install  virt-viewer-11.0-1.x86_64                                       │ ║10. │|
 |│    ║ │ 12:00:05  Downloading virt-manager-5.1.0-1.noarch                                  │ ║    │|
-|│    ║ │                                                                                    │ ║py ─┘|
+|│    ║ │                                                                                    │ ║60 ─┘|
 |│    ║ │                                                                                    │ ║────┐|
 |│    ║ │                                                                                    │ ║    │|
 |│    ║ │                                                                                    │ ║    │|
@@ -31,33 +31,33 @@ text:
 | s Sort                                                                                             |
 styles:
 |abbbbbbbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|ddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
-|dfgfhaaccccccccccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaiiije|
-|dekeealbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbblllllllllllllllllllllllllllllllllllllllllllammnje|
-|dedeeallllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllammeje|
-|deoeealcccccccccccccccccccccccccccllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllammeee|
-|dekeealppppppppppppppppppppppppppppppppqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqrrccclammeee|
-|dedeeallllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllammeee|
-|deseealcccccccccccclllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllammeee|
-|deieealqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqrrrcclammeee|
-|deoeeallllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllammeee|
-|deieealcccccccccllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllammeee|
-|deeeealaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaalammeee|
-|deeeealalcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccclalammeee|
-|deeeealalcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccclalammeee|
-|deeeealalcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccclalammeee|
-|deeeealalcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccclalammeee|
-|deeeealalcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccclalammddd|
-|deeeealalcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccclalammeed|
-|deeeealalcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccclalammeed|
-|deeeealalcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccclalammeed|
-|deeeealaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaalammeed|
-|deeeeallllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllammeed|
-|deeeealttttttttttttttttttttttttttttttttttttlllllllllllllllllllllllllllllllllllllllllllllllllllammeed|
-|deeeeallllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllammeed|
-|deeeealllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllnnnnnnnnnnlammeed|
-|deeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacuuucccccccccuccccccccccucccccaammeed|
-|deeeeeemmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmeed|
+|ddccccccccddddddddddddddddddeeffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|dghgiaaccccccccccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaajjjke|
+|deleeambbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmannfke|
+|dedeeammmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmanneke|
+|deoeeamcccccccccccccccccccccccccccmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmanneee|
+|deleeamppppppppppppppppppppppppppppppppqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqrrcccmanneee|
+|dedeeammmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmanneee|
+|deseeamccccccccccccmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmanneee|
+|dejeeamqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqrrrccmanneee|
+|deoeeammmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmanneee|
+|dejeeamcccccccccmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmanneee|
+|deeeeamaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaamanneee|
+|deeeeamamccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccmamanneee|
+|deeeeamamccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccmamanneee|
+|deeeeamamccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccmamanneee|
+|deeeeamamccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccmamanneee|
+|deeeeamamccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccmamannddd|
+|deeeeamamccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccmamanneed|
+|deeeeamamccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccmamanneed|
+|deeeeamamccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccmamanneed|
+|deeeeamaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaamanneed|
+|deeeeammmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmanneed|
+|deeeeamttttttttttttttttttttttttttttttttttttmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmanneed|
+|deeeeammmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmanneed|
+|deeeeammmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmffffffffffmanneed|
+|deeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacuuucccccccccuccccccccccucccccaanneed|
+|deeeeeennnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnneed|
 |ddddvdddddddvdddddddvddddddddddddddddddddddddddddddddddddddddddddddddddddddvdddddddvdddddddvdddddddd|
 |awccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
 legend:
@@ -66,15 +66,15 @@ b: Style(color=Color('color(0)', ColorType.STANDARD, number=0), bgcolor=Color('c
 c: Style(color=Color('color(0)', ColorType.STANDARD, number=0), bgcolor=Color('color(7)', ColorType.STANDARD, number=7))
 d: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
 e: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
-f: cursor-blurred
-g: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), underline=True)
-h: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True, underline=True)
-i: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
-j: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), reverse=True)
-k: Style(color=Color('color(10)', ColorType.STANDARD, number=10), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
-l: Style(bgcolor=Color('color(7)', ColorType.STANDARD, number=7))
-m: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(0)', ColorType.STANDARD, number=0))
-n: current
+f: current
+g: cursor-blurred
+h: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), underline=True)
+i: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True, underline=True)
+j: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
+k: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), reverse=True)
+l: Style(color=Color('color(10)', ColorType.STANDARD, number=10), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
+m: Style(bgcolor=Color('color(7)', ColorType.STANDARD, number=7))
+n: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(0)', ColorType.STANDARD, number=0))
 o: Style(color=Color('color(14)', ColorType.STANDARD, number=14), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
 p: Style(color=Color('color(6)', ColorType.STANDARD, number=6), bgcolor=Color('color(7)', ColorType.STANDARD, number=7))
 q: Style(color=Color('color(8)', ColorType.STANDARD, number=8), bgcolor=Color('color(7)', ColorType.STANDARD, number=7))

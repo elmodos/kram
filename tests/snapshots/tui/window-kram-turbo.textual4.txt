@@ -15,7 +15,7 @@ text:
 |│                          ││ □  pkg0010                       1.0-1            fedora          9. │|
 |│                          ││ □  pkg0011                       1.0-1            fedora         10. │|
 |│                          ││                                                  ▏                   │|
-|│                          │└───────────────────────────────────────────────────── s sort  y copy ─┘|
+|│                          │└─────────────────────────────────────────────── s sort  y copy  1/60 ─┘|
 |│                          │┌─ Details ────────────────────────────────────────────────────────────┐|
 |│                          ││ ←  Description  →  1/6                                               │|
 |│                          ││                                                                      │|
@@ -31,24 +31,24 @@ text:
 | s Sort  g Sidebar  d Details  / Search  f5 Reload                           m Menu  ? Keys  q Quit |
 styles:
 |abbbbbbbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|ddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
-|dfgfhhhfffffffffffffffffggfdeiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiije|
-|dekeeeeeeeeeeeeeeeeeeeeeddedelllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllje|
-|dedeeeeeeeeeeeeeeeeeeeeeddedeeddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeje|
+|ddccccccccddddddddddddddddddeeffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|dghgiiiggggggggggggggggghhgdejjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjke|
+|deleeeeeeeeeeeeeeeeeeeeeddedefffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffke|
+|dedeeeeeeeeeeeeeeeeeeeeeddedeeddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeke|
 |demeeeeeeeeeeeeeeeeeeeeeededeeddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
-|dekeeeeeeeeeeeeeeeeeeeeeededeekdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|deleeeeeeeeeeeeeeeeeeeeeededeeldeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
 |dedeeeeeeeeeeeeeeeeeeeeeededeeddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
 |deneeeeeeeeeeeeeeeeeeeeeededeeddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
-|deieeeeeeeeeeeeeeeeeeeeeededeekdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|dejeeeeeeeeeeeeeeeeeeeeeededeeldeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
 |demeeeeeeeeeeeeeeeeeeeeeededeeddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
-|deieeeeeeeeeeeeeeeeeeeeeededeeddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
-|deeeeeeeeeeeeeeeeeeeeeeeeeedeekdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|dejeeeeeeeeeeeeeeeeeeeeeededeeddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|deeeeeeeeeeeeeeeeeeeeeeeeeedeeldeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
 |deeeeeeeeeeeeeeeeeeeeeeeeeedeeddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
 |deeeeeeeeeeeeeeeeeeeeeeeeeedeeddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
-|deeeeeeeeeeeeeeeeeeeeeeeeeedejjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjdeeeeeeeeeeeeeeeeeeoe|
-|deeeeeeeeeeeeeeeeeeeeeeeeeedeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeepeeeeeeepeeeeeeee|
-|deeeeeeeeeeeeeeeeeeeeeeeeeeddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|deeeeeeeeeeeeeeeeeeeeeeeeeeddodlllllllllllllleddddddoooooooooooooooooooooooooooooooooooooooooooooood|
+|deeeeeeeeeeeeeeeeeeeeeeeeeedekkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkdeeeeeeeeeeeeeeeeeeoe|
+|deeeeeeeeeeeeeeeeeeeeeeeeeedeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeepeeeeeeepeeeeeeeeeeeeee|
+|deeeeeeeeeeeeeeeeeeeeeeeeeedddcccccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
+|deeeeeeeeeeeeeeeeeeeeeeeeeeddodcccccccccccccceddddddoooooooooooooooooooooooooooooooooooooooooooooood|
 |deeeeeeeeeeeeeeeeeeeeeeeeeeddoeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeed|
 |deeeeeeeeeeeeeeeeeeeeeeeeeeddoeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeed|
 |deeeeeeeeeeeeeeeeeeeeeeeeeeddoeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeed|
@@ -66,13 +66,13 @@ b: Style(color=Color('color(0)', ColorType.STANDARD, number=0), bgcolor=Color('c
 c: Style(color=Color('color(0)', ColorType.STANDARD, number=0), bgcolor=Color('color(7)', ColorType.STANDARD, number=7))
 d: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
 e: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
-f: cursor-blurred
-g: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), underline=True)
-h: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True, underline=True)
-i: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
-j: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), reverse=True)
-k: Style(color=Color('color(10)', ColorType.STANDARD, number=10), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
-l: current
+f: current
+g: cursor-blurred
+h: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), underline=True)
+i: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True, underline=True)
+j: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
+k: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), reverse=True)
+l: Style(color=Color('color(10)', ColorType.STANDARD, number=10), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
 m: Style(color=Color('color(14)', ColorType.STANDARD, number=14), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
 n: Style(color=Color('color(9)', ColorType.STANDARD, number=9), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
 o: tint-marked

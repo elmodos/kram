@@ -15,7 +15,7 @@ text:
 |║            Unmark                                        z  ║1.0-1            fedora          9. │|
 |║            ──────────────────────────────────────────────── ║1.0-1            fedora         10. │|
 |║            Show in History                                  ║                ▏                   │|
-|║            ──────────────────────────────────────────────── ║─────────────────── s sort  y copy ─┘|
+|║            ──────────────────────────────────────────────── ║───────────── s sort  y copy  1/60 ─┘|
 |║            Properties                                       ║────────────────────────────────────┐|
 |║            Back                                      alt+←  ║                                    │|
 |║─────────────────────────────────────────────────────────────║                                    │|
@@ -46,7 +46,7 @@ styles:
 |addddddddddddcccccccccccccccccccccccccccccccccccccccccccccccadaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |addddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |addddddddddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadaiiiiiiiiiiiiiiiieaaaaaaaaaaaaaaaaaaaa|
-|addddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedaaaaaaaaaaaaaaaaaaaablbbbbbbblbbbbbbaa|
+|addddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedaaaaaaaaaaaaaablbbbbbbblbbbbbbbbbbbbaa|
 |addddddddddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
 |addddddddddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccadaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
 |aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|

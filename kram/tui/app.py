@@ -96,17 +96,23 @@ App:ansi #top { background: $background; color: $foreground; }
 #body { height: 1fr; layers: base overlay; }
 
 /* a panel has a single line, a modal window a double one, both square (§4.1); the focused panel is in the accent
-   colour, the others faint: the text's colour at 30%, as the theme's own border colour vanishes on dark themes */
-.panel { border: $panel-border $foreground 30%; border-title-color: $text-muted; border-subtitle-color: $text-muted;
-         background: $background; }
-.panel:focus-within { border: $panel-border $accent; border-title-color: $accent; border-subtitle-color: $accent; }
+   colour, the others faint: the text's colour at 30%, as the theme's own border colour vanishes on dark themes. The
+   title is a chip (§4.2): the accent's with the focus, a quiet grey one without */
+.panel { border: $panel-border $foreground 30%; border-title-color: $text-muted; border-title-background: $boost;
+         border-subtitle-color: $text-muted; background: $background; }
+.panel:focus-within { border: $panel-border $accent; border-title-color: $background; border-title-background: $accent;
+                      border-title-style: bold; border-subtitle-color: $accent; }
 /* a search filters the list: the Packages title says so, in the colour of a warning */
-.panel.searching, .panel.searching:focus-within { border-title-color: $warning; border-title-style: bold; }
-App:ansi .panel { border: $panel-border $border-blurred; border-title-color: $foreground;
-                  border-subtitle-color: $foreground; border-title-style: dim; border-subtitle-style: dim; }
+.panel.searching, .panel.searching:focus-within { border-title-color: $background; border-title-background: $warning;
+                                                  border-title-style: bold; }
+App:ansi .panel { border: $panel-border $border-blurred; border-title-color: $border-blurred;
+                  border-title-background: transparent; border-subtitle-color: $foreground;
+                  border-title-style: reverse; border-subtitle-style: dim; }
 App:ansi .panel:focus-within { border: $panel-border $accent; border-title-color: $accent;
-                               border-subtitle-color: $accent; border-title-style: none;
+                               border-subtitle-color: $accent; border-title-style: bold reverse;
                                border-subtitle-style: none; }
+App:ansi .panel.searching, App:ansi .panel.searching:focus-within { border-title-color: $warning;
+                                                                    border-title-style: bold reverse; }
 .window { border: $window-border $accent; border-title-color: $accent; border-subtitle-color: $accent;
           background: $surface; }
 App:ansi .window { background: $background; }

@@ -15,7 +15,7 @@ text:
 |│           ║                                                                          ║        9. │|
 |│           ║ Problem: conflicting requests                                            ║       10. │|
 |│           ║   - nothing provides libfoo.so.1                                         ║           │|
-|│           ║                                                                          ║t  y copy ─┘|
+|│           ║                                                                          ║opy  1/60 ─┘|
 |│           ║                                                                   < OK > ║───────────┐|
 |│           ╚════════════════════════════════════════════════ enter choose  esc close ═╝           │|
 |│                          ││                                                                      │|
@@ -31,24 +31,24 @@ text:
 | s Sort                                                                                             |
 styles:
 |abbbbbbbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|ddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
-|dfgfhhhfffffffffffffffffggfdeiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiije|
-|dekeeeeeeeeeeeeeeeeeeeeeddedelllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllje|
-|dedeeeeeeeeeeeeeeeeeeeeeddedeeddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeje|
+|ddccccccccddddddddddddddddddeeffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|dghgiiiggggggggggggggggghhgdejjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjke|
+|deleeeeeeeeeeeeeeeeeeeeeddedefffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffke|
+|dedeeeeeeeeeeeeeeeeeeeeeddedeeddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeke|
 |demeeeeeeeeeeeeeeeeeeeeeededeeddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
-|dekeeeeeeeeeeeeeeeeeeeeeededeekdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|deleeeeeeeeeeeeeeeeeeeeeededeeldeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
 |dedeeeeeeeeeeeeeeeeeeeeeededeeddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
 |deneeeeeeeeeeeeeeeeeeeeeededeeddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
-|deieeeeeeeeeeeeeeeeeeeeeededeekdeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|dejeeeeeeeeeeeeeeeeeeeeeededeeldeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
 |demeeeeeeeeeaaccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeeeee|
-|deieeeeeeeeeaocccccccccccccccccccccccccccccooooooooooooooooooooooooooooooooooooooooooooappeeeeeeeeee|
+|dejeeeeeeeeeaocccccccccccccccccccccccccccccooooooooooooooooooooooooooooooooooooooooooooappeeeeeeeeee|
 |deeeeeeeeeeeaoqqqqqqqqqqqqqqqqqqqqoooooooooooooooooooooooooooooooooooooooooooooooooooooappeeeeeeeeee|
 |deeeeeeeeeeeaooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooappeeeeeeeeee|
 |deeeeeeeeeeeaoqqqqqqqqqqqqqqqqqqqqqqqqqqqqqooooooooooooooooooooooooooooooooooooooooooooappeeeeeeeeee|
 |deeeeeeeeeeeaoqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqoooooooooooooooooooooooooooooooooooooooooappeeeeeeeeee|
-|deeeeeeeeeeeaooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooappereeeeeeee|
-|deeeeeeeeeeeaooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooossssssoappdddddddddd|
-|deeeeeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaactttttccccccccctttcccccccaappeeeeeeeeed|
+|deeeeeeeeeeeaooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooappeeeeeeeeee|
+|deeeeeeeeeeeaooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooorrrrrroappdddddddddd|
+|deeeeeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacssssscccccccccssscccccccaappeeeeeeeeed|
 |deeeeeeeeeeeeeppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppeeeeeeeeed|
 |deeeeeeeeeeeeeeeeeeeeeeeeeeddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeed|
 |deeeeeeeeeeeeeeeeeeeeeeeeeeddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeed|
@@ -58,7 +58,7 @@ styles:
 |deeeeeeeeeeeeeeeeeeeeeeeeeeddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeed|
 |deeeeeeeeeeeeeeeeeeeeeeeeeeddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeed|
 |deeeeeeeeeeeeeeeeeeeeeeeeeeddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeed|
-|ddddrdddddddrdddddddrddddddddddddddddddddddddddddddddddddddddddddddddddddddrdddddddrdddddddrdddddddd|
+|ddddtdddddddtdddddddtddddddddddddddddddddddddddddddddddddddddddddddddddddddtdddddddtdddddddtdddddddd|
 |auccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
 legend:
 a: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(7)', ColorType.STANDARD, number=7))
@@ -66,19 +66,19 @@ b: Style(color=Color('color(0)', ColorType.STANDARD, number=0), bgcolor=Color('c
 c: Style(color=Color('color(0)', ColorType.STANDARD, number=0), bgcolor=Color('color(7)', ColorType.STANDARD, number=7))
 d: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
 e: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
-f: cursor-blurred
-g: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), underline=True)
-h: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True, underline=True)
-i: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
-j: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), reverse=True)
-k: Style(color=Color('color(10)', ColorType.STANDARD, number=10), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
-l: current
+f: current
+g: cursor-blurred
+h: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), underline=True)
+i: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True, underline=True)
+j: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
+k: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), reverse=True)
+l: Style(color=Color('color(10)', ColorType.STANDARD, number=10), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
 m: Style(color=Color('color(14)', ColorType.STANDARD, number=14), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
 n: Style(color=Color('color(9)', ColorType.STANDARD, number=9), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
 o: Style(bgcolor=Color('color(7)', ColorType.STANDARD, number=7))
 p: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(0)', ColorType.STANDARD, number=0))
 q: Style(color=Color('color(0)', ColorType.STANDARD, number=0), bgcolor=Color('color(7)', ColorType.STANDARD, number=7), dim=True)
-r: Style(color=Color('color(11)', ColorType.STANDARD, number=11), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
-s: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(2)', ColorType.STANDARD, number=2), bold=True)
-t: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bgcolor=Color('color(7)', ColorType.STANDARD, number=7), bold=True)
+r: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(2)', ColorType.STANDARD, number=2), bold=True)
+s: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bgcolor=Color('color(7)', ColorType.STANDARD, number=7), bold=True)
+t: Style(color=Color('color(11)', ColorType.STANDARD, number=11), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
 u: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bgcolor=Color('color(7)', ColorType.STANDARD, number=7))

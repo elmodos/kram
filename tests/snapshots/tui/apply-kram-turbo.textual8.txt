@@ -15,7 +15,7 @@ text:
 |│    ║ │ To be removed as dependent or no longer needed (1)                                 │ ║ 9. │|
 |│    ║ │   sudo           1.9-1            fedora          2.9 kB                           │ ║10. │|
 |│    ║ │                                                                                    │ ║    │|
-|│    ║ │ Recommended packages. Not required, but suggested by the packages being            │ ║py ─┘|
+|│    ║ │ Recommended packages. Not required, but suggested by the packages being            │ ║60 ─┘|
 |│    ║ │ installed. Uncheck what you do not want.                                           │ ║────┐|
 |│    ║ │     Recommended package  Recommended by  Adds                                      │ ║    │|
 |│    ║ │ [x] kvm                  virt-manager    +8.8 kB, 1 package                        │ ║    │|
@@ -31,7 +31,7 @@ text:
 | s Sort                                                                                             |
 styles:
 |abbbbbbbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
-|dddddaacccccccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeee|
+|ddcccaacccccccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeee|
 |dfgfhaicccccccccccccccccccccccccccccccccccccccccccccccccbbbbbbcccccccccccccccccccccccbbbbbiiiiajjkle|
 |demeeaibbciiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiannole|
 |dedeeaipppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppiiiiannele|

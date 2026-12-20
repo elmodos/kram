@@ -11,7 +11,7 @@ the three panels share `panel.packages`) are to be split by step 2.
 """
 import re
 
-from .scheme import Scheme, Style
+from .scheme import PANELS, Scheme, Style
 
 # Midnight Commander's names to the names of the theme variables ($tv-<name>) the Turbo schemes already had
 VARIABLES = {"lightgray": "grey", "gray": "dark-grey", "brightred": "light-red", "brightgreen": "light-green",
@@ -135,14 +135,22 @@ PANEL_NAMES = ("sidebar", "packages", "details")
 # the lists in it (their own background is the theme's, the same colour) show through
 PANEL_TEMPLATE = """
 App.<<cls>> .panel#@ { background: <<panel.@.text.bg>>; border: $panel-border <<panel.@.frame.fg>>;
-                    border-title-color: <<panel.@.title.fg>>; border-subtitle-color: <<panel.@.title.fg>>;
-                    border-title-style: <<panel.@.title.ts>>; border-subtitle-style: <<panel.@.title.ts>>; }
+                    border-title-color: <<panel.@.title.fg>>; border-title-background: <<panel.@.title.bg>>;
+                    border-title-style: <<panel.@.title.ts>>;
+                    border-subtitle-color: <<panel.@.hint.fg>>; border-subtitle-style: <<panel.@.hint.ts>>; }
 App.<<cls>> .panel#@:focus-within { background: <<panel.@.text-focus.bg>>; border: $panel-border <<panel.@.frame-focus.fg>>;
-                    border-title-color: <<panel.@.title-focus.fg>>; border-subtitle-color: <<panel.@.title-focus.fg>>;
-                    border-title-style: <<panel.@.title-focus.ts>>; border-subtitle-style: <<panel.@.title-focus.ts>>; }
+                    border-title-color: <<panel.@.title-focus.fg>>; border-title-background: <<panel.@.title-focus.bg>>;
+                    border-title-style: <<panel.@.title-focus.ts>>;
+                    border-subtitle-color: <<panel.@.hint-focus.fg>>; border-subtitle-style: <<panel.@.hint-focus.ts>>; }
 App.<<cls>> .panel#@.searching, App.<<cls>> .panel#@.searching:focus-within {
-    border-title-color: <<panel.@.title-search.fg>>; border-title-style: <<panel.@.title-search.ts>>; }
+    border-title-color: <<panel.@.title-search.fg>>; border-title-background: <<panel.@.title-search.bg>>;
+    border-title-style: <<panel.@.title-search.ts>>; }
 """
+# a panel's title is a chip when the file gives it a background (title, title-focus, title-search), else plain text on
+# the frame; the hints in the bottom border have colours of their own (hint, hint-focus), the title's where the file
+# gives none, as before the chips
+TITLES = ("title", "title-focus", "title-search")
+HINTS = {"hint": "title", "hint-focus": "title-focus"}
 ROLE_NAMES = ("muted", "rule", "key", "header", "cursor", "cursor-blurred", "current", "installed", "upgradable", "ok",
               "marked", "info", "danger", "badge", "shortcut")
 # the surfaces that draw roles, with the prefix of their component classes (`role--dialog-muted`); the window's own roles
@@ -197,6 +205,8 @@ def generate(scheme: Scheme, cls: str) -> str:
         no reverse replaces it), so a reverse style with both colours is written with them swapped. The roles keep
         it as the file says: Kram draws those, and NO_COLOR leaves them the reverse video only. A swapped style is
         not bold: terminals draw bold black text in grey."""
+        if section in PANELS and key in HINTS and key not in scheme.styles.get(section, {}):
+            key = HINTS[key]
         style = scheme.style(section, key)
         if "reverse" in style.attrs and style.fg is not None and style.bg is not None:
             return Style(style.bg, style.fg, style.attrs - {"reverse", "bold"})
@@ -209,7 +219,10 @@ def generate(scheme: Scheme, cls: str) -> str:
         section, key, part = path.rsplit(".", 2) if path.count(".") > 2 else (path.split(".")[0], *path.split(".")[1:])
         if part not in ("fg", "bg", "ts"):
             raise KeyError(path)
-        return _part(widget_style(section, key), part)
+        style = widget_style(section, key)
+        if part == "bg" and key in TITLES and style.bg is None:
+            return "transparent"  # no chip: the frame's line shows under the title, as it did
+        return _part(style, part)
 
     panels = "".join(PANEL_TEMPLATE.replace("@", name) for name in PANEL_NAMES) + BODIES
     roles = "".join(_role_rule(scheme, section, name) for section in SURFACES if section in scheme.styles

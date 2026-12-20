@@ -174,6 +174,37 @@ def test_the_strip_shows_every_tab_when_they_fit_and_the_current_one_when_not(mo
 
 
 @pytest.mark.feature(Feature.DETAILS_TABS, front="tui")
+def test_the_current_tab_is_the_title_chip_and_follows_the_focus(monkeypatch):
+    use_catalog(monkeypatch)
+
+    async def test(app, pilot):
+        app.set_scheme("kram-catppuccin-mocha")
+        await pilot.pause()
+        d = details(app)
+
+        def current() -> Style:
+            spans = [s for s in d.strip_text(200)[0].spans if "Description" in d.strip_text(200)[0].plain[s.start:s.end]]
+            return spans[0].style
+
+        quiet = current()
+        assert quiet.bgcolor is not None and not quiet.bold  # the grey chip of a panel without the focus
+        assert quiet.bgcolor.triplet.hex.upper() == "#313244"
+        await focus_details(app, pilot)
+        await pilot.pause()
+        focused = current()
+        assert focused.bold and focused.bgcolor.triplet.hex.upper() == "#CBA6F7"  # the accent's, as the title
+        assert focused.bgcolor == d.styles.border_title_background.rich_color
+        app.main.list.focus()
+        await pilot.pause()
+        assert current() == quiet
+        app.set_scheme("kram-turbo")  # 16 colours: the chip's pair, black on grey
+        await pilot.pause()
+        assert current() == d.current_style() != role("current")
+        assert (current().color.number, current().bgcolor.number) == (0, 7)  # black on grey (lightgray)
+    run(test)
+
+
+@pytest.mark.feature(Feature.DETAILS_TABS, front="tui")
 def test_keys_pick_tabs_and_t_lists_them(monkeypatch):
     use_catalog(monkeypatch)
 

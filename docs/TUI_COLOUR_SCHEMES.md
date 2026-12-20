@@ -172,11 +172,11 @@ Each of `[panel.sidebar]`, `[panel.packages]`, `[panel.details]` carries the sam
 | `muted`, `key`, `header`, `cursor`, ... (all the roles) | roles drawn in this panel | roles, one set for all |
 | `cursor-blurred` | the cursor row of an unfocused panel | role `cursor-blurred` |
 | `frame`, `frame-focus` | the frame | `.panel`, `.panel:focus-within` |
-| `title`, `title-focus`, `title-search` | the frame's title | `border-title-color` rules; `.panel.searching` |
-| `hint`, `hint-key` | the hints in the bottom border | `border-subtitle`, role `key` |
+| `title`, `title-focus`, `title-search` | the frame's title; with a background it is a chip, and the current detail tab looks the same | `border-title-*` rules; `.panel.searching` |
+| `hint`, `hint-focus`, `hint-key` | the hints in the bottom border, without and with the focus; not given, the title's (`title`, `title-focus`) | `border-subtitle-*`, role `key` |
 | `scrollbar-track`, `scrollbar-thumb` | the panel's scrollbar | the `*` rule |
 
-Roles for the focused panel: `*-focus` variants exist only for `text`, `frame` and `title`; if a scheme wants a role to
+Roles for the focused panel: `*-focus` variants exist only for `text`, `frame`, `title` and `hint`; if a scheme wants a role to
 differ with focus it uses `cursor` (focused) against `cursor-blurred`. (A full second set of roles for the focused
 panel is possible, but doubles the keys for little: not in format 1.)
 

@@ -5,8 +5,9 @@ from ..app.parity import Feature
 NOT_INTENDED = {
     Feature.DIALOG_WHATS_NEW_OVER_ABOUT:
         "libadwaita's About dialog shows What's New as a page of its own, with a back button: nothing closes",
-    Feature.SETTINGS_COLOUR_SCHEME_FILES: "the colour schemes of the terminal front end; GTK takes the desktop's theme",
+    Feature.LIST_POSITION: "the terminal front end's count in the frame of its list; a GUI list shows it by its scrollbar",
     Feature.MENU_ICONS: "GTK popover menus show no icons for ordinary items",
+    Feature.SETTINGS_COLOUR_SCHEME_FILES: "the colour schemes of the terminal front end; GTK takes the desktop's theme",
     Feature.SETTINGS_TOOLBAR_STYLE: "Qt's toolbar style; GTK has no toolbar styles",
     Feature.SYSTEM_THEME_FOLLOWS_DESKTOP: "libadwaita follows the desktop's style and colour scheme",
 }
