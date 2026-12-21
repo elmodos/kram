@@ -332,3 +332,30 @@ def test_a_scriptlet_s_output_is_sent_once_with_rpm_s_code(monkeypatch):
     assert events[3] == {"event": "log", "key": "script_error", "params": {"script": "%preun",
                          "nevra": "kramtest-0:1.0-1.noarch"}, "text": "Scriptlet %preun of kramtest-0:1.0-1.noarch failed"}
     assert [ev.get("step") or ev["key"] for ev in events[4:]] == ["script_done", "script_error"]
+
+
+def test_the_repositories_skipped_for_a_failed_download_are_named(monkeypatch, tmp_path):
+    """Fedora's skip_if_unavailable: libdnf5 loads the rest and raises nothing, only the download callbacks tell."""
+    import libdnf5
+    helper, fd = _goal_helper(monkeypatch, "")
+    (tmp_path / "repos").mkdir()
+    (tmp_path / "repos" / "t.repo").write_text(
+        "[dead]\nname=Dead Repo\nbaseurl=http://127.0.0.1:9/repo/\nskip_if_unavailable=True\n"
+        "[off]\nname=Off Repo\nbaseurl=http://127.0.0.1:9/off/\nenabled=0\n")
+    base = libdnf5.base.Base()
+    config = base.get_config()
+    config.get_reposdir_option().set([str(tmp_path / "repos")])
+    for option in (config.get_cachedir_option(), config.get_system_cachedir_option()):
+        option.set(str(tmp_path / "cache"))
+    config.get_installroot_option().set(str(tmp_path / "root"))
+    base.setup()
+    progress = helper.DownloadProgress()
+    base.set_download_callbacks(libdnf5.repo.DownloadCallbacksUniquePtr(progress))
+    sack = base.get_repo_sack()
+    sack.create_repos_from_reposdir()
+    try:
+        sack.load_repos(libdnf5.repo.Repo.Type_AVAILABLE)
+        failed = helper.failed_repos(base, progress)
+    finally:
+        os.close(fd)
+    assert [(r["id"], r["name"]) for r in failed] == [("dead", "Dead Repo")] and failed[0]["error"]

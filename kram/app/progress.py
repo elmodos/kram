@@ -43,7 +43,9 @@ HELPER_MESSAGES = {
     "file_not_removed": N_("{path}: {error}"),
     "not_root": N_("The helper must run as root"),
     "cancelled": N_("Cancelled. Nothing was changed."),
+    "repos_skipped": N_("Repositories skipped, their metadata could not be downloaded: {names}"),
 }
+FAILED_NAMES_SHOWN = 3  # the repositories named on the stage line; the log has them all
 SCRIPT_OUTPUT_INDENT = "    "  # a scriptlet's output in the log, under the line that says it runs
 STAGE_KEYS = ("loading_repos", "refreshing")  # helper messages that also replace the line above the progress bars
 
@@ -70,10 +72,10 @@ def shows_download(request: dict) -> bool:
 
 @dataclass(frozen=True)
 class Stage:
-    """The line above the bars. `kind` "done": `text` in bold, then `detail`; "error": "Error:" in bold, then
-    `detail`, all in the error colour."""
+    """The line above the bars. `kind` "done": `text` in bold, then `detail`; "warning": the same in the warning
+    colour (it went through, but not all of it); "error": "Error:" in bold, then `detail`, all in the error colour."""
     text: str
-    kind: Literal["", "done", "error"] = ""
+    kind: Literal["", "done", "warning", "error"] = ""
     detail: str = ""
 
 
@@ -131,6 +133,8 @@ class Progress:
         self.result: dict = {}  # the helper's final "done" event
         self.running = True
         self._downloads: dict[int, tuple[float, float]] = {}  # id -> (done, total)
+        self._download_names: dict[int, str] = {}  # id -> what it downloads (a repository's name, a package)
+        self.warning: Stage | None = None  # it went through with errors: repositories skipped (REPO_WARNING)
         self._rpm_count = 0
         # from the "resolved" event: rpm counts the erase of a replaced copy as a step of its own, so the bar
         # counts packages instead, and that erase is not shown as a removal
@@ -224,12 +228,15 @@ class Progress:
     def _on_download(self, ev: dict) -> None:
         i = ev["id"]
         if "name" in ev:
+            self._download_names[i] = ev["name"]
             self._append(_("Downloading {name}").format(name=ev["name"]))
         if ev.get("end"):
             _done, total = self._downloads.get(i, (0, 0))
             self._downloads[i] = (total, total)
             if not ev.get("ok") and not ev.get("cancelled"):
-                self._append(_("Download failed: {error}").format(error=ev.get("msg")))
+                name = self._download_names.get(i)
+                self._append(_("Download failed: {name}: {error}").format(name=name, error=ev.get("msg")) if name
+                             else _("Download failed: {error}").format(error=ev.get("msg")))
         else:
             self._downloads[i] = (ev.get("done", 0), ev.get("total", 0))
         done = sum(d for d, _t in self._downloads.values())
@@ -322,9 +329,16 @@ class Progress:
                 self._set_rpm_position(self._rpm_count)
             else:
                 self._view.show_rpm(Bar(1, 1), None)
-            self._view.show_stage(Stage(_("Done."), "done", _("Packages downloaded.") if ev.get("download_only")
-                                        else ""))
-            self._append(_("Done."))
+            self.warning = repo_warning(ev)
+            if self.warning is not None:
+                self._view.show_stage(self.warning)
+                names = ", ".join(str(r.get("name") or r.get("id") or "?") for r in ev["failed_repos"])
+                self._append(self.warning.text + " " + _(HELPER_MESSAGES["repos_skipped"]).format(names=names))
+                self._view.reveal_log()
+            else:
+                self._view.show_stage(Stage(_("Done."), "done", _("Packages downloaded.") if ev.get("download_only")
+                                            else ""))
+                self._append(_("Done."))
         else:
             error = helper_text(ev, "error") or _("unknown error")
             if ev.get("stage") == "locked":
@@ -448,6 +462,8 @@ class Progress:
         self._view.show_download(Bar(1, 1) if self.sources_ok else Bar(0, 1), None)
         if cancelled:
             self._view.show_stage(Stage(_("Cancelled."), "done", summary))
+        elif self.sources_ok and self.warning is not None:  # the skipped repositories are still the news
+            self._view.show_stage(Stage(self.warning.text, "warning", f"{self.warning.detail} {summary}"))
         elif self.sources_ok:
             self._view.show_stage(Stage(_("Done."), "done", summary))
         else:
@@ -461,7 +477,8 @@ class Progress:
         if self._ended is not None:
             ended, self._ended = self._ended, None
             ended(self.ok)
-        self._view.request_done(ok)
+        # with a warning the dialog stays open, though it went through: Close when finished successfully waits
+        self._view.request_done(ok and self.warning is None)
 
     def _show_error(self, message: str, details: list[str]) -> None:
         self._view.show_download(Bar(0, 1), None)  # stops the busy animation
@@ -470,6 +487,22 @@ class Progress:
         for d in details:
             self._append("  " + d)
         self._view.reveal_log()
+
+
+def repo_warning(ev: dict) -> Stage | None:
+    """A "done" that went through with repositories skipped (kram_helper.failed_repos): the warning that names them,
+    or None."""
+    failed = [r for r in ev.get("failed_repos") or () if isinstance(r, dict)]
+    if not failed:
+        return None
+    if ev.get("all_failed"):
+        return Stage(_("Done with errors."), "warning",
+                     _("No repository could be refreshed: check the network connection."))
+    names = [str(r.get("name") or r.get("id") or "?") for r in failed]
+    shown = ", ".join(names[:FAILED_NAMES_SHOWN]) + ("…" if len(names) > FAILED_NAMES_SHOWN else "")
+    return Stage(_("Done with errors."), "warning",
+                 ngettext("Could not refresh {n} repository: {names}", "Could not refresh {n} repositories: {names}",
+                          len(names)).format(n=len(names), names=shown))
 
 
 def helper_text(ev: dict, field: str) -> str:

@@ -471,6 +471,30 @@ def test_the_progress_dialog_closes_itself_after_a_success_if_asked():
     win.destroy()
 
 
+@pytest.mark.feature(Feature.DIALOG_PROGRESS_REPO_WARNING, front="gtk")
+def test_skipped_repositories_are_a_warning_that_stays_on_screen():
+    from kram.core.mainloop import Signal
+    from kram.gtk.dialogs.progress import ProgressDialog
+    win = Gtk.Window()
+    win.present()
+    client = SimpleNamespace(event=Signal(), failed=Signal(), request=lambda _r: True, answer=lambda *a: None)
+    finished = []
+    dlg = ProgressDialog(client, {"op": "refresh"}, "Refreshing metadata", lambda ok, r: finished.append(ok))
+    dlg.auto_close.set_active(True)
+    dlg.start()
+    dlg.present(win)
+    client.event.emit({"event": "done", "ok": True,
+                       "failed_repos": [{"id": "fedora", "name": "Fedora 44", "error": "Usable URL not found"}]})
+    spin(seconds=0.1)
+    classes = dlg.stage.get_css_classes()
+    assert "warning" in classes and "error" not in classes and "Fedora 44" in dlg.stage.get_text()
+    assert not finished and dlg.details.get_expanded()  # it stays for the user to read
+    dlg.close()
+    spin(lambda: bool(finished), 2)
+    assert finished == [True]  # it went through
+    win.destroy()
+
+
 @pytest.mark.feature(Feature.DIALOG_PROGRESS_PRELOAD, front="gtk")
 def test_the_progress_dialog_says_the_run_is_over_before_it_closes():
     from kram.core.mainloop import Signal

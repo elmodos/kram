@@ -848,7 +848,7 @@ Notifications dialog. Changes apply at once (no OK/Cancel, only Close), as the m
   `SETTINGS_SOURCE_FORM`, `SETTINGS_PAGE_FILE`, `SETTINGS_RESTORE_DEFAULTS`; the `DIALOG_NOTIFICATIONS_*` entries
   move to the Update Checks page.
 
-**Metadata refresh failures read as success** (bug, analysed 2026-12-08, not fixed yet). Reload with no network
+**Metadata refresh failures read as success** (bug, analysed 2026-12-08; fixed 2026-12-21 on feature/refresh-failures, `DIALOG_PROGRESS_REPO_WARNING`: the helper names the failed repositories from the download callbacks — `is_expired()` is not reliable without an explicit expire —, the stage is a warning; the tray checker's own refresh is unchanged). Reload with no network
 (or a repository whose server is down) ends with "Done." in bold: the log has a dozen "Mirror unavailable: …" lines and
 "Download failed: Usable URL not found, …", nothing in the error colour, and Details is not opened by itself.
 - **Cause, helper**: `refresh()` expires the repos, calls `load_repos()` and always sends `done ok=True`. Fedora

@@ -127,14 +127,16 @@ class ProgressDialog(Adw.Dialog):
         detail = GLib.markup_escape_text(stage.detail)
         if stage.kind == "done":
             self.stage.set_markup(f"<b>{text}</b>" + (" " + detail if detail else ""))
-        elif stage.kind == "error":
+        elif stage.kind in ("warning", "error"):
             self.stage.set_markup(f"<b>{text}</b> {detail}")
         else:
             self.stage.set_text(stage.text)
-        if stage.kind == "error":
-            self.stage.add_css_class("error")
-        else:
-            self.stage.remove_css_class("error")
+        # feature: DIALOG_PROGRESS_REPO_WARNING
+        for kind in ("warning", "error"):  # libadwaita's colours
+            if stage.kind == kind:
+                self.stage.add_css_class(kind)
+            else:
+                self.stage.remove_css_class(kind)
 
     def _set_bar(self, bar: Gtk.ProgressBar, label: Gtk.Label, value: Bar, text: str | None) -> None:
         self._set_busy(bar, value.maximum == 0)

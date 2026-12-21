@@ -517,6 +517,11 @@ parts, and with no room left for the frame only through `l`); it follows new lin
 `WARNING:` or `ERROR:` line when it fails (`DIALOG_PROGRESS_SCRIPTLETS`). A `- Details` line above it (`+ Details` when folded) collapses
 it: `d`, Enter on it or a click; remembered with the GUIs' setting; a warning or an error expands it again without
 changing the setting (`DIALOG_PROGRESS_LOG_COLLAPSE`). `d details` is in the hint. `l` opens it over the whole dialog. `[x] Close when finished successfully`, remembered (`DIALOG_PROGRESS_AUTO_CLOSE`).
+Repositories skipped because their metadata could not be downloaded (Fedora's `skip_if_unavailable`) make the outcome
+a warning in the error colour, "Done with errors. Could not refresh 2 repositories: fedora, updates" (three names at
+most, the log has them all; with every repository failed: "No repository could be refreshed: check the network
+connection."); the failed download's log line names its repository, Details expands and the dialog does not close by
+itself (`DIALOG_PROGRESS_REPO_WARNING`). Apply changes logs the skipped repositories before it resolves.
 While authentication runs, `Esc` stops it. Apply changes (a transaction, a package file) then has `< Cancel >`
 while the helper loads the repositories and downloads, and `Esc` does the same (`esc cancel`,
 `DIALOG_PROGRESS_CANCEL_DOWNLOAD`): the helper stops the download, the stage says "Cancelled. Nothing was changed.",

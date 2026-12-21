@@ -44,6 +44,9 @@ Events: {"event": "log"|"resolved"|"download"|"rpm"|"question"|"done", ...}; eve
 A scriptlet is "rpm" step "script" when it starts and step "script_done" when it ends, with its "output" (stdout and
 stderr, as libdnf5 captured them) and rpm's "code": 0 fine, 1 failed but rpm went on, 2 failed (a "log" with key
 "script_error" follows). The scriptlet's own exit code is not reported by rpm.
+The "done" of refresh, repo_set_enabled, copr enable and mirrors has "failed_repos": [{"id", "name", "error"}], the
+repositories whose metadata could not be downloaded and were skipped (skip_if_unavailable); it stays ok. refresh's
+also says "all_failed". A transaction logs them ("repos_skipped") before it resolves.
 A "done" with stage "locked" (and "process": "dnf5 (pid 71)") means another package operation holds rpm.
 A "done" with stage "packagekit" (and "reason": "offline"|"transaction") means its cache must not be touched now.
 "log" events, and a failed "done" with its own message, carry an English "text"/"error" plus a "key" and "params" so
@@ -633,7 +636,26 @@ def refresh(req: dict | None = None) -> None:
         repo.expire()
     log("refreshing", "Refreshing repository metadata…")
     base.get_repo_sack().load_repos()
-    emit("done", ok=True)
+    failed = failed_repos(base, download_cb)
+    emit("done", ok=True, failed_repos=failed, all_failed=bool(failed) and len(failed) >= len(enabled))
+
+
+def failed_repos(base, download_cb) -> list[dict]:
+    """The enabled repositories whose metadata download ended in an error. Fedora sets skip_if_unavailable, so
+    libdnf5 skips them without raising: only the download callbacks tell, by the description, which is the
+    repository's name (its id when it has none)."""
+    import libdnf5
+    errors: dict[str, str] = {}
+    for description, error in download_cb.failed:
+        errors.setdefault(description, error)
+    found = []
+    for repo in libdnf5.repo.RepoQuery(base):
+        if not repo.is_enabled() or repo.get_id() == "@System":
+            continue
+        key = next((k for k in (repo.get_name(), repo.get_id()) if k in errors), None)
+        if key is not None:
+            found.append({"id": repo.get_id(), "name": repo.get_name() or repo.get_id(), "error": errors[key]})
+    return found
 
 
 def run_command(argv: list[str]) -> bool:
@@ -646,10 +668,12 @@ def run_command(argv: list[str]) -> bool:
     return proc.returncode == 0
 
 
-def load_metadata() -> None:
-    """Load (downloading what is missing) metadata of the enabled repos, e.g. after enabling one."""
+def load_metadata() -> list[dict]:
+    """Load (downloading what is missing) metadata of the enabled repos, e.g. after enabling one: the repositories
+    that could not be downloaded (failed_repos), for the "done"."""
     log("loading_repos", "Loading repositories…")
-    make_base(DownloadProgress())
+    download_cb = DownloadProgress()
+    return failed_repos(make_base(download_cb), download_cb)
 
 
 def set_repos_enabled(req: dict) -> None:
@@ -671,9 +695,10 @@ def set_repos_enabled(req: dict) -> None:
         if not run_command(["dnf5", "-q", "-y", "config-manager", "setopt", f"{repo_id}.enabled={int(enabled)}"]):
             fail("config", "repo_not_changed", "Could not change repository {repo}", repo=repo_id)
             return
+    failed = []
     if any(repos.values()):
-        load_metadata()
-    emit("done", ok=True)
+        failed = load_metadata()
+    emit("done", ok=True, failed_repos=failed)
 
 
 def set_mirrors(req: dict) -> None:
@@ -712,9 +737,10 @@ def set_mirrors(req: dict) -> None:
         if not run_command(["dnf5", "-q", "-y", "config-manager", option, f"fastestmirror{'=1' if fastest else ''}"]):
             fail("config", "fastestmirror_not_changed", "Could not change the fastest mirror option")
             return
+    failed = []
     if pin is not None:
-        load_metadata()
-    emit("done", ok=True)
+        failed = load_metadata()
+    emit("done", ok=True, failed_repos=failed)
 
 
 def copr(req: dict) -> None:
@@ -731,9 +757,10 @@ def copr(req: dict) -> None:
     if not run_command(argv := [*argv, action, project]):
         fail("copr", "command_failed", "Command failed: {command}", command=" ".join(argv))
         return
+    failed = []
     if action == "enable":
-        load_metadata()
-    emit("done", ok=True)
+        failed = load_metadata()
+    emit("done", ok=True, failed_repos=failed)
 
 
 def versionlock(req: dict) -> None:
@@ -1120,6 +1147,9 @@ def _resolve_and_download(make_goal, download_only: bool, download_cb, key_cb):
 
     log("loading_repos", "Loading repositories…")
     base = make_base(download_cb)
+    if download_cb is not None and (skipped := failed_repos(base, download_cb)):
+        log("repos_skipped", "Repositories skipped, their metadata could not be downloaded: {names}",
+            names=", ".join(r["name"] for r in skipped))
     for repo in libdnf5.repo.RepoQuery(base):
         repo.set_callbacks(libdnf5.repo.RepoCallbacksUniquePtr(key_cb.for_repo()))
     if cancel_requested():
@@ -1217,11 +1247,14 @@ def _callbacks():
             super().__init__()
             self._next = 0
             self._throttle = _Throttle()
+            self.names: dict[int, str] = {}  # download id -> its description (a repository's name, a package)
+            self.failed: list[tuple[str, str]] = []  # (description, error) of the downloads that ended in an error
 
         @_guarded(0)
         def add_new_download(self, user_data, description, total_to_download):
             # the returned int comes back as user_cb_data in progress()/end()
             self._next += 1
+            self.names[self._next] = description
             emit("download", id=self._next, name=description, total=total_to_download, done=0)
             return self._next
 
@@ -1242,6 +1275,8 @@ def _callbacks():
             if failed and cancel_requested():  # every unfinished download ends "interrupted": no error of its own
                 emit("download", id=user_cb_data, end=True, ok=False, cancelled=True, msg="")
             else:
+                if failed:
+                    self.failed.append((self.names.get(user_cb_data, ""), msg or ""))
                 emit("download", id=user_cb_data, end=True, ok=not failed, msg=msg or "")
             return OK
 

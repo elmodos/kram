@@ -324,6 +324,27 @@ def test_close_when_finished_successfully_is_remembered(monkeypatch):
     run(monkeypatch, test)
 
 
+@pytest.mark.feature(Feature.DIALOG_PROGRESS_REPO_WARNING, front="tui")
+def test_skipped_repositories_are_a_warning_that_stays_on_screen(monkeypatch):
+    from textual.widgets import Static
+
+    async def test(app, pilot):
+        settings.set(AUTO_CLOSE_KEY, True)
+        dialog, client, finished = await show(app, pilot, {"op": "refresh"}, "Refreshing metadata")
+        client.event.emit({"event": "done", "ok": True,
+                           "failed_repos": [{"id": "fedora", "name": "Fedora 44", "error": "Usable URL not found"}]})
+        await pilot.pause(0.1)
+        assert app.screen is dialog and not finished and log_of(dialog).display  # it stays, Details open
+        stage = dialog.query_one("#stage", Static).render()
+        assert stage.plain == "Done with errors. Could not refresh 1 repository: Fedora 44"
+        style = stage.spans[-1].style  # Textual 8 has its own Style, with `foreground`
+        assert (getattr(style, "foreground", None) or style.color) is not None  # the error colour, as the sources' warnings
+        dialog.close()
+        await until(pilot, lambda: finished)
+        assert finished[0][0] is True
+    run(monkeypatch, test)
+
+
 @pytest.mark.feature(Feature.DIALOG_PROGRESS_PRELOAD, front="tui")
 def test_the_dialog_says_the_run_is_over_while_it_is_still_open(monkeypatch):
     async def test(app, pilot):

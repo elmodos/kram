@@ -218,3 +218,36 @@ def test_ended_waits_for_the_update_sources_and_says_how_the_helper_went():
     assert started == [p] and ended == [] and view.done == []  # the sources run now, in the same dialog
     p.sources_done(cancelled=False)
     assert ended == [True] and view.done == [False]  # the packages went in; a source failed
+
+
+def test_skipped_repositories_end_as_a_warning_that_names_them():
+    p, client, view, _ui, _answered = progress(request={"op": "refresh"})
+    p.start()
+    client.event.emit({"event": "download", "id": 1, "name": "Fedora 44", "total": 0, "done": 0})
+    client.event.emit({"event": "download", "id": 1, "end": True, "ok": False, "msg": "Usable URL not found"})
+    client.event.emit({"event": "done", "ok": True, "all_failed": False,
+                       "failed_repos": [{"id": "fedora", "name": "Fedora 44", "error": "Usable URL not found"}]})
+    assert view.log[1].endswith("  Download failed: Fedora 44: Usable URL not found")  # which one failed
+    assert view.stages[-1] == Stage("Done with errors.", "warning", "Could not refresh 1 repository: Fedora 44")
+    assert view.log[-1].endswith("  Done with errors. Repositories skipped, their metadata could not be downloaded: "
+                                 "Fedora 44")
+    # it went through, but the dialog stays for the user to read it: Close when finished successfully waits
+    assert p.ok and view.revealed == 1 and view.done == [False]
+
+
+def test_the_warning_names_a_few_repositories_and_blames_the_network_when_all_failed():
+    failed = [{"id": f"r{i}", "name": f"Repo {i}", "error": "x"} for i in range(5)]
+    p, client, view, _ui, _answered = progress(request={"op": "refresh"})
+    p.start()
+    client.event.emit({"event": "done", "ok": True, "failed_repos": failed})
+    assert view.stages[-1].detail == "Could not refresh 5 repositories: Repo 0, Repo 1, Repo 2…"
+    assert view.log[-1].endswith("Repo 0, Repo 1, Repo 2, Repo 3, Repo 4")  # the log has them all
+    p, client, view, _ui, _answered = progress(request={"op": "refresh"})
+    p.start()
+    client.event.emit({"event": "done", "ok": True, "failed_repos": failed, "all_failed": True})
+    assert view.stages[-1] == Stage("Done with errors.", "warning",
+                                    "No repository could be refreshed: check the network connection.")
+    p, client, view, _ui, _answered = progress(request={"op": "refresh"})
+    p.start()
+    client.event.emit({"event": "done", "ok": True, "failed_repos": []})
+    assert view.stages[-1] == Stage("Done.", "done") and view.done == [True] and not view.revealed

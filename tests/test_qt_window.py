@@ -640,6 +640,19 @@ def test_the_progress_cannot_be_closed_while_it_runs_and_closes_itself_if_asked(
     assert not again.isVisible()
 
 
+@pytest.mark.feature(Feature.DIALOG_PROGRESS_REPO_WARNING, front="qt")
+def test_skipped_repositories_are_a_warning_that_stays_on_screen(app):
+    from kram.qt.progress_dialog import WARNING_COLOR
+    dlg, client, _answered = progress_dialog({"op": "refresh"})
+    dlg.show()
+    dlg.auto_close.setChecked(True)
+    client.event.emit({"event": "done", "ok": True,
+                       "failed_repos": [{"id": "fedora", "name": "Fedora 44", "error": "Usable URL not found"}]})
+    assert WARNING_COLOR in dlg.stage.text() and "Could not refresh 1 repository: Fedora 44" in dlg.stage.text()
+    assert dlg.isVisible() and dlg.close_button.isEnabled() and dlg.log.isVisibleTo(dlg)
+    dlg.reject()
+
+
 @pytest.mark.feature(Feature.DIALOG_PROGRESS_PRELOAD, front="qt")
 def test_the_progress_says_the_run_is_over_while_it_is_still_open(app):
     from kram.core.mainloop import Signal

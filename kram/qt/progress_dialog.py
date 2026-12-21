@@ -23,6 +23,7 @@ from ..ipc.client import HelperClient
 from .qt_ui import QtUi
 
 ERROR_COLOR = "#c03030"
+WARNING_COLOR = "#b8860b"  # readable on light and dark backgrounds
 
 
 # feature: DIALOG_PROGRESS
@@ -138,8 +139,9 @@ class ProgressDialog(QDialog):
     def show_stage(self, stage: Stage) -> None:
         if stage.kind == "done":
             self.stage.setText(f"<b>{stage.text}</b>" + (" " + stage.detail if stage.detail else ""))
-        elif stage.kind == "error":
-            self.stage.setText(f"<span style='color:{ERROR_COLOR}'><b>{stage.text}</b> {html.escape(stage.detail)}"
+        elif stage.kind in ("warning", "error"):  # feature: DIALOG_PROGRESS_REPO_WARNING
+            colour = ERROR_COLOR if stage.kind == "error" else WARNING_COLOR
+            self.stage.setText(f"<span style='color:{colour}'><b>{stage.text}</b> {html.escape(stage.detail)}"
                                "</span>")
             self.stage.setTextFormat(Qt.TextFormat.RichText)
         else:

@@ -203,10 +203,10 @@ class ProgressDialog(ModalScreen):
             return
         stage = self.stage
         text = Text()
-        if stage.kind == "error":
+        if stage.kind in ("warning", "error"):  # feature: DIALOG_PROGRESS_REPO_WARNING
             text.append(stage.text, "bold")
             text.append(" " + stage.detail)
-            text.stylize(role("danger"))
+            text.stylize(role("danger"))  # a warning too, as on the update sources' page
         else:
             text.append(stage.text, "bold")
             if stage.detail:
