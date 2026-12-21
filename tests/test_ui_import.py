@@ -299,9 +299,9 @@ def test_progress_counts_packages_not_rpm_steps(app):
     assert "reinstall  tool-1.0-1" in log and "old copy  tool-1.0-1" in log and "Replaced" not in log
     assert "Installing tool-1.0-1.x86_64" in log and "Cleaning up the old copy of tool-1.0-1.x86_64" in log
     assert "Removing" not in log
-    assert dlg.rpm_label.text() == "Package 1 of 1"
+    assert dlg.bar_label.text() == "Installation: package 1 of 1"
     client.event.emit({"event": "done", "ok": True})
-    assert dlg.rpm_bar.value() == dlg.rpm_bar.maximum()
+    assert dlg.bar.value() == dlg.bar.maximum()
 
 
 @pytest.mark.feature(Feature.DIALOG_PROGRESS_CANCEL_DOWNLOAD, front="qt")
@@ -327,8 +327,7 @@ def test_progress_cancels_while_downloading_and_not_once_rpm_runs(app):
                        "error": "Cancelled. Nothing was changed."})
     assert "Cancelled." in dlg.stage.text() and "Nothing was changed." in dlg.stage.text()
     assert dlg.close_button.isEnabled() and not dlg.ok
-    assert all(w.isHidden() for w in (dlg.download_label, dlg.download_bar, dlg.rpm_label, dlg.rpm_bar,
-                                      dlg.cancel_button))
+    assert all(w.isHidden() for w in (dlg.bar_label, dlg.bar, dlg.cancel_button))
     assert dlg.log.toPlainText().splitlines()[-1].endswith("Cancelled. Nothing was changed.")
     dlg.progress.stop()
 

@@ -182,8 +182,8 @@ App:ansi .search #search-status { color: $foreground; text-style: dim; }
                                          border-top: $panel-border $border-blurred; background: $surface; }
 App:ansi .search History, App:ansi .search History:focus { background: $background; }
 
-/* the progress of a helper request (§10.2): the bars as wide as the dialog (Textual's own bar is 32 cells), with
-   their labels above them */
+/* the progress of a helper request (§10.2): the bar as wide as the dialog (Textual's own bar is 32 cells), with
+   its label above it */
 ProgressDialog, LogDialog { align: center middle; }
 .dialog.progress ProgressBar { width: 100%; height: 1; }
 .dialog.progress ProgressBar Bar { width: 1fr; }

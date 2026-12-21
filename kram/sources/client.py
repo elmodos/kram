@@ -25,7 +25,7 @@ from .manifest import Manifest
 
 TERM_GRACE = 10.0          # seconds between SIGTERM and SIGKILL (SOURCES_PROTOCOL.md §1)
 STDERR_KEEP = 64 * 1024    # the end of the log kept for the error message and bug reports
-EVENTS = ("progress", "item", "log")  # what reaches on_event; other types are a newer source's additions: ignored
+EVENTS = ("progress", "item", "log", "row")  # what reaches on_event; other types are a newer source's additions: ignored
 TRIGGERS = ("timer", "watch", "user", "apply")
 LOCKED = "locked"  # Kram's own error code, never a source's: the keyring holding its secret is locked
 

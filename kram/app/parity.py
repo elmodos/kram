@@ -69,9 +69,12 @@ class Feature(Enum):
     DIALOG_PROGRESS_AUTO_CLOSE = "dialog_progress_auto_close"
     DIALOG_PROGRESS_CANCEL_DOWNLOAD = "dialog_progress_cancel_download"
     DIALOG_PROGRESS_CLOSE_LOCK = "dialog_progress_close_lock"
+    DIALOG_PROGRESS_DOWNLOAD_RATE = "dialog_progress_download_rate"
     DIALOG_PROGRESS_KEY_QUESTION = "dialog_progress_key_question"
+    DIALOG_PROGRESS_LIVE_ROWS = "dialog_progress_live_rows"
     DIALOG_PROGRESS_LOG = "dialog_progress_log"
     DIALOG_PROGRESS_LOG_COLLAPSE = "dialog_progress_log_collapse"
+    DIALOG_PROGRESS_LOG_WRAP = "dialog_progress_log_wrap"
     DIALOG_PROGRESS_PRELOAD = "dialog_progress_preload"
     DIALOG_PROGRESS_REPO_WARNING = "dialog_progress_repo_warning"
     DIALOG_PROGRESS_SCRIPTLETS = "dialog_progress_scriptlets"
@@ -252,17 +255,20 @@ DESCRIPTIONS: dict[Feature, str] = {
     Feature.DIALOG_MIRRORS_OVER_REPOSITORIES: 'Mirrors opens over Repositories, which stays open behind it',
     Feature.DIALOG_MIRRORS_PIN: 'Use Selected Mirror: pin the repository to it; asks about an out-of-date or plain http mirror',
     Feature.DIALOG_MIRRORS_SPEED_TEST: 'Test Speed: how fast each mirror answers and downloads, the quickest first; Stop',
-    Feature.DIALOG_PROGRESS: 'The progress of a helper request: stage, bars, log; the bars and their labels go away once it is over',
+    Feature.DIALOG_PROGRESS: 'The progress of a helper request: stage, one bar for the download and then the installation (or for each update source in turn), log; the bar and its label go away once it is over',
     Feature.DIALOG_PROGRESS_AUTO_CLOSE: "Checkbox 'Close when finished successfully', remembered",
     Feature.DIALOG_PROGRESS_CANCEL_DOWNLOAD: 'Cancel while Apply changes loads the repositories or downloads the packages; nothing is changed and the marks stay. Off once the rpm transaction starts',
     Feature.DIALOG_PROGRESS_CLOSE_LOCK: 'The dialog cannot be closed while the transaction runs (Esc, close button, window close)',
+    Feature.DIALOG_PROGRESS_DOWNLOAD_RATE: 'During the download the label of the bar also says how fast it goes and about how long it still takes',
     Feature.DIALOG_PROGRESS_KEY_QUESTION: 'The GPG key question of a repository, answered in the dialog',
+    Feature.DIALOG_PROGRESS_LIVE_ROWS: "The log's row of a file being downloaded, a package being installed, a scriptlet or an update of an update source (with the runtimes it brings along) is updated in place: a mark for its state before the text, its size and percentage after it. What runs is at the log's end and settles above once it is over; packages already downloaded are one row and not in the total",
     Feature.DIALOG_PROGRESS_LOG: "'Details' log of the helper's events, timestamped",
     Feature.DIALOG_PROGRESS_LOG_COLLAPSE: "'Details' collapses and expands, remembered; it expands by itself on a warning or an error",
+    Feature.DIALOG_PROGRESS_LOG_WRAP: "A long line of the log is wrapped under its own text, not under its time; there is no sideways scrolling",
     Feature.DIALOG_PROGRESS_PRELOAD: "Once a run that changes the catalog is over (Apply changes, Reload, COPR, repositories, mirrors, version lock), the package catalog loads while the dialog still shows its outcome: closing it shows the new list without the wait",
     Feature.DIALOG_PROGRESS_REPO_WARNING: "Repositories whose metadata could not be downloaded (skip_if_unavailable) end the run as a warning, 'Done with errors.', that names them; the failed download's log line names its repository, Details opens and the dialog does not close by itself",
     Feature.DIALOG_PROGRESS_SCRIPTLETS: "Each rpm scriptlet that runs is a line of the log, with what it printed under it; a failed one is a warning or an error",
-    Feature.DIALOG_PROGRESS_SCRIPTLET_STEPS: "The Installation bar counts the packages' own scriptlets (from their headers) as steps besides the packages and is full only once the transaction is over, triggers included; its label says how many scriptlets have run",
+    Feature.DIALOG_PROGRESS_SCRIPTLET_STEPS: "The installation's part of the bar counts the packages' own scriptlets (from their headers) as steps besides the packages, and the bar is full only once the transaction is over, triggers included; its label says how many scriptlets have run",
     Feature.DIALOG_REPOSITORIES: "Repositories: enable and disable, show packages, remove the user's own",
     Feature.DIALOG_REPOSITORIES_FILTER: 'Filter the repositories by id or name',
     Feature.DIALOG_REPOSITORIES_MIRRORS: 'Mirrors… for a repository that has a list of mirrors; off, with the reason, for one that has one address',

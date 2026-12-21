@@ -6,6 +6,7 @@ has run) and summed up for the tray state (`summary`).
 """
 import json
 import os
+import threading
 import time
 from pathlib import Path
 
@@ -72,6 +73,7 @@ def _rank(severity: str) -> int:
 
 def _write(target: Path, data: dict) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
-    tmp = target.with_name(f".{target.name}.{os.getpid()}")
+    # the thread too: two checks of a source may end together in one process, and the first would move the other's file
+    tmp = target.with_name(f".{target.name}.{os.getpid()}.{threading.get_ident()}")
     tmp.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     tmp.replace(target)

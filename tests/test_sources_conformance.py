@@ -151,6 +151,11 @@ def test_scan_and_event_problems():
     assert validate.scan_result({"items": [{"id": "a", "title": "A", "safety": "maybe", "size": -1}]}) == [
         "item 0: size is not a number of bytes", "item 0: safety 'maybe' is not one of safe, review, info"]
     assert validate.event({"type": "item", "id": "a", "ok": "yes"}) == ["item: ok is not true or false"]
+    assert validate.event({"type": "row", "id": "a", "text": "A", "state": "running", "done": 1, "total": 2}) == []
+    assert validate.event({"type": "row", "id": "", "state": "finished", "total": "2"}) == [
+        "row: id is not a non-empty string", "row: text is not a non-empty string",
+        "row: state 'finished' is not one of running, done, failed, warning, skipped",
+        "row: total is not a number of bytes"]
     assert validate.event({"type": "progress", "id": "a", "stage": "download", "done": 1.5}) == [
         "progress: done is not a number of bytes"]
     assert validate.event({"type": "something-newer"}) == []

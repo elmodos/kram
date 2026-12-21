@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kram\n"
 "Report-Msgid-Bugs-To: https://github.com/elmodos/kram/issues\n"
-"POT-Creation-Date: 2026-12-21 10:43+0200\n"
+"POT-Creation-Date: 2026-12-21 15:06+0200\n"
 "PO-Revision-Date: 2026-11-04 14:07+0200\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -217,7 +217,7 @@ msgid "Install a downloaded .rpm file (you can also drop it on the window)"
 msgstr "Zainstaluj pobrany plik .rpm (możesz go też upuścić na okno)"
 
 #: kram/app/actions.py:100 kram/gtk/dialogs/wait.py:22
-#: kram/qt/wait_dialog.py:33 kram/tui/app.py:349 kram/tui/app.py:787
+#: kram/qt/wait_dialog.py:33 kram/tui/app.py:349 kram/tui/app.py:799
 #: kram/tui/dialogs/wait.py:44
 msgid "Quit"
 msgstr "Zakończ"
@@ -247,7 +247,7 @@ msgstr "Zaznacz do aktualizacji"
 msgid "Mark for Reinstallation"
 msgstr "Zaznacz do ponownej instalacji"
 
-#: kram/app/actions.py:109 kram/app/browser.py:1098
+#: kram/app/actions.py:109 kram/app/browser.py:1101
 msgid "Mark for Removal"
 msgstr "Zaznacz do usunięcia"
 
@@ -518,12 +518,12 @@ msgstr[2] "Zostanie usuniętych {n} pakietów."
 msgid "Make sure this is what you want."
 msgstr "Upewnij się, że tego właśnie chcesz."
 
-#: kram/app/apply_review.py:206 kram/app/install.py:509
+#: kram/app/apply_review.py:206 kram/app/install.py:510
 #, python-brace-format
 msgid "To download: {size}."
 msgstr "Do pobrania: {size}."
 
-#: kram/app/apply_review.py:207 kram/app/install.py:510
+#: kram/app/apply_review.py:207 kram/app/install.py:511
 #, python-brace-format
 msgid "Disk space change: {size}."
 msgstr "Zmiana zajętości dysku: {size}."
@@ -580,8 +580,8 @@ msgstr[0] "+{size}, {n} pakiet"
 msgstr[1] "+{size}, {n} pakiety"
 msgstr[2] "+{size}, {n} pakietów"
 
-#: kram/app/apply_review.py:374 kram/app/browser.py:996
-#: kram/app/browser.py:1003 kram/app/install.py:304 kram/app/install.py:338
+#: kram/app/apply_review.py:374 kram/app/browser.py:999
+#: kram/app/browser.py:1006 kram/app/install.py:304 kram/app/install.py:338
 #: kram/app/install.py:398
 msgid "Resolving dependencies…"
 msgstr "Rozwiązywanie zależności…"
@@ -590,7 +590,7 @@ msgstr "Rozwiązywanie zależności…"
 msgid "These choices cannot be carried out:"
 msgstr "Tego wyboru nie da się zrealizować:"
 
-#: kram/app/apply_review.py:387 kram/app/browser.py:1010
+#: kram/app/apply_review.py:387 kram/app/browser.py:1013
 #: kram/app/install.py:385 kram/app/install.py:419
 #, python-brace-format
 msgid ""
@@ -611,7 +611,7 @@ msgstr ""
 "→ Zablokuj wersję: aktualizacje będą go wtedy pomijać, dopóki nie zostanie "
 "odblokowany."
 
-#: kram/app/browser.py:365
+#: kram/app/browser.py:366
 #, python-brace-format
 msgid "{n} marked change has not been applied. Quit anyway?"
 msgid_plural "{n} marked changes have not been applied. Quit anyway?"
@@ -620,20 +620,20 @@ msgstr[1] "{n} zaznaczone zmiany nie zostały zastosowane. Zakończyć mimo to?"
 msgstr[2] ""
 "{n} zaznaczonych zmian nie zostało zastosowanych. Zakończyć mimo to?"
 
-#: kram/app/browser.py:378 kram/app/install.py:301
+#: kram/app/browser.py:379 kram/app/install.py:301
 msgid "Loading metadata…"
 msgstr "Wczytywanie metadanych…"
 
-#: kram/app/browser.py:389 kram/app/browser.py:393 kram/app/empty_list.py:58
-#: kram/tui/window.py:639
+#: kram/app/browser.py:390 kram/app/browser.py:394 kram/app/empty_list.py:58
+#: kram/tui/window.py:642
 msgid "Loading the package catalog…"
 msgstr "Wczytywanie katalogu pakietów…"
 
-#: kram/app/browser.py:427
+#: kram/app/browser.py:428
 msgid "Waiting for another package manager to finish…"
 msgstr "Oczekiwanie na zakończenie innego menedżera pakietów…"
 
-#: kram/app/browser.py:484 kram/app/install.py:346
+#: kram/app/browser.py:487 kram/app/install.py:346
 #, python-brace-format
 msgid ""
 "Could not load the package catalog:\n"
@@ -644,7 +644,7 @@ msgstr ""
 "\n"
 "{error}"
 
-#: kram/app/browser.py:541
+#: kram/app/browser.py:544
 #, python-brace-format
 msgid "{n} update of other sources marked"
 msgid_plural "{n} updates of other sources marked"
@@ -652,7 +652,7 @@ msgstr[0] "Zaznaczono {n} aktualizację innych źródeł"
 msgstr[1] "Zaznaczono {n} aktualizacje innych źródeł"
 msgstr[2] "Zaznaczono {n} aktualizacji innych źródeł"
 
-#: kram/app/browser.py:552
+#: kram/app/browser.py:555
 #, python-brace-format
 msgid "{n} update of {name} marked"
 msgid_plural "{n} updates of {name} marked"
@@ -660,21 +660,21 @@ msgstr[0] "Zaznaczono {n} aktualizację {name}"
 msgstr[1] "Zaznaczono {n} aktualizacje {name}"
 msgstr[2] "Zaznaczono {n} aktualizacji {name}"
 
-#: kram/app/browser.py:564
+#: kram/app/browser.py:567
 #, python-brace-format
 msgid "Mark All {name} Updates"
 msgstr "Zaznacz wszystkie aktualizacje {name}"
 
-#: kram/app/browser.py:566
+#: kram/app/browser.py:569
 #, python-brace-format
 msgid "Mark every update of {name}, and nothing else"
 msgstr "Zaznacz każdą aktualizację {name} i nic więcej"
 
-#: kram/app/browser.py:577
+#: kram/app/browser.py:580
 msgid "Reload DNF"
 msgstr "Wczytaj ponownie DNF"
 
-#: kram/app/browser.py:578
+#: kram/app/browser.py:581
 msgid ""
 "Refresh the repositories' metadata and reload the package catalog, without "
 "the update sources"
@@ -682,12 +682,12 @@ msgstr ""
 "Odśwież metadane repozytoriów i wczytaj ponownie katalog pakietów, bez "
 "źródeł aktualizacji"
 
-#: kram/app/browser.py:582
+#: kram/app/browser.py:585
 #, python-brace-format
 msgid "Check for {name} Updates"
 msgstr "Sprawdź aktualizacje {name}"
 
-#: kram/app/browser.py:649
+#: kram/app/browser.py:652
 #, python-brace-format
 msgid ""
 "Searching “{text}” ({mode}); the first search also indexes what packages "
@@ -696,70 +696,70 @@ msgstr ""
 "Wyszukiwanie „{text}” ({mode}); pierwsze wyszukiwanie indeksuje też, co "
 "dostarczają pakiety…"
 
-#: kram/app/browser.py:652
+#: kram/app/browser.py:655
 #, python-brace-format
 msgid "Searching “{text}” ({mode})…"
 msgstr "Wyszukiwanie „{text}” ({mode})…"
 
-#: kram/app/browser.py:670 kram/app/copr.py:168
+#: kram/app/browser.py:673 kram/app/copr.py:168
 #, python-brace-format
 msgid "Search failed: {error}"
 msgstr "Wyszukiwanie nie powiodło się: {error}"
 
-#: kram/app/browser.py:784
+#: kram/app/browser.py:787
 #, python-brace-format
 msgid "Nothing provides “{what}”"
 msgstr "Nic nie dostarcza „{what}”"
 
-#: kram/app/browser.py:786
+#: kram/app/browser.py:789
 #, python-brace-format
 msgid "Could not look up “{what}”: {error}"
 msgstr "Nie udało się wyszukać „{what}”: {error}"
 
-#: kram/app/browser.py:800
+#: kram/app/browser.py:803
 #, python-brace-format
 msgid "Package {name} not found in the catalog"
 msgstr "Nie znaleziono pakietu {name} w katalogu"
 
-#: kram/app/browser.py:833
+#: kram/app/browser.py:836
 msgid "Mark Bug Fix Upgrades"
 msgstr "Zaznacz aktualizacje z poprawkami błędów"
 
-#: kram/app/browser.py:835
+#: kram/app/browser.py:838
 msgid "Mark the upgrades this entry lists, the ones with a bug fix advisory"
 msgstr ""
 "Zaznacz aktualizacje, które pokazuje ten wpis: te z komunikatem o poprawce "
 "błędów"
 
-#: kram/app/browser.py:837
+#: kram/app/browser.py:840
 msgid "Refresh Metadata"
 msgstr "Odśwież metadane"
 
-#: kram/app/browser.py:844
+#: kram/app/browser.py:847
 msgid "Remove from History"
 msgstr "Usuń z historii"
 
-#: kram/app/browser.py:846
+#: kram/app/browser.py:849
 msgid "Clear Search History"
 msgstr "Wyczyść historię wyszukiwania"
 
-#: kram/app/browser.py:854 kram/gtk/source_page.py:154
+#: kram/app/browser.py:857 kram/gtk/source_page.py:154
 #: kram/qt/source_page.py:140
 msgid "Update Sources Settings…"
 msgstr "Ustawienia źródeł aktualizacji…"
 
-#: kram/app/browser.py:860 kram/gtk/source_page.py:178
+#: kram/app/browser.py:863 kram/gtk/source_page.py:178
 #: kram/gtk/source_page.py:237 kram/qt/source_page.py:172
 #: kram/qt/source_page.py:221
 msgid "Configure…"
 msgstr "Skonfiguruj…"
 
-#: kram/app/browser.py:862
+#: kram/app/browser.py:865
 #, python-brace-format
 msgid "{name} Settings…"
 msgstr "Ustawienia {name}…"
 
-#: kram/app/browser.py:914
+#: kram/app/browser.py:917
 #, python-brace-format
 msgid "{n} marking saved to {path}"
 msgid_plural "{n} markings saved to {path}"
@@ -767,11 +767,11 @@ msgstr[0] "Zapisano {n} zaznaczenie w {path}"
 msgstr[1] "Zapisano {n} zaznaczenia w {path}"
 msgstr[2] "Zapisano {n} zaznaczeń w {path}"
 
-#: kram/app/browser.py:922
+#: kram/app/browser.py:925
 msgid "Export List as CSV"
 msgstr "Eksportuj listę do CSV"
 
-#: kram/app/browser.py:933 kram/app/markings.py:35
+#: kram/app/browser.py:936 kram/app/markings.py:35
 #, python-brace-format
 msgid ""
 "Could not save {path}:\n"
@@ -782,7 +782,7 @@ msgstr ""
 "\n"
 "{error}"
 
-#: kram/app/browser.py:936
+#: kram/app/browser.py:939
 #, python-brace-format
 msgid "{n} package exported to {path}"
 msgid_plural "{n} packages exported to {path}"
@@ -790,11 +790,11 @@ msgstr[0] "Wyeksportowano {n} pakiet do {path}"
 msgstr[1] "Wyeksportowano {n} pakiety do {path}"
 msgstr[2] "Wyeksportowano {n} pakietów do {path}"
 
-#: kram/app/browser.py:939
+#: kram/app/browser.py:942
 msgid "CSV files (*.csv);;All files (*)"
 msgstr "Pliki CSV (*.csv);;Wszystkie pliki (*)"
 
-#: kram/app/browser.py:958
+#: kram/app/browser.py:961
 #, python-brace-format
 msgid ""
 "{n} upgrade or downgrade unmarked: the version lock keeps the installed "
@@ -812,7 +812,7 @@ msgstr[2] ""
 "Odznaczono {n} aktualizacji lub przywróceń wersji: blokada zachowuje "
 "zainstalowane wersje"
 
-#: kram/app/browser.py:961
+#: kram/app/browser.py:964
 #, python-brace-format
 msgid "Locking the version of {n} package"
 msgid_plural "Locking the versions of {n} packages"
@@ -820,7 +820,7 @@ msgstr[0] "Blokowanie wersji {n} pakietu"
 msgstr[1] "Blokowanie wersji {n} pakietów"
 msgstr[2] "Blokowanie wersji {n} pakietów"
 
-#: kram/app/browser.py:963
+#: kram/app/browser.py:966
 #, python-brace-format
 msgid "Unlocking the version of {n} package"
 msgid_plural "Unlocking the versions of {n} packages"
@@ -828,11 +828,11 @@ msgstr[0] "Odblokowywanie wersji {n} pakietu"
 msgstr[1] "Odblokowywanie wersji {n} pakietów"
 msgstr[2] "Odblokowywanie wersji {n} pakietów"
 
-#: kram/app/browser.py:1049 kram/app/browser.py:1066
+#: kram/app/browser.py:1052 kram/app/browser.py:1069
 msgid "Applying changes"
 msgstr "Stosowanie zmian"
 
-#: kram/app/browser.py:1091
+#: kram/app/browser.py:1094
 #, python-brace-format
 msgid ""
 "This removes the front end of Kram you are using ({package}). Kram closes "
@@ -841,11 +841,11 @@ msgstr ""
 "To usuwa interfejs Kram, którego używasz ({package}). Kram zamknie się po "
 "zastosowaniu zmian; uruchom go ponownie."
 
-#: kram/app/browser.py:1094
+#: kram/app/browser.py:1097
 msgid "Conflicting packages"
 msgstr "Pakiety w konflikcie"
 
-#: kram/app/browser.py:1095
+#: kram/app/browser.py:1098
 #, python-brace-format
 msgid ""
 "{n} installed package conflicts with the marked changes and has to be "
@@ -863,7 +863,7 @@ msgstr[2] ""
 "{n} zainstalowanych pakietów jest w konflikcie z zaznaczonymi zmianami i "
 "musi zostać usuniętych, aby je zastosować:"
 
-#: kram/app/browser.py:1124
+#: kram/app/browser.py:1127
 #, python-brace-format
 msgid ""
 "The changes are applied. They removed the front end of Kram you are using "
@@ -872,7 +872,7 @@ msgstr ""
 "Zmiany zostały zastosowane. Usunęły interfejs Kram, którego używasz "
 "({package}), więc Kram teraz się zamknie. Uruchom go ponownie."
 
-#: kram/app/browser.py:1133
+#: kram/app/browser.py:1136
 msgid ""
 "Undoing the whole transaction needs versions the repositories no longer "
 "have. What is still possible can be undone without them."
@@ -880,11 +880,11 @@ msgstr ""
 "Cofnięcie całej transakcji wymaga wersji, których repozytoria już nie mają. "
 "To, co jeszcze możliwe, można cofnąć bez nich."
 
-#: kram/app/browser.py:1135
+#: kram/app/browser.py:1138
 msgid "Undo What Is Possible…"
 msgstr "Cofnij to, co możliwe…"
 
-#: kram/app/browser.py:1137
+#: kram/app/browser.py:1140
 msgid ""
 "They need a version the version lock excludes. Unlock the package (Package → "
 "Unlock Version) or unmark the change."
@@ -892,40 +892,40 @@ msgstr ""
 "Wymagają wersji wykluczonej przez blokadę wersji. Odblokuj pakiet (Pakiet → "
 "Odblokuj wersję) lub odznacz zmianę."
 
-#: kram/app/browser.py:1139
+#: kram/app/browser.py:1142
 msgid "Show Locked Packages"
 msgstr "Pokaż zablokowane pakiety"
 
-#: kram/app/browser.py:1140
+#: kram/app/browser.py:1143
 msgid "Cannot apply changes"
 msgstr "Nie można zastosować zmian"
 
-#: kram/app/browser.py:1141
+#: kram/app/browser.py:1144
 msgid "The marked changes cannot be carried out. Unmark or change them."
 msgstr "Zaznaczonych zmian nie można wykonać. Odznacz je lub zmień."
 
-#: kram/app/browser.py:1142
+#: kram/app/browser.py:1145
 msgid "This change cannot be carried out."
 msgstr "Tej zmiany nie można wykonać."
 
-#: kram/app/browser.py:1198 kram/app/browser.py:1211
+#: kram/app/browser.py:1201 kram/app/browser.py:1214
 msgid "Refreshing metadata"
 msgstr "Odświeżanie metadanych"
 
-#: kram/app/browser.py:1206
+#: kram/app/browser.py:1209
 #, python-brace-format
 msgid "Checking {source} for updates"
 msgstr "Sprawdzanie aktualizacji {source}"
 
-#: kram/app/browser.py:1217
+#: kram/app/browser.py:1220
 msgid "Downloading metadata again"
 msgstr "Ponowne pobieranie metadanych"
 
-#: kram/app/browser.py:1219
+#: kram/app/browser.py:1222
 msgid "Cleaning the package cache"
 msgstr "Czyszczenie pamięci podręcznej pakietów"
 
-#: kram/app/browser.py:1237
+#: kram/app/browser.py:1240
 #, python-brace-format
 msgid ""
 "Could not read the repositories:\n"
@@ -936,11 +936,11 @@ msgstr ""
 "\n"
 "{error}"
 
-#: kram/app/browser.py:1246
+#: kram/app/browser.py:1249
 msgid "Changing repositories"
 msgstr "Zmienianie repozytoriów"
 
-#: kram/app/browser.py:1252
+#: kram/app/browser.py:1255
 #, python-brace-format
 msgid "Removing {n} repository"
 msgid_plural "Removing {n} repositories"
@@ -948,28 +948,28 @@ msgstr[0] "Usuwanie {n} repozytorium"
 msgstr[1] "Usuwanie {n} repozytoriów"
 msgstr[2] "Usuwanie {n} repozytoriów"
 
-#: kram/app/browser.py:1281
+#: kram/app/browser.py:1284
 msgid "Changing the mirror"
 msgstr "Zmienianie serwera lustrzanego"
 
-#: kram/app/browser.py:1281
+#: kram/app/browser.py:1284
 msgid "Changing the mirror settings"
 msgstr "Zmienianie ustawień serwerów lustrzanych"
 
-#: kram/app/browser.py:1298 kram/app/browser.py:1328
+#: kram/app/browser.py:1301 kram/app/browser.py:1331
 #, python-brace-format
 msgid "Undo Transaction {id}"
 msgstr "Cofnięcie transakcji {id}"
 
-#: kram/app/browser.py:1299
+#: kram/app/browser.py:1302
 msgid "The groups this transaction changed could not be read."
 msgstr "Nie udało się odczytać grup zmienionych przez tę transakcję."
 
-#: kram/app/browser.py:1313
+#: kram/app/browser.py:1316
 msgid "cannot be marked"
 msgstr "nie można zaznaczyć"
 
-#: kram/app/browser.py:1324
+#: kram/app/browser.py:1327
 #, python-brace-format
 msgid ""
 "Could not read what the transaction changed:\n"
@@ -980,11 +980,11 @@ msgstr ""
 "\n"
 "{error}"
 
-#: kram/app/browser.py:1324
+#: kram/app/browser.py:1327
 msgid "Undo Transaction"
 msgstr "Cofnij transakcję"
 
-#: kram/app/browser.py:1329
+#: kram/app/browser.py:1332
 #, python-brace-format
 msgid "{n} change marked to undo transaction {id}."
 msgid_plural "{n} changes marked to undo transaction {id}."
@@ -992,23 +992,23 @@ msgstr[0] "Zaznaczono {n} zmianę do cofnięcia transakcji {id}."
 msgstr[1] "Zaznaczono {n} zmiany do cofnięcia transakcji {id}."
 msgstr[2] "Zaznaczono {n} zmian do cofnięcia transakcji {id}."
 
-#: kram/app/browser.py:1331
+#: kram/app/browser.py:1334
 #, python-brace-format
 msgid "{package}: installs {version}, {old} is no longer in the repositories"
 msgstr ""
 "{package}: zostanie zainstalowana wersja {version}, {old} nie ma już w "
 "repozytoriach"
 
-#: kram/app/browser.py:1336
+#: kram/app/browser.py:1339
 msgid "Review them, then apply."
 msgstr "Przejrzyj je, a potem zastosuj."
 
-#: kram/app/browser.py:1339
+#: kram/app/browser.py:1342
 #, python-brace-format
 msgid "Nothing of transaction {id} can be undone."
 msgstr "Z transakcji {id} nie można niczego cofnąć."
 
-#: kram/app/browser.py:1343
+#: kram/app/browser.py:1346
 #, python-brace-format
 msgid "{n} package cannot be undone:"
 msgid_plural "{n} packages cannot be undone:"
@@ -1016,7 +1016,7 @@ msgstr[0] "Nie można cofnąć {n} pakietu:"
 msgstr[1] "Nie można cofnąć {n} pakietów:"
 msgstr[2] "Nie można cofnąć {n} pakietów:"
 
-#: kram/app/browser.py:1347
+#: kram/app/browser.py:1350
 #, python-brace-format
 msgid "{n} package comes back in another version:"
 msgid_plural "{n} packages come back in another version:"
@@ -2292,22 +2292,22 @@ msgstr "Sprawdzanie zainstalowanych plików {name}…"
 msgid "Installing {name}"
 msgstr "Instalowanie {name}"
 
-#: kram/app/install.py:474
+#: kram/app/install.py:475
 msgid "Cannot be installed."
 msgstr "Nie można zainstalować."
 
-#: kram/app/install.py:477
+#: kram/app/install.py:478
 msgid "(the full text is in the Dependencies tab)"
 msgstr "(pełny tekst jest na karcie Zależności)"
 
-#: kram/app/install.py:486
+#: kram/app/install.py:487
 msgid ""
 "Runs scripts as root when it is installed or removed (see the Scripts tab)."
 msgstr ""
 "Uruchamia skrypty jako root podczas instalacji lub usuwania (zobacz kartę "
 "Skrypty)."
 
-#: kram/app/install.py:492
+#: kram/app/install.py:493
 #, python-brace-format
 msgid ""
 "{n} change marked in the main window is not part of this and stays marked."
@@ -2323,7 +2323,7 @@ msgstr[2] ""
 "{n} zmian zaznaczonych w oknie głównym nie jest częścią tej operacji i "
 "pozostaje zaznaczonych."
 
-#: kram/app/install.py:506
+#: kram/app/install.py:507
 #, python-brace-format
 msgid "Also changes {n} more package, see the Dependencies tab."
 msgid_plural "Also changes {n} more packages, see the Dependencies tab."
@@ -2905,7 +2905,7 @@ msgstr "Fedora"
 
 #: kram/app/preferences.py:126 kram/gtk/dialogs/copr.py:52
 #: kram/gtk/dialogs/repos.py:158 kram/qt/copr_dialog.py:53
-#: kram/qt/repos_dialog.py:70 kram/tui/app.py:425 kram/tui/app.py:722
+#: kram/qt/repos_dialog.py:70 kram/tui/app.py:426 kram/tui/app.py:723
 #: kram/tui/dialogs/copr.py:50 kram/tui/dialogs/copr.py:121
 #: kram/tui/dialogs/repos.py:60 kram/tui/dialogs/repos.py:127
 #: kram/tui/window.py:340 kram/tui/window.py:351
@@ -3051,9 +3051,9 @@ msgstr "Panel boczny"
 
 #: kram/app/preferences.py:187 kram/gtk/dialogs/install.py:106
 #: kram/gtk/dialogs/progress.py:69 kram/gtk/ui_port.py:32
-#: kram/qt/install_dialog.py:125 kram/qt/progress_dialog.py:66
-#: kram/tui/app.py:336 kram/tui/app.py:722 kram/tui/dialogs/install.py:180
-#: kram/tui/dialogs/progress.py:162 kram/tui/dialogs/progress.py:302
+#: kram/qt/install_dialog.py:125 kram/qt/progress_dialog.py:61
+#: kram/tui/app.py:336 kram/tui/app.py:723 kram/tui/dialogs/install.py:180
+#: kram/tui/dialogs/progress.py:169 kram/tui/dialogs/progress.py:308
 #: kram/tui/package_list.py:365
 msgid "Details"
 msgstr "Szczegóły"
@@ -3062,165 +3062,165 @@ msgstr "Szczegóły"
 msgid "Neither"
 msgstr "Żaden"
 
-#: kram/app/progress.py:15
+#: kram/app/progress.py:19
 #, python-brace-format
 msgid "Installing {nevra}"
 msgstr "Instalowanie {nevra}"
 
-#: kram/app/progress.py:15
+#: kram/app/progress.py:19
 #, python-brace-format
 msgid "Removing {nevra}"
 msgstr "Usuwanie {nevra}"
 
-#: kram/app/progress.py:16
+#: kram/app/progress.py:20
 #, python-brace-format
 msgid "Cleaning up the old copy of {nevra}"
 msgstr "Usuwanie starej kopii {nevra}"
 
-#: kram/app/progress.py:17
+#: kram/app/progress.py:21
 #, python-brace-format
 msgid "Running scriptlet {script} of {nevra}"
 msgstr "Wykonywanie skryptu {script} pakietu {nevra}"
 
-#: kram/app/progress.py:19 kram/core/marks.py:26
+#: kram/app/progress.py:23 kram/core/marks.py:26
 msgid "downgrade"
 msgstr "przywróć starszą wersję"
 
-#: kram/app/progress.py:19 kram/core/marks.py:22
+#: kram/app/progress.py:23 kram/core/marks.py:22
 msgid "install"
 msgstr "zainstaluj"
 
-#: kram/app/progress.py:19 kram/core/marks.py:24
+#: kram/app/progress.py:23 kram/core/marks.py:24
 msgid "upgrade"
 msgstr "zaktualizuj"
 
-#: kram/app/progress.py:20
+#: kram/app/progress.py:24
 msgid "old copy"
 msgstr "stara kopia"
 
-#: kram/app/progress.py:20 kram/core/marks.py:25
+#: kram/app/progress.py:24 kram/core/marks.py:25
 msgid "reinstall"
 msgstr "zainstaluj ponownie"
 
-#: kram/app/progress.py:20 kram/core/marks.py:23
+#: kram/app/progress.py:24 kram/core/marks.py:23
 msgid "remove"
 msgstr "usuń"
 
-#: kram/app/progress.py:21
+#: kram/app/progress.py:25
 msgid "reason change"
 msgstr "zmiana powodu"
 
-#: kram/app/progress.py:28
+#: kram/app/progress.py:32
 #, python-brace-format
 msgid "Not enough disk space on {mount}: {size} more is needed"
 msgstr "Za mało miejsca na dysku {mount}: potrzeba jeszcze {size}"
 
-#: kram/app/progress.py:29
+#: kram/app/progress.py:33
 #, python-brace-format
 msgid "Running: {command}"
 msgstr "Uruchamianie: {command}"
 
-#: kram/app/progress.py:30
+#: kram/app/progress.py:34
 msgid "Loading repositories…"
 msgstr "Wczytywanie repozytoriów…"
 
-#: kram/app/progress.py:31
+#: kram/app/progress.py:35
 msgid "Refreshing repository metadata…"
 msgstr "Odświeżanie metadanych repozytoriów…"
 
-#: kram/app/progress.py:32 kram/app/upgrade.py:30
+#: kram/app/progress.py:36 kram/app/upgrade.py:30
 #, python-brace-format
 msgid "Mirror unavailable: {url}: {error}"
 msgstr "Serwer lustrzany niedostępny: {url}: {error}"
 
-#: kram/app/progress.py:33
+#: kram/app/progress.py:37
 #, python-brace-format
 msgid "Scriptlet {script} of {nevra} failed"
 msgstr "Skrypt {script} pakietu {nevra} nie powiódł się"
 
-#: kram/app/progress.py:34
+#: kram/app/progress.py:38
 #, python-brace-format
 msgid "Imported key {key_id}"
 msgstr "Zaimportowano klucz {key_id}"
 
-#: kram/app/progress.py:35
+#: kram/app/progress.py:39
 #, python-brace-format
 msgid "Copying {name}…"
 msgstr "Kopiowanie {name}…"
 
-#: kram/app/progress.py:36
+#: kram/app/progress.py:40
 #, python-brace-format
 msgid "Files removed: {count}"
 msgstr "Usunięte pliki: {count}"
 
-#: kram/app/progress.py:37
+#: kram/app/progress.py:41
 #, python-brace-format
 msgid "Removed {path}"
 msgstr "Usunięto {path}"
 
-#: kram/app/progress.py:38
+#: kram/app/progress.py:42
 #, python-brace-format
 msgid "Could not change repository {repo}"
 msgstr "Nie można zmienić repozytorium {repo}"
 
-#: kram/app/progress.py:39
+#: kram/app/progress.py:43
 #, python-brace-format
 msgid "Command failed: {command}"
 msgstr "Polecenie nie powiodło się: {command}"
 
-#: kram/app/progress.py:40
+#: kram/app/progress.py:44
 #, python-brace-format
 msgid "Only installed packages can be locked: {names}"
 msgstr "Zablokować można tylko zainstalowane pakiety: {names}"
 
-#: kram/app/progress.py:41
+#: kram/app/progress.py:45
 #, python-brace-format
 msgid "Files not removed: {count}"
 msgstr "Nieusunięte pliki: {count}"
 
-#: kram/app/progress.py:42
+#: kram/app/progress.py:46
 #, python-brace-format
 msgid "{path}: the file changed after it was checked"
 msgstr "{path}: plik zmienił się po sprawdzeniu"
 
-#: kram/app/progress.py:43
+#: kram/app/progress.py:47
 #, python-brace-format
 msgid "{path}: {error}"
 msgstr "{path}: {error}"
 
-#: kram/app/progress.py:44
+#: kram/app/progress.py:48
 msgid "The helper must run as root"
 msgstr "Pomocnik musi działać jako root"
 
-#: kram/app/progress.py:45 kram/app/progress.py:346
+#: kram/app/progress.py:49 kram/app/progress.py:452
 msgid "Cancelled. Nothing was changed."
 msgstr "Anulowano. Nic nie zostało zmienione."
 
-#: kram/app/progress.py:46
+#: kram/app/progress.py:50
 #, python-brace-format
 msgid "Repositories skipped, their metadata could not be downloaded: {names}"
 msgstr "Pominięto repozytoria, nie udało się pobrać ich metadanych: {names}"
 
-#: kram/app/progress.py:54
+#: kram/app/progress.py:63
 msgid "Waiting for authentication…"
 msgstr "Oczekiwanie na uwierzytelnienie…"
 
-#: kram/app/progress.py:55
+#: kram/app/progress.py:64
 msgid "Another operation is still running. Try again when it has finished."
 msgstr "Trwa inna operacja. Spróbuj ponownie, gdy się zakończy."
 
-#: kram/app/progress.py:188 kram/app/progress.py:189 kram/app/upgrade.py:173
+#: kram/app/progress.py:211 kram/app/progress.py:212 kram/app/upgrade.py:173
 #: kram/app/upgrade.py:174
 msgid "Cancelling…"
 msgstr "Anulowanie…"
 
-#: kram/app/progress.py:209 kram/app/progress.py:453 kram/app/progress.py:460
-#: kram/app/progress.py:509
+#: kram/app/progress.py:243 kram/app/progress.py:578 kram/app/progress.py:602
+#: kram/app/progress.py:651
 #, python-brace-format
 msgid "ERROR: {message}"
 msgstr "BŁĄD: {message}"
 
-#: kram/app/progress.py:218
+#: kram/app/progress.py:252
 #, python-brace-format
 msgid "The transaction has {n} package. Downloading…"
 msgid_plural "The transaction has {n} packages. Downloading…"
@@ -3228,56 +3228,82 @@ msgstr[0] "Transakcja obejmuje {n} pakiet. Pobieranie…"
 msgstr[1] "Transakcja obejmuje {n} pakiety. Pobieranie…"
 msgstr[2] "Transakcja obejmuje {n} pakietów. Pobieranie…"
 
-#: kram/app/progress.py:238 kram/app/source_apply.py:20 kram/app/upgrade.py:27
+#: kram/app/progress.py:280
 #, python-brace-format
-msgid "Downloading {name}"
-msgstr "Pobieranie {name}"
+msgid "{n} package already downloaded"
+msgid_plural "{n} packages already downloaded"
+msgstr[0] "{n} pakiet już pobrany"
+msgstr[1] "{n} pakiety już pobrane"
+msgstr[2] "{n} pakietów już pobranych"
 
-#: kram/app/progress.py:244
+#: kram/app/progress.py:292
 #, python-brace-format
 msgid "Download failed: {name}: {error}"
 msgstr "Pobieranie nie powiodło się: {name}: {error}"
 
-#: kram/app/progress.py:245 kram/app/upgrade.py:29
+#: kram/app/progress.py:293 kram/app/upgrade.py:29
 #, python-brace-format
 msgid "Download failed: {error}"
 msgstr "Pobieranie nie powiodło się: {error}"
 
-#: kram/app/progress.py:254 kram/app/progress.py:442
+#: kram/app/progress.py:305
 #, python-brace-format
-msgid "Downloaded {done} of {total}"
-msgstr "Pobrano {done} z {total}"
+msgid "Download: {done} of {total}"
+msgstr "Pobieranie: {done} z {total}"
 
-#: kram/app/progress.py:262
+#: kram/app/progress.py:308
+#, python-brace-format
+msgid "{size}/s"
+msgstr "{size}/s"
+
+#: kram/app/progress.py:349
 msgid "Too late to cancel: the installation has already started."
 msgstr "Za późno na anulowanie: instalacja już się rozpoczęła."
 
-#: kram/app/progress.py:267
+#: kram/app/progress.py:352
+msgid "Installation"
+msgstr "Instalacja"
+
+#: kram/app/progress.py:352
+msgid "Removal"
+msgstr "Usuwanie"
+
+#: kram/app/progress.py:355
 msgid "Preparing the rpm transaction…"
 msgstr "Przygotowywanie transakcji rpm…"
 
-#: kram/app/progress.py:303
+#: kram/app/progress.py:399
 #, python-brace-format
 msgid "WARNING: {message}"
 msgstr "OSTRZEŻENIE: {message}"
 
-#: kram/app/progress.py:304
+#: kram/app/progress.py:400
 #, python-brace-format
 msgid "Scriptlet {script} of {nevra} failed; rpm went on with the transaction"
 msgstr ""
 "Skrypt {script} pakietu {nevra} nie powiódł się; rpm kontynuował transakcję"
 
-#: kram/app/progress.py:316
+#: kram/app/progress.py:413
 #, python-brace-format
-msgid "Package {index} of {count}, scriptlet {done} of {scripts}"
-msgstr "Pakiet {index} z {count}, skrypt {done} z {scripts}"
+msgid "Removal: package {index} of {count}, scriptlet {done} of {scripts}"
+msgstr "Usuwanie: pakiet {index} z {count}, skrypt {done} z {scripts}"
 
-#: kram/app/progress.py:318
+#: kram/app/progress.py:414
 #, python-brace-format
-msgid "Package {index} of {count}"
-msgstr "Pakiet {index} z {count}"
+msgid "Installation: package {index} of {count}, scriptlet {done} of {scripts}"
+msgstr "Instalacja: pakiet {index} z {count}, skrypt {done} z {scripts}"
 
-#: kram/app/progress.py:326
+#: kram/app/progress.py:416
+#, python-brace-format
+msgid "Removal: package {index} of {count}"
+msgstr "Usuwanie: pakiet {index} z {count}"
+
+#: kram/app/progress.py:417
+#, python-brace-format
+msgid "Installation: package {index} of {count}"
+msgstr "Instalacja: pakiet {index} z {count}"
+
+#: kram/app/progress.py:431
 #, python-brace-format
 msgid ""
 "Import the OpenPGP key used to verify packages?\n"
@@ -3294,42 +3320,42 @@ msgstr ""
 "Utworzony: {created}\n"
 "Źródło: {url}"
 
-#: kram/app/progress.py:332
+#: kram/app/progress.py:437
 #, python-brace-format
 msgid "Key {key_id}: importing"
 msgstr "Klucz {key_id}: importowanie"
 
-#: kram/app/progress.py:332
+#: kram/app/progress.py:437
 #, python-brace-format
 msgid "Key {key_id}: rejected"
 msgstr "Klucz {key_id}: odrzucony"
 
-#: kram/app/progress.py:335
+#: kram/app/progress.py:440
 msgid "Import key"
 msgstr "Importuj klucz"
 
-#: kram/app/progress.py:345 kram/app/progress.py:487 kram/sources/client.py:75
+#: kram/app/progress.py:451 kram/app/progress.py:629 kram/sources/client.py:75
 msgid "Cancelled."
 msgstr "Anulowano."
 
-#: kram/app/progress.py:345
+#: kram/app/progress.py:451
 msgid "Nothing was changed."
 msgstr "Nic nie zostało zmienione."
 
-#: kram/app/progress.py:362 kram/app/progress.py:364 kram/app/progress.py:491
+#: kram/app/progress.py:468 kram/app/progress.py:470 kram/app/progress.py:633
 #: kram/app/upgrade.py:208
 msgid "Done."
 msgstr "Gotowe."
 
-#: kram/app/progress.py:362
+#: kram/app/progress.py:468
 msgid "Packages downloaded."
 msgstr "Pobrano pakiety."
 
-#: kram/app/progress.py:366 kram/app/progress.py:452 kram/app/progress.py:508
+#: kram/app/progress.py:472 kram/app/progress.py:577 kram/app/progress.py:650
 msgid "unknown error"
 msgstr "nieznany błąd"
 
-#: kram/app/progress.py:368
+#: kram/app/progress.py:474
 #, python-brace-format
 msgid ""
 "Another package operation is running: {process}. Try again when it has "
@@ -3338,7 +3364,7 @@ msgstr ""
 "Trwa inna operacja na pakietach: {process}. Spróbuj ponownie, gdy się "
 "zakończy."
 
-#: kram/app/progress.py:377 kram/app/progress.py:389
+#: kram/app/progress.py:483 kram/app/progress.py:496
 msgid ""
 "The updates of other sources are not applied: the package changes did not go "
 "through."
@@ -3346,42 +3372,57 @@ msgstr ""
 "Aktualizacje innych źródeł nie zostały zastosowane: zmiany pakietów się nie "
 "powiodły."
 
-#: kram/app/progress.py:379
+#: kram/app/progress.py:485
 msgid ""
 "The updates of other sources are not applied when the packages are only "
 "downloaded."
 msgstr ""
 "Aktualizacje innych źródeł nie są stosowane, gdy pakiety są tylko pobierane."
 
-#: kram/app/progress.py:388
+#: kram/app/progress.py:495
 msgid "The other update sources were not checked."
 msgstr "Pozostałe źródła aktualizacji nie zostały sprawdzone."
 
-#: kram/app/progress.py:421 kram/gtk/dialogs/progress.py:54
-#: kram/qt/progress_dialog.py:52 kram/tui/dialogs/progress.py:95
-msgid "Download"
-msgstr "Pobieranie"
+#: kram/app/progress.py:563
+#, python-brace-format
+msgid "{done} of {total}"
+msgstr "{done} z {total}"
 
-#: kram/app/progress.py:493 kram/app/progress.py:508
+#: kram/app/progress.py:635 kram/app/progress.py:650
 msgid "Error:"
 msgstr "Błąd:"
 
-#: kram/app/progress.py:522 kram/app/progress.py:526
+#: kram/app/progress.py:669 kram/app/progress.py:673
 msgid "Done with errors."
 msgstr "Gotowe z błędami."
 
-#: kram/app/progress.py:523
+#: kram/app/progress.py:670
 msgid "No repository could be refreshed: check the network connection."
 msgstr ""
 "Nie udało się odświeżyć żadnego repozytorium: sprawdź połączenie sieciowe."
 
-#: kram/app/progress.py:527
+#: kram/app/progress.py:674
 #, python-brace-format
 msgid "Could not refresh {n} repository: {names}"
 msgid_plural "Could not refresh {n} repositories: {names}"
 msgstr[0] "Nie udało się odświeżyć {n} repozytorium: {names}"
 msgstr[1] "Nie udało się odświeżyć {n} repozytoriów: {names}"
 msgstr[2] "Nie udało się odświeżyć {n} repozytoriów: {names}"
+
+#: kram/app/progress.py:681
+#, python-brace-format
+msgid "{n} s left"
+msgstr "pozostało {n} s"
+
+#: kram/app/progress.py:683
+#, python-brace-format
+msgid "{n} min left"
+msgstr "pozostało {n} min"
+
+#: kram/app/progress.py:684
+#, python-brace-format
+msgid "{hours} h {minutes} min left"
+msgstr "pozostało {hours} godz. {minutes} min"
 
 #: kram/app/release_watch.py:48 kram/tui/app.py:351
 msgid "A new Fedora release"
@@ -3699,6 +3740,11 @@ msgstr "Własne filtry"
 #, python-brace-format
 msgid "“{text}” — {mode}"
 msgstr "„{text}” — {mode}"
+
+#: kram/app/source_apply.py:20 kram/app/upgrade.py:27
+#, python-brace-format
+msgid "Downloading {name}"
+msgstr "Pobieranie {name}"
 
 #: kram/app/source_apply.py:21
 #, python-brace-format
@@ -4755,13 +4801,13 @@ msgstr "Użyj wybranego serwera lustrzanego"
 msgid "Stop Test"
 msgstr "Zatrzymaj test"
 
-#: kram/gtk/dialogs/progress.py:56 kram/qt/progress_dialog.py:54
-#: kram/tui/dialogs/progress.py:96
-msgid "Installation"
-msgstr "Instalacja"
+#: kram/gtk/dialogs/progress.py:57 kram/qt/progress_dialog.py:52
+#: kram/tui/dialogs/progress.py:98
+msgid "Download"
+msgstr "Pobieranie"
 
-#: kram/gtk/dialogs/progress.py:77 kram/qt/progress_dialog.py:81
-#: kram/tui/dialogs/progress.py:165
+#: kram/gtk/dialogs/progress.py:77 kram/qt/progress_dialog.py:74
+#: kram/tui/dialogs/progress.py:172
 msgid "Close when finished successfully"
 msgstr "Zamknij po pomyślnym zakończeniu"
 
@@ -4998,7 +5044,7 @@ msgstr "Wyczyść wyszukiwanie"
 msgid "Open Package File"
 msgstr "Otwórz plik pakietu"
 
-#: kram/gtk/window.py:614 kram/qt/main_window.py:680 kram/tui/window.py:537
+#: kram/gtk/window.py:614 kram/qt/main_window.py:680 kram/tui/window.py:540
 msgid "RPM packages (*.rpm)"
 msgstr "Pakiety RPM (*.rpm)"
 
@@ -5068,9 +5114,9 @@ msgstr "Co nowego"
 msgid "Released under the MIT License."
 msgstr "Udostępniany na licencji MIT."
 
-#: kram/qt/progress_dialog.py:90 kram/qt/upgrade_dialog.py:56
+#: kram/qt/progress_dialog.py:83 kram/qt/upgrade_dialog.py:56
 #: kram/tui/dialogs/apply.py:314 kram/tui/dialogs/filters.py:228
-#: kram/tui/dialogs/path.py:89 kram/tui/dialogs/progress.py:168
+#: kram/tui/dialogs/path.py:89 kram/tui/dialogs/progress.py:175
 #: kram/tui/dialogs/question.py:23 kram/tui/dialogs/upgrade.py:135
 msgid "Cancel"
 msgstr "Anuluj"
@@ -5329,8 +5375,8 @@ msgstr "wybierz"
 #: kram/tui/dialogs/cache.py:114 kram/tui/dialogs/cache.py:226
 #: kram/tui/dialogs/copr.py:107 kram/tui/dialogs/history.py:94
 #: kram/tui/dialogs/install.py:206 kram/tui/dialogs/keys.py:87
-#: kram/tui/dialogs/mirrors.py:81 kram/tui/dialogs/progress.py:54
-#: kram/tui/dialogs/progress.py:236 kram/tui/dialogs/question.py:61
+#: kram/tui/dialogs/mirrors.py:81 kram/tui/dialogs/progress.py:57
+#: kram/tui/dialogs/progress.py:242 kram/tui/dialogs/question.py:61
 #: kram/tui/dialogs/repos.py:116 kram/tui/dialogs/settings.py:454
 #: kram/tui/dialogs/upgrade.py:211 kram/tui/menu.py:143 kram/tui/search.py:188
 #: kram/tui/widgets.py:302 kram/tui/widgets.py:569
@@ -5345,13 +5391,13 @@ msgstr "dalej"
 
 #: kram/tui/dialogs/about.py:79 kram/tui/dialogs/about.py:126
 #: kram/tui/dialogs/cache.py:123 kram/tui/dialogs/cache.py:211
-#: kram/tui/dialogs/install.py:186 kram/tui/dialogs/progress.py:169
+#: kram/tui/dialogs/install.py:186 kram/tui/dialogs/progress.py:176
 #: kram/tui/dialogs/question.py:23 kram/tui/dialogs/upgrade.py:152
 msgid "Close"
 msgstr "Zamknij"
 
 #: kram/tui/dialogs/about.py:121 kram/tui/dialogs/cache.py:114
-#: kram/tui/dialogs/keys.py:87 kram/tui/dialogs/progress.py:54
+#: kram/tui/dialogs/keys.py:87 kram/tui/dialogs/progress.py:57
 msgid "scroll"
 msgstr "przewiń"
 
@@ -5374,7 +5420,7 @@ msgid "tick"
 msgstr "zaznacz"
 
 #: kram/tui/dialogs/apply.py:293 kram/tui/dialogs/filters.py:204
-#: kram/tui/dialogs/path.py:82 kram/tui/dialogs/progress.py:240
+#: kram/tui/dialogs/path.py:82 kram/tui/dialogs/progress.py:246
 #: kram/tui/dialogs/question.py:61
 msgid "cancel"
 msgstr "anuluj"
@@ -5527,25 +5573,25 @@ msgstr "„{name}” już istnieje. Zastąpić?"
 msgid "Replace"
 msgstr "Zastąp"
 
-#: kram/tui/dialogs/progress.py:216
+#: kram/tui/dialogs/progress.py:223
 msgid "Your desktop asks for the password in its own window."
 msgstr "Pulpit pyta o hasło we własnym oknie."
 
-#: kram/tui/dialogs/progress.py:236 kram/tui/dialogs/progress.py:238
-#: kram/tui/dialogs/progress.py:240 kram/tui/dialogs/progress.py:242
+#: kram/tui/dialogs/progress.py:242 kram/tui/dialogs/progress.py:244
+#: kram/tui/dialogs/progress.py:246 kram/tui/dialogs/progress.py:248
 msgid "details"
 msgstr "szczegóły"
 
-#: kram/tui/dialogs/progress.py:236 kram/tui/dialogs/progress.py:238
-#: kram/tui/dialogs/progress.py:240 kram/tui/dialogs/progress.py:242
+#: kram/tui/dialogs/progress.py:242 kram/tui/dialogs/progress.py:244
+#: kram/tui/dialogs/progress.py:246 kram/tui/dialogs/progress.py:248
 msgid "log"
 msgstr "dziennik"
 
-#: kram/tui/dialogs/progress.py:238
+#: kram/tui/dialogs/progress.py:244
 msgid "stop"
 msgstr "zatrzymaj"
 
-#: kram/tui/dialogs/progress.py:242 kram/tui/dialogs/upgrade.py:211
+#: kram/tui/dialogs/progress.py:248 kram/tui/dialogs/upgrade.py:211
 msgid "not while it runs"
 msgstr "nie w trakcie działania"
 
@@ -5864,7 +5910,7 @@ msgstr "strona WWW"
 msgid "update sources settings"
 msgstr "ustawienia źródeł aktualizacji"
 
-#: kram/tui/source_page.py:314 kram/tui/window.py:740
+#: kram/tui/source_page.py:314 kram/tui/window.py:743
 msgid "Sort by"
 msgstr "Sortuj według"
 
@@ -5919,35 +5965,35 @@ msgstr "sortuj"
 msgid "clear search"
 msgstr "wyczyść wyszukiwanie"
 
-#: kram/tui/window.py:536
+#: kram/tui/window.py:539
 msgid "Open package file"
 msgstr "Otwórz plik pakietu"
 
-#: kram/tui/window.py:643
+#: kram/tui/window.py:646
 msgid "Nothing is marked"
 msgstr "Nic nie jest zaznaczone"
 
-#: kram/tui/window.py:645
+#: kram/tui/window.py:648
 msgid "No package has an upgrade"
 msgstr "Żaden pakiet nie ma aktualizacji"
 
-#: kram/tui/window.py:647
+#: kram/tui/window.py:650
 msgid "No upgrade of this kind"
 msgstr "Brak aktualizacji tego rodzaju"
 
-#: kram/tui/window.py:649
+#: kram/tui/window.py:652
 msgid "No unneeded dependencies"
 msgstr "Brak zbędnych zależności"
 
-#: kram/tui/window.py:651
+#: kram/tui/window.py:654
 msgid "Only for one package at a time"
 msgstr "Tylko dla jednego pakietu naraz"
 
-#: kram/tui/window.py:652 kram/tui/window.py:655
+#: kram/tui/window.py:655 kram/tui/window.py:658
 msgid "Not for this package"
 msgstr "Nie dla tego pakietu"
 
-#: kram/tui/window.py:654
+#: kram/tui/window.py:657
 msgid "Not marked"
 msgstr "Niezaznaczony"
 

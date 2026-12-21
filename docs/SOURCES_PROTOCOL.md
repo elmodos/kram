@@ -228,7 +228,22 @@ Request adds `"ids": [...]`. Events:
 {"type": "item", "id": "…", "ok": true}
 {"type": "item", "id": "…", "ok": false, "message": "No space left on device"}
 {"type": "log", "text": "Updating org.audacityteam.Audacity…"}
+{"type": "row", "id": "org.kde.Platform/6.9", "text": "org.kde.Platform 6.9", "state": "running", "done": 1048576, "total": 912261120}
+{"type": "row", "id": "org.kde.Platform/6.9", "text": "Installed org.kde.Platform 6.9", "state": "done", "total": 912261120}
 ```
+
+An item needs no more than its `progress` and `item` events: Kram makes them one line of its log, with the size and the
+percentage, updated in place. A `row` (1.2) is such a line for work that is **not** an item: a runtime an update
+pulls, a step that takes long.
+
+- `id` is the row's own, in a namespace apart from the items'; the same `id` again replaces what the row said. It
+  lasts for the run of the command.
+- `text` is one translated line. While something downloads it is best its name alone, as for packages.
+- `state`: `running`, `done`, `failed`, `warning` or `skipped`. `failed` and `warning` open the log.
+- `done`/`total` are bytes, as in `progress`: both give a percentage, `done` alone only the amount; leave both out
+  for work whose size is not known, and for a finished row give `total`.
+- Rows still `running` when the command ends are closed by Kram: as `done` after a result, else as `skipped`.
+- A row does not move the bar, which counts the items. `check` and `cleanup` may send rows too.
 
 The result: `{"type": "result", "ok": 3, "failed": 1}`. One failed item does not stop the others unless the
 underlying tool stops by itself. `stage` is `download`, `install`, `verify` or `other`; `done`/`total` are bytes or
@@ -278,6 +293,7 @@ A new setting or column *type* is an addition too, but an older Kram lists a man
 |---|---|---|
 | 1.0 | 0.18.0 | everything above that is not marked |
 | 1.1 | 0.19.0 | setting types `folders` and `secret`; setting keys `help`, `required`, `link`; manifest keys `about` and `links`; `log` events of `check`; request field `secrets`; item field `url`; error code `auth`; error fields `setting` and `url` |
+| 1.2 | next | `row` events; an older Kram ignores them |
 
 ## 8. Conformance
 

@@ -884,6 +884,19 @@ take long. A full bar reads as "finished".
   `script_start`/`script_stop` events libdnf5 sends and when.
 - **Scope**: the presenter is shared by all three front ends; parity entry and tests first.
 
+**The progress log shows each file's download** (asked 2026-12-21; step 1 on feature/live-log,
+`DIALOG_PROGRESS_LIVE_ROWS`, `DIALOG_PROGRESS_LOG_WRAP`, `DIALOG_PROGRESS_DOWNLOAD_RATE`). The log is a list of rows
+instead of text (`kram/app/progress_log.py`, after Synaptic): a row put again under the same key is replaced in place,
+one without a key is a plain line. What runs stays at the end; a finished row settles above it.
+- **What libdnf5 tells** (probed with 5.4 in the test container): every package is announced at once with its name and
+  size, three are downloaded at a time; a cached package ends at once with `ALREADYEXISTS`; a repository's metadata is
+  one download whose total grows with each file, so it has an amount and no percentage; no URL.
+- **One bar** (decided 2026-12-21): the installation's own bar was empty while packages were downloaded, and the
+  download's stood full while rpm ran. The download is now the first half, rpm the second; each source starts again.
+- **Step 2, the update sources** (done 2026-12-21): an item's `progress` and `item` events already say everything, so
+  Kram makes a row of them for every source (AppImage needed no change). The new `row` event (protocol 1.2) is for
+  work that is no item: Flatpak sends one for each runtime, locale or extension an update brings along.
+
 **Reasonable, but not planned unless users ask for it** (2026-11-06): moving transactions from our helper to
 dnf5daemon, or supporting both. For: no root code of our own, standard dnf polkit actions, local .rpm and
 offline upgrades come almost for free. Against: dnf5daemon 5.4 has no `mark` (install reason) and cannot add

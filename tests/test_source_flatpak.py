@@ -24,7 +24,7 @@ try:
 except ValueError:
     pytest.skip("no libflatpak typelib", allow_module_level=True)
 
-from kram.sources import client, conformance  # noqa: E402
+from kram.sources import client, conformance, validate  # noqa: E402
 from kram.sources.client import Context  # noqa: E402
 from kram.sources.flatpak import source  # noqa: E402
 from kram.sources.manifest import load  # noqa: E402
@@ -217,7 +217,22 @@ def test_check_apply_and_cleanup_against_a_local_repository(tmp_path, monkeypatc
     assert "org.test.Platform/x86_64/1" not in listed.stdout
     assert not (home / ".var" / "app" / "org.gone.App").exists()
 
-    repo.app("3", "2")
+    # the app alone is asked for: what Flatpak brings along has rows of its own (protocol 1.2)
+    repo.runtime("3", "3")
+    repo.app("3", "3")
+    repo.publish()
+    events.clear()
+    applied = client.run(manifest, "apply", Context("apply", network=True, interactive=True), ids=[app],
+                         on_event=events.append)
+    assert applied.ok and applied.data["ok"] == 1, (applied, events)
+    rows = [e for e in events if e["type"] == "row"]
+    assert {e["id"] for e in rows} == {"runtime/org.test.Platform/x86_64/3"}, events
+    assert rows[0]["text"] == "org.test.Platform 3" and rows[0]["state"] == "running" and rows[0]["total"] > 0
+    assert rows[-1] == {"type": "row", "id": "runtime/org.test.Platform/x86_64/3", "state": "done",
+                        "text": "Installed org.test.Platform 3", "total": rows[0]["total"]}
+    assert not [e for e in events if e["type"] == "log"] and [p for e in events for p in validate.event(e)] == []
+
+    repo.app("4", "3")
     repo.publish()
     found = conformance.run_checks(local_manifest(tmp_path), destructive=True)
     assert [c for c in found if not c.ok] == []

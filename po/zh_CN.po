@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kram\n"
 "Report-Msgid-Bugs-To: https://github.com/elmodos/kram/issues\n"
-"POT-Creation-Date: 2026-12-21 10:43+0200\n"
+"POT-Creation-Date: 2026-12-21 15:06+0200\n"
 "PO-Revision-Date: 2026-11-04 14:07+0200\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -204,7 +204,7 @@ msgid "Install a downloaded .rpm file (you can also drop it on the window)"
 msgstr "安装已下载的 .rpm 文件（也可以把它拖放到窗口上）"
 
 #: kram/app/actions.py:100 kram/gtk/dialogs/wait.py:22
-#: kram/qt/wait_dialog.py:33 kram/tui/app.py:349 kram/tui/app.py:787
+#: kram/qt/wait_dialog.py:33 kram/tui/app.py:349 kram/tui/app.py:799
 #: kram/tui/dialogs/wait.py:44
 msgid "Quit"
 msgstr "退出"
@@ -234,7 +234,7 @@ msgstr "标记为升级"
 msgid "Mark for Reinstallation"
 msgstr "标记为重新安装"
 
-#: kram/app/actions.py:109 kram/app/browser.py:1098
+#: kram/app/actions.py:109 kram/app/browser.py:1101
 msgid "Mark for Removal"
 msgstr "标记为删除"
 
@@ -475,12 +475,12 @@ msgstr[0] "将删除 {n} 个软件包。"
 msgid "Make sure this is what you want."
 msgstr "请确认这正是您想要的。"
 
-#: kram/app/apply_review.py:206 kram/app/install.py:509
+#: kram/app/apply_review.py:206 kram/app/install.py:510
 #, python-brace-format
 msgid "To download: {size}."
 msgstr "需下载：{size}。"
 
-#: kram/app/apply_review.py:207 kram/app/install.py:510
+#: kram/app/apply_review.py:207 kram/app/install.py:511
 #, python-brace-format
 msgid "Disk space change: {size}."
 msgstr "磁盘空间变化：{size}。"
@@ -530,8 +530,8 @@ msgid "+{size}, {n} package"
 msgid_plural "+{size}, {n} packages"
 msgstr[0] "+{size}，{n} 个软件包"
 
-#: kram/app/apply_review.py:374 kram/app/browser.py:996
-#: kram/app/browser.py:1003 kram/app/install.py:304 kram/app/install.py:338
+#: kram/app/apply_review.py:374 kram/app/browser.py:999
+#: kram/app/browser.py:1006 kram/app/install.py:304 kram/app/install.py:338
 #: kram/app/install.py:398
 msgid "Resolving dependencies…"
 msgstr "正在解析依赖关系…"
@@ -540,7 +540,7 @@ msgstr "正在解析依赖关系…"
 msgid "These choices cannot be carried out:"
 msgstr "无法执行这些选择："
 
-#: kram/app/apply_review.py:387 kram/app/browser.py:1010
+#: kram/app/apply_review.py:387 kram/app/browser.py:1013
 #: kram/app/install.py:385 kram/app/install.py:419
 #, python-brace-format
 msgid ""
@@ -560,26 +560,26 @@ msgstr ""
 "要让已安装的软件包保持当前版本，请选中它并选择 软件包 → 锁定版本：在解锁之"
 "前，升级会跳过它。"
 
-#: kram/app/browser.py:365
+#: kram/app/browser.py:366
 #, python-brace-format
 msgid "{n} marked change has not been applied. Quit anyway?"
 msgid_plural "{n} marked changes have not been applied. Quit anyway?"
 msgstr[0] "有 {n} 项已标记的更改尚未应用。仍要退出吗？"
 
-#: kram/app/browser.py:378 kram/app/install.py:301
+#: kram/app/browser.py:379 kram/app/install.py:301
 msgid "Loading metadata…"
 msgstr "正在加载元数据…"
 
-#: kram/app/browser.py:389 kram/app/browser.py:393 kram/app/empty_list.py:58
-#: kram/tui/window.py:639
+#: kram/app/browser.py:390 kram/app/browser.py:394 kram/app/empty_list.py:58
+#: kram/tui/window.py:642
 msgid "Loading the package catalog…"
 msgstr "正在加载软件包目录…"
 
-#: kram/app/browser.py:427
+#: kram/app/browser.py:428
 msgid "Waiting for another package manager to finish…"
 msgstr "正在等待另一个软件包管理器完成…"
 
-#: kram/app/browser.py:484 kram/app/install.py:346
+#: kram/app/browser.py:487 kram/app/install.py:346
 #, python-brace-format
 msgid ""
 "Could not load the package catalog:\n"
@@ -590,122 +590,122 @@ msgstr ""
 "\n"
 "{error}"
 
-#: kram/app/browser.py:541
+#: kram/app/browser.py:544
 #, python-brace-format
 msgid "{n} update of other sources marked"
 msgid_plural "{n} updates of other sources marked"
 msgstr[0] "已标记其他来源的 {n} 个更新"
 
-#: kram/app/browser.py:552
+#: kram/app/browser.py:555
 #, python-brace-format
 msgid "{n} update of {name} marked"
 msgid_plural "{n} updates of {name} marked"
 msgstr[0] "已标记 {n} 个 {name} 更新"
 
-#: kram/app/browser.py:564
+#: kram/app/browser.py:567
 #, python-brace-format
 msgid "Mark All {name} Updates"
 msgstr "标记所有 {name} 更新"
 
-#: kram/app/browser.py:566
+#: kram/app/browser.py:569
 #, python-brace-format
 msgid "Mark every update of {name}, and nothing else"
 msgstr "只标记 {name} 的每个更新，不标记其他内容"
 
-#: kram/app/browser.py:577
+#: kram/app/browser.py:580
 msgid "Reload DNF"
 msgstr "重新加载 DNF"
 
-#: kram/app/browser.py:578
+#: kram/app/browser.py:581
 msgid ""
 "Refresh the repositories' metadata and reload the package catalog, without "
 "the update sources"
 msgstr "刷新软件仓库元数据并重新加载软件包目录，不包括更新源"
 
-#: kram/app/browser.py:582
+#: kram/app/browser.py:585
 #, python-brace-format
 msgid "Check for {name} Updates"
 msgstr "检查 {name} 更新"
 
-#: kram/app/browser.py:649
+#: kram/app/browser.py:652
 #, python-brace-format
 msgid ""
 "Searching “{text}” ({mode}); the first search also indexes what packages "
 "provide…"
 msgstr "正在搜索“{text}”（{mode}）；首次搜索还会为软件包提供的内容建立索引…"
 
-#: kram/app/browser.py:652
+#: kram/app/browser.py:655
 #, python-brace-format
 msgid "Searching “{text}” ({mode})…"
 msgstr "正在搜索“{text}”（{mode}）…"
 
-#: kram/app/browser.py:670 kram/app/copr.py:168
+#: kram/app/browser.py:673 kram/app/copr.py:168
 #, python-brace-format
 msgid "Search failed: {error}"
 msgstr "搜索失败：{error}"
 
-#: kram/app/browser.py:784
+#: kram/app/browser.py:787
 #, python-brace-format
 msgid "Nothing provides “{what}”"
 msgstr "没有软件包提供“{what}”"
 
-#: kram/app/browser.py:786
+#: kram/app/browser.py:789
 #, python-brace-format
 msgid "Could not look up “{what}”: {error}"
 msgstr "无法查找“{what}”：{error}"
 
-#: kram/app/browser.py:800
+#: kram/app/browser.py:803
 #, python-brace-format
 msgid "Package {name} not found in the catalog"
 msgstr "在目录中未找到软件包 {name}"
 
-#: kram/app/browser.py:833
+#: kram/app/browser.py:836
 msgid "Mark Bug Fix Upgrades"
 msgstr "标记错误修复升级"
 
-#: kram/app/browser.py:835
+#: kram/app/browser.py:838
 msgid "Mark the upgrades this entry lists, the ones with a bug fix advisory"
 msgstr "标记此条目列出的升级，即带有错误修复公告的升级"
 
-#: kram/app/browser.py:837
+#: kram/app/browser.py:840
 msgid "Refresh Metadata"
 msgstr "刷新元数据"
 
-#: kram/app/browser.py:844
+#: kram/app/browser.py:847
 msgid "Remove from History"
 msgstr "从历史记录中删除"
 
-#: kram/app/browser.py:846
+#: kram/app/browser.py:849
 msgid "Clear Search History"
 msgstr "清除搜索历史"
 
-#: kram/app/browser.py:854 kram/gtk/source_page.py:154
+#: kram/app/browser.py:857 kram/gtk/source_page.py:154
 #: kram/qt/source_page.py:140
 msgid "Update Sources Settings…"
 msgstr "更新来源设置…"
 
-#: kram/app/browser.py:860 kram/gtk/source_page.py:178
+#: kram/app/browser.py:863 kram/gtk/source_page.py:178
 #: kram/gtk/source_page.py:237 kram/qt/source_page.py:172
 #: kram/qt/source_page.py:221
 msgid "Configure…"
 msgstr "配置…"
 
-#: kram/app/browser.py:862
+#: kram/app/browser.py:865
 #, python-brace-format
 msgid "{name} Settings…"
 msgstr "{name} 设置…"
 
-#: kram/app/browser.py:914
+#: kram/app/browser.py:917
 #, python-brace-format
 msgid "{n} marking saved to {path}"
 msgid_plural "{n} markings saved to {path}"
 msgstr[0] "已将 {n} 项标记保存到 {path}"
 
-#: kram/app/browser.py:922
+#: kram/app/browser.py:925
 msgid "Export List as CSV"
 msgstr "将列表导出为 CSV"
 
-#: kram/app/browser.py:933 kram/app/markings.py:35
+#: kram/app/browser.py:936 kram/app/markings.py:35
 #, python-brace-format
 msgid ""
 "Could not save {path}:\n"
@@ -716,17 +716,17 @@ msgstr ""
 "\n"
 "{error}"
 
-#: kram/app/browser.py:936
+#: kram/app/browser.py:939
 #, python-brace-format
 msgid "{n} package exported to {path}"
 msgid_plural "{n} packages exported to {path}"
 msgstr[0] "已将 {n} 个软件包导出到 {path}"
 
-#: kram/app/browser.py:939
+#: kram/app/browser.py:942
 msgid "CSV files (*.csv);;All files (*)"
 msgstr "CSV 文件 (*.csv);;所有文件 (*)"
 
-#: kram/app/browser.py:958
+#: kram/app/browser.py:961
 #, python-brace-format
 msgid ""
 "{n} upgrade or downgrade unmarked: the version lock keeps the installed "
@@ -736,23 +736,23 @@ msgid_plural ""
 "versions"
 msgstr[0] "已取消 {n} 个升级或降级标记：版本锁定保留已安装的版本"
 
-#: kram/app/browser.py:961
+#: kram/app/browser.py:964
 #, python-brace-format
 msgid "Locking the version of {n} package"
 msgid_plural "Locking the versions of {n} packages"
 msgstr[0] "正在锁定 {n} 个软件包的版本"
 
-#: kram/app/browser.py:963
+#: kram/app/browser.py:966
 #, python-brace-format
 msgid "Unlocking the version of {n} package"
 msgid_plural "Unlocking the versions of {n} packages"
 msgstr[0] "正在解锁 {n} 个软件包的版本"
 
-#: kram/app/browser.py:1049 kram/app/browser.py:1066
+#: kram/app/browser.py:1052 kram/app/browser.py:1069
 msgid "Applying changes"
 msgstr "正在应用更改"
 
-#: kram/app/browser.py:1091
+#: kram/app/browser.py:1094
 #, python-brace-format
 msgid ""
 "This removes the front end of Kram you are using ({package}). Kram closes "
@@ -761,11 +761,11 @@ msgstr ""
 "这将删除您正在使用的 Kram 前端（{package}）。应用更改后 Kram 将关闭，请重新启"
 "动它。"
 
-#: kram/app/browser.py:1094
+#: kram/app/browser.py:1097
 msgid "Conflicting packages"
 msgstr "冲突的软件包"
 
-#: kram/app/browser.py:1095
+#: kram/app/browser.py:1098
 #, python-brace-format
 msgid ""
 "{n} installed package conflicts with the marked changes and has to be "
@@ -775,7 +775,7 @@ msgid_plural ""
 "removed for them:"
 msgstr[0] "{n} 个已安装的软件包与标记的更改冲突，必须删除才能应用这些更改："
 
-#: kram/app/browser.py:1124
+#: kram/app/browser.py:1127
 #, python-brace-format
 msgid ""
 "The changes are applied. They removed the front end of Kram you are using "
@@ -784,7 +784,7 @@ msgstr ""
 "更改已应用。它们删除了您正在使用的 Kram 前端（{package}），因此 Kram 现在将关"
 "闭。请重新启动它。"
 
-#: kram/app/browser.py:1133
+#: kram/app/browser.py:1136
 msgid ""
 "Undoing the whole transaction needs versions the repositories no longer "
 "have. What is still possible can be undone without them."
@@ -792,11 +792,11 @@ msgstr ""
 "撤销整个事务需要仓库中已不存在的版本。仍可撤销的部分可以在没有这些版本的情况"
 "下撤销。"
 
-#: kram/app/browser.py:1135
+#: kram/app/browser.py:1138
 msgid "Undo What Is Possible…"
 msgstr "撤销可撤销的部分…"
 
-#: kram/app/browser.py:1137
+#: kram/app/browser.py:1140
 msgid ""
 "They need a version the version lock excludes. Unlock the package (Package → "
 "Unlock Version) or unmark the change."
@@ -804,40 +804,40 @@ msgstr ""
 "它们需要一个被版本锁定排除的版本。请解锁该软件包（软件包 → 解锁版本）或取消该"
 "更改的标记。"
 
-#: kram/app/browser.py:1139
+#: kram/app/browser.py:1142
 msgid "Show Locked Packages"
 msgstr "显示已锁定的软件包"
 
-#: kram/app/browser.py:1140
+#: kram/app/browser.py:1143
 msgid "Cannot apply changes"
 msgstr "无法应用更改"
 
-#: kram/app/browser.py:1141
+#: kram/app/browser.py:1144
 msgid "The marked changes cannot be carried out. Unmark or change them."
 msgstr "无法执行已标记的更改。请取消标记或修改它们。"
 
-#: kram/app/browser.py:1142
+#: kram/app/browser.py:1145
 msgid "This change cannot be carried out."
 msgstr "无法执行此更改。"
 
-#: kram/app/browser.py:1198 kram/app/browser.py:1211
+#: kram/app/browser.py:1201 kram/app/browser.py:1214
 msgid "Refreshing metadata"
 msgstr "正在刷新元数据"
 
-#: kram/app/browser.py:1206
+#: kram/app/browser.py:1209
 #, python-brace-format
 msgid "Checking {source} for updates"
 msgstr "正在检查 {source} 的更新"
 
-#: kram/app/browser.py:1217
+#: kram/app/browser.py:1220
 msgid "Downloading metadata again"
 msgstr "正在重新下载元数据"
 
-#: kram/app/browser.py:1219
+#: kram/app/browser.py:1222
 msgid "Cleaning the package cache"
 msgstr "正在清理软件包缓存"
 
-#: kram/app/browser.py:1237
+#: kram/app/browser.py:1240
 #, python-brace-format
 msgid ""
 "Could not read the repositories:\n"
@@ -848,38 +848,38 @@ msgstr ""
 "\n"
 "{error}"
 
-#: kram/app/browser.py:1246
+#: kram/app/browser.py:1249
 msgid "Changing repositories"
 msgstr "正在更改软件源"
 
-#: kram/app/browser.py:1252
+#: kram/app/browser.py:1255
 #, python-brace-format
 msgid "Removing {n} repository"
 msgid_plural "Removing {n} repositories"
 msgstr[0] "正在删除 {n} 个软件源"
 
-#: kram/app/browser.py:1281
+#: kram/app/browser.py:1284
 msgid "Changing the mirror"
 msgstr "正在更改镜像"
 
-#: kram/app/browser.py:1281
+#: kram/app/browser.py:1284
 msgid "Changing the mirror settings"
 msgstr "正在更改镜像设置"
 
-#: kram/app/browser.py:1298 kram/app/browser.py:1328
+#: kram/app/browser.py:1301 kram/app/browser.py:1331
 #, python-brace-format
 msgid "Undo Transaction {id}"
 msgstr "撤销事务 {id}"
 
-#: kram/app/browser.py:1299
+#: kram/app/browser.py:1302
 msgid "The groups this transaction changed could not be read."
 msgstr "无法读取此事务更改的组。"
 
-#: kram/app/browser.py:1313
+#: kram/app/browser.py:1316
 msgid "cannot be marked"
 msgstr "无法标记"
 
-#: kram/app/browser.py:1324
+#: kram/app/browser.py:1327
 #, python-brace-format
 msgid ""
 "Could not read what the transaction changed:\n"
@@ -890,37 +890,37 @@ msgstr ""
 "\n"
 "{error}"
 
-#: kram/app/browser.py:1324
+#: kram/app/browser.py:1327
 msgid "Undo Transaction"
 msgstr "撤销事务"
 
-#: kram/app/browser.py:1329
+#: kram/app/browser.py:1332
 #, python-brace-format
 msgid "{n} change marked to undo transaction {id}."
 msgid_plural "{n} changes marked to undo transaction {id}."
 msgstr[0] "已标记 {n} 项变更以撤销事务 {id}。"
 
-#: kram/app/browser.py:1331
+#: kram/app/browser.py:1334
 #, python-brace-format
 msgid "{package}: installs {version}, {old} is no longer in the repositories"
 msgstr "{package}：将安装 {version}，{old} 已不在软件源中"
 
-#: kram/app/browser.py:1336
+#: kram/app/browser.py:1339
 msgid "Review them, then apply."
 msgstr "请检查后再应用。"
 
-#: kram/app/browser.py:1339
+#: kram/app/browser.py:1342
 #, python-brace-format
 msgid "Nothing of transaction {id} can be undone."
 msgstr "事务 {id} 中没有可撤销的内容。"
 
-#: kram/app/browser.py:1343
+#: kram/app/browser.py:1346
 #, python-brace-format
 msgid "{n} package cannot be undone:"
 msgid_plural "{n} packages cannot be undone:"
 msgstr[0] "{n} 个软件包无法撤销："
 
-#: kram/app/browser.py:1347
+#: kram/app/browser.py:1350
 #, python-brace-format
 msgid "{n} package comes back in another version:"
 msgid_plural "{n} packages come back in another version:"
@@ -2093,20 +2093,20 @@ msgstr "正在检查 {name} 已安装的文件…"
 msgid "Installing {name}"
 msgstr "正在安装 {name}"
 
-#: kram/app/install.py:474
+#: kram/app/install.py:475
 msgid "Cannot be installed."
 msgstr "无法安装。"
 
-#: kram/app/install.py:477
+#: kram/app/install.py:478
 msgid "(the full text is in the Dependencies tab)"
 msgstr "（完整内容见“依赖关系”标签页）"
 
-#: kram/app/install.py:486
+#: kram/app/install.py:487
 msgid ""
 "Runs scripts as root when it is installed or removed (see the Scripts tab)."
 msgstr "安装或删除时会以 root 身份运行脚本（见“脚本”标签页）。"
 
-#: kram/app/install.py:492
+#: kram/app/install.py:493
 #, python-brace-format
 msgid ""
 "{n} change marked in the main window is not part of this and stays marked."
@@ -2114,7 +2114,7 @@ msgid_plural ""
 "{n} changes marked in the main window are not part of this and stay marked."
 msgstr[0] "主窗口中标记的 {n} 项更改不包含在内，仍保持标记。"
 
-#: kram/app/install.py:506
+#: kram/app/install.py:507
 #, python-brace-format
 msgid "Also changes {n} more package, see the Dependencies tab."
 msgid_plural "Also changes {n} more packages, see the Dependencies tab."
@@ -2628,7 +2628,7 @@ msgstr "Fedora"
 
 #: kram/app/preferences.py:126 kram/gtk/dialogs/copr.py:52
 #: kram/gtk/dialogs/repos.py:158 kram/qt/copr_dialog.py:53
-#: kram/qt/repos_dialog.py:70 kram/tui/app.py:425 kram/tui/app.py:722
+#: kram/qt/repos_dialog.py:70 kram/tui/app.py:426 kram/tui/app.py:723
 #: kram/tui/dialogs/copr.py:50 kram/tui/dialogs/copr.py:121
 #: kram/tui/dialogs/repos.py:60 kram/tui/dialogs/repos.py:127
 #: kram/tui/window.py:340 kram/tui/window.py:351
@@ -2771,9 +2771,9 @@ msgstr "侧栏"
 
 #: kram/app/preferences.py:187 kram/gtk/dialogs/install.py:106
 #: kram/gtk/dialogs/progress.py:69 kram/gtk/ui_port.py:32
-#: kram/qt/install_dialog.py:125 kram/qt/progress_dialog.py:66
-#: kram/tui/app.py:336 kram/tui/app.py:722 kram/tui/dialogs/install.py:180
-#: kram/tui/dialogs/progress.py:162 kram/tui/dialogs/progress.py:302
+#: kram/qt/install_dialog.py:125 kram/qt/progress_dialog.py:61
+#: kram/tui/app.py:336 kram/tui/app.py:723 kram/tui/dialogs/install.py:180
+#: kram/tui/dialogs/progress.py:169 kram/tui/dialogs/progress.py:308
 #: kram/tui/package_list.py:365
 msgid "Details"
 msgstr "详细信息"
@@ -2782,219 +2782,243 @@ msgstr "详细信息"
 msgid "Neither"
 msgstr "都不固定"
 
-#: kram/app/progress.py:15
+#: kram/app/progress.py:19
 #, python-brace-format
 msgid "Installing {nevra}"
 msgstr "正在安装 {nevra}"
 
-#: kram/app/progress.py:15
+#: kram/app/progress.py:19
 #, python-brace-format
 msgid "Removing {nevra}"
 msgstr "正在删除 {nevra}"
 
-#: kram/app/progress.py:16
+#: kram/app/progress.py:20
 #, python-brace-format
 msgid "Cleaning up the old copy of {nevra}"
 msgstr "正在清理 {nevra} 的旧副本"
 
-#: kram/app/progress.py:17
+#: kram/app/progress.py:21
 #, python-brace-format
 msgid "Running scriptlet {script} of {nevra}"
 msgstr "正在运行 {nevra} 的 {script} 脚本"
 
-#: kram/app/progress.py:19 kram/core/marks.py:26
+#: kram/app/progress.py:23 kram/core/marks.py:26
 msgid "downgrade"
 msgstr "降级"
 
-#: kram/app/progress.py:19 kram/core/marks.py:22
+#: kram/app/progress.py:23 kram/core/marks.py:22
 msgid "install"
 msgstr "安装"
 
-#: kram/app/progress.py:19 kram/core/marks.py:24
+#: kram/app/progress.py:23 kram/core/marks.py:24
 msgid "upgrade"
 msgstr "升级"
 
-#: kram/app/progress.py:20
+#: kram/app/progress.py:24
 msgid "old copy"
 msgstr "旧副本"
 
-#: kram/app/progress.py:20 kram/core/marks.py:25
+#: kram/app/progress.py:24 kram/core/marks.py:25
 msgid "reinstall"
 msgstr "重新安装"
 
-#: kram/app/progress.py:20 kram/core/marks.py:23
+#: kram/app/progress.py:24 kram/core/marks.py:23
 msgid "remove"
 msgstr "删除"
 
-#: kram/app/progress.py:21
+#: kram/app/progress.py:25
 msgid "reason change"
 msgstr "原因变更"
 
-#: kram/app/progress.py:28
+#: kram/app/progress.py:32
 #, python-brace-format
 msgid "Not enough disk space on {mount}: {size} more is needed"
 msgstr "{mount} 上的磁盘空间不足：还需要 {size}"
 
-#: kram/app/progress.py:29
+#: kram/app/progress.py:33
 #, python-brace-format
 msgid "Running: {command}"
 msgstr "正在运行：{command}"
 
-#: kram/app/progress.py:30
+#: kram/app/progress.py:34
 msgid "Loading repositories…"
 msgstr "正在加载软件源…"
 
-#: kram/app/progress.py:31
+#: kram/app/progress.py:35
 msgid "Refreshing repository metadata…"
 msgstr "正在刷新软件源元数据…"
 
-#: kram/app/progress.py:32 kram/app/upgrade.py:30
+#: kram/app/progress.py:36 kram/app/upgrade.py:30
 #, python-brace-format
 msgid "Mirror unavailable: {url}: {error}"
 msgstr "镜像不可用：{url}：{error}"
 
-#: kram/app/progress.py:33
+#: kram/app/progress.py:37
 #, python-brace-format
 msgid "Scriptlet {script} of {nevra} failed"
 msgstr "{nevra} 的 {script} 脚本失败"
 
-#: kram/app/progress.py:34
+#: kram/app/progress.py:38
 #, python-brace-format
 msgid "Imported key {key_id}"
 msgstr "已导入密钥 {key_id}"
 
-#: kram/app/progress.py:35
+#: kram/app/progress.py:39
 #, python-brace-format
 msgid "Copying {name}…"
 msgstr "正在复制 {name}…"
 
-#: kram/app/progress.py:36
+#: kram/app/progress.py:40
 #, python-brace-format
 msgid "Files removed: {count}"
 msgstr "已删除的文件：{count}"
 
-#: kram/app/progress.py:37
+#: kram/app/progress.py:41
 #, python-brace-format
 msgid "Removed {path}"
 msgstr "已删除 {path}"
 
-#: kram/app/progress.py:38
+#: kram/app/progress.py:42
 #, python-brace-format
 msgid "Could not change repository {repo}"
 msgstr "无法更改软件仓库 {repo}"
 
-#: kram/app/progress.py:39
+#: kram/app/progress.py:43
 #, python-brace-format
 msgid "Command failed: {command}"
 msgstr "命令失败：{command}"
 
-#: kram/app/progress.py:40
+#: kram/app/progress.py:44
 #, python-brace-format
 msgid "Only installed packages can be locked: {names}"
 msgstr "只能锁定已安装的软件包：{names}"
 
-#: kram/app/progress.py:41
+#: kram/app/progress.py:45
 #, python-brace-format
 msgid "Files not removed: {count}"
 msgstr "未删除的文件：{count}"
 
-#: kram/app/progress.py:42
+#: kram/app/progress.py:46
 #, python-brace-format
 msgid "{path}: the file changed after it was checked"
 msgstr "{path}：文件在检查后已更改"
 
-#: kram/app/progress.py:43
+#: kram/app/progress.py:47
 #, python-brace-format
 msgid "{path}: {error}"
 msgstr "{path}: {error}"
 
-#: kram/app/progress.py:44
+#: kram/app/progress.py:48
 msgid "The helper must run as root"
 msgstr "辅助程序必须以 root 身份运行"
 
-#: kram/app/progress.py:45 kram/app/progress.py:346
+#: kram/app/progress.py:49 kram/app/progress.py:452
 msgid "Cancelled. Nothing was changed."
 msgstr "已取消。未做任何更改。"
 
-#: kram/app/progress.py:46
+#: kram/app/progress.py:50
 #, python-brace-format
 msgid "Repositories skipped, their metadata could not be downloaded: {names}"
 msgstr "已跳过无法下载元数据的软件仓库：{names}"
 
-#: kram/app/progress.py:54
+#: kram/app/progress.py:63
 msgid "Waiting for authentication…"
 msgstr "正在等待认证…"
 
-#: kram/app/progress.py:55
+#: kram/app/progress.py:64
 msgid "Another operation is still running. Try again when it has finished."
 msgstr "另一项操作仍在进行中。请等其完成后再试。"
 
-#: kram/app/progress.py:188 kram/app/progress.py:189 kram/app/upgrade.py:173
+#: kram/app/progress.py:211 kram/app/progress.py:212 kram/app/upgrade.py:173
 #: kram/app/upgrade.py:174
 msgid "Cancelling…"
 msgstr "正在取消…"
 
-#: kram/app/progress.py:209 kram/app/progress.py:453 kram/app/progress.py:460
-#: kram/app/progress.py:509
+#: kram/app/progress.py:243 kram/app/progress.py:578 kram/app/progress.py:602
+#: kram/app/progress.py:651
 #, python-brace-format
 msgid "ERROR: {message}"
 msgstr "错误：{message}"
 
-#: kram/app/progress.py:218
+#: kram/app/progress.py:252
 #, python-brace-format
 msgid "The transaction has {n} package. Downloading…"
 msgid_plural "The transaction has {n} packages. Downloading…"
 msgstr[0] "此事务包含 {n} 个软件包。正在下载…"
 
-#: kram/app/progress.py:238 kram/app/source_apply.py:20 kram/app/upgrade.py:27
+#: kram/app/progress.py:280
 #, python-brace-format
-msgid "Downloading {name}"
-msgstr "正在下载 {name}"
+msgid "{n} package already downloaded"
+msgid_plural "{n} packages already downloaded"
+msgstr[0] "{n} 个软件包已下载过"
 
-#: kram/app/progress.py:244
+#: kram/app/progress.py:292
 #, python-brace-format
 msgid "Download failed: {name}: {error}"
 msgstr "下载失败：{name}：{error}"
 
-#: kram/app/progress.py:245 kram/app/upgrade.py:29
+#: kram/app/progress.py:293 kram/app/upgrade.py:29
 #, python-brace-format
 msgid "Download failed: {error}"
 msgstr "下载失败：{error}"
 
-#: kram/app/progress.py:254 kram/app/progress.py:442
+#: kram/app/progress.py:305
 #, python-brace-format
-msgid "Downloaded {done} of {total}"
-msgstr "已下载 {done} / {total}"
+msgid "Download: {done} of {total}"
+msgstr "下载：{done} / {total}"
 
-#: kram/app/progress.py:262
+#: kram/app/progress.py:308
+#, python-brace-format
+msgid "{size}/s"
+msgstr "{size}/秒"
+
+#: kram/app/progress.py:349
 msgid "Too late to cancel: the installation has already started."
 msgstr "来不及取消了：安装已经开始。"
 
-#: kram/app/progress.py:267
+#: kram/app/progress.py:352
+msgid "Installation"
+msgstr "安装"
+
+#: kram/app/progress.py:352
+msgid "Removal"
+msgstr "移除"
+
+#: kram/app/progress.py:355
 msgid "Preparing the rpm transaction…"
 msgstr "正在准备 rpm 事务…"
 
-#: kram/app/progress.py:303
+#: kram/app/progress.py:399
 #, python-brace-format
 msgid "WARNING: {message}"
 msgstr "警告：{message}"
 
-#: kram/app/progress.py:304
+#: kram/app/progress.py:400
 #, python-brace-format
 msgid "Scriptlet {script} of {nevra} failed; rpm went on with the transaction"
 msgstr "{nevra} 的 {script} 脚本失败；rpm 继续执行了事务"
 
-#: kram/app/progress.py:316
+#: kram/app/progress.py:413
 #, python-brace-format
-msgid "Package {index} of {count}, scriptlet {done} of {scripts}"
-msgstr "软件包 {index} / {count}，脚本 {done} / {scripts}"
+msgid "Removal: package {index} of {count}, scriptlet {done} of {scripts}"
+msgstr "移除：软件包 {index} / {count}，脚本 {done} / {scripts}"
 
-#: kram/app/progress.py:318
+#: kram/app/progress.py:414
 #, python-brace-format
-msgid "Package {index} of {count}"
-msgstr "软件包 {index} / {count}"
+msgid "Installation: package {index} of {count}, scriptlet {done} of {scripts}"
+msgstr "安装：软件包 {index} / {count}，脚本 {done} / {scripts}"
 
-#: kram/app/progress.py:326
+#: kram/app/progress.py:416
+#, python-brace-format
+msgid "Removal: package {index} of {count}"
+msgstr "移除：软件包 {index} / {count}"
+
+#: kram/app/progress.py:417
+#, python-brace-format
+msgid "Installation: package {index} of {count}"
+msgstr "安装：软件包 {index} / {count}"
+
+#: kram/app/progress.py:431
 #, python-brace-format
 msgid ""
 "Import the OpenPGP key used to verify packages?\n"
@@ -3011,86 +3035,101 @@ msgstr ""
 "创建时间：{created}\n"
 "来源：{url}"
 
-#: kram/app/progress.py:332
+#: kram/app/progress.py:437
 #, python-brace-format
 msgid "Key {key_id}: importing"
 msgstr "密钥 {key_id}：正在导入"
 
-#: kram/app/progress.py:332
+#: kram/app/progress.py:437
 #, python-brace-format
 msgid "Key {key_id}: rejected"
 msgstr "密钥 {key_id}：已拒绝"
 
-#: kram/app/progress.py:335
+#: kram/app/progress.py:440
 msgid "Import key"
 msgstr "导入密钥"
 
-#: kram/app/progress.py:345 kram/app/progress.py:487 kram/sources/client.py:75
+#: kram/app/progress.py:451 kram/app/progress.py:629 kram/sources/client.py:75
 msgid "Cancelled."
 msgstr "已取消。"
 
-#: kram/app/progress.py:345
+#: kram/app/progress.py:451
 msgid "Nothing was changed."
 msgstr "未做任何更改。"
 
-#: kram/app/progress.py:362 kram/app/progress.py:364 kram/app/progress.py:491
+#: kram/app/progress.py:468 kram/app/progress.py:470 kram/app/progress.py:633
 #: kram/app/upgrade.py:208
 msgid "Done."
 msgstr "完成。"
 
-#: kram/app/progress.py:362
+#: kram/app/progress.py:468
 msgid "Packages downloaded."
 msgstr "软件包已下载。"
 
-#: kram/app/progress.py:366 kram/app/progress.py:452 kram/app/progress.py:508
+#: kram/app/progress.py:472 kram/app/progress.py:577 kram/app/progress.py:650
 msgid "unknown error"
 msgstr "未知错误"
 
-#: kram/app/progress.py:368
+#: kram/app/progress.py:474
 #, python-brace-format
 msgid ""
 "Another package operation is running: {process}. Try again when it has "
 "finished."
 msgstr "另一个软件包操作正在进行：{process}。请在其完成后重试。"
 
-#: kram/app/progress.py:377 kram/app/progress.py:389
+#: kram/app/progress.py:483 kram/app/progress.py:496
 msgid ""
 "The updates of other sources are not applied: the package changes did not go "
 "through."
 msgstr "其他来源的更新未应用：软件包更改未完成。"
 
-#: kram/app/progress.py:379
+#: kram/app/progress.py:485
 msgid ""
 "The updates of other sources are not applied when the packages are only "
 "downloaded."
 msgstr "仅下载软件包时不应用其他来源的更新。"
 
-#: kram/app/progress.py:388
+#: kram/app/progress.py:495
 msgid "The other update sources were not checked."
 msgstr "未检查其他更新来源。"
 
-#: kram/app/progress.py:421 kram/gtk/dialogs/progress.py:54
-#: kram/qt/progress_dialog.py:52 kram/tui/dialogs/progress.py:95
-msgid "Download"
-msgstr "下载"
+#: kram/app/progress.py:563
+#, python-brace-format
+msgid "{done} of {total}"
+msgstr "{done} / {total}"
 
-#: kram/app/progress.py:493 kram/app/progress.py:508
+#: kram/app/progress.py:635 kram/app/progress.py:650
 msgid "Error:"
 msgstr "错误："
 
-#: kram/app/progress.py:522 kram/app/progress.py:526
+#: kram/app/progress.py:669 kram/app/progress.py:673
 msgid "Done with errors."
 msgstr "已完成，但有错误。"
 
-#: kram/app/progress.py:523
+#: kram/app/progress.py:670
 msgid "No repository could be refreshed: check the network connection."
 msgstr "没有任何软件仓库能够刷新：请检查网络连接。"
 
-#: kram/app/progress.py:527
+#: kram/app/progress.py:674
 #, python-brace-format
 msgid "Could not refresh {n} repository: {names}"
 msgid_plural "Could not refresh {n} repositories: {names}"
 msgstr[0] "无法刷新 {n} 个软件仓库：{names}"
+
+#: kram/app/progress.py:681
+#, python-brace-format
+msgid "{n} s left"
+msgstr "剩余 {n} 秒"
+
+#: kram/app/progress.py:683
+#, python-brace-format
+msgid "{n} min left"
+msgstr "剩余 {n} 分钟"
+
+#: kram/app/progress.py:684
+#, python-brace-format
+msgid "{hours} h {minutes} min left"
+msgstr "剩余 {hours} 小时 {minutes} 分钟"
 
 #: kram/app/release_watch.py:48 kram/tui/app.py:351
 msgid "A new Fedora release"
@@ -3383,6 +3422,11 @@ msgstr "自定义过滤器"
 #, python-brace-format
 msgid "“{text}” — {mode}"
 msgstr "“{text}”— {mode}"
+
+#: kram/app/source_apply.py:20 kram/app/upgrade.py:27
+#, python-brace-format
+msgid "Downloading {name}"
+msgstr "正在下载 {name}"
 
 #: kram/app/source_apply.py:21
 #, python-brace-format
@@ -4400,13 +4444,13 @@ msgstr "使用所选镜像"
 msgid "Stop Test"
 msgstr "停止测试"
 
-#: kram/gtk/dialogs/progress.py:56 kram/qt/progress_dialog.py:54
-#: kram/tui/dialogs/progress.py:96
-msgid "Installation"
-msgstr "安装"
+#: kram/gtk/dialogs/progress.py:57 kram/qt/progress_dialog.py:52
+#: kram/tui/dialogs/progress.py:98
+msgid "Download"
+msgstr "下载"
 
-#: kram/gtk/dialogs/progress.py:77 kram/qt/progress_dialog.py:81
-#: kram/tui/dialogs/progress.py:165
+#: kram/gtk/dialogs/progress.py:77 kram/qt/progress_dialog.py:74
+#: kram/tui/dialogs/progress.py:172
 msgid "Close when finished successfully"
 msgstr "成功完成后关闭"
 
@@ -4637,7 +4681,7 @@ msgstr "清除搜索"
 msgid "Open Package File"
 msgstr "打开软件包文件"
 
-#: kram/gtk/window.py:614 kram/qt/main_window.py:680 kram/tui/window.py:537
+#: kram/gtk/window.py:614 kram/qt/main_window.py:680 kram/tui/window.py:540
 msgid "RPM packages (*.rpm)"
 msgstr "RPM 软件包 (*.rpm)"
 
@@ -4700,9 +4744,9 @@ msgstr "新功能"
 msgid "Released under the MIT License."
 msgstr "以 MIT 许可证发布。"
 
-#: kram/qt/progress_dialog.py:90 kram/qt/upgrade_dialog.py:56
+#: kram/qt/progress_dialog.py:83 kram/qt/upgrade_dialog.py:56
 #: kram/tui/dialogs/apply.py:314 kram/tui/dialogs/filters.py:228
-#: kram/tui/dialogs/path.py:89 kram/tui/dialogs/progress.py:168
+#: kram/tui/dialogs/path.py:89 kram/tui/dialogs/progress.py:175
 #: kram/tui/dialogs/question.py:23 kram/tui/dialogs/upgrade.py:135
 msgid "Cancel"
 msgstr "取消"
@@ -4956,8 +5000,8 @@ msgstr "选择"
 #: kram/tui/dialogs/cache.py:114 kram/tui/dialogs/cache.py:226
 #: kram/tui/dialogs/copr.py:107 kram/tui/dialogs/history.py:94
 #: kram/tui/dialogs/install.py:206 kram/tui/dialogs/keys.py:87
-#: kram/tui/dialogs/mirrors.py:81 kram/tui/dialogs/progress.py:54
-#: kram/tui/dialogs/progress.py:236 kram/tui/dialogs/question.py:61
+#: kram/tui/dialogs/mirrors.py:81 kram/tui/dialogs/progress.py:57
+#: kram/tui/dialogs/progress.py:242 kram/tui/dialogs/question.py:61
 #: kram/tui/dialogs/repos.py:116 kram/tui/dialogs/settings.py:454
 #: kram/tui/dialogs/upgrade.py:211 kram/tui/menu.py:143 kram/tui/search.py:188
 #: kram/tui/widgets.py:302 kram/tui/widgets.py:569
@@ -4972,13 +5016,13 @@ msgstr "下一个"
 
 #: kram/tui/dialogs/about.py:79 kram/tui/dialogs/about.py:126
 #: kram/tui/dialogs/cache.py:123 kram/tui/dialogs/cache.py:211
-#: kram/tui/dialogs/install.py:186 kram/tui/dialogs/progress.py:169
+#: kram/tui/dialogs/install.py:186 kram/tui/dialogs/progress.py:176
 #: kram/tui/dialogs/question.py:23 kram/tui/dialogs/upgrade.py:152
 msgid "Close"
 msgstr "关闭"
 
 #: kram/tui/dialogs/about.py:121 kram/tui/dialogs/cache.py:114
-#: kram/tui/dialogs/keys.py:87 kram/tui/dialogs/progress.py:54
+#: kram/tui/dialogs/keys.py:87 kram/tui/dialogs/progress.py:57
 msgid "scroll"
 msgstr "滚动"
 
@@ -5001,7 +5045,7 @@ msgid "tick"
 msgstr "勾选"
 
 #: kram/tui/dialogs/apply.py:293 kram/tui/dialogs/filters.py:204
-#: kram/tui/dialogs/path.py:82 kram/tui/dialogs/progress.py:240
+#: kram/tui/dialogs/path.py:82 kram/tui/dialogs/progress.py:246
 #: kram/tui/dialogs/question.py:61
 msgid "cancel"
 msgstr "取消"
@@ -5154,25 +5198,25 @@ msgstr "“{name}”已存在。要替换吗？"
 msgid "Replace"
 msgstr "替换"
 
-#: kram/tui/dialogs/progress.py:216
+#: kram/tui/dialogs/progress.py:223
 msgid "Your desktop asks for the password in its own window."
 msgstr "您的桌面会在其自己的窗口中询问密码。"
 
-#: kram/tui/dialogs/progress.py:236 kram/tui/dialogs/progress.py:238
-#: kram/tui/dialogs/progress.py:240 kram/tui/dialogs/progress.py:242
+#: kram/tui/dialogs/progress.py:242 kram/tui/dialogs/progress.py:244
+#: kram/tui/dialogs/progress.py:246 kram/tui/dialogs/progress.py:248
 msgid "details"
 msgstr "详细信息"
 
-#: kram/tui/dialogs/progress.py:236 kram/tui/dialogs/progress.py:238
-#: kram/tui/dialogs/progress.py:240 kram/tui/dialogs/progress.py:242
+#: kram/tui/dialogs/progress.py:242 kram/tui/dialogs/progress.py:244
+#: kram/tui/dialogs/progress.py:246 kram/tui/dialogs/progress.py:248
 msgid "log"
 msgstr "日志"
 
-#: kram/tui/dialogs/progress.py:238
+#: kram/tui/dialogs/progress.py:244
 msgid "stop"
 msgstr "停止"
 
-#: kram/tui/dialogs/progress.py:242 kram/tui/dialogs/upgrade.py:211
+#: kram/tui/dialogs/progress.py:248 kram/tui/dialogs/upgrade.py:211
 msgid "not while it runs"
 msgstr "运行时不可"
 
@@ -5485,7 +5529,7 @@ msgstr "网页"
 msgid "update sources settings"
 msgstr "更新来源设置"
 
-#: kram/tui/source_page.py:314 kram/tui/window.py:740
+#: kram/tui/source_page.py:314 kram/tui/window.py:743
 msgid "Sort by"
 msgstr "排序依据"
 
@@ -5538,35 +5582,35 @@ msgstr "排序"
 msgid "clear search"
 msgstr "清除搜索"
 
-#: kram/tui/window.py:536
+#: kram/tui/window.py:539
 msgid "Open package file"
 msgstr "打开软件包文件"
 
-#: kram/tui/window.py:643
+#: kram/tui/window.py:646
 msgid "Nothing is marked"
 msgstr "没有标记任何内容"
 
-#: kram/tui/window.py:645
+#: kram/tui/window.py:648
 msgid "No package has an upgrade"
 msgstr "没有软件包可升级"
 
-#: kram/tui/window.py:647
+#: kram/tui/window.py:650
 msgid "No upgrade of this kind"
 msgstr "没有此类升级"
 
-#: kram/tui/window.py:649
+#: kram/tui/window.py:652
 msgid "No unneeded dependencies"
 msgstr "没有不需要的依赖"
 
-#: kram/tui/window.py:651
+#: kram/tui/window.py:654
 msgid "Only for one package at a time"
 msgstr "一次只能用于一个软件包"
 
-#: kram/tui/window.py:652 kram/tui/window.py:655
+#: kram/tui/window.py:655 kram/tui/window.py:658
 msgid "Not for this package"
 msgstr "不适用于此软件包"
 
-#: kram/tui/window.py:654
+#: kram/tui/window.py:657
 msgid "Not marked"
 msgstr "未标记"
 

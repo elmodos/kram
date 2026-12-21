@@ -10,7 +10,8 @@ import os
 import shutil
 import time
 import urllib.request
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 
 PART_SUFFIX = ".kram-part"
 CHUNK = 1 << 20
@@ -41,10 +42,28 @@ def enough_space(path: str, size: int) -> bool:
 
 
 class _Open:
-    """The response being read, so that a cancel can close it and end a read that waits on the network."""
+    """The response being read, and the way to end a read that waits on the network."""
 
     def __init__(self) -> None:
         self.response = None
+        self._waiting = False
+
+    @contextmanager
+    def waiting(self) -> Iterator[None]:
+        """Around what may wait on the network: only there a cancel interrupts."""
+        self._waiting = True
+        try:
+            yield
+        finally:
+            self._waiting = False
+
+    def cancel(self) -> None:
+        """From the handler of SIGTERM (sdk.on_cancel), which runs in the middle of the read, in the same thread: the
+        response cannot be closed there (a reentrant call), so the read is left with an exception. Elsewhere the
+        download looks at `cancelled` itself."""
+        if self._waiting:
+            self._waiting = False
+            raise ReplaceError("cancelled")
 
     def close(self) -> None:
         response, self.response = self.response, None
@@ -68,8 +87,9 @@ def download(url: str, part: str, size: int, sha256: str, progress: Callable[[in
         fd = os.open(part, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
         with os.fdopen(fd, "wb") as out:
             try:
-                current.response = (open_url or OPEN)(urllib.request.Request(url, headers={
-                    "User-Agent": "kram-source-appimage"}), timeout=TIMEOUT)
+                with current.waiting():
+                    current.response = (open_url or OPEN)(urllib.request.Request(url, headers={
+                        "User-Agent": "kram-source-appimage"}), timeout=TIMEOUT)
                 response = current.response
                 final = response.geturl() if hasattr(response, "geturl") else url
                 if not final.startswith("https://"):
@@ -77,7 +97,8 @@ def download(url: str, part: str, size: int, sha256: str, progress: Callable[[in
                 while True:
                     if cancelled():
                         raise ReplaceError("cancelled")
-                    chunk = response.read(CHUNK)
+                    with current.waiting():
+                        chunk = response.read(CHUNK)
                     if not chunk:
                         break
                     done += len(chunk)
@@ -90,7 +111,7 @@ def download(url: str, part: str, size: int, sha256: str, progress: Callable[[in
                         progress(done)
             except ReplaceError:
                 raise
-            except (OSError, ValueError) as e:  # urllib's errors, timeouts, a cancel that closed the response
+            except (OSError, ValueError) as e:  # urllib's errors, timeouts
                 raise ReplaceError("cancelled" if cancelled() else "download",
                                    str(getattr(e, "reason", None) or e)) from e
             finally:

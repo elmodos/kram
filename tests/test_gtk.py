@@ -327,17 +327,16 @@ def test_the_progress_dialog_follows_the_helper_and_stays_until_it_is_done():
     dlg.present(win)
     client.event.emit({"event": "resolved", "items": [{"action": "Install", "nevra": "a-1-1.noarch"}]})
     client.event.emit({"event": "download", "id": 1, "name": "a", "done": 50, "total": 100})
-    assert 0.4 < dlg.download_bar.get_fraction() < 0.6
+    assert 0.2 < dlg.bar.get_fraction() < 0.3  # half of the download, which is half of the bar
     client.event.emit({"event": "rpm", "step": "install", "nevra": "a-1-1.noarch", "done": 0})
     # not full while it runs: its scriptlets and the triggers come after the package's start
-    assert "a-1-1.noarch" in dlg.stage.get_text() and dlg.rpm_bar.get_fraction() == 0.0
+    assert "a-1-1.noarch" in dlg.stage.get_text() and dlg.bar.get_fraction() == 0.5
     dlg.close()  # mid-transaction: refused
     spin(seconds=0.2)
     assert not finished and not dlg.close_button.get_sensitive()
     client.event.emit({"event": "done", "ok": True})
     assert dlg.close_button.get_sensitive() and "a-1-1.noarch" in dlg.log.get_buffer().props.text
-    assert not any(w.get_visible() for w in (dlg.download_label, dlg.download_bar, dlg.rpm_label, dlg.rpm_bar,
-                                             dlg.cancel_button))
+    assert not any(w.get_visible() for w in (dlg.bar_label, dlg.bar, dlg.cancel_button))
     dlg.close_button.emit("clicked")
     spin(lambda: bool(finished), 2)
     assert finished == [(True, {"event": "done", "ok": True})] and not client.event._slots
@@ -419,10 +418,53 @@ def test_the_progress_log_shows_each_scriptlet_with_its_output():
                 "output": "updating the cache\n"}]:
         client.event.emit(ev)
     lines = dlg.log.get_buffer().props.text.splitlines()
-    assert lines[-3].endswith("  Running scriptlet %post of foo-0:1.2-1.noarch")
-    assert lines[-2].endswith("      updating the cache")
-    assert lines[-1].endswith("  WARNING: Scriptlet %post of foo-0:1.2-1.noarch failed; rpm went on with the transaction")
+    assert lines[-3].endswith("\tRunning scriptlet %post of foo-0:1.2-1.noarch")
+    assert lines[-2] == "\t\tupdating the cache"
+    assert lines[-1].endswith("\tWARNING: Scriptlet %post of foo-0:1.2-1.noarch failed; rpm went on with the transaction")
     dlg.progress.stop()
+
+
+@pytest.mark.feature(Feature.DIALOG_PROGRESS_LIVE_ROWS, front="gtk")
+@pytest.mark.feature(Feature.DIALOG_PROGRESS_LOG_WRAP, front="gtk")
+@pytest.mark.feature(Feature.DIALOG_PROGRESS_DOWNLOAD_RATE, front="gtk")
+def test_the_progress_log_updates_a_download_s_row_and_wraps_long_lines():
+    from kram.core.mainloop import Signal
+    from kram.gtk.dialogs.progress import ProgressDialog
+    win = Gtk.Window(default_width=800, default_height=600)
+    win.present()
+    client = SimpleNamespace(event=Signal(), failed=Signal(), request=lambda _r: True, answer=lambda *a: None)
+    dlg = ProgressDialog(client, {"op": "transaction"}, "Applying changes", lambda ok, r: None)
+    now = [10.0]
+    dlg.progress._clock = lambda: now[0]
+    dlg.start()
+    dlg.present(win)
+    for ev in [{"event": "log", "text": "word " * 60},
+               {"event": "download", "id": 1, "name": "mc-4.8", "total": 2000 * 1024, "done": 0},
+               {"event": "download", "id": 2, "name": "gd-2.3", "total": 1000, "done": 0},
+               {"event": "download", "id": 1, "total": 2000 * 1024, "done": 1200 * 1024},
+               {"event": "download", "id": 2, "total": 1000, "done": 100},
+               {"event": "download", "id": 2, "end": True, "ok": True, "msg": ""}]:
+        client.event.emit(ev)
+    log, buffer = dlg.log, dlg.log.get_buffer()
+    lines = [line.split("\t")[1:] for line in buffer.props.text.splitlines()]
+    assert lines[1] == ["✓", "gd-2.3"] and lines[2][1] == "mc-4.8" and log._spin
+    spin(lambda: log.get_width() > 100, 2)
+    start = buffer.get_start_iter()
+    text = buffer.get_iter_at_line_offset(0, len("00:00:00\t\t"))[1]
+    wrapped = start.copy()
+    assert log.forward_display_line(wrapped) and wrapped.get_line() == 0  # it goes on under its own text
+    assert log.get_iter_location(wrapped).x == pytest.approx(log.get_iter_location(text).x, abs=1)
+    now[0] += 2
+    client.event.emit({"event": "download", "id": 1, "total": 2000 * 1024, "done": 1500 * 1024})
+    assert buffer.get_line_count() == 3 and log.rows[2].percent == 75
+    assert dlg.bar_label.get_text().endswith("750.5 kB/s, 1 s left")
+    log._turn()  # the mark turns, the text stays
+    assert buffer.props.text.endswith("\tmc-4.8")
+    client.event.emit({"event": "done", "ok": False, "stage": "cancelled"})
+    spin(lambda: not log._spin, 2)
+    assert not log._spin  # nothing turns once it is over
+    dlg.progress.stop()
+    win.destroy()
 
 
 @pytest.mark.feature(Feature.DIALOG_PROGRESS_LOG_COLLAPSE, front="gtk")
@@ -459,7 +501,6 @@ def test_the_progress_dialog_closes_itself_after_a_success_if_asked():
     client = SimpleNamespace(event=Signal(), failed=Signal(), request=lambda _r: True, answer=lambda *a: None)
     finished = []
     dlg = ProgressDialog(client, {"op": "refresh"}, "Refreshing metadata", lambda ok, r: finished.append(ok))
-    assert not dlg.rpm_bar.get_visible()
     dlg.auto_close.set_active(True)
     dlg.start()
     dlg.present(win)
@@ -509,10 +550,10 @@ def test_the_installation_bar_counts_scriptlets_and_is_full_only_at_the_end():
                {"event": "rpm", "step": "script_done", "nevra": "a-0:1-1.noarch", "script": "%post", "code": 0},
                {"event": "rpm", "step": "script_done", "nevra": "a-0:1-1.noarch", "script": "%posttrans", "code": 0}]:
         client.event.emit(ev)
-    assert dlg.rpm_label.get_text() == "Package 1 of 1, scriptlet 2 of 2"
-    assert abs(dlg.rpm_bar.get_fraction() - 2 / 3) < 0.01  # triggers may still follow
+    assert dlg.bar_label.get_text() == "Installation: package 1 of 1, scriptlet 2 of 2"
+    assert abs(dlg.bar.get_fraction() - 2 / 3) < 0.01  # triggers may still follow
     client.event.emit({"event": "done", "ok": True})
-    assert dlg.rpm_bar.get_fraction() == 1.0
+    assert dlg.bar.get_fraction() == 1.0
     dlg.progress.stop()
 
 

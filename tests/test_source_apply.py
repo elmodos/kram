@@ -12,7 +12,7 @@ from test_progress import View
 from kram.app.apply_review import ApplyReview, no_packages, source_sections
 from kram.app.other_updates import OtherUpdates
 from kram.app.ports import RecordingUi
-from kram.app.progress import Progress, Stage
+from kram.app.progress import Bar, Progress, Stage
 from kram.app.source_apply import SourceJob, SourceRun
 from kram.core.mainloop import Signal
 from kram.core.model import PreviewItem, TransactionPreview
@@ -95,13 +95,13 @@ def test_the_sources_alone_run_in_the_progress_and_their_marks_go(source_checks)
     checks = [s for o, s in source_checks if o is other]
     run = synchronous(other.apply_run(other.apply_jobs()))
     p, view = make_progress(run)
-    assert p.shows_rpm and p.shows_download and p.shows_cancel and p.cancellable
+    assert p.shows_rpm and p.shows_bar and p.shows_cancel and p.cancellable
     assert p.start()
     assert lines(view)[:2] == ["Updating Fake…", "Updated One"] and "Updated Platform" in lines(view)
     assert lines(view)[-1] == "Fake: 2 updates applied"
     assert view.stages[-1] == Stage("Done.", "done", "Fake: 2 updates applied.") and view.done == [True]
     assert Stage("Fake: Downloading One") in view.stages and Stage("Fake: Installing Platform") in view.stages
-    assert view.rpm[-1][1] == "Fake: update 2 of 2" and p.ok and p.sources_ok and not run.running
+    assert view.bars[-2] == (Bar(1000, 1000), "Fake: update 2 of 2") and p.ok and p.sources_ok and not run.running
     assert other.marked_count() == 0 and [s for o, s in source_checks if o is other] == checks + ["fake"]
 
 
@@ -114,6 +114,46 @@ def test_a_failed_update_is_said_and_keeps_its_mark(sources_dir):
     assert "ERROR: Broken: No space left on device" in lines(view) and view.revealed
     assert view.stages[-1] == Stage("Error:", "error", "Fake: 1 update applied, 1 failed.") and view.done == [False]
     assert run.jobs[0].done_ids() == {"ok1"} and not p.sources_ok
+
+
+def test_an_update_and_what_it_brings_along_have_live_rows(sources_dir, monkeypatch):
+    monkeypatch.setenv("KRAM_FAKE_MODE", "rows")
+    run = synchronous(SourceRun([SourceJob("fake", "Fake", fake_manifest(sources_dir), {"a": "One"})],
+                                lambda fn: fn(), lambda: Network(True, False)))
+    p, view = make_progress(run)
+    seen = []
+    splice = view.splice_log
+    view.splice_log = lambda at, removed, rows: (splice(at, removed, rows), seen.extend(rows))[0]
+    p.start()
+    row = [(r.text, r.state, r.percent, r.size) for r in seen if "Platform" in r.text]
+    assert row == [("Platform 2", "running", 0, "4.0 kB"), ("Platform 2", "running", 25, "4.0 kB"),
+                   ("Installed Platform 2", "done", None, "4.0 kB")]
+    assert [(r.text, r.state) for r in seen if "One" in r.text] == [
+        ("One", "running"), ("Installing One", "running"), ("Updated One", "done")]
+    assert Stage("Fake: Platform 2") in view.stages
+    # one line for each of them, and what the source never said the end of is over with it
+    assert lines(view) == ["Updating Fake…", "Installed Platform 2", "Updated One", "Locale 2",
+                           "Fake: 1 update applied"] and not p.log.running()
+
+
+def test_a_source_s_rows_are_closed_when_it_stops_and_broken_ones_are_dropped():
+    job = SimpleNamespace(source_id="f", name="F", command="apply", names={"a": "One"}, outcome=None,
+                          item_name=lambda i: "One", stage_text=lambda stage, name: f"{stage} {name}",
+                          position_text=lambda index, count: "", summary=lambda: "F: cancelled",
+                          started_text=lambda: "Updating F…")
+    p, view = make_progress(SimpleNamespace(jobs=[job], start=lambda _l: None))
+    p.start()
+    p.source_event(job, {"type": "progress", "id": "a", "stage": "download", "done": 5, "total": 10})
+    p.source_event(job, {"type": "row", "id": "r", "text": "Runtime\nof two lines", "state": "running"})
+    for broken in ({"id": 1}, {"id": "x", "text": "x", "state": "odd"}, {"id": "x", "text": "", "state": "done"}):
+        p.source_event(job, {"type": "row", **broken})
+    assert [(r.text, r.state) for r in p.log.rows] == [("One", "running"), ("Runtime of two lines", "running")]
+    job.outcome = SimpleNamespace(kind="cancelled", ok=False, cancelled=True, detail="", stderr="noise")
+    p.source_ended(job)
+    assert [r.state for r in p.log.rows] == ["", "skipped", "skipped"][-len(p.log.rows):] and not p.log.running()
+    assert not view.revealed  # a cancel is no error: nothing of its stderr
+    p.source_event(job, {"type": "row", "id": "w", "text": "No space", "state": "failed"})
+    assert view.revealed
 
 
 def test_the_sources_follow_dnf_and_are_skipped_after_a_failure(source_checks):
@@ -154,8 +194,9 @@ def test_cancel_stops_the_running_source_and_skips_the_rest(source_checks, monke
         if any(line.startswith("step") for line in lines(view)) and not p.cancelling and p.cancellable:
             p.cancel()
     assert view.done == [False] and "Cancelling…" in lines(view)
-    assert lines(view)[-2:] == ["Fake: Cancelled.", "Again: skipped"]
-    assert view.stages[-1] == Stage("Cancelled.", "done", "Fake: Cancelled.; Again: skipped.")
+    assert lines(view)[-2:] == ["Fake: cancelled", "Again: skipped"]
+    assert not any(line.startswith("ERROR") for line in lines(view)) and not view.revealed  # the user's own wish
+    assert view.stages[-1] == Stage("Cancelled.", "done", "Fake: cancelled; Again: skipped.")
 
 
 # ---------------------------------------------------------------- cleanup (S9, D10)
@@ -213,7 +254,7 @@ def test_a_source_is_scanned_on_open_and_cleans_what_is_checked(source_checks):
     p.start()
     assert pview.stages[0] == Stage("Cleaning up Fake…") and "Removed Old Platform 1" in lines(pview)
     assert pview.stages[-1] == Stage("Done.", "done", "Fake: 1 item removed.")
-    assert Stage("Fake: Removing Old Platform 1") in pview.stages and pview.rpm[-1][1] == "Fake: item 1 of 1"
+    assert Stage("Fake: Removing Old Platform 1") in pview.stages and pview.bars[-2][1] == "Fake: item 1 of 1"
     view.shown.clear()
     done({})  # the progress closed: scanned again
     assert view.shown[0][:2] == ("fake", True) and len(view.shown) == 2

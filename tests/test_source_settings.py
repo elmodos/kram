@@ -1,5 +1,6 @@
 """The fields of protocol 1.1 on a source's settings page, toolkit-free (kram.app.source_settings), and what Other
 Updates offers for them: Configure…, an error's actions, a row's page (docs/APPIMAGE_SOURCE.md step A3)."""
+import threading
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -127,3 +128,30 @@ def test_the_sidebar_menu_of_a_source_that_needs_setup_configures_it(source_chec
     item.run()
     assert opened == [("source:fake", TOKEN)]
     assert b.other.page("fake").setup_key == TOKEN
+
+
+def test_a_check_is_kept_by_several_threads_at_once(sources_dir, monkeypatch):
+    """Two checks of a source that end together in one process: each writes a file of its own before it takes the
+    other's place, so neither loses it on the way."""
+    m = load(sources_dir / "fake.toml")
+    together, failed = threading.Barrier(2, timeout=10), []
+    write = Path.write_text
+
+    def write_together(self, *args, **kwargs):
+        out = write(self, *args, **kwargs)
+        together.wait()  # both are written before the first is moved
+        return out
+    monkeypatch.setattr(Path, "write_text", write_together)
+
+    def check():
+        try:
+            state.record(m, client.Outcome("result", data={"items": []}), "user")
+        except OSError as e:
+            failed.append(e)
+    threads = [threading.Thread(target=check) for _i in range(2)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(20)
+    assert failed == [] and state.read("fake")["trigger"] == "user"
+    assert [p.name for p in state.path("fake").parent.iterdir()] == ["fake.json"]  # nothing is left behind

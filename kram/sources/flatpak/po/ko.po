@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kram-source-flatpak\n"
 "Report-Msgid-Bugs-To: https://github.com/elmodos/kram/issues\n"
-"POT-Creation-Date: 2026-12-09 18:02+0200\n"
+"POT-Creation-Date: 2026-12-21 15:09+0200\n"
 "PO-Revision-Date: 2026-12-04 15:50+0200\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -17,57 +17,57 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: kram/sources/flatpak/source.py:93
+#: kram/sources/flatpak/source.py:99
 msgctxt "installation"
 msgid "user"
 msgstr "사용자"
 
-#: kram/sources/flatpak/source.py:93
+#: kram/sources/flatpak/source.py:99
 msgctxt "installation"
 msgid "system"
 msgstr "시스템"
 
-#: kram/sources/flatpak/source.py:110
+#: kram/sources/flatpak/source.py:116
 #, python-brace-format
 msgid "End of life: replaced by {ref}."
 msgstr "지원 종료: {ref}(으)로 대체됨."
 
-#: kram/sources/flatpak/source.py:112
+#: kram/sources/flatpak/source.py:118
 #, python-brace-format
 msgid "End of life: {reason}"
 msgstr "지원 종료: {reason}"
 
-#: kram/sources/flatpak/source.py:189
+#: kram/sources/flatpak/source.py:195
 #, python-brace-format
 msgid "Asking the remotes for updates of the installations: {names}"
 msgstr "원격 저장소에 설치의 업데이트를 묻는 중: {names}"
 
-#: kram/sources/flatpak/source.py:190
+#: kram/sources/flatpak/source.py:196
 #, python-brace-format
 msgid ""
 "Offline: comparing the installations with the remotes' cached data: {names}"
 msgstr "오프라인: 설치를 원격 저장소의 캐시 데이터와 비교하는 중: {names}"
 
-#: kram/sources/flatpak/source.py:196 kram/sources/flatpak/source.py:527
-#: kram/sources/flatpak/source.py:592 kram/sources/flatpak/source.py:681
+#: kram/sources/flatpak/source.py:202 kram/sources/flatpak/source.py:566
+#: kram/sources/flatpak/source.py:631 kram/sources/flatpak/source.py:720
 msgid "Cancelled."
 msgstr "취소했습니다."
 
-#: kram/sources/flatpak/source.py:233
+#: kram/sources/flatpak/source.py:239
 #, python-brace-format
 msgid "{installation}: the updates could not be checked: {error}"
 msgstr "{installation}: 업데이트를 확인할 수 없습니다: {error}"
 
-#: kram/sources/flatpak/source.py:260
+#: kram/sources/flatpak/source.py:266
 msgid "New: needed by an update."
 msgstr "새 항목: 업데이트에 필요합니다."
 
-#: kram/sources/flatpak/source.py:299
+#: kram/sources/flatpak/source.py:305
 #, python-brace-format
 msgid "{installation}: the installed apps could not be read: {error}"
 msgstr "{installation}: 설치된 앱을 읽을 수 없습니다: {error}"
 
-#: kram/sources/flatpak/source.py:318
+#: kram/sources/flatpak/source.py:324
 #, python-brace-format
 msgid ""
 "{remote}: no cached data; its updates are known after the next check over "
@@ -76,7 +76,7 @@ msgstr ""
 "{remote}: 캐시된 데이터가 없습니다. 업데이트는 다음에 네트워크로 확인한 후에 "
 "알 수 있습니다."
 
-#: kram/sources/flatpak/source.py:380
+#: kram/sources/flatpak/source.py:386
 msgid ""
 "Flatpak does not allow changing the system installation from here: it needs "
 "a local session (not ssh) or an administrator. In a terminal: flatpak update"
@@ -84,36 +84,61 @@ msgstr ""
 "Flatpak은 여기에서 시스템 설치를 변경할 수 없습니다. 로컬 세션(ssh 아님) 또"
 "는 관리자가 필요합니다. 터미널에서: flatpak update"
 
-#: kram/sources/flatpak/source.py:413
+#: kram/sources/flatpak/source.py:395
+#, python-brace-format
+msgid "Updating {name}"
+msgstr "{name} 업데이트 중"
+
+#: kram/sources/flatpak/source.py:395
+#, python-brace-format
+msgid "Updated {name}"
+msgstr "{name} 업데이트됨"
+
+#: kram/sources/flatpak/source.py:396
+#, python-brace-format
+msgid "Removing {name}"
+msgstr "{name} 제거 중"
+
+#: kram/sources/flatpak/source.py:396
+#, python-brace-format
+msgid "Removed {name}"
+msgstr "{name} 제거됨"
+
+#: kram/sources/flatpak/source.py:397
+#, python-brace-format
+msgid "Installing {name}"
+msgstr "{name} 설치 중"
+
+#: kram/sources/flatpak/source.py:397
+#, python-brace-format
+msgid "Installed {name}"
+msgstr "{name} 설치됨"
+
+#: kram/sources/flatpak/source.py:429
 msgid "Flatpak had nothing to do for it: already done, or no longer available."
 msgstr ""
 "Flatpak이 할 일이 없었습니다. 이미 완료되었거나 더 이상 사용할 수 없습니다."
 
-#: kram/sources/flatpak/source.py:419
-#, python-brace-format
-msgid "Also: {operation} {ref}"
-msgstr "추가: {operation} {ref}"
-
-#: kram/sources/flatpak/source.py:448
+#: kram/sources/flatpak/source.py:486
 #, python-brace-format
 msgid "ERROR: {ref}: {error}"
 msgstr "오류: {ref}: {error}"
 
-#: kram/sources/flatpak/source.py:484
+#: kram/sources/flatpak/source.py:523
 msgid "The installation is not there."
 msgstr "설치 위치가 없습니다."
 
-#: kram/sources/flatpak/source.py:582
+#: kram/sources/flatpak/source.py:621
 #, python-brace-format
 msgid "Data of {app} (removed)"
 msgstr "{app}의 데이터(제거됨)"
 
-#: kram/sources/flatpak/source.py:587
+#: kram/sources/flatpak/source.py:626
 #, python-brace-format
 msgid "Old versions of updated apps ({installation})"
 msgstr "업데이트된 앱의 이전 버전({installation})"
 
-#: kram/sources/flatpak/source.py:589
+#: kram/sources/flatpak/source.py:628
 msgid ""
 "Kept while they may still run; removed by the next update that installs "
 "something."
@@ -121,18 +146,18 @@ msgstr ""
 "아직 실행 중일 수 있는 동안 유지되며, 무언가를 설치하는 다음 업데이트에서 제"
 "거됩니다."
 
-#: kram/sources/flatpak/source.py:607
+#: kram/sources/flatpak/source.py:646
 #, python-brace-format
 msgid "Not used by any installed app ({installation})."
 msgstr "설치된 어떤 앱도 사용하지 않습니다({installation})."
 
-#: kram/sources/flatpak/source.py:612
+#: kram/sources/flatpak/source.py:651
 #, python-brace-format
 msgid "{n} pinned runtime ({installation})"
 msgid_plural "{n} pinned runtimes ({installation})"
 msgstr[0] "고정된 런타임 {n}개({installation})"
 
-#: kram/sources/flatpak/source.py:614
+#: kram/sources/flatpak/source.py:653
 #, python-brace-format
 msgid ""
 "Installed by hand, so never counted as unused: {refs}. Remove one with "
@@ -141,16 +166,16 @@ msgstr ""
 "직접 설치했으므로 사용하지 않는 것으로 세지 않습니다: {refs}. 필요한 앱이 없"
 "으면 “flatpak uninstall”로 제거하십시오."
 
-#: kram/sources/flatpak/source.py:644
+#: kram/sources/flatpak/source.py:683
 msgid "This is shown for your information: it cannot be removed here."
 msgstr "참고용으로 표시합니다. 여기에서 제거할 수 없습니다."
 
-#: kram/sources/flatpak/source.py:654
+#: kram/sources/flatpak/source.py:693
 #, python-brace-format
 msgid "{app} is installed: its data stays."
 msgstr "{app}이(가) 설치되어 있습니다. 데이터는 남습니다."
 
-#: kram/sources/flatpak/source.py:657
+#: kram/sources/flatpak/source.py:696
 #, python-brace-format
 msgid "{path} is not a folder of ~/.var/app."
 msgstr "{path}은(는) ~/.var/app의 폴더가 아닙니다."
@@ -232,3 +257,7 @@ msgstr "시간"
 #: data/sources/flatpak.toml:70
 msgid "Do not check on a metered connection"
 msgstr "데이터 통신 연결에서는 확인하지 않기"
+
+#, python-brace-format
+#~ msgid "Also: {operation} {ref}"
+#~ msgstr "추가: {operation} {ref}"

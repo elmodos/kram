@@ -53,13 +53,19 @@ transaction](../screenshots/progress.png)
 
 *Downloading and installing, with a log of each step.*
 
+Each file has its own line in the log, with its size and how much of it is there; the files being downloaded are at the
+end, and a finished one moves up with a check mark. Above the bar Kram also says how fast the download goes and about
+how long it still takes. The bar is one for the whole work: the download is its first half and the installation the
+second, so it says how far the work is, not how much time has passed. Packages that were downloaded before are
+counted in one line. The same goes for the installation: the package rpm is working on is the last line.
+
 The log also shows each package script (scriptlet) that rpm runs while it installs and removes packages, such as
-`%post`, with what the script printed indented under it. A script that fails but lets rpm go on is a *WARNING*; one
+`%post`, with what the script printed under it. A script that fails but lets rpm go on is a *WARNING*; one
 that stops its package is an *ERROR*.
 
-When the work is over, the progress bars go away: what is left is the outcome and the log.
+When the work is over, the progress bar goes away: what is left is the outcome and the log.
 
-*Details* folds the log away when you only want the progress bars; Kram remembers the choice. A warning or an error
+*Details* folds the log away when you only want the progress bar; Kram remembers the choice. A warning or an error
 unfolds it again by itself, so a problem is never hidden.
 
 While the packages download, *Cancel* stops the download: nothing on the system is changed, and the marks stay, so

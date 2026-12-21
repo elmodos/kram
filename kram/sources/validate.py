@@ -8,6 +8,7 @@ from .manifest import Manifest
 
 SEVERITIES = ("high", "medium", "low")
 STAGES = ("download", "install", "verify", "other")
+ROW_STATES = ("running", "done", "failed", "warning", "skipped")  # of a "row" event (protocol 1.2)
 SAFETIES = ("safe", "review", "info")
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
@@ -130,6 +131,15 @@ def event(obj: dict) -> list[str]:
         problems = [] if isinstance(obj.get("id"), str) else ["item: id is not a string"]
         if type(obj.get("ok")) is not bool:
             problems.append("item: ok is not true or false")
+        return problems
+    if kind == "row":
+        problems = [f"row: {key} is not a non-empty string" for key in ("id", "text")
+                    if not isinstance(obj.get(key), str) or not obj[key]]
+        if obj.get("state") not in ROW_STATES:
+            problems.append(f"row: state {obj.get('state')!r} is not one of {', '.join(ROW_STATES)}")
+        for key in ("done", "total"):
+            if key in obj and not (type(obj[key]) is int and obj[key] >= 0):
+                problems.append(f"row: {key} is not a number of bytes")
         return problems
     if kind == "log":
         return [] if isinstance(obj.get("text"), str) else ["log: text is not a string"]

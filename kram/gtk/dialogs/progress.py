@@ -5,12 +5,14 @@ from gi.repository import Adw, GLib, Gtk
 
 from ...app import preferences
 from ...app.progress import LOG_SHOWN_KEY, WAITING, Bar, Progress, Stage
+from ...app.progress_log import LogRow
 from ...core.settings import store as settings
 from ...i18n import _
 from ...ipc.client import HelperClient
 from ..loop import when_gone
+from ..progress_log import ProgressLogView
 from ..ui_port import GtkUi
-from .common import frame, standard_button, text_view, wrapped
+from .common import frame, standard_button, wrapped
 
 AUTO_CLOSE_KEY = preferences.PROGRESS_AUTO_CLOSE  # shared with Qt
 PULSE_MS = 120
@@ -28,7 +30,7 @@ class ProgressDialog(Adw.Dialog):
         super().__init__(title=title, content_width=720, content_height=HEIGHT, can_close=False)
         self.client, self.request = client, request
         self._done = done
-        self._pulsing: dict[Gtk.ProgressBar, int] = {}
+        self._pulse = 0  # the timer of the busy bar
         # feature: DIALOG_PROGRESS_KEY_QUESTION
         # feature: SOURCES_APPLY_RUN
         # feature: DIALOG_PROGRESS_PRELOAD
@@ -51,19 +53,17 @@ class ProgressDialog(Adw.Dialog):
         self.stage = wrapped()
         self.stage.set_text(_(WAITING))
         body.append(self.stage)
-        self.download_label = Gtk.Label(label=_("Download"), xalign=0)
-        self.download_bar = Gtk.ProgressBar()
-        self.rpm_label = Gtk.Label(label=_("Installation"), xalign=0)
-        self.rpm_bar = Gtk.ProgressBar()
-        for w in (self.download_label, self.download_bar, self.rpm_label, self.rpm_bar):
+        self.bar_label = wrapped()
+        self.bar_label.set_text(_("Download"))
+        self.bar = Gtk.ProgressBar()
+        for w in (self.bar_label, self.bar):
             body.append(w)
-        for w in (self.rpm_label, self.rpm_bar):
-            w.set_visible(p.shows_rpm)
-        for w in (self.download_label, self.download_bar):
-            w.set_visible(p.shows_download)
-        self._set_busy(self.download_bar, True)  # busy until the first download reports its size
+            w.set_visible(p.shows_bar)
+        self._set_busy(True)  # busy until the first download reports its size
 
-        log_box, self.log = text_view()
+        self.log = ProgressLogView()
+        log_box = Gtk.ScrolledWindow(child=self.log, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
+        log_box.add_css_class("card")
         self._scroller = log_box
         # feature: DIALOG_PROGRESS_LOG_COLLAPSE
         self.details = Gtk.Expander(label=_("Details"), child=log_box, margin_top=6, vexpand=True,
@@ -103,22 +103,22 @@ class ProgressDialog(Adw.Dialog):
         self.set_content_height(HEIGHT if shown else -1)  # -1: back to the content's natural height
 
     def _closed(self, _dialog) -> None:
-        for bar in list(self._pulsing):
-            self._set_busy(bar, False)
+        self._set_busy(False)
         self.progress.stop()
         done, self._done = self._done, None
         if done is not None:  # once it is off the screen: what follows may keep the interface from drawing
             when_gone(self, lambda: done(self.progress.ok, self.progress.result))
 
     # feature: DIALOG_PROGRESS_CLOSE_LOCK
-    def _set_busy(self, bar: Gtk.ProgressBar, busy: bool) -> None:
-        if busy and bar not in self._pulsing:
+    def _set_busy(self, busy: bool) -> None:
+        if busy and not self._pulse:
             def pulse() -> bool:
-                bar.pulse()
+                self.bar.pulse()
                 return GLib.SOURCE_CONTINUE
-            self._pulsing[bar] = GLib.timeout_add(PULSE_MS, pulse)
-        elif not busy and bar in self._pulsing:
-            GLib.source_remove(self._pulsing.pop(bar))
+            self._pulse = GLib.timeout_add(PULSE_MS, pulse)
+        elif not busy and self._pulse:
+            GLib.source_remove(self._pulse)
+            self._pulse = 0
 
     # ---------------------------------------------------------------- ProgressView
 
@@ -138,26 +138,19 @@ class ProgressDialog(Adw.Dialog):
             else:
                 self.stage.remove_css_class(kind)
 
-    def _set_bar(self, bar: Gtk.ProgressBar, label: Gtk.Label, value: Bar, text: str | None) -> None:
-        self._set_busy(bar, value.maximum == 0)
-        if value.maximum:
-            bar.set_fraction(min(value.value / value.maximum, 1.0))
-        if text is not None:
-            label.set_text(text)
-
-    def show_download(self, bar: Bar, label: str | None) -> None:
-        self._set_bar(self.download_bar, self.download_label, bar, label)
-
-    # feature: DIALOG_PROGRESS_SCRIPTLET_STEPS
-    def show_rpm(self, bar: Bar, label: str | None) -> None:
-        self._set_bar(self.rpm_bar, self.rpm_label, bar, label)
+    # feature: DIALOG_PROGRESS_DOWNLOAD_RATE, DIALOG_PROGRESS_SCRIPTLET_STEPS
+    def show_progress(self, bar: Bar, label: str | None) -> None:
+        self._set_busy(bar.maximum == 0)
+        if bar.maximum:
+            self.bar.set_fraction(min(bar.value / bar.maximum, 1.0))
+        if label is not None:
+            self.bar_label.set_text(label)
 
     # feature: DIALOG_PROGRESS_LOG, DIALOG_PROGRESS_SCRIPTLETS
-    def append_log(self, line: str) -> None:
-        buffer = self.log.get_buffer()
+    def splice_log(self, at: int, removed: int, rows: list[LogRow]) -> None:
         adj = self._scroller.get_vadjustment()
         at_end = adj.get_value() >= adj.get_upper() - adj.get_page_size() - 4
-        buffer.insert(buffer.get_end_iter(), ("\n" if buffer.get_char_count() else "") + line)
+        self.log.splice(at, removed, rows)
         if at_end:  # follow the log, unless the user scrolled up to read
             GLib.idle_add(lambda: (adj.set_value(adj.get_upper()), GLib.SOURCE_REMOVE)[1])
 
@@ -171,7 +164,7 @@ class ProgressDialog(Adw.Dialog):
             self._revealing = False
 
     def request_done(self, ok: bool) -> None:
-        for w in (self.download_label, self.download_bar, self.rpm_label, self.rpm_bar, self.cancel_button):
+        for w in (self.bar_label, self.bar, self.cancel_button):
             w.set_visible(False)
         if not self.details.get_expanded():
             # shown, the dialog keeps its height when its content gets shorter: only a new content height makes it

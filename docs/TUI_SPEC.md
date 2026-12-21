@@ -509,13 +509,23 @@ under it. Recommendations as `[x]` checkboxes; unticking resolves again, with
 summary line (`DIALOG_APPLY_FREE_SPACE`). When nothing can be done: the problem and `< Undo what is possible >`,
 `< Show locked packages >` (`DIALOG_APPLY_CANNOT_APPLY`). Narrow: rows show name, resulting version, size.
 
-10.2 **Progress.** Stage line bold; download bar; for a transaction the package bar; both full width (T17) with
-their labels above. The package bar counts the packages and the scriptlets they bring (from their headers) as steps, "Package 2 of 5,
-scriptlet 3 of 8", and is full only once the transaction is over: triggers of other packages run after the counted
-steps (`DIALOG_PROGRESS_SCRIPTLET_STEPS`). The log (`DIALOG_PROGRESS_LOG`): with timestamps, under the bars in a
+10.2 **Progress.** Stage line bold; one bar, full width (T17), with its label above, which names the phase:
+"Download: 13.1 MB of 16.7 MB", then "Installation: package 2 of 5, scriptlet 3 of 8" ("Removal: …" when nothing is
+installed). For a transaction the download is the first half and rpm the second, whatever time each takes; with
+nothing to download, or only the download asked for, the one phase has the whole bar. It never goes back, and is busy
+while there is nothing to measure (the metadata before a transaction). Each update source then has the bar for itself.
+The installation counts the packages and the scriptlets they bring (from their headers) as steps, and the bar is full only once the transaction is over: triggers of other packages run after the counted
+steps (`DIALOG_PROGRESS_SCRIPTLET_STEPS`). The log (`DIALOG_PROGRESS_LOG`): with timestamps, under the bar in a
 framed area that scrolls (arrows when focused, as it is while the request runs; `PgUp`/`PgDn`; the wheel), 8 lines,
 fewer on a short terminal (below 22 rows without the empty lines between the dialog's
-parts, and with no room left for the frame only through `l`); it follows new lines unless scrolled up. Each rpm scriptlet is a line of it, with its output indented under it and a
+parts, and with no room left for the frame only through `l`); it follows new lines unless scrolled up. Its rows (`kram/app/progress_log.py`): the time, a mark for the
+state (`✓` done, `✗` failed, `!` warning, `•` skipped, a turning cell while it runs), the text, and at the end the size
+and the percentage. A file being downloaded, a package rpm works on and a scriptlet have one row each, updated in place;
+what runs is at the end of the log and settles above once it is over. A download's row comes with its first byte;
+packages already downloaded are one row and not in the total; metadata, whose size grows as it is found, has an amount
+and no percentage (`DIALOG_PROGRESS_LIVE_ROWS`). In a log narrower than 60 columns a running row says the percentage
+only. A long line is wrapped under its own text (`DIALOG_PROGRESS_LOG_WRAP`). The label of a download adds the rate of the
+last seconds and the time left (`DIALOG_PROGRESS_DOWNLOAD_RATE`). Each rpm scriptlet is a row of it, with its output under it and a
 `WARNING:` or `ERROR:` line when it fails (`DIALOG_PROGRESS_SCRIPTLETS`). A `- Details` line above it (`+ Details` when folded) collapses
 it: `d`, Enter on it or a click; remembered with the GUIs' setting; a warning or an error expands it again without
 changing the setting (`DIALOG_PROGRESS_LOG_COLLAPSE`). `d details` is in the hint. `l` opens it over the whole dialog. `[x] Close when finished successfully`, remembered (`DIALOG_PROGRESS_AUTO_CLOSE`).

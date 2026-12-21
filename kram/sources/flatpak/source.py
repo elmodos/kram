@@ -80,6 +80,12 @@ def ref_parts(ref: str) -> tuple[str, str, str, str]:
     return kind, name, arch, branch
 
 
+def short_name(ref: str) -> str:
+    """"runtime/org.example.Platform/x86_64/24.08" → "org.example.Platform 24.08"."""
+    _kind, name, _arch, branch = ref_parts(ref)
+    return f"{name} {branch}".rstrip()
+
+
 def kind_of(ref: str) -> Flatpak.RefKind:
     return Flatpak.RefKind.APP if ref.startswith("app/") else Flatpak.RefKind.RUNTIME
 
@@ -383,14 +389,24 @@ DENIED = _("Flatpak does not allow changing the system installation from here: i
 
 # ---------------------------------------------------------------- transactions (apply, cleanup)
 
+def operation_text(op, over: bool) -> str:
+    """What the transaction does with a ref, or did (`over`)."""
+    kinds = Flatpak.TransactionOperationType
+    texts = {kinds.UPDATE: (_("Updating {name}"), _("Updated {name}")),
+             kinds.UNINSTALL: (_("Removing {name}"), _("Removed {name}"))}
+    working, done = texts.get(op.get_operation_type(), (_("Installing {name}"), _("Installed {name}")))
+    return (done if over else working).format(name=short_name(op.get_ref()))
+
+
 class Run:
     """The protocol's events of one transaction: `wanted` maps a ref to the item id it was asked for; what else the
-    transaction does (a runtime it pulls, a locale) is logged."""
+    transaction does (a runtime it pulls, a locale) is a row of its own in Kram's log (protocol 1.2)."""
 
     def __init__(self, wanted: dict[str, str]):
         self.wanted = wanted
         self.ok: set[str] = set()
         self.failed: dict[str, str] = {}
+        self.sizes: dict[str, int | None] = {}  # ref → the download of what was not asked for
 
     def run(self, inst: Flatpak.Installation, add: Callable[[Flatpak.Transaction], None], interaction: bool) -> None:
         transaction = Flatpak.Transaction.new_for_installation(inst, cancellable)
@@ -413,10 +429,10 @@ class Run:
                 self._fail(ident, _("Flatpak had nothing to do for it: already done, or no longer available."))
 
     def _new_operation(self, _transaction, op, progress) -> None:
-        ref, ident = op.get_ref(), self.wanted.get(op.get_ref())
+        ident = self.wanted.get(op.get_ref())
         total = op.get_download_size() or None
         if ident is None:
-            sdk.log(_("Also: {operation} {ref}").format(operation=op.get_operation_type().value_nick, ref=ref))
+            self._other_operation(op, progress, total)
             return
         if op.get_operation_type() == Flatpak.TransactionOperationType.UNINSTALL:
             sdk.progress(ident, "other")
@@ -432,9 +448,31 @@ class Run:
                 sdk.progress(ident, "download", done, total) if total else sdk.progress(ident, "download")
         progress.connect("changed", changed)
 
+    def _other_operation(self, op, progress, total: int | None) -> None:
+        """What the updates bring along: the name while it downloads, as Kram shows its packages, then what is done
+        with it."""
+        ref = op.get_ref()
+        self.sizes[ref] = total
+        working = operation_text(op, over=False)
+        if op.get_operation_type() == Flatpak.TransactionOperationType.UNINSTALL:
+            sdk.row(ref, working)
+            return
+        sdk.row(ref, short_name(ref), done=0, total=total)
+        progress.set_update_frequency(300)
+
+        def changed(p) -> None:
+            done = p.get_bytes_transferred()
+            if total and done >= total or p.get_progress() >= 100:
+                sdk.row(ref, working)
+            else:
+                sdk.row(ref, short_name(ref), done=done, total=total)
+        progress.connect("changed", changed)
+
     def _done(self, _transaction, op, _commit, _result) -> None:
         ident = self.wanted.get(op.get_ref())
-        if ident is not None and ident not in self.failed:
+        if ident is None:
+            sdk.row(op.get_ref(), operation_text(op, over=True), "done", total=self.sizes.get(op.get_ref()))
+        elif ident not in self.failed:
             self.ok.add(ident)
             sdk.item(ident, True)
 
@@ -445,7 +483,8 @@ class Run:
         if ident is not None:
             self._fail(ident, error.message)
         else:
-            sdk.log(_("ERROR: {ref}: {error}").format(ref=op.get_ref(), error=error.message))
+            sdk.row(op.get_ref(), _("ERROR: {ref}: {error}").format(ref=short_name(op.get_ref()), error=error.message),
+                    "failed")
         return True  # the other operations go on; "Skipping … due to previous error" comes here too
 
     def _fail(self, ident: str, message: str) -> None:

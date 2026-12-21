@@ -1,11 +1,11 @@
 """The progress dialog (docs/TUI_SPEC.md §10.2): the `ProgressView` of kram.app.progress.Progress for one helper
 request, as kram.gtk.dialogs.progress is.
 
-The stage line in bold, the download bar and, for a transaction, the package bar, as wide as the dialog with their
-labels above them (T17); the log under them in a frame of its own, scrolling (arrows when it has the
+The stage line in bold, the bar of the download and then the installation, as wide as the dialog with its
+label above it (T17); the log under it in a frame of its own, scrolling (arrows when it has the
 focus, `PgUp`/`PgDn` from anywhere in the dialog, the wheel), under a `- Details` line that collapses it (`d`,
 remembered; a warning or an error expands it again), `l` for the whole log; `[x] Close when finished
-successfully`, the GUIs' setting. Once the request is over the bars and their labels go away, and `< Close >` comes. While the authentication runs, Esc
+successfully`, the GUIs' setting. Once the request is over the bar and its label go away, and `< Close >` comes. While the authentication runs, Esc
 stops it. Apply changes then has `< Cancel >` (and Esc) while the helper loads the repositories and downloads: the
 helper stops the download and nothing is changed. Once rpm starts nothing stops it: Esc does nothing and the hint
 says so; other requests cannot be cancelled at all. Quitting is refused meanwhile by Browser.can_close.
@@ -20,32 +20,35 @@ from textual.app import ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
 from textual.screen import ModalScreen
-from textual.widgets import Log, ProgressBar, Static
+from textual.widgets import ProgressBar, Static
 
 from ...app import preferences
 from ...app.progress import BUSY_BAR, LOG_SHOWN_KEY, WAITING, Bar, Progress, Stage
+from ...app.progress_log import LogRow
 from ...core.settings import store as settings
 from ...i18n import _
 from ..palette import dialog_role as role
+from ..progress_log import ProgressLogView
 from ..widgets import Button, CheckBox, Disclosure
 from ..widgets import dialog_hint as hint
 
 AUTO_CLOSE_KEY = preferences.PROGRESS_AUTO_CLOSE  # shared with the GUIs
-LOG_ROWS = 10  # the log under the bars with its frame, at most; a short terminal gives it less
+LOG_ROWS = 10  # the log under the bar with its frame, at most; a short terminal gives it less
 SHORT = 22     # rows of the screen below which the dialog has no empty lines between its parts
 DIALOG_SHARE = 0.9  # of the screen's height, as every dialog (the app's `.dialog` rule)
 
 
 # feature: DIALOG_PROGRESS_LOG
 class LogDialog(ModalScreen):
-    """`l`: the whole log, with its times, scrolling; it follows new lines while it is open."""
+    """`l`: the whole log, with its times, scrolling; it follows new lines while it is open. `rows`: the log's own
+    list, which goes on changing."""
 
     BINDINGS = [Binding("escape,l,enter", "close", show=False)]
     DEFAULT_CSS = "LogDialog { align: center middle; } LogDialog .progress-log #full-log { height: 1fr; }"
 
-    def __init__(self, title: str, lines: list[str]):
+    def __init__(self, title: str, rows: list[LogRow]):
         super().__init__()
-        self.title_text, self.lines = title, lines
+        self.title_text, self.rows = title, rows
 
     def compose(self) -> ComposeResult:
         box = Vertical(classes="window dialog progress-log")
@@ -53,16 +56,16 @@ class LogDialog(ModalScreen):
         arrows = f"{self.app.glyphs.up} {self.app.glyphs.down}"
         box.border_subtitle = hint((arrows, _("scroll")), ("esc", _("close")))
         with box:
-            yield Log(id="full-log")
+            yield ProgressLogView(self.rows, id="full-log")
 
     def on_mount(self) -> None:
-        log = self.query_one(Log)
-        log.write_lines(self.lines)
+        log = self.query_one(ProgressLogView)
+        log.reset(self.rows)  # what came since it was made
         log.focus()
 
-    def append(self, line: str) -> None:
-        if self.is_mounted:
-            self.query_one(Log).write_line(line)
+    def splice(self, at: int, removed: int, rows: list[LogRow]) -> None:
+        if self.is_mounted and self.query(ProgressLogView):
+            self.query_one(ProgressLogView).splice(at, removed, rows)
 
     def action_close(self) -> None:
         self.dismiss(None)
@@ -92,13 +95,11 @@ class ProgressDialog(ModalScreen):
         self.root = root
         self.stage = Stage(title)
         self.waiting = False     # "Waiting for authentication…": a desktop's agent asks
-        self.download: tuple[Bar, str] = (BUSY_BAR, _("Download"))  # busy until the first download says its size
-        self.rpm: tuple[Bar, str] = (Bar(0, 1), _("Installation"))
-        self.lines: list[str] = []
+        self.bar: tuple[Bar, str] = (BUSY_BAR, _("Download"))  # busy until the first download says its size
         self.finished: bool | None = None  # None while the request runs, else whether it succeeded
         self.declined = False  # the user cancelled the authentication (kram.tui.root)
         self.auto_close = bool(preferences.value(preferences.PROGRESS_AUTO_CLOSE))
-        self.log_shown = bool(settings.get(LOG_SHOWN_KEY, True))  # the log under the bars; `l` shows it anyway
+        self.log_shown = bool(settings.get(LOG_SHOWN_KEY, True))  # the log under the bar; `l` shows it anyway
         self._close_when_done = False  # Esc stopped the authentication: close when it has ended
         self._log_dialog: LogDialog | None = None
         self._ready = False  # composed and mounted: its widgets can be drawn
@@ -112,6 +113,7 @@ class ProgressDialog(ModalScreen):
     ok = property(lambda self: self.progress.ok)
     result = property(lambda self: self.progress.result)
     running = property(lambda self: self.progress.running)
+    lines = property(lambda self: [row.plain() for row in self.progress.log.rows])  # the log as text
 
     @property
     def outcome(self) -> bool | None:
@@ -160,15 +162,12 @@ class ProgressDialog(ModalScreen):
         with box:
             yield Static(id="stage")
             yield Static(id="note", classes="note")
-            if self.progress.shows_download:
-                yield Static(id="download-label", classes="bar-label")
-                yield ProgressBar(id="download-bar", show_eta=False)
-            if self.progress.shows_rpm:
-                yield Static(id="rpm-label", classes="bar-label")
-                yield ProgressBar(id="rpm-bar", show_eta=False)
+            if self.progress.shows_bar:
+                yield Static(id="bar-label", classes="bar-label")
+                yield ProgressBar(id="bar", show_eta=False)
             # feature: DIALOG_PROGRESS_LOG_COLLAPSE
             yield Disclosure(_("Details"), self.log_shown, id="details")
-            yield Log(id="log")
+            yield ProgressLogView(self.progress.log.rows, id="log")
             # feature: DIALOG_PROGRESS_AUTO_CLOSE
             yield CheckBox(_("Close when finished successfully"), self.auto_close, id="auto-close", classes="gap")
             with Horizontal(classes="buttons"):
@@ -177,7 +176,7 @@ class ProgressDialog(ModalScreen):
                 yield Button(_("Close"), id="close", variant="primary")
 
     def on_mount(self) -> None:
-        self.query_one("#log", Log).write_lines(self.lines)
+        self.query_one("#log", ProgressLogView).reset(self.progress.log.rows)  # what came since it was made
         self._ready = True
         self._paint()
         if self.finished is not None:  # shown only to say why it failed (kram.tui.root)
@@ -194,7 +193,7 @@ class ProgressDialog(ModalScreen):
         def fit_now() -> None:
             if not self.query("#log"):  # closed meanwhile
                 return
-            box, log = self.query_one("#progress-box"), self.query_one("#log", Log)
+            box, log = self.query_one("#progress-box"), self.query_one("#log", ProgressLogView)
             others = sum(w.outer_size.height + w.styles.margin.top + w.styles.margin.bottom
                          for w in box.children if w is not log and w.display)
             room = int(self.size.height * DIALOG_SHARE) - 2 - others  # 2: the dialog's frame
@@ -223,16 +222,15 @@ class ProgressDialog(ModalScreen):
         note = self.query_one("#note", Static)
         note.update(_("Your desktop asks for the password in its own window.") if self.waiting else "")
         note.display = self.waiting
-        for name, (bar, label) in (("download", self.download), ("rpm", self.rpm)):
-            if self.query(f"#{name}-bar"):
-                text_line = self.query_one(f"#{name}-label", Static)
-                text_line.update(label)
-                widget = self.query_one(f"#{name}-bar", ProgressBar)
-                text_line.display = widget.display = self.finished is None  # over: nothing looks still at work
-                if bar.maximum:
-                    widget.update(total=bar.maximum, progress=min(bar.value, bar.maximum))
-                else:
-                    widget.update(total=None)
+        if self.progress.shows_bar:
+            bar, label = self.bar
+            text_line, widget = self.query_one("#bar-label", Static), self.query_one("#bar", ProgressBar)
+            text_line.update(label)
+            text_line.display = widget.display = self.finished is None  # over: nothing looks still at work
+            if bar.maximum:
+                widget.update(total=bar.maximum, progress=min(bar.value, bar.maximum))
+            else:
+                widget.update(total=None)
         close = self.query_one("#close", Button)
         close.display = self.finished is not None  # no button that does nothing while it runs
         cancel = self.query_one("#cancel", Button)
@@ -280,7 +278,7 @@ class ProgressDialog(ModalScreen):
             self.progress.cancel()
 
     def action_page(self, direction: int) -> None:
-        log = self.query_one("#log", Log)
+        log = self.query_one("#log", ProgressLogView)
         if direction < 0:
             log.scroll_page_up(animate=False)
         else:
@@ -296,18 +294,18 @@ class ProgressDialog(ModalScreen):
 
     def _focus_log(self) -> None:
         """The log, or its Details line while it is collapsed."""
-        (self.query_one("#log", Log) if self.log_shown else self.query_one("#details", Disclosure)).focus()
+        (self.query_one("#log", ProgressLogView) if self.log_shown else self.query_one("#details", Disclosure)).focus()
 
     def _show_log(self, shown: bool) -> None:
         self.log_shown = shown
         if self._ready:
             self.query_one("#details", Disclosure).set_value(shown)
             self._fit()
-            if not shown and self.query_one("#log", Log).has_focus:
+            if not shown and self.query_one("#log", ProgressLogView).has_focus:
                 self.query_one("#details", Disclosure).focus()
 
     def action_log(self) -> None:
-        self._log_dialog = LogDialog(_("Details"), list(self.lines))
+        self._log_dialog = LogDialog(_("Details"), self.progress.log.rows)
         self.app.push_screen(self._log_dialog, lambda _r: setattr(self, "_log_dialog", None))
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
@@ -329,22 +327,18 @@ class ProgressDialog(ModalScreen):
         self.waiting = False
         self._paint()
 
-    def show_download(self, bar: Bar, label: str | None) -> None:
-        self.download = (bar, self.download[1] if label is None else label)
-        self._paint()
-
+    # feature: DIALOG_PROGRESS_DOWNLOAD_RATE
     # feature: DIALOG_PROGRESS_SCRIPTLET_STEPS
-    def show_rpm(self, bar: Bar, label: str | None) -> None:
-        self.rpm = (bar, self.rpm[1] if label is None else label)
+    def show_progress(self, bar: Bar, label: str | None) -> None:
+        self.bar = (bar, self.bar[1] if label is None else label)
         self._paint()
 
     # feature: DIALOG_PROGRESS_SCRIPTLETS
-    def append_log(self, line: str) -> None:
-        self.lines.append(line)
+    def splice_log(self, at: int, removed: int, rows: list[LogRow]) -> None:
         if self._log_dialog is not None:
-            self._log_dialog.append(line)
+            self._log_dialog.splice(at, removed, rows)
         if self._ready:
-            self.query_one("#log", Log).write_line(line)  # follows the end unless the user has scrolled up
+            self.query_one("#log", ProgressLogView).splice(at, removed, rows)  # follows the end unless the user has scrolled up
 
     def reveal_log(self) -> None:
         if not self.log_shown:
@@ -357,7 +351,7 @@ class ProgressDialog(ModalScreen):
         self.finished = ok
         self._paint()
         if self._ready:
-            self._fit()  # the log takes the bars' lines
+            self._fit()  # the log takes the bar's lines
             self.query_one("#close", Button).focus()
         if self._close_when_done or (ok and self.auto_close):
             self.close()

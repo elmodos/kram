@@ -11,6 +11,7 @@ import os
 import shutil
 import ssl
 import subprocess
+import sys
 import threading
 from pathlib import Path
 
@@ -196,6 +197,49 @@ def test_a_cancel_during_the_download_keeps_the_old_file(home, capsys, monkeypat
     events = run_apply(home, capsys, [str(path)])
     assert events[-1] == {"type": "error", "code": "cancelled", "message": "Cancelled."}
     assert path.read_bytes() == before and [p.name for p in home["apps"].iterdir()] == [path.name]
+
+
+STALLED = """
+import http.server, os, signal, sys, threading, time
+from kram.sources import sdk
+from kram.sources.appimage import replace
+import urllib.request
+
+class Stalls(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        if where == "read":  # a part of the file, then nothing; "open": not even an answer
+            self.send_response(200)
+            self.send_header("Content-Length", "5000000")
+            self.end_headers()
+            self.wfile.write(b"x" * 3000000)
+        threading.Timer(0.3, os.kill, (os.getpid(), signal.SIGTERM)).start()  # Kram's Cancel
+        time.sleep(60)
+    def log_message(self, *args):
+        pass
+
+def open_url(req, timeout):
+    response = urllib.request.urlopen(f"http://127.0.0.1:{server.server_address[1]}", timeout=timeout)
+    response.geturl = lambda: "https://example.org/x"
+    return response
+
+where, part = sys.argv[1:]
+server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Stalls)
+server.daemon_threads = True
+threading.Thread(target=server.serve_forever, daemon=True).start()
+sdk.on_cancel(replace.current.cancel)
+try:
+    replace.download("https://example.org/x", part, 5000000, "0" * 64, lambda done: None, sdk.cancelled, open_url)
+except replace.ReplaceError as e:
+    print(e.reason, os.path.exists(part))
+"""
+
+
+@pytest.mark.parametrize("where", ["open", "read"])
+def test_a_cancel_ends_a_download_that_waits_on_the_network(tmp_path, where):
+    """The signal comes in the middle of a read of the real connection: it ends at once, without a traceback."""
+    out = subprocess.run([sys.executable, "-c", STALLED, where, str(tmp_path / "part")], capture_output=True,
+                         text=True, timeout=20, env={**os.environ, "PYTHONPATH": str(Path(__file__).parent.parent)})
+    assert (out.stdout, out.stderr) == ("cancelled False\n", "")
 
 
 # ---------------------------------------------------------------- the conformance test, destructive

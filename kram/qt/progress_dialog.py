@@ -2,14 +2,12 @@
 import html
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QFontDatabase
 from PySide6.QtWidgets import (
     QCheckBox,
     QDialog,
     QDialogButtonBox,
     QLabel,
     QMessageBox,
-    QPlainTextEdit,
     QProgressBar,
     QToolButton,
     QVBoxLayout,
@@ -17,9 +15,11 @@ from PySide6.QtWidgets import (
 
 from ..app import preferences
 from ..app.progress import BUSY, LOG_SHOWN_KEY, WAITING, Bar, Progress, Stage
+from ..app.progress_log import LogRow
 from ..core.settings import store as settings
 from ..i18n import _
 from ..ipc.client import HelperClient
+from .progress_log import ProgressLogEdit
 from .qt_ui import QtUi
 
 ERROR_COLOR = "#c03030"
@@ -49,17 +49,12 @@ class ProgressDialog(QDialog):
         self.stage = QLabel(_(WAITING))
         self.stage.setWordWrap(True)
         lay.addWidget(self.stage)
-        self.download_label = QLabel(_("Download"))
-        self.download_bar = QProgressBar()
-        self.rpm_label = QLabel(_("Installation"))
-        self.rpm_bar = QProgressBar()
-        for w in (self.download_label, self.download_bar, self.rpm_label, self.rpm_bar):
+        self.bar_label = QLabel(_("Download"))
+        self.bar = QProgressBar()
+        for w in (self.bar_label, self.bar):
             lay.addWidget(w)
-        self.rpm_label.setVisible(p.shows_rpm)
-        self.rpm_bar.setVisible(p.shows_rpm)
-        self.download_label.setVisible(p.shows_download)
-        self.download_bar.setVisible(p.shows_download)
-        self.download_bar.setRange(0, 0)  # busy until the first download reports its size
+            w.setVisible(p.shows_bar)
+        self.bar.setRange(0, 0)  # busy until the first download reports its size
 
         # feature: DIALOG_PROGRESS_LOG_COLLAPSE
         self.details = QToolButton()
@@ -70,9 +65,7 @@ class ProgressDialog(QDialog):
         self.details.toggled.connect(lambda on: self._show_log(on, remember=True))
         lay.addWidget(self.details)
         # feature: DIALOG_PROGRESS_LOG
-        self.log = QPlainTextEdit()
-        self.log.setReadOnly(True)
-        self.log.setFont(QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont))
+        self.log = ProgressLogEdit()
         lay.addWidget(self.log, 1)
         lay.addStretch()  # takes the room of a collapsed log, under it
         self._log_height = self.height()  # the dialog's height before the log was collapsed
@@ -147,23 +140,17 @@ class ProgressDialog(QDialog):
         else:
             self.stage.setText(stage.text)
 
-    @staticmethod
-    def _set_bar(bar: QProgressBar, label: QLabel, value: Bar, text: str | None) -> None:
-        bar.setRange(0, value.maximum)
-        bar.setValue(value.value)
-        if text is not None:
-            label.setText(text)
-
-    def show_download(self, bar: Bar, label: str | None) -> None:
-        self._set_bar(self.download_bar, self.download_label, bar, label)
-
+    # feature: DIALOG_PROGRESS_DOWNLOAD_RATE
     # feature: DIALOG_PROGRESS_SCRIPTLET_STEPS
-    def show_rpm(self, bar: Bar, label: str | None) -> None:
-        self._set_bar(self.rpm_bar, self.rpm_label, bar, label)
+    def show_progress(self, bar: Bar, label: str | None) -> None:
+        self.bar.setRange(0, bar.maximum)
+        self.bar.setValue(bar.value)
+        if label is not None:
+            self.bar_label.setText(label)
 
     # feature: DIALOG_PROGRESS_SCRIPTLETS
-    def append_log(self, line: str) -> None:
-        self.log.appendPlainText(line)
+    def splice_log(self, at: int, removed: int, rows: list[LogRow]) -> None:
+        self.log.splice(at, removed, rows)
 
     def reveal_log(self) -> None:
         if not self.log.isVisibleTo(self):
@@ -173,9 +160,9 @@ class ProgressDialog(QDialog):
         self.cancel_button.setEnabled(on)
 
     def request_done(self, ok: bool) -> None:
-        for w in (self.download_label, self.download_bar, self.rpm_label, self.rpm_bar, self.cancel_button):
+        for w in (self.bar_label, self.bar, self.cancel_button):
             w.hide()
-        if not self.log.isVisibleTo(self):  # collapsed: no empty area where the bars were
+        if not self.log.isVisibleTo(self):  # collapsed: no empty area where the bar was
             self.layout().activate()
             self.resize(self.width(), self.minimumSizeHint().height())
         self.close_button.setEnabled(True)

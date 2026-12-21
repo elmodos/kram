@@ -662,10 +662,10 @@ def test_the_installation_bar_counts_scriptlets_and_is_full_only_at_the_end(app)
                {"event": "rpm", "step": "script_done", "nevra": "a-0:1-1.noarch", "script": "%post", "code": 0},
                {"event": "rpm", "step": "script_done", "nevra": "a-0:1-1.noarch", "script": "%posttrans", "code": 0}]:
         client.event.emit(ev)
-    assert dlg.rpm_label.text() == "Package 1 of 1, scriptlet 2 of 2"
-    assert (dlg.rpm_bar.value(), dlg.rpm_bar.maximum()) == (2, 3)  # triggers may still follow
+    assert dlg.bar_label.text() == "Installation: package 1 of 1, scriptlet 2 of 2"
+    assert (dlg.bar.value(), dlg.bar.maximum()) == (666, 1000)  # triggers may still follow
     client.event.emit({"event": "done", "ok": True})
-    assert dlg.rpm_bar.value() == dlg.rpm_bar.maximum() == 3
+    assert dlg.bar.value() == dlg.bar.maximum() == 1000
 
 
 @pytest.mark.feature(Feature.DIALOG_PROGRESS_PRELOAD, front="qt")
@@ -691,9 +691,50 @@ def test_the_progress_log_shows_each_scriptlet_with_its_output(app):
                 "output": "updating the cache\n"}]:
         client.event.emit(ev)
     lines = dlg.log.toPlainText().splitlines()
-    assert lines[-3].endswith("  Running scriptlet %post of foo-0:1.2-1.noarch")
-    assert lines[-2].endswith("      updating the cache")
-    assert lines[-1].endswith("  WARNING: Scriptlet %post of foo-0:1.2-1.noarch failed; rpm went on with the transaction")
+    assert lines[-3].endswith("\tRunning scriptlet %post of foo-0:1.2-1.noarch")
+    assert lines[-2] == "\t\tupdating the cache"
+    assert lines[-1].endswith("\tWARNING: Scriptlet %post of foo-0:1.2-1.noarch failed; rpm went on with the transaction")
+    dlg.progress.stop()
+
+
+@pytest.mark.feature(Feature.DIALOG_PROGRESS_LIVE_ROWS, front="qt")
+@pytest.mark.feature(Feature.DIALOG_PROGRESS_LOG_WRAP, front="qt")
+@pytest.mark.feature(Feature.DIALOG_PROGRESS_DOWNLOAD_RATE, front="qt")
+def test_the_progress_log_updates_a_download_s_row_and_wraps_long_lines(app):
+    from PySide6.QtGui import QTextCursor
+    dlg, client, _answered = progress_dialog()
+    now = [10.0]
+    dlg.progress._clock = lambda: now[0]
+    dlg.show()
+    for ev in [{"event": "log", "text": "word " * 60},
+               {"event": "download", "id": 1, "name": "mc-4.8", "total": 2000 * 1024, "done": 0},
+               {"event": "download", "id": 2, "name": "gd-2.3", "total": 1000, "done": 0},
+               {"event": "download", "id": 1, "total": 2000 * 1024, "done": 1200 * 1024},
+               {"event": "download", "id": 2, "total": 1000, "done": 100},
+               {"event": "download", "id": 2, "end": True, "ok": True, "msg": ""}]:
+        client.event.emit(ev)
+    log = dlg.log
+    lines = [line.split("\t")[1:] for line in log.toPlainText().splitlines()]
+    assert lines[1] == ["✓", "gd-2.3"] and lines[2][1] == "mc-4.8" and log._spin.isActive()
+    app.processEvents()
+    layout = log.document().firstBlock().layout()  # the long line goes on under its own text
+    assert layout.lineCount() > 1 and layout.lineAt(1).x() - layout.lineAt(0).x() == pytest.approx(log._text_x)
+    assert log.horizontalScrollBar().maximum() == 0
+    before = log.grab().toImage()
+    now[0] += 2
+    client.event.emit({"event": "download", "id": 1, "total": 2000 * 1024, "done": 1500 * 1024})
+    assert len(log.toPlainText().splitlines()) == 3 and log.rows[2].percent == 75
+    assert log.grab().toImage() != before  # the bar is painted beside the text
+    assert dlg.bar_label.text().endswith("750.5 kB/s, 1 s left")
+    log.moveCursor(QTextCursor.MoveOperation.Start)
+    log.selectAll()
+    copied = log.createMimeDataFromSelection().text().splitlines()
+    assert copied[1].endswith(" ✓ gd-2.3") and "\t" not in copied[1]
+    log._turn()  # the mark turns, the text stays
+    assert log.toPlainText().endswith("\tmc-4.8")
+    client.event.emit({"event": "done", "ok": False, "stage": "cancelled"})
+    log._turn()
+    assert not log._spin.isActive()  # nothing turns once it is over
     dlg.progress.stop()
 
 
@@ -1160,7 +1201,7 @@ def test_the_progress_runs_the_sources_and_sums_them_up(window, source_checks, m
     other.toggle("fake", "one")
     run = other.apply_run(other.apply_jobs())
     dlg = ProgressDialog(window.helper, None, "Applying changes", window, sources=run)
-    assert dlg.cancel_button.isVisibleTo(dlg) and dlg.rpm_bar.isVisibleTo(dlg)
+    assert dlg.cancel_button.isVisibleTo(dlg) and dlg.bar.isVisibleTo(dlg)
     assert dlg.progress.start() and dlg.stage.text() == "Updating Fake…"
     deadline = time.monotonic() + 10
     while dlg.running and time.monotonic() < deadline:
@@ -1179,7 +1220,6 @@ def test_reload_s_progress_checks_the_sources_with_their_log(window, source_chec
     monkeypatch.setenv("PYTHONPATH", str(Path(__file__).parent.parent))
     load(window)
     dlg = ProgressDialog(window.helper, None, "Refreshing metadata", window, sources=window.browser.other.check_run())
-    assert not dlg.rpm_bar.isVisibleTo(dlg)  # nothing to count
     assert dlg.progress.start() and dlg.stage.text() == "Checking Fake for updates…"
     deadline = time.monotonic() + 10
     while dlg.running and time.monotonic() < deadline:

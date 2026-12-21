@@ -60,7 +60,9 @@ and choosing it lists those updates alone. Unmark the last one and it goes.
 **Reload** checks the sources that are on after the repositories, in the same window: its **Details** show what
 each source did (AppImage: every file, where it is published and what GitHub answered), then how many updates
 it has. **Apply** reviews the package changes first, then each source's updates;
-they are applied in the same progress window, after the packages, one source after another. A source that fails
+they are applied in the same progress window, after the packages, one source after another. Each update has its own
+line in the log, with its size and how much of it is there, and so has a runtime that Flatpak brings along with an
+app; the progress bar starts again for each source and counts its updates. A source that fails
 does not stop the others, and the end shows a summary per source. Cancel stops the source that is running.
 
 Flatpak runs as you, never with Kram's root helper. Changes to the system installation go through Flatpak's own

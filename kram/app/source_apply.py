@@ -47,6 +47,8 @@ class SourceJob:
         out = self.outcome
         if out is None:
             return _("{source}: skipped").format(source=self.name)
+        if out.kind == "cancelled":
+            return _("{source}: cancelled").format(source=self.name)
         if out.ok and self.command == "check":
             n = sum(isinstance(i, dict) for i in out.data.get("items", []) or [])
             if out.cancelled:
@@ -86,7 +88,7 @@ class SourceJob:
         return (_("Removed {name}") if self.command == "cleanup" else _("Updated {name}")).format(name=name)
 
     def position_text(self, index: int, count: int) -> str:
-        """The second bar's label."""
+        """The bar's label."""
         return (_("{source}: item {index} of {count}") if self.command == "cleanup" else
                 _("{source}: update {index} of {count}")).format(source=self.name, index=index, count=count)
 

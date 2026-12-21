@@ -1286,7 +1286,7 @@ def test_the_progress_runs_the_sources_and_sums_them_up(make_window, source_chec
     other.toggle("fake", "one")
     dlg = ProgressDialog(win.helper, None, "Applying changes", lambda ok, result: None,
                          sources=other.apply_run(other.apply_jobs()))
-    assert dlg.cancel_button.get_visible() and dlg.rpm_bar.get_visible()
+    assert dlg.cancel_button.get_visible() and dlg.bar.get_visible()
     assert dlg.start() and dlg.stage.get_text() == "Updating Fake…"
     spin(lambda: not dlg.running, seconds=10)
     assert "Fake: 2 updates applied" in dlg.stage.get_text()
@@ -1303,7 +1303,6 @@ def test_reload_s_progress_checks_the_sources_with_their_log(make_window, source
     win = make_window()
     dlg = ProgressDialog(win.helper, None, "Refreshing metadata", lambda ok, result: None,
                          sources=win.browser.other.check_run())
-    assert not dlg.rpm_bar.get_visible()  # nothing to count
     assert dlg.start() and dlg.stage.get_text() == "Checking Fake for updates…"
     spin(lambda: not dlg.running, seconds=10)
     assert "Fake: 2 updates" in dlg.stage.get_text()

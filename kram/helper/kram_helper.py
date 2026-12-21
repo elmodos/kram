@@ -1126,7 +1126,7 @@ def run_goal(make_goal, test: bool, download_only: bool) -> None:
         return
 
     # the GUI's cancel is off from here on; rpm's own transaction_start says it again. "scripts": the scriptlets the
-    # packages bring, steps of the Installation bar besides the packages
+    # packages bring, steps of the installation besides the packages
     emit("rpm", step="prepare", scripts=expected_scripts(tr))
     if holder := lock_holder():  # it may have started while this one resolved and downloaded
         emit_locked(holder)
@@ -1274,6 +1274,7 @@ def _callbacks():
     """Callback classes need libdnf5, which is imported lazily so `ping` stays fast."""
     import libdnf5
     OK, ABORT = libdnf5.repo.DownloadCallbacks.OK, libdnf5.repo.DownloadCallbacks.ABORT
+    ALREADY_EXISTS = libdnf5.repo.DownloadCallbacks.TransferStatus_ALREADYEXISTS
 
     class DownloadProgress(libdnf5.repo.DownloadCallbacks):
         def __init__(self):
@@ -1310,7 +1311,9 @@ def _callbacks():
             else:
                 if failed:
                     self.failed.append((self.names.get(user_cb_data, ""), msg or ""))
-                emit("download", id=user_cb_data, end=True, ok=not failed, msg=msg or "")
+                # a package that is in the cache already is announced and ends at once, without any progress
+                cached = {"cached": True} if status == ALREADY_EXISTS else {}
+                emit("download", id=user_cb_data, end=True, ok=not failed, msg=msg or "", **cached)
             return OK
 
         @_guarded(OK)

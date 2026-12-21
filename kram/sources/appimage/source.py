@@ -314,7 +314,7 @@ def apply(req: dict) -> None:
     state = sdk.state_dir(req)
     plan = _read(state / PLAN)
     bindings = pick.load(state)
-    sdk.on_cancel(replace.current.close)  # a read waiting on the network ends at once
+    sdk.on_cancel(replace.current.cancel)  # a read waiting on the network ends at once
     ok = failed = 0
     try:
         for ident in [i for i in req.get("ids", []) if isinstance(i, str)]:

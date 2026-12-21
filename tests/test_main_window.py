@@ -108,8 +108,7 @@ def test_stage_line_leaves_the_authentication_message(app):
 @pytest.mark.parametrize(("target", "bar_hidden"), [("dnf_packages", True), ("packagekit", True), ("dnf_metadata", False)])
 def test_download_bar_only_when_something_downloads(app, target, bar_hidden):
     dlg = ProgressDialog(FakeClient(), {"op": "clean_cache", "target": target}, "t")
-    assert dlg.download_bar.isHidden() is bar_hidden
-    assert dlg.rpm_bar.isHidden()
+    assert dlg.bar.isHidden() is bar_hidden
 
 
 BODHI = {"releases": [{"version": "44", "state": "current", "id_prefix": "FEDORA", "eol": "2027-06-02"},
@@ -184,18 +183,18 @@ def test_a_full_download_bar_keeps_moving_until_the_end(app):
     dlg = ProgressDialog(FakeClient(), {"op": "refresh"}, "t")
     dlg._on_event({"event": "download", "id": 1, "name": "a", "total": 10, "done": 0})
     dlg._on_event({"event": "download", "id": 1, "total": 10, "done": 5})
-    assert dlg.download_bar.maximum() == 1000 and dlg.download_bar.value() == 500
+    assert dlg.bar.maximum() == 1000 and dlg.bar.value() == 500
     dlg._on_event({"event": "download", "id": 1, "end": True, "ok": True})
-    assert dlg.download_bar.maximum() == 0  # the other servers and reading the metadata are still to come
+    assert dlg.bar.maximum() == 0  # the other servers and reading the metadata are still to come
     dlg._on_event({"event": "done", "ok": True})
-    assert dlg.download_bar.maximum() == 1 and dlg.download_bar.value() == 1
+    assert dlg.bar.maximum() == 1 and dlg.bar.value() == 1
 
 
 def test_a_failure_stops_the_busy_bar(app):
     dlg = ProgressDialog(FakeClient(), {"op": "refresh"}, "t")
-    assert dlg.download_bar.maximum() == 0
+    assert dlg.bar.maximum() == 0
     dlg._on_event({"event": "done", "ok": False, "stage": "exception", "error": "boom"})
-    assert dlg.download_bar.maximum() == 1
+    assert dlg.bar.maximum() == 1
 
 
 @pytest.mark.feature(Feature.DIALOG_PROGRESS_LOG, front="qt")

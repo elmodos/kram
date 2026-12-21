@@ -100,6 +100,13 @@ def main() -> None:
         check(req)
     if MODE == "bad-event" and command in ("apply", "cleanup"):
         sdk.progress("x", "unpack")
+    if MODE == "bad-row" and command in ("apply", "cleanup"):
+        sdk.row("p", "Platform 2", "finished")
+    if MODE == "rows" and command == "apply":  # protocol 1.2: something the updates bring along
+        sdk.row("p", "Platform 2", done=0, total=4096)
+        sdk.row("p", "Platform 2", done=1024, total=4096)
+        sdk.row("p", "Installed Platform 2", "done", total=4096)
+        sdk.row("locale", "Locale 2")
     if command in ("apply", "cleanup"):
         for ident in req["ids"]:
             sdk.progress(ident, "download", 0, 1024)

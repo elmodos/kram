@@ -11,7 +11,7 @@ pytest.importorskip("textual")
 
 from rich.text import Text  # noqa: E402
 from test_tui_window import WIDE, loaded, snapshot, use_catalog  # noqa: E402
-from textual.widgets import Log, ProgressBar  # noqa: E402
+from textual.widgets import ProgressBar  # noqa: E402
 
 from kram.app.parity import Feature  # noqa: E402
 from kram.app.progress import BUSY  # noqa: E402
@@ -22,6 +22,7 @@ from kram.tui import window as window_module  # noqa: E402
 from kram.tui.app import KramApp  # noqa: E402
 from kram.tui.dialogs.progress import AUTO_CLOSE_KEY, LogDialog, ProgressDialog  # noqa: E402
 from kram.tui.dialogs.question import QuestionDialog  # noqa: E402
+from kram.tui.progress_log import ProgressLogView  # noqa: E402
 from kram.tui.widgets import Button, CheckBox  # noqa: E402
 
 
@@ -61,12 +62,12 @@ async def show(app, pilot, request: dict, title: str = "Applying changes", clien
     return dialog, client, finished
 
 
-def bar(dialog, name: str) -> ProgressBar:
-    return dialog.query_one(f"#{name}-bar", ProgressBar)
+def bar(dialog) -> ProgressBar:
+    return dialog.query_one("#bar", ProgressBar)
 
 
-def log_of(dialog) -> Log:
-    return dialog.query_one("#log", Log)
+def log_of(dialog) -> ProgressLogView:
+    return dialog.query_one("#log", ProgressLogView)
 
 
 def shown(dialog) -> str:
@@ -83,19 +84,19 @@ def test_the_dialog_follows_the_helper_and_stays_until_it_is_done(monkeypatch):
         dialog, client, finished = await show(app, pilot, {"op": "transaction"})
         assert app.screen is dialog and dialog.stage.text == "Applying changes"
         assert not dialog.query_one("#close", Button).display  # no Close button until it is done
-        assert bar(dialog, "download").total is None  # busy until a download says its size
+        assert bar(dialog).total is None  # busy until a download says its size
         client.event.emit({"event": "resolved", "items": [{"action": "Install", "nevra": "a-1-1.noarch"},
                                                           {"action": "Upgrade", "nevra": "b-2-1.noarch"}]})
         assert dialog.stage.text == "The transaction has 2 packages. Downloading…"
         client.event.emit({"event": "download", "id": 1, "name": "a", "done": 50, "total": 100})
-        assert bar(dialog, "download").progress == 500 and bar(dialog, "download").total == 1000
-        assert dialog.download[1] == "Downloaded 50 B of 100 B"
+        assert bar(dialog).progress == 250 and bar(dialog).total == 1000
+        assert dialog.bar[1] == "Download: 50 B of 100 B"
         client.event.emit({"event": "rpm", "step": "install", "nevra": "a-1-1.noarch", "done": 0})
         assert dialog.stage.text == "Installing a-1-1.noarch"
-        assert (bar(dialog, "rpm").progress, bar(dialog, "rpm").total) == (1, 2)
-        assert dialog.rpm[1] == "Package 1 of 2"
+        assert (bar(dialog).progress, bar(dialog).total) == (750, 1000)
+        assert dialog.bar[1] == "Installation: package 1 of 2"
         await pilot.pause()
-        assert bar(dialog, "download").size.width > 60  # as wide as the dialog, not Textual's 32 cells
+        assert bar(dialog).size.width > 60  # as wide as the dialog, not Textual's 32 cells
         assert "Installing a-1-1.noarch" in shown(dialog)
         # the transaction runs: Esc does nothing, and the hint says so
         assert "not while it runs" in str(dialog.query_one("#progress-box").border_subtitle)
@@ -107,7 +108,7 @@ def test_the_dialog_follows_the_helper_and_stays_until_it_is_done(monkeypatch):
         assert dialog.stage == dialog.stage.__class__("Done.", "done", "") and dialog.finished is True
         close = dialog.query_one("#close", Button)
         assert close.display and close.has_focus
-        assert (bar(dialog, "rpm").progress, bar(dialog, "rpm").total) == (2, 2)
+        assert (bar(dialog).progress, bar(dialog).total) == (1000, 1000)
         assert not any(w.display for w in dialog.query("ProgressBar, .bar-label"))  # over: no bars left
         close.action_press()  # Enter
         await until(pilot, lambda: finished)
@@ -168,7 +169,7 @@ def test_a_refresh_has_no_package_bar_and_a_failure_stays(monkeypatch):
     async def test(app, pilot):
         settings.set(AUTO_CLOSE_KEY, True)
         dialog, client, finished = await show(app, pilot, {"op": "refresh"}, "Refreshing metadata")
-        assert not dialog.query("#rpm-bar") and dialog.query("#download-bar")
+        assert dialog.query("#bar")
         client.event.emit({"event": "log", "key": "refreshing", "text": "Refreshing repository metadata…"})
         assert dialog.stage.text == "Refreshing repository metadata…"
         client.failed.emit("pkexec died")
@@ -223,10 +224,10 @@ def test_the_log_under_the_bars_and_the_whole_log_with_its_times(monkeypatch):
         dialog.action_log()  # l
         await pilot.pause()
         log_dialog = app.screen
-        assert isinstance(log_dialog, LogDialog) and log_dialog.query_one(Log).line_count == 32
+        assert isinstance(log_dialog, LogDialog) and len(log_dialog.query_one(ProgressLogView).rows) == 32
         client.event.emit({"event": "log", "text": "one more"})  # it follows while open
         await pilot.pause()
-        assert log_dialog.query_one(Log).line_count == 33
+        assert len(log_dialog.query_one(ProgressLogView).rows) == 33
         log_dialog.action_close()  # Esc
         await pilot.pause()
         assert app.screen is dialog
@@ -357,11 +358,11 @@ def test_the_installation_bar_counts_scriptlets_and_is_full_only_at_the_end(monk
                {"event": "rpm", "step": "script_done", "nevra": "a-0:1-1.noarch", "script": "%posttrans", "code": 0}]:
             client.event.emit(ev)
         await pilot.pause()
-        assert dialog.rpm[1] == "Package 1 of 1, scriptlet 2 of 2"
-        assert (bar(dialog, "rpm").progress, bar(dialog, "rpm").total) == (2, 3)  # triggers may still follow
+        assert dialog.bar[1] == "Installation: package 1 of 1, scriptlet 2 of 2"
+        assert (bar(dialog).progress, bar(dialog).total) == (666, 1000)  # triggers may still follow
         client.event.emit({"event": "done", "ok": True})
         await pilot.pause()
-        assert (bar(dialog, "rpm").progress, bar(dialog, "rpm").total) == (3, 3)
+        assert (bar(dialog).progress, bar(dialog).total) == (1000, 1000)
     run(monkeypatch, test)
 
 
@@ -526,3 +527,61 @@ def test_the_version_lock_runs_with_its_progress_then_reloads(monkeypatch, helpe
         await until(pilot, lambda: len(loads) > before)
         app.main.browser.helper.stop()
     run(monkeypatch, test, load=counting(loads))
+
+
+DOWNLOADS = [
+    {"event": "log", "text": "Loading repositories…"},
+    {"event": "download", "id": 1, "name": "mc-1:4.8.33-3.fc44.x86_64", "total": 2000 * 1024, "done": 0},
+    {"event": "download", "id": 2, "name": "gd-0:2.3.3-21.fc44.x86_64", "total": 1000, "done": 0},
+    {"event": "download", "id": 1, "total": 2000 * 1024, "done": 1200 * 1024},
+    {"event": "download", "id": 2, "total": 1000, "done": 100},
+    {"event": "download", "id": 2, "end": True, "ok": True, "msg": ""},
+]
+
+
+@pytest.mark.feature(Feature.DIALOG_PROGRESS_LIVE_ROWS, front="tui")
+@pytest.mark.feature(Feature.DIALOG_PROGRESS_DOWNLOAD_RATE, front="tui")
+def test_a_download_s_row_is_updated_in_place(monkeypatch):
+    async def test(app, pilot):
+        dialog, client, _finished = await show(app, pilot, {"op": "transaction"})
+        now = [10.0]
+        dialog.progress._clock = lambda: now[0]
+        for ev in DOWNLOADS:
+            client.event.emit(ev)
+        await pilot.pause()
+        lines = shown(dialog).splitlines()
+        assert lines[1].split()[1:] == [app.glyphs.yes, "gd-0:2.3.3-21.fc44.x86_64", "1000", "B"]
+        assert lines[2].split()[2:] == ["mc-1:4.8.33-3.fc44.x86_64", "2.0", "MB", "60%"]
+        mark = lines[2].split()[1]
+        assert mark in app.glyphs.spinner
+        await until(pilot, lambda: shown(dialog).splitlines()[2].split()[1] != mark)  # it turns
+        now[0] += 2
+        client.event.emit({"event": "download", "id": 1, "total": 2000 * 1024, "done": 1500 * 1024})
+        await pilot.pause()
+        assert "75%" in shown(dialog).splitlines()[2] and len(dialog.lines) == 3
+        assert dialog.bar[1].endswith("750.5 kB/s, 1 s left")
+        client.event.emit({"event": "done", "ok": False, "stage": "cancelled"})
+        await pilot.pause()
+        assert not log_of(dialog)._timer._active.is_set()  # nothing turns once it is over
+    run(monkeypatch, test)
+
+
+@pytest.mark.feature(Feature.DIALOG_PROGRESS_LOG_WRAP, front="tui")
+def test_a_long_line_is_wrapped_under_its_text(monkeypatch):
+    async def test(app, pilot):
+        dialog, client, _finished = await show(app, pilot, {"op": "refresh"})
+        client.event.emit({"event": "log", "text": "word " * 40})
+        client.event.emit({"event": "log", "text": "last"})
+        await pilot.pause()
+        log = log_of(dialog)
+        lines = shown(dialog).splitlines()
+        assert log.line_count > 3 and lines[0][11:].startswith("word") and lines[0][2] == ":"
+        assert lines[1].startswith(" " * 11 + "word") and lines[log.line_count - 1].endswith("last")
+        before = log.line_count
+        await pilot.resize_terminal(60, 30)
+        await pilot.pause(0.1)
+        assert log.line_count > before and all(len(line) <= log.size.width for line in shown(dialog).splitlines())
+        client.event.emit({"event": "log", "text": "a\x1b[31mb"})  # no commands to the terminal
+        await pilot.pause()
+        assert "\x1b" not in shown(dialog)
+    run(monkeypatch, test)

@@ -191,9 +191,9 @@ Each step is one commit on the branch (or a few), with tests; parity markers as 
   when there are no package changes to run (also when the marked packages turned out to be in place). The run
   (`kram/app/source_apply.py`): `OtherUpdates.apply_jobs()` → a `SourceRun` that `Progress` starts after the
   helper's `done` went well (without a helper request: at once), each source's `apply` in turn in one worker thread,
-  its events back on the main loop: the line above the bars says what is downloaded or installed, the download bar
-  takes the bytes, the second bar counts the updates of the source, every `item` is logged ("Updated …", or
-  "ERROR: …" which opens the log). A failed or cancelled dnf part, or "Download packages only", skips the sources
+  its events back on the main loop: the line above the bar says what is downloaded or installed, the bar
+  starts again for each source and counts its updates (the bytes of a download are half of its update), every update has one line in the
+  log, from its download to "Updated …" (or "ERROR: …", which opens the log), and so has what it brings along (`row` events). A failed or cancelled dnf part, or "Download packages only", skips the sources
   and the log says why. At the end a line per source ("Fake: 2 updates applied, 1 failed", "…: skipped", the
   source's error with the end of its stderr); the dialog closes by itself only when everything went well. Cancel is
   on again for the sources: it stops the running source (SIGTERM, then SIGKILL after 10 s) and skips the rest.

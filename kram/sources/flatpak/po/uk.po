@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kram-source-flatpak\n"
 "Report-Msgid-Bugs-To: https://github.com/elmodos/kram/issues\n"
-"POT-Creation-Date: 2026-12-09 18:02+0200\n"
+"POT-Creation-Date: 2026-12-21 15:09+0200\n"
 "PO-Revision-Date: 2026-12-04 15:50+0200\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -18,32 +18,32 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: kram/sources/flatpak/source.py:93
+#: kram/sources/flatpak/source.py:99
 msgctxt "installation"
 msgid "user"
 msgstr "встановлення користувача"
 
-#: kram/sources/flatpak/source.py:93
+#: kram/sources/flatpak/source.py:99
 msgctxt "installation"
 msgid "system"
 msgstr "системне встановлення"
 
-#: kram/sources/flatpak/source.py:110
+#: kram/sources/flatpak/source.py:116
 #, python-brace-format
 msgid "End of life: replaced by {ref}."
 msgstr "Кінець підтримки: замінено на {ref}."
 
-#: kram/sources/flatpak/source.py:112
+#: kram/sources/flatpak/source.py:118
 #, python-brace-format
 msgid "End of life: {reason}"
 msgstr "Кінець підтримки: {reason}"
 
-#: kram/sources/flatpak/source.py:189
+#: kram/sources/flatpak/source.py:195
 #, python-brace-format
 msgid "Asking the remotes for updates of the installations: {names}"
 msgstr "Запит оновлень до віддалених сховищ для установок: {names}"
 
-#: kram/sources/flatpak/source.py:190
+#: kram/sources/flatpak/source.py:196
 #, python-brace-format
 msgid ""
 "Offline: comparing the installations with the remotes' cached data: {names}"
@@ -51,26 +51,26 @@ msgstr ""
 "Без мережі: порівняння установок із кешованими даними віддалених сховищ: "
 "{names}"
 
-#: kram/sources/flatpak/source.py:196 kram/sources/flatpak/source.py:527
-#: kram/sources/flatpak/source.py:592 kram/sources/flatpak/source.py:681
+#: kram/sources/flatpak/source.py:202 kram/sources/flatpak/source.py:566
+#: kram/sources/flatpak/source.py:631 kram/sources/flatpak/source.py:720
 msgid "Cancelled."
 msgstr "Скасовано."
 
-#: kram/sources/flatpak/source.py:233
+#: kram/sources/flatpak/source.py:239
 #, python-brace-format
 msgid "{installation}: the updates could not be checked: {error}"
 msgstr "{installation}: не вдалося перевірити оновлення: {error}"
 
-#: kram/sources/flatpak/source.py:260
+#: kram/sources/flatpak/source.py:266
 msgid "New: needed by an update."
 msgstr "Нове: потрібне для оновлення."
 
-#: kram/sources/flatpak/source.py:299
+#: kram/sources/flatpak/source.py:305
 #, python-brace-format
 msgid "{installation}: the installed apps could not be read: {error}"
 msgstr "{installation}: не вдалося прочитати встановлені застосунки: {error}"
 
-#: kram/sources/flatpak/source.py:318
+#: kram/sources/flatpak/source.py:324
 #, python-brace-format
 msgid ""
 "{remote}: no cached data; its updates are known after the next check over "
@@ -79,7 +79,7 @@ msgstr ""
 "{remote}: немає збережених даних; його оновлення стануть відомі після "
 "наступної перевірки через мережу."
 
-#: kram/sources/flatpak/source.py:380
+#: kram/sources/flatpak/source.py:386
 msgid ""
 "Flatpak does not allow changing the system installation from here: it needs "
 "a local session (not ssh) or an administrator. In a terminal: flatpak update"
@@ -87,35 +87,60 @@ msgstr ""
 "Flatpak не дозволяє змінювати системне встановлення звідси: потрібен "
 "локальний сеанс (не ssh) або адміністратор. У терміналі: flatpak update"
 
-#: kram/sources/flatpak/source.py:413
+#: kram/sources/flatpak/source.py:395
+#, python-brace-format
+msgid "Updating {name}"
+msgstr "Оновлення {name}"
+
+#: kram/sources/flatpak/source.py:395
+#, python-brace-format
+msgid "Updated {name}"
+msgstr "Оновлено {name}"
+
+#: kram/sources/flatpak/source.py:396
+#, python-brace-format
+msgid "Removing {name}"
+msgstr "Вилучення {name}"
+
+#: kram/sources/flatpak/source.py:396
+#, python-brace-format
+msgid "Removed {name}"
+msgstr "Вилучено {name}"
+
+#: kram/sources/flatpak/source.py:397
+#, python-brace-format
+msgid "Installing {name}"
+msgstr "Встановлення {name}"
+
+#: kram/sources/flatpak/source.py:397
+#, python-brace-format
+msgid "Installed {name}"
+msgstr "Встановлено {name}"
+
+#: kram/sources/flatpak/source.py:429
 msgid "Flatpak had nothing to do for it: already done, or no longer available."
 msgstr "Flatpak не мав із цим що робити: вже зроблено або більше не доступне."
 
-#: kram/sources/flatpak/source.py:419
-#, python-brace-format
-msgid "Also: {operation} {ref}"
-msgstr "Також: {operation} {ref}"
-
-#: kram/sources/flatpak/source.py:448
+#: kram/sources/flatpak/source.py:486
 #, python-brace-format
 msgid "ERROR: {ref}: {error}"
 msgstr "ПОМИЛКА: {ref}: {error}"
 
-#: kram/sources/flatpak/source.py:484
+#: kram/sources/flatpak/source.py:523
 msgid "The installation is not there."
 msgstr "Цього встановлення немає."
 
-#: kram/sources/flatpak/source.py:582
+#: kram/sources/flatpak/source.py:621
 #, python-brace-format
 msgid "Data of {app} (removed)"
 msgstr "Дані {app} (застосунок вилучено)"
 
-#: kram/sources/flatpak/source.py:587
+#: kram/sources/flatpak/source.py:626
 #, python-brace-format
 msgid "Old versions of updated apps ({installation})"
 msgstr "Старі версії оновлених застосунків ({installation})"
 
-#: kram/sources/flatpak/source.py:589
+#: kram/sources/flatpak/source.py:628
 msgid ""
 "Kept while they may still run; removed by the next update that installs "
 "something."
@@ -123,12 +148,12 @@ msgstr ""
 "Зберігаються, поки ще можуть працювати; їх прибере наступне оновлення, яке "
 "щось встановить."
 
-#: kram/sources/flatpak/source.py:607
+#: kram/sources/flatpak/source.py:646
 #, python-brace-format
 msgid "Not used by any installed app ({installation})."
 msgstr "Не використовується жодним встановленим застосунком ({installation})."
 
-#: kram/sources/flatpak/source.py:612
+#: kram/sources/flatpak/source.py:651
 #, python-brace-format
 msgid "{n} pinned runtime ({installation})"
 msgid_plural "{n} pinned runtimes ({installation})"
@@ -136,7 +161,7 @@ msgstr[0] "{n} закріплене середовище ({installation})"
 msgstr[1] "{n} закріплені середовища ({installation})"
 msgstr[2] "{n} закріплених середовищ ({installation})"
 
-#: kram/sources/flatpak/source.py:614
+#: kram/sources/flatpak/source.py:653
 #, python-brace-format
 msgid ""
 "Installed by hand, so never counted as unused: {refs}. Remove one with "
@@ -146,16 +171,16 @@ msgstr ""
 "Вилучіть непотрібне командою «flatpak uninstall», коли жоден застосунок його "
 "не потребує."
 
-#: kram/sources/flatpak/source.py:644
+#: kram/sources/flatpak/source.py:683
 msgid "This is shown for your information: it cannot be removed here."
 msgstr "Це показано для відома: тут його не можна вилучити."
 
-#: kram/sources/flatpak/source.py:654
+#: kram/sources/flatpak/source.py:693
 #, python-brace-format
 msgid "{app} is installed: its data stays."
 msgstr "{app} встановлено: його дані лишаються."
 
-#: kram/sources/flatpak/source.py:657
+#: kram/sources/flatpak/source.py:696
 #, python-brace-format
 msgid "{path} is not a folder of ~/.var/app."
 msgstr "{path} — не тека з ~/.var/app."
@@ -239,3 +264,7 @@ msgstr "год"
 #: data/sources/flatpak.toml:70
 msgid "Do not check on a metered connection"
 msgstr "Не перевіряти на лімітному з'єднанні"
+
+#, python-brace-format
+#~ msgid "Also: {operation} {ref}"
+#~ msgstr "Також: {operation} {ref}"

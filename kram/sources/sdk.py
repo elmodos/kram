@@ -112,6 +112,19 @@ def log(text: str) -> None:
     emit({"type": "log", "text": text})
 
 
+def row(ident: str, text: str, state: str = "running", done: int | None = None, total: int | None = None) -> None:
+    """A line of Kram's progress log that changes (protocol 1.2): sent again with the same `ident`, it takes the place
+    of what it said. For work that is no item of the list (a runtime an update pulls, a step that takes long); the
+    items have rows of their own, from `progress` and `item`. `state`: running, done, failed, warning or skipped;
+    `done` and `total` in bytes."""
+    event: dict = {"type": "row", "id": ident, "text": text, "state": state}
+    if done is not None:
+        event["done"] = done
+    if total is not None:
+        event["total"] = total
+    emit(event)
+
+
 def progress(ident: str, stage: str, done: int | None = None, total: int | None = None) -> None:
     event: dict = {"type": "progress", "id": ident, "stage": stage}
     if done is not None:
