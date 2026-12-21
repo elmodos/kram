@@ -75,6 +75,7 @@ class Feature(Enum):
     DIALOG_PROGRESS_PRELOAD = "dialog_progress_preload"
     DIALOG_PROGRESS_REPO_WARNING = "dialog_progress_repo_warning"
     DIALOG_PROGRESS_SCRIPTLETS = "dialog_progress_scriptlets"
+    DIALOG_PROGRESS_SCRIPTLET_STEPS = "dialog_progress_scriptlet_steps"
     DIALOG_REPOSITORIES = "dialog_repositories"
     DIALOG_REPOSITORIES_FILTER = "dialog_repositories_filter"
     DIALOG_REPOSITORIES_MIRRORS = "dialog_repositories_mirrors"
@@ -260,6 +261,7 @@ DESCRIPTIONS: dict[Feature, str] = {
     Feature.DIALOG_PROGRESS_PRELOAD: "Once a run that changes the catalog is over (Apply changes, Reload, COPR, repositories, mirrors, version lock), the package catalog loads while the dialog still shows its outcome: closing it shows the new list without the wait",
     Feature.DIALOG_PROGRESS_REPO_WARNING: "Repositories whose metadata could not be downloaded (skip_if_unavailable) end the run as a warning, 'Done with errors.', that names them; the failed download's log line names its repository, Details opens and the dialog does not close by itself",
     Feature.DIALOG_PROGRESS_SCRIPTLETS: "Each rpm scriptlet that runs is a line of the log, with what it printed under it; a failed one is a warning or an error",
+    Feature.DIALOG_PROGRESS_SCRIPTLET_STEPS: "The Installation bar counts the packages' own scriptlets (from their headers) as steps besides the packages and is full only once the transaction is over, triggers included; its label says how many scriptlets have run",
     Feature.DIALOG_REPOSITORIES: "Repositories: enable and disable, show packages, remove the user's own",
     Feature.DIALOG_REPOSITORIES_FILTER: 'Filter the repositories by id or name',
     Feature.DIALOG_REPOSITORIES_MIRRORS: 'Mirrors… for a repository that has a list of mirrors; off, with the reason, for one that has one address',

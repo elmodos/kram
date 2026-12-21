@@ -653,6 +653,21 @@ def test_skipped_repositories_are_a_warning_that_stays_on_screen(app):
     dlg.reject()
 
 
+@pytest.mark.feature(Feature.DIALOG_PROGRESS_SCRIPTLET_STEPS, front="qt")
+def test_the_installation_bar_counts_scriptlets_and_is_full_only_at_the_end(app):
+    dlg, client, _answered = progress_dialog()
+    for ev in [{"event": "resolved", "items": [{"action": "Install", "nevra": "a-1-1.noarch"}]},
+               {"event": "rpm", "step": "prepare", "scripts": 2},
+               {"event": "rpm", "step": "install", "nevra": "a-1-1.noarch", "done": 0},
+               {"event": "rpm", "step": "script_done", "nevra": "a-0:1-1.noarch", "script": "%post", "code": 0},
+               {"event": "rpm", "step": "script_done", "nevra": "a-0:1-1.noarch", "script": "%posttrans", "code": 0}]:
+        client.event.emit(ev)
+    assert dlg.rpm_label.text() == "Package 1 of 1, scriptlet 2 of 2"
+    assert (dlg.rpm_bar.value(), dlg.rpm_bar.maximum()) == (2, 3)  # triggers may still follow
+    client.event.emit({"event": "done", "ok": True})
+    assert dlg.rpm_bar.value() == dlg.rpm_bar.maximum() == 3
+
+
 @pytest.mark.feature(Feature.DIALOG_PROGRESS_PRELOAD, front="qt")
 def test_the_progress_says_the_run_is_over_while_it_is_still_open(app):
     from kram.core.mainloop import Signal

@@ -44,6 +44,7 @@ Events: {"event": "log"|"resolved"|"download"|"rpm"|"question"|"done", ...}; eve
 A scriptlet is "rpm" step "script" when it starts and step "script_done" when it ends, with its "output" (stdout and
 stderr, as libdnf5 captured them) and rpm's "code": 0 fine, 1 failed but rpm went on, 2 failed (a "log" with key
 "script_error" follows). The scriptlet's own exit code is not reported by rpm.
+The first "rpm" event, step "prepare", has "scripts": how many scriptlets the packages bring (expected_scripts()).
 The "done" of refresh, repo_set_enabled, copr enable and mirrors has "failed_repos": [{"id", "name", "error"}], the
 repositories whose metadata could not be downloaded and were skipped (skip_if_unavailable); it stays ok. refresh's
 also says "all_failed". A transaction logs them ("repos_skipped") before it resolves.
@@ -1124,7 +1125,9 @@ def run_goal(make_goal, test: bool, download_only: bool) -> None:
     if tr is None:
         return
 
-    emit("rpm", step="prepare")  # the GUI's cancel is off from here on; rpm's own transaction_start says it again
+    # the GUI's cancel is off from here on; rpm's own transaction_start says it again. "scripts": the scriptlets the
+    # packages bring, steps of the Installation bar besides the packages
+    emit("rpm", step="prepare", scripts=expected_scripts(tr))
     if holder := lock_holder():  # it may have started while this one resolved and downloaded
         emit_locked(holder)
         return
@@ -1184,6 +1187,36 @@ def _resolve_and_download(make_goal, download_only: bool, download_cb, key_cb):
         emit("done", ok=True, download_only=True)
         return base, None
     return base, tr
+
+
+INBOUND_SCRIPTS = ("PRETRANS", "PREIN", "POSTIN", "POSTTRANS")
+OUTBOUND_SCRIPTS = ("PREUN", "POSTUN", "PREUNTRANS", "POSTUNTRANS")  # the last two: rpm 4.20 and later
+
+
+def expected_scripts(tr) -> int:
+    """The scriptlets the transaction's packages bring, from their headers: of an installed package's file (it is
+    downloaded by now), of a removed or replaced one in the rpmdb. Triggers, which other packages may bring, cannot be
+    known in advance and are not in it; a header that cannot be read counts none."""
+    import libdnf5
+    import rpm
+    ts = rpm.TransactionSet()
+    ts.setVSFlags(rpm._RPMVSF_NOSIGNATURES | rpm._RPMVSF_NODIGESTS)  # only the script tags are read
+    count = 0
+    for tp in tr.get_transaction_packages():
+        action = libdnf5.base.transaction.transaction_item_action_to_string(tp.get_action())
+        pkg = tp.get_package()
+        try:
+            if action in ("Install", "Upgrade", "Downgrade", "Reinstall"):
+                with open(pkg.get_package_path(), "rb") as f:
+                    header, tags = ts.hdrFromFdno(f.fileno()), INBOUND_SCRIPTS
+            elif action in ("Remove", "Replaced"):
+                header, tags = next(iter(ts.dbMatch(rpm.RPMDBI_PACKAGES, pkg.get_rpmdbid()))), OUTBOUND_SCRIPTS
+            else:
+                continue
+        except (OSError, rpm.error, StopIteration):
+            continue
+        count += sum(1 for tag in tags if hasattr(rpm, f"RPMTAG_{tag}") and header[getattr(rpm, f"RPMTAG_{tag}")])
+    return count
 
 
 def emit_cancelled() -> None:

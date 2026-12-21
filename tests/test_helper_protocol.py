@@ -359,3 +359,49 @@ def test_the_repositories_skipped_for_a_failed_download_are_named(monkeypatch, t
     finally:
         os.close(fd)
     assert [(r["id"], r["name"]) for r in failed] == [("dead", "Dead Repo")] and failed[0]["error"]
+
+
+def test_the_expected_scriptlets_come_from_the_packages_headers(monkeypatch, tmp_path):
+    """An installed package's file, a removed or replaced one's rpmdb header; triggers and unreadable headers count
+    none. Checked against libdnf5 and rpm with real packages in the test container: the counts match what runs."""
+    helper = _load_helper()
+    files = {}
+    for name in ("new", "broken"):
+        files[name] = tmp_path / f"{name}.rpm"
+        files[name].write_bytes(b"")
+    headers = {str(files["new"]): {"PREIN": "echo", "POSTIN": "echo", "POSTTRANS": "", "TRIGGERIN": "x"},
+               7: {"PREUN": "echo", "POSTUN": "echo", "POSTUNTRANS": "echo"}}
+
+    class Header(dict):  # rpm's header gives None for a tag it does not have
+        def __missing__(self, _tag):
+            return None
+
+    class Ts:
+        def setVSFlags(self, flags):
+            pass
+
+        def hdrFromFdno(self, fd):
+            path = os.readlink(f"/proc/self/fd/{fd}")
+            if path not in headers:
+                raise fake_rpm.error("bad header")
+            return Header({f"tag:{k}": v for k, v in headers[path].items()})
+
+        def dbMatch(self, _index, rpmdbid):
+            return iter([Header({f"tag:{k}": v for k, v in headers[rpmdbid].items()})] if rpmdbid in headers else [])
+
+    fake_rpm = SimpleNamespace(TransactionSet=Ts, error=type("error", (Exception,), {}), RPMDBI_PACKAGES=0,
+                               _RPMVSF_NOSIGNATURES=1, _RPMVSF_NODIGESTS=2,
+                               **{f"RPMTAG_{k}": f"tag:{k}" for k in (*helper.INBOUND_SCRIPTS, "PREUN", "POSTUN",
+                                                                         "POSTUNTRANS", "TRIGGERIN")})
+    fake_libdnf5 = SimpleNamespace(base=SimpleNamespace(transaction=SimpleNamespace(
+        transaction_item_action_to_string=lambda action: action)))
+    monkeypatch.setitem(sys.modules, "rpm", fake_rpm)  # without RPMTAG_PREUNTRANS: an older rpm
+    monkeypatch.setitem(sys.modules, "libdnf5", fake_libdnf5)
+
+    def item(action, path="", rpmdbid=0):
+        package = SimpleNamespace(get_package_path=lambda: path, get_rpmdbid=lambda: rpmdbid)
+        return SimpleNamespace(get_action=lambda: action, get_package=lambda: package)
+    tr = SimpleNamespace(get_transaction_packages=lambda: [
+        item("Upgrade", str(files["new"])), item("Replaced", rpmdbid=7), item("Install", str(files["broken"])),
+        item("Remove", rpmdbid=8), item("Install", str(tmp_path / "missing.rpm")), item("Reason Change")])
+    assert helper.expected_scripts(tr) == 2 + 3  # %pre %post of the new one, all three of the old one

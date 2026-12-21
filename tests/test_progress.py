@@ -251,3 +251,47 @@ def test_the_warning_names_a_few_repositories_and_blames_the_network_when_all_fa
     p.start()
     client.event.emit({"event": "done", "ok": True, "failed_repos": []})
     assert view.stages[-1] == Stage("Done.", "done") and view.done == [True] and not view.revealed
+
+
+SCRIPTLET_RUN = [  # two packages, as libdnf5 5.4 reports them (probed in the test container)
+    {"event": "resolved", "items": [{"action": "Install", "nevra": "beta-1-1.noarch"},
+                                    {"action": "Install", "nevra": "alpha-1-1.noarch"}]},
+    {"event": "rpm", "step": "prepare", "scripts": 4},
+    {"event": "rpm", "step": "prepare", "total": 2},  # rpm's own transaction_start
+    {"event": "rpm", "step": "install", "nevra": "beta-1-1.noarch", "done": 0},
+    {"event": "rpm", "step": "script_done", "nevra": "beta-0:1-1.noarch", "script": "%post", "code": 0},
+    {"event": "rpm", "step": "install", "nevra": "alpha-1-1.noarch", "done": 0},
+    {"event": "rpm", "step": "script_done", "nevra": "alpha-0:1-1.noarch", "script": "%post", "code": 0},
+    {"event": "rpm", "step": "script_done", "nevra": "beta-0:1-1.noarch", "script": "%posttrans", "code": 0},
+    {"event": "rpm", "step": "script_done", "nevra": "alpha-0:1-1.noarch", "script": "%posttrans", "code": 0},
+    {"event": "rpm", "step": "script_done", "nevra": "beta-0:1-1.noarch", "script": "%transfiletriggerin",
+     "code": 0},
+]
+
+
+def test_the_package_s_scriptlets_are_steps_and_the_bar_is_full_only_at_the_end():
+    p, client, view, _ui, _answered = progress()
+    p.start()
+    for ev in SCRIPTLET_RUN:
+        client.event.emit(ev)
+    assert view.rpm == [
+        (Bar(1, 6), "Package 1 of 2, scriptlet 0 of 4"),
+        (Bar(2, 6), "Package 1 of 2, scriptlet 1 of 4"),
+        (Bar(3, 6), "Package 2 of 2, scriptlet 1 of 4"),
+        (Bar(4, 6), "Package 2 of 2, scriptlet 2 of 4"),
+        (Bar(5, 6), "Package 2 of 2, scriptlet 3 of 4"),
+        (Bar(5, 6), "Package 2 of 2, scriptlet 4 of 4"),  # all counted, and still short of full: triggers may follow
+    ]  # the trigger that followed is not in the count: no step
+    client.event.emit({"event": "done", "ok": True})
+    assert view.rpm[-1] == (Bar(6, 6), "Package 2 of 2, scriptlet 4 of 4")
+
+
+def test_without_scriptlets_the_bar_counts_packages_and_waits_for_the_end():
+    p, client, view, _ui, _answered = progress()
+    p.start()
+    for ev in [SCRIPTLET_RUN[0], {"event": "rpm", "step": "prepare", "scripts": 0}, SCRIPTLET_RUN[3],
+               SCRIPTLET_RUN[5]]:
+        client.event.emit(ev)
+    assert view.rpm == [(Bar(1, 2), "Package 1 of 2"), (Bar(1, 2), "Package 2 of 2")]
+    client.event.emit({"event": "done", "ok": True})
+    assert view.rpm[-1] == (Bar(2, 2), "Package 2 of 2")

@@ -872,7 +872,7 @@ Notifications dialog. Changes apply at once (no OK/Cancel, only Close), as the m
 - **Tests**: a helper test with `skip_if_unavailable` and an unreachable `baseurl` in the container; presenter tests
   for `done` with `failed_repos` (stage, reveal, no auto-close).
 
-**Scriptlets count as progress steps** (asked 2026-12-13, not started). The Installation bar counts packages only:
+**Scriptlets count as progress steps** (asked 2026-12-13; done 2026-12-21 on feature/scriptlet-steps, `DIALOG_PROGRESS_SCRIPTLET_STEPS`: the helper counts the packages' own scriptlets from their headers and sends them with "prepare"; the bar stays short of full until "done", since triggers of other packages cannot be counted). The Installation bar counts packages only:
 it moves when a package's install or removal starts (`_set_rpm_position` in `kram/app/progress.py`), so it shows
 100% while scriptlets are still to run — `%post` of the last package, `%posttrans`, file triggers — and these can
 take long. A full bar reads as "finished".

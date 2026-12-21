@@ -510,7 +510,9 @@ summary line (`DIALOG_APPLY_FREE_SPACE`). When nothing can be done: the problem 
 `< Show locked packages >` (`DIALOG_APPLY_CANNOT_APPLY`). Narrow: rows show name, resulting version, size.
 
 10.2 **Progress.** Stage line bold; download bar; for a transaction the package bar; both full width (T17) with
-their labels above. The log (`DIALOG_PROGRESS_LOG`): with timestamps, under the bars in a
+their labels above. The package bar counts the packages and the scriptlets they bring (from their headers) as steps, "Package 2 of 5,
+scriptlet 3 of 8", and is full only once the transaction is over: triggers of other packages run after the counted
+steps (`DIALOG_PROGRESS_SCRIPTLET_STEPS`). The log (`DIALOG_PROGRESS_LOG`): with timestamps, under the bars in a
 framed area that scrolls (arrows when focused, as it is while the request runs; `PgUp`/`PgDn`; the wheel), 8 lines,
 fewer on a short terminal (below 22 rows without the empty lines between the dialog's
 parts, and with no room left for the frame only through `l`); it follows new lines unless scrolled up. Each rpm scriptlet is a line of it, with its output indented under it and a

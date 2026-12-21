@@ -345,6 +345,26 @@ def test_skipped_repositories_are_a_warning_that_stays_on_screen(monkeypatch):
     run(monkeypatch, test)
 
 
+@pytest.mark.feature(Feature.DIALOG_PROGRESS_SCRIPTLET_STEPS, front="tui")
+def test_the_installation_bar_counts_scriptlets_and_is_full_only_at_the_end(monkeypatch):
+    async def test(app, pilot):
+        settings.set(AUTO_CLOSE_KEY, False)
+        dialog, client, _finished = await show(app, pilot, {"op": "transaction"})
+        for ev in [{"event": "resolved", "items": [{"action": "Install", "nevra": "a-1-1.noarch"}]},
+               {"event": "rpm", "step": "prepare", "scripts": 2},
+               {"event": "rpm", "step": "install", "nevra": "a-1-1.noarch", "done": 0},
+               {"event": "rpm", "step": "script_done", "nevra": "a-0:1-1.noarch", "script": "%post", "code": 0},
+               {"event": "rpm", "step": "script_done", "nevra": "a-0:1-1.noarch", "script": "%posttrans", "code": 0}]:
+            client.event.emit(ev)
+        await pilot.pause()
+        assert dialog.rpm[1] == "Package 1 of 1, scriptlet 2 of 2"
+        assert (bar(dialog, "rpm").progress, bar(dialog, "rpm").total) == (2, 3)  # triggers may still follow
+        client.event.emit({"event": "done", "ok": True})
+        await pilot.pause()
+        assert (bar(dialog, "rpm").progress, bar(dialog, "rpm").total) == (3, 3)
+    run(monkeypatch, test)
+
+
 @pytest.mark.feature(Feature.DIALOG_PROGRESS_PRELOAD, front="tui")
 def test_the_dialog_says_the_run_is_over_while_it_is_still_open(monkeypatch):
     async def test(app, pilot):

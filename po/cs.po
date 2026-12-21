@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kram\n"
 "Report-Msgid-Bugs-To: https://github.com/elmodos/kram/issues\n"
-"POT-Creation-Date: 2026-12-21 08:53+0200\n"
+"POT-Creation-Date: 2026-12-21 10:43+0200\n"
 "PO-Revision-Date: 2026-11-04 14:07+0200\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3149,7 +3149,7 @@ msgstr "{path}: {error}"
 msgid "The helper must run as root"
 msgstr "Pomocník musí běžet jako root"
 
-#: kram/app/progress.py:45 kram/app/progress.py:326
+#: kram/app/progress.py:45 kram/app/progress.py:346
 msgid "Cancelled. Nothing was changed."
 msgstr "Zrušeno. Nic nebylo změněno."
 
@@ -3166,18 +3166,18 @@ msgstr "Čekání na ověření…"
 msgid "Another operation is still running. Try again when it has finished."
 msgstr "Probíhá jiná operace. Zkuste to znovu, až skončí."
 
-#: kram/app/progress.py:182 kram/app/progress.py:183 kram/app/upgrade.py:173
+#: kram/app/progress.py:188 kram/app/progress.py:189 kram/app/upgrade.py:173
 #: kram/app/upgrade.py:174
 msgid "Cancelling…"
 msgstr "Rušení…"
 
-#: kram/app/progress.py:203 kram/app/progress.py:431 kram/app/progress.py:438
-#: kram/app/progress.py:487
+#: kram/app/progress.py:209 kram/app/progress.py:453 kram/app/progress.py:460
+#: kram/app/progress.py:509
 #, python-brace-format
 msgid "ERROR: {message}"
 msgstr "CHYBA: {message}"
 
-#: kram/app/progress.py:212
+#: kram/app/progress.py:218
 #, python-brace-format
 msgid "The transaction has {n} package. Downloading…"
 msgid_plural "The transaction has {n} packages. Downloading…"
@@ -3185,50 +3185,55 @@ msgstr[0] "Transakce obsahuje {n} balíček. Stahování…"
 msgstr[1] "Transakce obsahuje {n} balíčky. Stahování…"
 msgstr[2] "Transakce obsahuje {n} balíčků. Stahování…"
 
-#: kram/app/progress.py:232 kram/app/source_apply.py:20 kram/app/upgrade.py:27
+#: kram/app/progress.py:238 kram/app/source_apply.py:20 kram/app/upgrade.py:27
 #, python-brace-format
 msgid "Downloading {name}"
 msgstr "Stahování {name}"
 
-#: kram/app/progress.py:239
+#: kram/app/progress.py:244
 #, python-brace-format
 msgid "Download failed: {name}: {error}"
 msgstr "Stahování selhalo: {name}: {error}"
 
-#: kram/app/progress.py:240 kram/app/upgrade.py:29
+#: kram/app/progress.py:245 kram/app/upgrade.py:29
 #, python-brace-format
 msgid "Download failed: {error}"
 msgstr "Stahování selhalo: {error}"
 
-#: kram/app/progress.py:249 kram/app/progress.py:420
+#: kram/app/progress.py:254 kram/app/progress.py:442
 #, python-brace-format
 msgid "Downloaded {done} of {total}"
 msgstr "Staženo {done} z {total}"
 
-#: kram/app/progress.py:257
+#: kram/app/progress.py:262
 msgid "Too late to cancel: the installation has already started."
 msgstr "Na zrušení je pozdě: instalace už začala."
 
-#: kram/app/progress.py:260
+#: kram/app/progress.py:267
 msgid "Preparing the rpm transaction…"
 msgstr "Příprava transakce rpm…"
 
-#: kram/app/progress.py:291
+#: kram/app/progress.py:303
 #, python-brace-format
 msgid "WARNING: {message}"
 msgstr "VAROVÁNÍ: {message}"
 
-#: kram/app/progress.py:292
+#: kram/app/progress.py:304
 #, python-brace-format
 msgid "Scriptlet {script} of {nevra} failed; rpm went on with the transaction"
 msgstr "Skript {script} balíčku {nevra} selhal; rpm pokračoval v transakci"
 
-#: kram/app/progress.py:299
+#: kram/app/progress.py:316
+#, python-brace-format
+msgid "Package {index} of {count}, scriptlet {done} of {scripts}"
+msgstr "Balíček {index} z {count}, skript {done} z {scripts}"
+
+#: kram/app/progress.py:318
 #, python-brace-format
 msgid "Package {index} of {count}"
 msgstr "Balíček {index} z {count}"
 
-#: kram/app/progress.py:306
+#: kram/app/progress.py:326
 #, python-brace-format
 msgid ""
 "Import the OpenPGP key used to verify packages?\n"
@@ -3245,82 +3250,82 @@ msgstr ""
 "Vytvořen: {created}\n"
 "Zdroj: {url}"
 
-#: kram/app/progress.py:312
+#: kram/app/progress.py:332
 #, python-brace-format
 msgid "Key {key_id}: importing"
 msgstr "Klíč {key_id}: importuje se"
 
-#: kram/app/progress.py:312
+#: kram/app/progress.py:332
 #, python-brace-format
 msgid "Key {key_id}: rejected"
 msgstr "Klíč {key_id}: odmítnut"
 
-#: kram/app/progress.py:315
+#: kram/app/progress.py:335
 msgid "Import key"
 msgstr "Importovat klíč"
 
-#: kram/app/progress.py:325 kram/app/progress.py:465 kram/sources/client.py:75
+#: kram/app/progress.py:345 kram/app/progress.py:487 kram/sources/client.py:75
 msgid "Cancelled."
 msgstr "Zrušeno."
 
-#: kram/app/progress.py:325
+#: kram/app/progress.py:345
 msgid "Nothing was changed."
 msgstr "Nic nebylo změněno."
 
-#: kram/app/progress.py:340 kram/app/progress.py:342 kram/app/progress.py:469
+#: kram/app/progress.py:362 kram/app/progress.py:364 kram/app/progress.py:491
 #: kram/app/upgrade.py:208
 msgid "Done."
 msgstr "Hotovo."
 
-#: kram/app/progress.py:340
+#: kram/app/progress.py:362
 msgid "Packages downloaded."
 msgstr "Balíčky staženy."
 
-#: kram/app/progress.py:344 kram/app/progress.py:430 kram/app/progress.py:486
+#: kram/app/progress.py:366 kram/app/progress.py:452 kram/app/progress.py:508
 msgid "unknown error"
 msgstr "neznámá chyba"
 
-#: kram/app/progress.py:346
+#: kram/app/progress.py:368
 #, python-brace-format
 msgid ""
 "Another package operation is running: {process}. Try again when it has "
 "finished."
 msgstr "Probíhá jiná operace s balíčky: {process}. Zkuste to znovu, až skončí."
 
-#: kram/app/progress.py:355 kram/app/progress.py:367
+#: kram/app/progress.py:377 kram/app/progress.py:389
 msgid ""
 "The updates of other sources are not applied: the package changes did not go "
 "through."
 msgstr "Aktualizace jiných zdrojů nebyly použity: změny balíčků neprošly."
 
-#: kram/app/progress.py:357
+#: kram/app/progress.py:379
 msgid ""
 "The updates of other sources are not applied when the packages are only "
 "downloaded."
 msgstr "Aktualizace jiných zdrojů se nepoužijí, když se balíčky pouze stahují."
 
-#: kram/app/progress.py:366
+#: kram/app/progress.py:388
 msgid "The other update sources were not checked."
 msgstr "Ostatní zdroje aktualizací nebyly zkontrolovány."
 
-#: kram/app/progress.py:399 kram/gtk/dialogs/progress.py:54
+#: kram/app/progress.py:421 kram/gtk/dialogs/progress.py:54
 #: kram/qt/progress_dialog.py:52 kram/tui/dialogs/progress.py:95
 msgid "Download"
 msgstr "Stahování"
 
-#: kram/app/progress.py:471 kram/app/progress.py:486
+#: kram/app/progress.py:493 kram/app/progress.py:508
 msgid "Error:"
 msgstr "Chyba:"
 
-#: kram/app/progress.py:501 kram/app/progress.py:505
+#: kram/app/progress.py:522 kram/app/progress.py:526
 msgid "Done with errors."
 msgstr "Hotovo s chybami."
 
-#: kram/app/progress.py:502
+#: kram/app/progress.py:523
 msgid "No repository could be refreshed: check the network connection."
 msgstr "Žádný repozitář nešlo obnovit: zkontrolujte připojení k síti."
 
-#: kram/app/progress.py:506
+#: kram/app/progress.py:527
 #, python-brace-format
 msgid "Could not refresh {n} repository: {names}"
 msgid_plural "Could not refresh {n} repositories: {names}"

@@ -136,6 +136,12 @@ class Progress:
         self._download_names: dict[int, str] = {}  # id -> what it downloads (a repository's name, a package)
         self.warning: Stage | None = None  # it went through with errors: repositories skipped (REPO_WARNING)
         self._rpm_count = 0
+        self._rpm_position = 0  # the packages rpm has started
+        # the packages' own scriptlets (kram_helper.expected_scripts): steps of the Installation bar besides the
+        # packages; triggers are not among them
+        self._scripts = 0
+        self._scripts_done = 0
+        self._rpm_over = False  # the transaction is over: only now is the bar full
         # from the "resolved" event: rpm counts the erase of a replaced copy as a step of its own, so the bar
         # counts packages instead, and that erase is not shown as a removal
         self._replaced: set[str] = set()
@@ -256,6 +262,8 @@ class Progress:
             self._append(_("Too late to cancel: the installation has already started."))
         self._view.show_download(Bar(1000, 1000), None)
         if step == "prepare":
+            if "scripts" in ev:  # the helper's own; rpm's transaction_start says "prepare" again without it
+                self._scripts = max(0, int(ev["scripts"]))
             self._view.show_stage(Stage(_("Preparing the rpm transaction…")))
         elif step == "element":
             # libdnf5 numbers the transaction elements from 0
@@ -279,6 +287,11 @@ class Progress:
                 self._append(text)
         elif step == "script_done":
             self._on_script_done(ev)
+            if "trigger" not in str(ev.get("script", "")):  # another package's trigger is not in the count
+                self._scripts_done += 1
+                if self._packages and not self._rpm_count:  # a %pretrans runs before the first package
+                    self._rpm_count = self._packages
+                self._set_rpm_position(self._rpm_position)
 
     def _on_script_done(self, ev: dict) -> None:
         """What the scriptlet printed, under the line that said it runs; rpm's code 1 is a failure it went on
@@ -293,9 +306,17 @@ class Progress:
             self._view.reveal_log()
 
     def _set_rpm_position(self, position: int) -> None:
-        count = max(self._rpm_count, 1)
-        self._view.show_rpm(Bar(min(position, count), count),
-                            _("Package {index} of {count}").format(index=min(position, count), count=self._rpm_count))
+        """The Installation bar: the packages started and the scriptlets ended, of both counts; it is full only once
+        the transaction is over (the triggers that follow are not counted)."""
+        self._rpm_position = position
+        count, scripts = self._rpm_count, self._scripts
+        index, done = min(position, count), min(self._scripts_done, scripts)
+        steps = max(count + scripts, 1)
+        value = steps if self._rpm_over else min(index + done, steps - 1)
+        label = (_("Package {index} of {count}, scriptlet {done} of {scripts}").format(
+                     index=index, count=count, done=done, scripts=scripts) if scripts
+                 else _("Package {index} of {count}").format(index=index, count=count))
+        self._view.show_rpm(Bar(value, steps), label)
 
     def _on_question(self, ev: dict) -> None:
         if ev.get("kind") != "gpg_key":
@@ -326,6 +347,8 @@ class Progress:
         elif self.ok:
             self._view.show_download(Bar(1, 1), None)
             if self._rpm_count:
+                self._rpm_over = True
+                self._scripts_done = self._scripts  # a scriptlet rpm skipped is not left owing
                 self._set_rpm_position(self._rpm_count)
             else:
                 self._view.show_rpm(Bar(1, 1), None)

@@ -325,6 +325,7 @@ class ProgressDialog(ModalScreen):
         self.download = (bar, self.download[1] if label is None else label)
         self._paint()
 
+    # feature: DIALOG_PROGRESS_SCRIPTLET_STEPS
     def show_rpm(self, bar: Bar, label: str | None) -> None:
         self.rpm = (bar, self.rpm[1] if label is None else label)
         self._paint()

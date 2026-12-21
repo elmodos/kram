@@ -329,7 +329,8 @@ def test_the_progress_dialog_follows_the_helper_and_stays_until_it_is_done():
     client.event.emit({"event": "download", "id": 1, "name": "a", "done": 50, "total": 100})
     assert 0.4 < dlg.download_bar.get_fraction() < 0.6
     client.event.emit({"event": "rpm", "step": "install", "nevra": "a-1-1.noarch", "done": 0})
-    assert "a-1-1.noarch" in dlg.stage.get_text() and dlg.rpm_bar.get_fraction() == 1.0
+    # not full while it runs: its scriptlets and the triggers come after the package's start
+    assert "a-1-1.noarch" in dlg.stage.get_text() and dlg.rpm_bar.get_fraction() == 0.0
     dlg.close()  # mid-transaction: refused
     spin(seconds=0.2)
     assert not finished and not dlg.close_button.get_sensitive()
@@ -493,6 +494,26 @@ def test_skipped_repositories_are_a_warning_that_stays_on_screen():
     spin(lambda: bool(finished), 2)
     assert finished == [True]  # it went through
     win.destroy()
+
+
+@pytest.mark.feature(Feature.DIALOG_PROGRESS_SCRIPTLET_STEPS, front="gtk")
+def test_the_installation_bar_counts_scriptlets_and_is_full_only_at_the_end():
+    from kram.core.mainloop import Signal
+    from kram.gtk.dialogs.progress import ProgressDialog
+    client = SimpleNamespace(event=Signal(), failed=Signal(), request=lambda _r: True, answer=lambda *a: None)
+    dlg = ProgressDialog(client, {"op": "transaction"}, "Applying changes", lambda ok, r: None)
+    dlg.start()
+    for ev in [{"event": "resolved", "items": [{"action": "Install", "nevra": "a-1-1.noarch"}]},
+               {"event": "rpm", "step": "prepare", "scripts": 2},
+               {"event": "rpm", "step": "install", "nevra": "a-1-1.noarch", "done": 0},
+               {"event": "rpm", "step": "script_done", "nevra": "a-0:1-1.noarch", "script": "%post", "code": 0},
+               {"event": "rpm", "step": "script_done", "nevra": "a-0:1-1.noarch", "script": "%posttrans", "code": 0}]:
+        client.event.emit(ev)
+    assert dlg.rpm_label.get_text() == "Package 1 of 1, scriptlet 2 of 2"
+    assert abs(dlg.rpm_bar.get_fraction() - 2 / 3) < 0.01  # triggers may still follow
+    client.event.emit({"event": "done", "ok": True})
+    assert dlg.rpm_bar.get_fraction() == 1.0
+    dlg.progress.stop()
 
 
 @pytest.mark.feature(Feature.DIALOG_PROGRESS_PRELOAD, front="gtk")

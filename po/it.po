@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kram\n"
 "Report-Msgid-Bugs-To: https://github.com/elmodos/kram/issues\n"
-"POT-Creation-Date: 2026-12-21 08:53+0200\n"
+"POT-Creation-Date: 2026-12-21 10:43+0200\n"
 "PO-Revision-Date: 2026-11-04 14:07+0200\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3115,14 +3115,15 @@ msgstr "{path}: {error}"
 msgid "The helper must run as root"
 msgstr "L’helper deve essere eseguito come root"
 
-#: kram/app/progress.py:45 kram/app/progress.py:326
+#: kram/app/progress.py:45 kram/app/progress.py:346
 msgid "Cancelled. Nothing was changed."
 msgstr "Annullato. Non è stato modificato nulla."
 
 #: kram/app/progress.py:46
 #, python-brace-format
 msgid "Repositories skipped, their metadata could not be downloaded: {names}"
-msgstr "Repository saltati, non è stato possibile scaricarne i metadati: {names}"
+msgstr ""
+"Repository saltati, non è stato possibile scaricarne i metadati: {names}"
 
 #: kram/app/progress.py:54
 msgid "Waiting for authentication…"
@@ -3132,70 +3133,75 @@ msgstr "In attesa dell'autenticazione…"
 msgid "Another operation is still running. Try again when it has finished."
 msgstr "È ancora in corso un'altra operazione. Riprova quando sarà terminata."
 
-#: kram/app/progress.py:182 kram/app/progress.py:183 kram/app/upgrade.py:173
+#: kram/app/progress.py:188 kram/app/progress.py:189 kram/app/upgrade.py:173
 #: kram/app/upgrade.py:174
 msgid "Cancelling…"
 msgstr "Annullamento…"
 
-#: kram/app/progress.py:203 kram/app/progress.py:431 kram/app/progress.py:438
-#: kram/app/progress.py:487
+#: kram/app/progress.py:209 kram/app/progress.py:453 kram/app/progress.py:460
+#: kram/app/progress.py:509
 #, python-brace-format
 msgid "ERROR: {message}"
 msgstr "ERRORE: {message}"
 
-#: kram/app/progress.py:212
+#: kram/app/progress.py:218
 #, python-brace-format
 msgid "The transaction has {n} package. Downloading…"
 msgid_plural "The transaction has {n} packages. Downloading…"
 msgstr[0] "La transazione comprende {n} pacchetto. Download in corso…"
 msgstr[1] "La transazione comprende {n} pacchetti. Download in corso…"
 
-#: kram/app/progress.py:232 kram/app/source_apply.py:20 kram/app/upgrade.py:27
+#: kram/app/progress.py:238 kram/app/source_apply.py:20 kram/app/upgrade.py:27
 #, python-brace-format
 msgid "Downloading {name}"
 msgstr "Download di {name}"
 
-#: kram/app/progress.py:239
+#: kram/app/progress.py:244
 #, python-brace-format
 msgid "Download failed: {name}: {error}"
 msgstr "Download non riuscito: {name}: {error}"
 
-#: kram/app/progress.py:240 kram/app/upgrade.py:29
+#: kram/app/progress.py:245 kram/app/upgrade.py:29
 #, python-brace-format
 msgid "Download failed: {error}"
 msgstr "Download non riuscito: {error}"
 
-#: kram/app/progress.py:249 kram/app/progress.py:420
+#: kram/app/progress.py:254 kram/app/progress.py:442
 #, python-brace-format
 msgid "Downloaded {done} of {total}"
 msgstr "Scaricati {done} di {total}"
 
-#: kram/app/progress.py:257
+#: kram/app/progress.py:262
 msgid "Too late to cancel: the installation has already started."
 msgstr "Troppo tardi per annullare: l’installazione è già iniziata."
 
-#: kram/app/progress.py:260
+#: kram/app/progress.py:267
 msgid "Preparing the rpm transaction…"
 msgstr "Preparazione della transazione rpm…"
 
-#: kram/app/progress.py:291
+#: kram/app/progress.py:303
 #, python-brace-format
 msgid "WARNING: {message}"
 msgstr "AVVISO: {message}"
 
-#: kram/app/progress.py:292
+#: kram/app/progress.py:304
 #, python-brace-format
 msgid "Scriptlet {script} of {nevra} failed; rpm went on with the transaction"
 msgstr ""
 "Lo scriptlet {script} di {nevra} non è riuscito; rpm ha proseguito la "
 "transazione"
 
-#: kram/app/progress.py:299
+#: kram/app/progress.py:316
+#, python-brace-format
+msgid "Package {index} of {count}, scriptlet {done} of {scripts}"
+msgstr "Pacchetto {index} di {count}, scriptlet {done} di {scripts}"
+
+#: kram/app/progress.py:318
 #, python-brace-format
 msgid "Package {index} of {count}"
 msgstr "Pacchetto {index} di {count}"
 
-#: kram/app/progress.py:306
+#: kram/app/progress.py:326
 #, python-brace-format
 msgid ""
 "Import the OpenPGP key used to verify packages?\n"
@@ -3212,42 +3218,42 @@ msgstr ""
 "Creata: {created}\n"
 "Da: {url}"
 
-#: kram/app/progress.py:312
+#: kram/app/progress.py:332
 #, python-brace-format
 msgid "Key {key_id}: importing"
 msgstr "Chiave {key_id}: importazione"
 
-#: kram/app/progress.py:312
+#: kram/app/progress.py:332
 #, python-brace-format
 msgid "Key {key_id}: rejected"
 msgstr "Chiave {key_id}: rifiutata"
 
-#: kram/app/progress.py:315
+#: kram/app/progress.py:335
 msgid "Import key"
 msgstr "Importa la chiave"
 
-#: kram/app/progress.py:325 kram/app/progress.py:465 kram/sources/client.py:75
+#: kram/app/progress.py:345 kram/app/progress.py:487 kram/sources/client.py:75
 msgid "Cancelled."
 msgstr "Annullato."
 
-#: kram/app/progress.py:325
+#: kram/app/progress.py:345
 msgid "Nothing was changed."
 msgstr "Non è stato modificato nulla."
 
-#: kram/app/progress.py:340 kram/app/progress.py:342 kram/app/progress.py:469
+#: kram/app/progress.py:362 kram/app/progress.py:364 kram/app/progress.py:491
 #: kram/app/upgrade.py:208
 msgid "Done."
 msgstr "Fatto."
 
-#: kram/app/progress.py:340
+#: kram/app/progress.py:362
 msgid "Packages downloaded."
 msgstr "Pacchetti scaricati."
 
-#: kram/app/progress.py:344 kram/app/progress.py:430 kram/app/progress.py:486
+#: kram/app/progress.py:366 kram/app/progress.py:452 kram/app/progress.py:508
 msgid "unknown error"
 msgstr "errore sconosciuto"
 
-#: kram/app/progress.py:346
+#: kram/app/progress.py:368
 #, python-brace-format
 msgid ""
 "Another package operation is running: {process}. Try again when it has "
@@ -3256,7 +3262,7 @@ msgstr ""
 "È in corso un’altra operazione sui pacchetti: {process}. Riprova quando sarà "
 "terminata."
 
-#: kram/app/progress.py:355 kram/app/progress.py:367
+#: kram/app/progress.py:377 kram/app/progress.py:389
 msgid ""
 "The updates of other sources are not applied: the package changes did not go "
 "through."
@@ -3264,7 +3270,7 @@ msgstr ""
 "Gli aggiornamenti delle altre sorgenti non sono stati applicati: le "
 "modifiche ai pacchetti non sono riuscite."
 
-#: kram/app/progress.py:357
+#: kram/app/progress.py:379
 msgid ""
 "The updates of other sources are not applied when the packages are only "
 "downloaded."
@@ -3272,28 +3278,29 @@ msgstr ""
 "Gli aggiornamenti delle altre sorgenti non vengono applicati quando i "
 "pacchetti vengono solo scaricati."
 
-#: kram/app/progress.py:366
+#: kram/app/progress.py:388
 msgid "The other update sources were not checked."
 msgstr "Le altre fonti di aggiornamento non sono state controllate."
 
-#: kram/app/progress.py:399 kram/gtk/dialogs/progress.py:54
+#: kram/app/progress.py:421 kram/gtk/dialogs/progress.py:54
 #: kram/qt/progress_dialog.py:52 kram/tui/dialogs/progress.py:95
 msgid "Download"
 msgstr "Download"
 
-#: kram/app/progress.py:471 kram/app/progress.py:486
+#: kram/app/progress.py:493 kram/app/progress.py:508
 msgid "Error:"
 msgstr "Errore:"
 
-#: kram/app/progress.py:501 kram/app/progress.py:505
+#: kram/app/progress.py:522 kram/app/progress.py:526
 msgid "Done with errors."
 msgstr "Fatto, con errori."
 
-#: kram/app/progress.py:502
+#: kram/app/progress.py:523
 msgid "No repository could be refreshed: check the network connection."
-msgstr "Nessun repository è stato aggiornato: controllare la connessione di rete."
+msgstr ""
+"Nessun repository è stato aggiornato: controllare la connessione di rete."
 
-#: kram/app/progress.py:506
+#: kram/app/progress.py:527
 #, python-brace-format
 msgid "Could not refresh {n} repository: {names}"
 msgid_plural "Could not refresh {n} repositories: {names}"
