@@ -1,5 +1,5 @@
 %global appid io.github.elmodos.Kram
-%global base_version 0.20.0
+%global base_version 0.21.0
 # the first version that is split into kram-common + kram-qt + kram-gtk; the single kram package before it is
 # obsoleted by kram-qt
 %global split_version 0.12.0
@@ -394,6 +394,15 @@ rm -f "$state"
 %{python3_sitelib}/kram/tui/
 
 %changelog
+* Mon Dec 21 2026 Modo Ltunzher <offnormal@gmail.com> - 0.21.0-1
+- The log of Applying changes shows each file's download as a line of its own, with its size and percentage, updated in place
+- The progress window has one bar for the whole work, the download and then the installation, instead of two
+- The download progress says how fast it goes and about how long it still takes
+- Long lines of the progress log wrap under their own text
+- Flatpak and AppImage updates show their download in the log as a line of their own, with size and percentage, and so do the runtimes Flatpak brings along
+- Cancelling an AppImage download stops it at once and no longer shows an error with a traceback
+- GTK: dialogs are windows of their own that can be moved and resized, and open at the size they were left at
+
 * Mon Dec 21 2026 Modo Ltunzher <offnormal@gmail.com> - 0.20.0-1
 - Reload and other repository changes no longer say "Done." when repositories could not be refreshed: they end with "Done with errors." and name them
 - The Installation bar counts the packages' scriptlets as steps and is full only when the transaction is over

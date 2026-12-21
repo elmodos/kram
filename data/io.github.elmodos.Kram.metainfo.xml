@@ -77,6 +77,19 @@
   <content_rating type="oars-1.1"/>
   <translation type="gettext">kram</translation>
   <releases>
+    <release version="0.21.0" date="2026-12-21">
+      <description>
+        <ul>
+          <li>The log of Applying changes shows each file's download as a line of its own, with its size and percentage, updated in place.</li>
+          <li>The progress window has one bar for the whole work, the download and then the installation, instead of two.</li>
+          <li>The download progress says how fast it goes and about how long it still takes.</li>
+          <li>Long lines of the progress log wrap under their own text.</li>
+          <li>Flatpak and AppImage updates show their download in the log as a line of their own, with size and percentage, and so do the runtimes Flatpak brings along.</li>
+          <li>Cancelling an AppImage download stops it at once and no longer shows an error with a traceback.</li>
+          <li>GTK: dialogs are windows of their own that can be moved and resized, and open at the size they were left at.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.20.0" date="2026-12-21">
       <description>
         <ul>
