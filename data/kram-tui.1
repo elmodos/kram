@@ -178,9 +178,17 @@ Next, previous field or button.
 .B Esc
 Close or cancel (not while a transaction runs).
 .SH EXIT STATUS
-0 on success; 1 when
+.TP
+0
+Success; also when a change was cancelled.
+.TP
+1
+The last load of the package catalog or the last change failed, the package file cannot be installed, Kram crashed, or
 .B \-\-check\-scheme
 refuses the file.
+.TP
+2
+A wrong option on the command line.
 .SH FILES
 .TP
 .I ~/.config/kram/kram.conf

@@ -266,6 +266,7 @@ def test_a_dismissed_desktop_window_cancels(monkeypatch, pkexec):
         await until(pilot, lambda: (d := progress_dialog(app)) is not None and d._ready and d.finished is not None)
         dialog = progress_dialog(app)
         assert dialog.finished is False and dialog.stage.detail == "Authorization was cancelled."
+        assert dialog.outcome is None  # the user's choice, no failure for the exit status (§15.2)
         assert terminal.suspended == 0 and not app.main.browser.busy()
     run(monkeypatch, test)
 

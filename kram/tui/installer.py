@@ -70,7 +70,10 @@ class InstallerApp(KramApp, inherit_bindings=False):
 
     def run_request(self, request: dict, title: str, done: Callable[[bool], None]) -> None:
         """The installation with its progress dialog, shown by the root flow (MainWindow.run_helper)."""
-        dialog = ProgressDialog(self.helper, request, title, lambda ok, _result: done(ok), self.ui, self.root)
+        def over(ok: bool, _result: dict) -> None:
+            self.change_over(dialog)
+            done(ok)
+        dialog = ProgressDialog(self.helper, request, title, over, self.ui, self.root)
         if not dialog.start():
             self.ui.warn(title, _(BUSY))
             done(False)
@@ -80,7 +83,11 @@ class InstallerApp(KramApp, inherit_bindings=False):
     def _dialog_closed(self, changed: bool | None) -> None:
         self.changed_system = bool(changed)
         self.shutdown()
-        self.exit()
+        self.exit(return_code=self.exit_status())
+
+    def exit_status(self) -> int:
+        """1 when the installation failed or the file cannot be installed at all."""
+        return int(self.change_failed or (self.dialog is not None and self.dialog.logic.blocked()))
 
     def shutdown(self) -> None:
         if self.helper is not None:
@@ -105,4 +112,4 @@ class InstallerApp(KramApp, inherit_bindings=False):
         if self.dialog is not None:
             self.dialog.logic.close()
         self.shutdown()
-        self.exit()
+        self.exit(return_code=self.exit_status())

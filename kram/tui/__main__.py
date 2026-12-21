@@ -52,11 +52,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.file:
         # the installer alone (§10.8), and Kram ends when it closes
         from .installer import InstallerApp  # after the arguments: --help and --version need no Textual
-        InstallerApp(file_path(args.file)).run()
-        return 0
-    from .app import KramApp
-    KramApp(upgradable=args.upgradable).run()
-    return 0
+        app = InstallerApp(file_path(args.file))
+    else:
+        from .app import KramApp
+        app = KramApp(upgradable=args.upgradable)
+    app.run()
+    return app.return_code or 0  # KramApp.exit_status, or Textual's 1 after a crash
 
 
 if __name__ == "__main__":

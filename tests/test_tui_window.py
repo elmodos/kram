@@ -115,6 +115,30 @@ def top(app) -> str:
 
 # ---------------------------------------------------------------- the catalog (§7.1)
 
+@pytest.mark.feature(Feature.START_EXIT_STATUS, front="tui")
+@pytest.mark.parametrize("retried", [False, True])
+def test_the_exit_status_tells_of_a_failed_catalog_load(monkeypatch, retried):
+    works = []
+
+    def load(*_a, **_k):
+        if not works:
+            raise RuntimeError("no metadata")
+        return snapshot()
+    use_catalog(monkeypatch, load=load)
+
+    async def test(app, pilot):
+        await pilot.pause()
+        app.screen.action_cancel()  # the error's message
+        await pilot.pause()
+        if retried:
+            works.append(1)
+            app.main.browser.reload()
+            await loaded(app, pilot)
+        app.request_quit()
+        await pilot.pause()
+    assert run(test, load=False).return_code == (0 if retried else 1)
+
+
 def test_the_catalog_shows_with_the_first_row_selected(monkeypatch):
     use_catalog(monkeypatch)
 

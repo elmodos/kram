@@ -177,6 +177,7 @@ class Feature(Enum):
     SOURCES_MARKED_NODES = "sources_marked_nodes"
     SOURCES_SIDEBAR = "sources_sidebar"
     SOURCES_SIDEBAR_INDICATOR = "sources_sidebar_indicator"
+    START_EXIT_STATUS = "start_exit_status"
     SYSTEM_FILE_MANAGER = "system_file_manager"
     SYSTEM_POLKIT = "system_polkit"
     SYSTEM_THEME_FOLLOWS_DESKTOP = "system_theme_follows_desktop"
@@ -417,6 +418,7 @@ DESCRIPTIONS: dict[Feature, str] = {
     Feature.SOURCES_SIDEBAR_INDICATOR:
         "An attention indicator on Other Updates (and on the Status button while another view is shown) until it or a "
         "source is chosen, again for a newly installed source",
+    Feature.START_EXIT_STATUS: "The command's exit status is 1 when the last catalog load or the last change failed, when the package file cannot be installed, or after a crash; 0 otherwise, a cancelled change included",
     Feature.SYSTEM_FILE_MANAGER: "Show in File Manager: reveals a file in the desktop's file manager",
     Feature.SYSTEM_POLKIT: 'Changes ask for authorization (polkit, through pkexec); the helper runs as root',
     Feature.SYSTEM_THEME_FOLLOWS_DESKTOP: 'Light and dark follow the desktop, in GNOME sessions',

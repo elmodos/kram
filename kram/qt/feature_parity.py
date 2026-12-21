@@ -9,6 +9,7 @@ NOT_INTENDED = {
     Feature.SETTINGS_COLOUR_SCHEME_FILES: "the colour schemes of the terminal front end; Qt takes the desktop's theme",
     Feature.SETTINGS_MENU_BAR: "a GTK setting; the Qt front end always has the menu bar",
     Feature.SIDEBAR_VIEW_TITLE: "the terminal front end's title with arrows; the GUIs switch views by a click on their view buttons",
+    Feature.START_EXIT_STATUS: "for a script or a shell that starts the terminal front end; a GUI is started from the desktop",
     Feature.WINDOW_APPLY_CHIP: "the terminal front end's Apply on its top line; the GUIs have Apply in the header",
     Feature.WINDOW_ROOT_INDICATOR: "not built in the Qt front end for now; to be decided",
 }

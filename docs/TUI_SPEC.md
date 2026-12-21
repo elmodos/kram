@@ -719,7 +719,10 @@ right; no string concatenation that breaks word order.
 `kram-tui --check-scheme FILE.toml` checks a colour scheme file (docs/TUI_COLOUR_SCHEMES.md) without starting: what
 it would be refused for (exit status 1), or its warnings, one line each (a low contrast, a text with no colour of its
 own over a background), and a summary line (exit status 0).
-`--version`, `--help`. Exit status 0, or 1 on a failed catalog load.
+`--version`, `--help`. Exit status (`START_EXIT_STATUS`): 1 when the last catalog load failed, when the last change
+ended with an error, when the package file cannot be installed, or after a crash; else 0. A change the user cancelled,
+its authentication included, is no failure and leaves the outcome of the change before it; a Reload whose repositories
+failed does not count, the catalog load after it does.
 
 15.3 Man page `kram-tui.1` with the keys of §6.5. No desktop file.
 
@@ -800,6 +803,7 @@ NOT_INTENDED (reason). This is the plan the front end was built from; what it su
 | SETTINGS_WATCH_RELEASES | the top line's notice follows it | S |
 | SIDEBAR_COUNTS … SIDEBAR_VIEWS | §7.2 | S |
 | SIDEBAR_SECTION_ICONS | — | N (already) |
+| START_EXIT_STATUS | §15.2 | S |
 | SIDEBAR_VIEW_TITLE | §7.2.1 | S |
 | SYSTEM_FILE_MANAGER, SYSTEM_WEB_LINKS | §12.2 | P: only with a desktop; else copied |
 | SYSTEM_POLKIT | §11 | S |

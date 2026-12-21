@@ -294,6 +294,7 @@ class Browser:
         # is not done, and a second apply or refresh started meanwhile would run the same request twice
         self._reviewing = False
         self._source_run: SourceRun | None = None  # the update sources' part of the last Apply
+        self.load_failed = False  # the last catalog load ended with an error
         self._loads = 0  # catalog loads submitted and not finished: the wait dialog stays until the last one
         self._preload: Preload | None = None  # a load started while the progress of Apply is still open
         self._restore_filter = ("status", "status:all")
@@ -435,6 +436,7 @@ class Browser:
 
     def _on_loaded(self, snap: CatalogSnapshot, resolved: Resolved | None = None) -> None:
         """`resolved`: what a load ahead resolved already (Resolved); else it is resolved now, on the dnf thread."""
+        self.load_failed = False
         self._load_ended()  # first: what follows may show dialogs of its own
         keep = self.view.current_key()
         self.snapshot = snap
@@ -475,6 +477,7 @@ class Browser:
     def _on_error(self, e: BaseException) -> None:
         if isinstance(e, Cancelled):  # the window is closing: nothing to report
             return
+        self.load_failed = True
         self._load_ended()
         self.update_actions()  # with the wait dialog gone
         self.view.set_reload_enabled(True)

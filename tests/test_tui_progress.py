@@ -424,6 +424,33 @@ def test_quitting_is_refused_while_a_request_runs(monkeypatch):
     run(monkeypatch, test)
 
 
+@pytest.mark.feature(Feature.START_EXIT_STATUS, front="tui")
+def test_the_exit_status_is_the_last_change_s(monkeypatch):
+    async def test(app, pilot):
+        settings.set(AUTO_CLOSE_KEY, False)
+
+        async def ran(event: dict, op: str = "transaction") -> int:
+            client = fake_client()
+            client.busy = False
+            monkeypatch.setattr(app.main.browser, "helper", client)
+            done = []
+            app.main.run_helper({"op": op}, "Applying changes", done.append)
+            await pilot.pause()
+            client.event.emit({"event": "done", **event})
+            await pilot.pause()
+            app.screen.close()
+            await until(pilot, lambda: done)
+            return app.exit_status()
+        failed = {"ok": False, "stage": "run", "error": "boom"}
+        assert app.exit_status() == 0
+        assert await ran(failed, "refresh") == 0  # not a change
+        assert await ran({"ok": False, "stage": "cancelled"}) == 0
+        assert await ran(failed) == 1
+        assert await ran({"ok": False, "stage": "cancelled"}) == 1  # the one before still failed
+        assert await ran({"ok": True}) == 0
+    run(monkeypatch, test)
+
+
 # ---------------------------------------------------------------- the window's requests
 
 FAKE_HELPER = r'''

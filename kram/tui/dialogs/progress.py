@@ -96,6 +96,7 @@ class ProgressDialog(ModalScreen):
         self.rpm: tuple[Bar, str] = (Bar(0, 1), _("Installation"))
         self.lines: list[str] = []
         self.finished: bool | None = None  # None while the request runs, else whether it succeeded
+        self.declined = False  # the user cancelled the authentication (kram.tui.root)
         self.auto_close = bool(preferences.value(preferences.PROGRESS_AUTO_CLOSE))
         self.log_shown = bool(settings.get(LOG_SHOWN_KEY, True))  # the log under the bars; `l` shows it anyway
         self._close_when_done = False  # Esc stopped the authentication: close when it has ended
@@ -111,6 +112,13 @@ class ProgressDialog(ModalScreen):
     ok = property(lambda self: self.progress.ok)
     result = property(lambda self: self.progress.result)
     running = property(lambda self: self.progress.running)
+
+    @property
+    def outcome(self) -> bool | None:
+        """Once it is over: whether it went through (a warning did), or None when the user cancelled it."""
+        if self.declined or (self.stage.kind != "error" and not self.ok):
+            return None
+        return self.stage.kind != "error"
 
     def start(self) -> bool:
         return self.progress.start()

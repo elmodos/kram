@@ -348,6 +348,7 @@ class RootAccess:
         dialog = self._end()
         if dialog is not None:
             dialog.set_waiting(False)
+            dialog.declined = message == _(CANCELLED)
         self._refused(message)
         if dialog is not None and not shown:
             if show:

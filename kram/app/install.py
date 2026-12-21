@@ -321,7 +321,7 @@ class Install:
         self.dnf.submit(self.catalog.forget_local, lambda _result: None)
 
     def can_install(self) -> bool:
-        return (not self._blocked() and not self._busy and self.rpm is not None and self.target is not None
+        return (not self.blocked() and not self._busy and self.rpm is not None and self.target is not None
                 and not self._choice_problem)
 
     def request(self) -> dict:
@@ -464,13 +464,14 @@ class Install:
         if self.rpm is not None:
             self._view.show_deps(deps_doc(self.rpm, self.target, self.preview))
 
-    def _blocked(self) -> bool:
+    def blocked(self) -> bool:
+        """The file cannot be installed: it cannot be read, the catalog did not load, or it does not resolve."""
         return bool(self.error) or (self.preview is not None and not self.preview.ok)
 
     def notes(self) -> list[Note]:
         r, t, p = self.rpm, self.target, self.preview
         out = []
-        if self._blocked():
+        if self.blocked():
             out.append(note(ERROR, bold(_("Cannot be installed."))))
             reason = (self.error or "\n".join(p.problems)).splitlines()
             if len(reason) > MAX_REASON_LINES:  # the solver's whole story is in the Dependencies tab
@@ -514,7 +515,7 @@ class Install:
         """Header, size line, buttons and status from what is known so far."""
         if self._closed:
             return
-        t, p, blocked = self.target, self.preview, self._blocked()
+        t, p, blocked = self.target, self.preview, self.blocked()
         v = self._view
         v.show_notes(self.notes())
         v.show_sizes(self.size_line())

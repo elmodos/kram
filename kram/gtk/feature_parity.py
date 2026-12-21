@@ -11,6 +11,7 @@ NOT_INTENDED = {
     Feature.SETTINGS_COLOUR_SCHEME_FILES: "the colour schemes of the terminal front end; GTK takes the desktop's theme",
     Feature.SETTINGS_TOOLBAR_STYLE: "Qt's toolbar style; GTK has no toolbar styles",
     Feature.SIDEBAR_VIEW_TITLE: "the terminal front end's title with arrows; the GUIs switch views by a click on their view buttons",
+    Feature.START_EXIT_STATUS: "for a script or a shell that starts the terminal front end; a GUI is started from the desktop",
     Feature.SYSTEM_THEME_FOLLOWS_DESKTOP: "libadwaita follows the desktop's style and colour scheme",
     Feature.WINDOW_APPLY_CHIP: "the terminal front end's Apply on its top line; the GUIs have Apply in the header",
 }

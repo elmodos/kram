@@ -422,8 +422,11 @@ class MainWindow:
                    ended=None) -> None:
         """The request with its progress dialog, shown by the root flow: at once, or when the authentication has
         something to say (kram.tui.root)."""
-        dialog = ProgressDialog(self.browser.helper, request, title, lambda ok, result: done(result if ok else None),
-                                self.ui, self.root, sources=sources, ended=ended)
+        def over(ok: bool, result: dict) -> None:
+            self.app.change_over(dialog)
+            done(result if ok else None)
+        dialog = ProgressDialog(self.browser.helper, request, title, over, self.ui, self.root, sources=sources,
+                                ended=ended)
         if not dialog.start():
             self.ui.warn(title, _(BUSY))
             done(None)

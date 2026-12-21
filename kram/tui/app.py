@@ -363,6 +363,7 @@ class KramApp(App, inherit_bindings=False):
     ENABLE_COMMAND_PALETTE = False  # the module's docstring
 
     def __init__(self, upgradable: bool = False, file: str | None = None):
+        self.change_failed = False  # the last change ended with an error (exit_status)
         self.utf8 = is_utf8()
         self.glyphs = glyphs(self.utf8)  # before Textual's own init, which reads the CSS variables
         # NO_COLOR: the default scheme, whatever was saved; `role` drops the colours of the roles (§9.6)
@@ -764,6 +765,17 @@ class KramApp(App, inherit_bindings=False):
 
     # ---------------------------------------------------------------- quitting
 
+    # feature: START_EXIT_STATUS
+    def exit_status(self) -> int:
+        """`kram-tui`'s (§15.2): 1 when the last catalog load or the last change failed."""
+        return int(self.change_failed or self.main.browser.load_failed)
+
+    def change_over(self, dialog) -> None:
+        """A run's progress dialog (kram.tui.dialogs.progress) has closed. Only what changes packages counts, not a
+        Reload or a check for updates, and a cancelled change leaves the outcome of the one before."""
+        if dialog.progress.shows_rpm and dialog.outcome is not None:
+            self.change_failed = not dialog.outcome
+
     async def action_quit(self) -> None:
         self.request_quit()
 
@@ -779,7 +791,7 @@ class KramApp(App, inherit_bindings=False):
             self.quitting = False
             if ok:
                 self.main.shutdown()
-                self.exit()
+                self.exit(return_code=self.exit_status())
             elif self.main.browser.busy():
                 self.show_status(_(BUSY), 4000)
         self.quitting = True

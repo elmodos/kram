@@ -11,7 +11,7 @@ import pytest
 pytest.importorskip("textual")
 
 from test_install_flow import Catalog, Sync, make_rpm  # noqa: E402
-from test_tui_progress import finish, helper, until  # noqa: E402, F401 - helper is a fixture
+from test_tui_progress import fake_client, finish, helper, until  # noqa: E402, F401 - helper is a fixture
 from test_tui_window import WIDE, loaded, use_catalog  # noqa: E402
 from textual import events  # noqa: E402
 
@@ -363,14 +363,51 @@ def test_kram_tui_file_rpm_runs_the_installer_alone_and_ends_with_it(rpm, monkey
             dialog.action_close()
             await until(pilot, lambda: not app.is_running)
     asyncio.run(go())
-    assert catalog.forgot and not app.changed_system
+    assert catalog.forgot and not app.changed_system and app.return_code == 0  # not installed: the user's choice
+
+
+@pytest.mark.feature(Feature.START_EXIT_STATUS, front="tui")
+@pytest.mark.parametrize("problem", ["catalog", "install"])
+def test_the_installer_s_exit_status_tells_of_a_failure(rpm, monkeypatch, problem):
+    catalog = Catalog()
+
+    def load(*_a, **_k):
+        if problem == "catalog":
+            raise RuntimeError("no metadata")
+        return type("Snap", (), {"basearch": "x86_64"})()
+    catalog.load = load
+    monkeypatch.setattr(installer.InstallerApp, "make_catalog", staticmethod(lambda: catalog))
+    monkeypatch.setattr(installer, "DnfWorker", lambda post: Sync())
+    app = installer.InstallerApp(rpm.path)
+
+    async def go():
+        async with app.run_test(size=WIDE) as pilot:
+            await until(pilot, lambda: isinstance(app.screen, InstallDialog))
+            await pilot.pause()
+            dialog = app.screen
+            if problem == "install":
+                app.helper = fake_client()
+                app.helper.stop, app.helper.busy = lambda: None, False
+                app.run_request({"op": "local_install"}, "Installing tool", lambda _ok: None)
+                await until(pilot, lambda: isinstance(app.screen, ProgressDialog))
+                app.helper.event.emit({"event": "done", "ok": False, "stage": "run", "error": "boom"})
+                await pilot.pause()
+                app.screen.close()
+                await until(pilot, lambda: app.screen is dialog)
+            dialog.action_close()
+            await until(pilot, lambda: not app.is_running)
+    asyncio.run(go())
+    assert app.return_code == 1
 
 
 def test_the_command_line_runs_the_installer_for_a_file(monkeypatch):
     ran = []
     monkeypatch.setattr(installer.InstallerApp, "__init__", lambda self, path: ran.append(path) or None)
     monkeypatch.setattr(installer.InstallerApp, "run", lambda self: ran.append("run"))
+    monkeypatch.setattr(installer.InstallerApp, "return_code", None)
     assert tui_main.main(["/tmp/a.rpm"]) == 0 and ran == ["/tmp/a.rpm", "run"]
+    monkeypatch.setattr(installer.InstallerApp, "return_code", 1)
+    assert tui_main.main(["/tmp/a.rpm"]) == 1
     assert tui_main.file_path("file:///tmp/my%20a.rpm") == "/tmp/my a.rpm"
 
 
