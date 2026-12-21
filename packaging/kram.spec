@@ -1,5 +1,5 @@
 %global appid io.github.elmodos.Kram
-%global base_version 0.19.2
+%global base_version 0.20.0
 # the first version that is split into kram-common + kram-qt + kram-gtk; the single kram package before it is
 # obsoleted by kram-qt
 %global split_version 0.12.0
@@ -394,6 +394,22 @@ rm -f "$state"
 %{python3_sitelib}/kram/tui/
 
 %changelog
+* Mon Dec 21 2026 Modo Ltunzher <offnormal@gmail.com> - 0.20.0-1
+- Reload and other repository changes no longer say "Done." when repositories could not be refreshed: they end with "Done with errors." and name them
+- The Installation bar counts the packages' scriptlets as steps and is full only when the transaction is over
+- TUI: colour schemes are files; your own can be added to ~/.config/kram/tui-schemes/ and chosen in Preferences, where they are marked with * (or ! when a file cannot be used)
+- TUI: kram-tui --check-scheme FILE.toml checks a colour scheme file and says what is wrong with it
+- TUI: the Terminal colour scheme is now "Default 16 colors": no blue frames, nothing bold or underlined, and readable on a light terminal background too
+- TUI: the Turbo schemes have a drop shadow under dialogs and menus
+- TUI: panel titles are filled chips, the focused panel's in the accent colour; the detail tabs are in the panel's top border, which gives the document one more line
+- TUI: the package list shows the cursor's position in its bottom border (12/3253), and its cursor row ends with …, which opens the package's menu when clicked
+- TUI: the marked changes on the top line are a chip with the key to apply them; a click on it applies
+- TUI: the sidebar's title shows the view between arrows and its number (← Status → 1/6); a click on an arrow changes the view
+- TUI: drag the sidebar's or the details' inner border with the mouse to resize the panel
+- TUI: in the menu, dialogs and Preferences the highlighted entry is readable in every scheme, and a list without the focus is highlighted more quietly
+- TUI: the wait dialog shows a spinner before its text, visible in the 16-colour schemes too
+- kram-tui exits with status 1 when the last change or catalog load failed, when the package file cannot be installed, or after a crash
+
 * Thu Dec 17 2026 Modo Ltunzher <offnormal@gmail.com> - 0.19.2-1
 - After Apply changes, Reload and the other actions that change the package list (refreshing one repository, COPR, the Repositories and Mirrors dialogs, the version lock, downloading the metadata again), the list comes back sooner: the catalog loads while the progress window shows the outcome
 
