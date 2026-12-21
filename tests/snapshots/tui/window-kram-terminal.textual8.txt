@@ -1,8 +1,8 @@
 text:
 | Kram TUI v1.23.4  All  60                                                    Metadata: unknown age |
-|┌─ Status ─────────────────┐┌─ Packages ───────────────────────────────────────────────────────────┐|
+|┌─ ← Status → 1/6 ─────────┐┌─ Packages ───────────────────────────────────────────────────────────┐|
 |│   All                 60 ││ S  Package ↑    Installed        Latest           Repository         │|
-|│ ■ Installed           20 ││ ■  pkg0000      1.0-1            1.0-1            fedora             │|
+|│ ■ Installed           20 ││ ■  pkg0000      1.0-1            1.0-1            fedora           … │|
 |│ □ Not installed       40 ││ □  pkg0001                       1.0-1            fedora          10▁│|
 |│ ▲ Upgradable           0 ││ □  pkg0002                       1.0-1            fedora          2. │|
 |│ * Installed by user    0 ││ ■  pkg0003      1.0-1            1.0-1            fedora          2. │|
@@ -16,8 +16,8 @@ text:
 |│                          ││ □  pkg0011                       1.0-1            fedora         10. │|
 |│                          ││                                                  ▏                   │|
 |│                          │└─────────────────────────────────────────────── s sort  y copy  1/60 ─┘|
-|│                          │┌─ Details ────────────────────────────────────────────────────────────┐|
-|│                          ││ ←  Description  →  1/6                                               │|
+|│                          │┌─ ←  Description  → ─ 1/6 ────────────────────────────────────────────┐|
+|│                          ││                                                                      │|
 |│                          ││                                                                      │|
 |│                          ││                                                                      │|
 |│                          ││                                                                      │|
@@ -31,24 +31,23 @@ text:
 | s Sort  g Sidebar  d Details  / Search  f5 Reload                           m Menu  ? Keys  q Quit |
 styles:
 |abbbbbbbbbbbbbbbbcccccddddccccccccccccccccccccccccccccccccccccccccccccccccccccddddddddddddddddddddda|
-|eeffffffffeeeeeeeeeeeeeeeeeeccggggggggggcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
+|eeffffffffffffffffeeeeeeeeeeccggggggggggcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc|
 |ehihjjjhhhhhhhhhhhhhhhhhiiheckkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfc|
-|elmlllllllllllllllllllllnnlecopqoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooofc|
+|elmlllllllllllllllllllllnnlecopqooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooorfc|
 |elnlllllllllllllllllllllnnleclnnllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllfc|
-|elrllllllllllllllllllllllnleclnnllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllcc|
+|elsllllllllllllllllllllllnleclnnllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllcc|
 |elmllllllllllllllllllllllnleclmnllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllcc|
 |elnllllllllllllllllllllllnleclnnllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllcc|
+|eltllllllllllllllllllllllnleclnnllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllcc|
+|elullllllllllllllllllllllnleclmnllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllcc|
 |elsllllllllllllllllllllllnleclnnllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllcc|
-|eltllllllllllllllllllllllnleclmnllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllcc|
-|elrllllllllllllllllllllllnleclnnllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllcc|
-|elullllllllllllllllllllllnleclnnllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllcc|
+|elvllllllllllllllllllllllnleclnnllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllcc|
 |elllllllllllllllllllllllllleclmnllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllcc|
 |elllllllllllllllllllllllllleclnnllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllcc|
 |elllllllllllllllllllllllllleclnnllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllcc|
 |ellllllllllllllllllllllllllecffffffffffffffffffffffffffffffffffffffffffffffffffeccccccccccccccccccac|
-|elllllllllllllllllllllllllleccccccccccccccccccccccccccccccccccccccccccccccccbvbbbbbbbvbbbbbbbbbbbbcc|
-|elllllllllllllllllllllllllleeefffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
-|elllllllllllllllllllllllllleeadffffffffffffffcddddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
+|elllllllllllllllllllllllllleccccccccccccccccccccccccccccccccccccccccccccccccbwbbbbbbbwbbbbbbbbbbbbcc|
+|elllllllllllllllllllllllllleeeeeefffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
 |elllllllllllllllllllllllllleeallllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllle|
 |elllllllllllllllllllllllllleeallllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllle|
 |elllllllllllllllllllllllllleeallllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllle|
@@ -58,8 +57,9 @@ styles:
 |elllllllllllllllllllllllllleeallllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllle|
 |elllllllllllllllllllllllllleeallllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllle|
 |elllllllllllllllllllllllllleeallllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllle|
-|eeeeveeeeeeeveeeeeeeveeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeveeeeeeeveeeeeeeveeeeeeee|
-|avcccccccvccccccccccvccccccccccvcccccccccvvccccccccccccccccccccccccccccccccccvcccccccvcccccccvccccca|
+|elllllllllllllllllllllllllleeallllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllle|
+|eeeeweeeeeeeweeeeeeeweeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeweeeeeeeweeeeeeeweeeeeeee|
+|awcccccccwccccccccccwccccccccccwcccccccccwwccccccccccccccccccccccccccccccccccwcccccccwcccccccwccccca|
 legend:
 a: Style(bgcolor=Color('default', ColorType.DEFAULT))
 b: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), bold=False, underline=False)
@@ -78,8 +78,9 @@ n: muted
 o: cursor
 p: Style(color=Color('color(6)', ColorType.STANDARD, number=6), bgcolor=Color('color(2)', ColorType.STANDARD, number=2), reverse=True)
 q: Style(color=Color('color(6)', ColorType.STANDARD, number=6), bgcolor=Color('color(0)', ColorType.STANDARD, number=0), dim=True, reverse=True)
-r: upgradable
-s: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bold=False, underline=False)
-t: Style(color=Color('color(4)', ColorType.STANDARD, number=4), bold=False, underline=False)
-u: Style(color=Color('color(5)', ColorType.STANDARD, number=5), bold=False, underline=False)
-v: Style(color=Color('color(3)', ColorType.STANDARD, number=3), bgcolor=Color('default', ColorType.DEFAULT), bold=False, underline=False)
+r: Style(color=Color('color(6)', ColorType.STANDARD, number=6), bgcolor=Color('color(3)', ColorType.STANDARD, number=3), bold=False, underline=False, reverse=True)
+s: upgradable
+t: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bold=False, underline=False)
+u: Style(color=Color('color(4)', ColorType.STANDARD, number=4), bold=False, underline=False)
+v: Style(color=Color('color(5)', ColorType.STANDARD, number=5), bold=False, underline=False)
+w: Style(color=Color('color(3)', ColorType.STANDARD, number=3), bgcolor=Color('default', ColorType.DEFAULT), bold=False, underline=False)

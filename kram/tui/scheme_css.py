@@ -146,6 +146,9 @@ App.<<cls>> .panel#@.searching, App.<<cls>> .panel#@.searching:focus-within {
     border-title-color: <<panel.@.title-search.fg>>; border-title-background: <<panel.@.title-search.bg>>;
     border-title-style: <<panel.@.title-search.ts>>; }
 """
+# the detail tabs that are not the current one, while the panel has the focus: the title's chip without the focus
+DETAILS_TABS = ("App.<<cls>> .panel#details > .details--tab { color: <<panel.details.title.fg>>; "
+                "background: <<panel.details.title.bg>>; text-style: <<panel.details.title.ts>>; }\n")
 # a panel's title is a chip when the file gives it a background (title, title-focus, title-search), else plain text on
 # the frame; the hints in the bottom border have colours of their own (hint, hint-focus), the title's where the file
 # gives none, as before the chips
@@ -224,7 +227,7 @@ def generate(scheme: Scheme, cls: str) -> str:
             return "transparent"  # no chip: the frame's line shows under the title, as it did
         return _part(style, part)
 
-    panels = "".join(PANEL_TEMPLATE.replace("@", name) for name in PANEL_NAMES) + BODIES
+    panels = "".join(PANEL_TEMPLATE.replace("@", name) for name in PANEL_NAMES) + DETAILS_TABS + BODIES
     roles = "".join(_role_rule(scheme, section, name) for section in SURFACES if section in scheme.styles
                     for name in ROLE_NAMES) + ROLES_OF_THE_FRAME
     # a truecolor scheme with `dim` dims the window under a dialog; otherwise nothing is laid over it (a shadow, or none)

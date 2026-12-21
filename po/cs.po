@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kram\n"
 "Report-Msgid-Bugs-To: https://github.com/elmodos/kram/issues\n"
-"POT-Creation-Date: 2026-12-10 09:47+0200\n"
+"POT-Creation-Date: 2026-12-20 21:31+0200\n"
 "PO-Revision-Date: 2026-11-04 14:07+0200\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -85,8 +85,9 @@ msgstr ""
 "Označit k odebrání závislosti, které už nic nepotřebuje, jako dnf autoremove"
 
 #: kram/app/actions.py:70 kram/gtk/dialogs/apply.py:176
-#: kram/qt/apply_dialog.py:227 kram/tui/dialogs/apply.py:312
-#: kram/tui/dialogs/repos.py:132 kram/tui/dialogs/repos.py:273
+#: kram/qt/apply_dialog.py:227 kram/tui/dialogs/apply.py:313
+#: kram/tui/dialogs/repos.py:133 kram/tui/dialogs/repos.py:274
+#: kram/tui/window.py:156
 msgid "Apply"
 msgstr "Použít"
 
@@ -112,7 +113,7 @@ msgstr "Povolit nebo zakázat repozitáře softwaru"
 
 #: kram/app/actions.py:75 kram/app/empty_list.py:53
 #: kram/gtk/dialogs/repos.py:29 kram/qt/repos_dialog.py:50
-#: kram/tui/dialogs/repos.py:113 kram/tui/dialogs/repos.py:272
+#: kram/tui/dialogs/repos.py:114 kram/tui/dialogs/repos.py:273
 msgid "Repositories"
 msgstr "Repozitáře"
 
@@ -160,7 +161,7 @@ msgstr "Nastavení Kramu: vzhled, kontrola aktualizací, zdroje aktualizací"
 msgid "Find"
 msgstr "Najít"
 
-#: kram/app/actions.py:88 kram/tui/menu.py:175
+#: kram/app/actions.py:88 kram/tui/menu.py:176
 msgid "Back"
 msgstr "Zpět"
 
@@ -209,13 +210,13 @@ msgid "Install a downloaded .rpm file (you can also drop it on the window)"
 msgstr "Nainstalovat stažený soubor .rpm (můžete jej také přetáhnout na okno)"
 
 #: kram/app/actions.py:100 kram/gtk/dialogs/wait.py:22
-#: kram/qt/wait_dialog.py:33 kram/tui/app.py:319 kram/tui/app.py:687
-#: kram/tui/dialogs/wait.py:43
+#: kram/qt/wait_dialog.py:33 kram/tui/app.py:349 kram/tui/app.py:770
+#: kram/tui/dialogs/wait.py:44
 msgid "Quit"
 msgstr "Ukončit"
 
 #: kram/app/actions.py:101 kram/qt/about_dialog.py:14
-#: kram/tui/dialogs/about.py:67
+#: kram/tui/dialogs/about.py:68
 msgid "About Kram"
 msgstr "O aplikaci Kram"
 
@@ -239,7 +240,7 @@ msgstr "Označit k aktualizaci"
 msgid "Mark for Reinstallation"
 msgstr "Označit k přeinstalaci"
 
-#: kram/app/actions.py:109 kram/app/browser.py:974
+#: kram/app/actions.py:109 kram/app/browser.py:1098
 msgid "Mark for Removal"
 msgstr "Označit k odebrání"
 
@@ -569,8 +570,9 @@ msgstr[0] "+{size}, {n} balíček"
 msgstr[1] "+{size}, {n} balíčky"
 msgstr[2] "+{size}, {n} balíčků"
 
-#: kram/app/apply_review.py:374 kram/app/browser.py:874 kram/app/browser.py:881
-#: kram/app/install.py:304 kram/app/install.py:338 kram/app/install.py:398
+#: kram/app/apply_review.py:374 kram/app/browser.py:996
+#: kram/app/browser.py:1003 kram/app/install.py:304 kram/app/install.py:338
+#: kram/app/install.py:398
 msgid "Resolving dependencies…"
 msgstr "Řešení závislostí…"
 
@@ -578,8 +580,8 @@ msgstr "Řešení závislostí…"
 msgid "These choices cannot be carried out:"
 msgstr "Tento výběr nelze provést:"
 
-#: kram/app/apply_review.py:387 kram/app/browser.py:888 kram/app/install.py:385
-#: kram/app/install.py:419
+#: kram/app/apply_review.py:387 kram/app/browser.py:1010
+#: kram/app/install.py:385 kram/app/install.py:419
 #, python-brace-format
 msgid ""
 "Could not resolve the changes:\n"
@@ -599,7 +601,7 @@ msgstr ""
 "Balíček → Uzamknout verzi: aktualizace jej pak vynechají, dokud nebude "
 "odemčen."
 
-#: kram/app/browser.py:285
+#: kram/app/browser.py:365
 #, python-brace-format
 msgid "{n} marked change has not been applied. Quit anyway?"
 msgid_plural "{n} marked changes have not been applied. Quit anyway?"
@@ -607,19 +609,20 @@ msgstr[0] "{n} označená změna nebyla použita. Přesto ukončit?"
 msgstr[1] "{n} označené změny nebyly použity. Přesto ukončit?"
 msgstr[2] "{n} označených změn nebylo použito. Přesto ukončit?"
 
-#: kram/app/browser.py:298 kram/app/install.py:301
+#: kram/app/browser.py:378 kram/app/install.py:301
 msgid "Loading metadata…"
 msgstr "Načítání metadat…"
 
-#: kram/app/browser.py:304 kram/app/empty_list.py:58 kram/tui/window.py:612
+#: kram/app/browser.py:389 kram/app/browser.py:393 kram/app/empty_list.py:58
+#: kram/tui/window.py:639
 msgid "Loading the package catalog…"
 msgstr "Načítání katalogu balíčků…"
 
-#: kram/app/browser.py:311
+#: kram/app/browser.py:427
 msgid "Waiting for another package manager to finish…"
 msgstr "Čekání na dokončení jiného správce balíčků…"
 
-#: kram/app/browser.py:361 kram/app/install.py:346
+#: kram/app/browser.py:484 kram/app/install.py:346
 #, python-brace-format
 msgid ""
 "Could not load the package catalog:\n"
@@ -630,7 +633,7 @@ msgstr ""
 "\n"
 "{error}"
 
-#: kram/app/browser.py:418
+#: kram/app/browser.py:541
 #, python-brace-format
 msgid "{n} update of other sources marked"
 msgid_plural "{n} updates of other sources marked"
@@ -638,7 +641,7 @@ msgstr[0] "{n} aktualizace dalších zdrojů označena"
 msgstr[1] "{n} aktualizace dalších zdrojů označeny"
 msgstr[2] "{n} aktualizací dalších zdrojů označeno"
 
-#: kram/app/browser.py:429
+#: kram/app/browser.py:552
 #, python-brace-format
 msgid "{n} update of {name} marked"
 msgid_plural "{n} updates of {name} marked"
@@ -646,21 +649,21 @@ msgstr[0] "{n} aktualizace {name} označena"
 msgstr[1] "{n} aktualizace {name} označeny"
 msgstr[2] "{n} aktualizací {name} označeno"
 
-#: kram/app/browser.py:441
+#: kram/app/browser.py:564
 #, python-brace-format
 msgid "Mark All {name} Updates"
 msgstr "Označit všechny aktualizace {name}"
 
-#: kram/app/browser.py:443
+#: kram/app/browser.py:566
 #, python-brace-format
 msgid "Mark every update of {name}, and nothing else"
 msgstr "Označit každou aktualizaci {name} a nic dalšího"
 
-#: kram/app/browser.py:454
+#: kram/app/browser.py:577
 msgid "Reload DNF"
 msgstr "Znovu načíst DNF"
 
-#: kram/app/browser.py:455
+#: kram/app/browser.py:578
 msgid ""
 "Refresh the repositories' metadata and reload the package catalog, without "
 "the update sources"
@@ -668,12 +671,12 @@ msgstr ""
 "Obnovit metadata repozitářů a znovu načíst katalog balíčků, bez zdrojů "
 "aktualizací"
 
-#: kram/app/browser.py:459
+#: kram/app/browser.py:582
 #, python-brace-format
 msgid "Check for {name} Updates"
 msgstr "Zkontrolovat aktualizace {name}"
 
-#: kram/app/browser.py:527
+#: kram/app/browser.py:649
 #, python-brace-format
 msgid ""
 "Searching “{text}” ({mode}); the first search also indexes what packages "
@@ -681,69 +684,69 @@ msgid ""
 msgstr ""
 "Hledání „{text}“ ({mode}); první hledání také indexuje, co balíčky poskytují…"
 
-#: kram/app/browser.py:530
+#: kram/app/browser.py:652
 #, python-brace-format
 msgid "Searching “{text}” ({mode})…"
 msgstr "Hledání „{text}“ ({mode})…"
 
-#: kram/app/browser.py:548 kram/app/copr.py:168
+#: kram/app/browser.py:670 kram/app/copr.py:168
 #, python-brace-format
 msgid "Search failed: {error}"
 msgstr "Hledání selhalo: {error}"
 
-#: kram/app/browser.py:662
+#: kram/app/browser.py:784
 #, python-brace-format
 msgid "Nothing provides “{what}”"
 msgstr "Nic neposkytuje „{what}“"
 
-#: kram/app/browser.py:664
+#: kram/app/browser.py:786
 #, python-brace-format
 msgid "Could not look up “{what}”: {error}"
 msgstr "Nepodařilo se vyhledat „{what}“: {error}"
 
-#: kram/app/browser.py:678
+#: kram/app/browser.py:800
 #, python-brace-format
 msgid "Package {name} not found in the catalog"
 msgstr "Balíček {name} nebyl v katalogu nalezen"
 
-#: kram/app/browser.py:711
+#: kram/app/browser.py:833
 msgid "Mark Bug Fix Upgrades"
 msgstr "Označit aktualizace s opravami chyb"
 
-#: kram/app/browser.py:713
+#: kram/app/browser.py:835
 msgid "Mark the upgrades this entry lists, the ones with a bug fix advisory"
 msgstr ""
 "Označit aktualizace, které tato položka uvádí: ty s oznámením o opravě chyb"
 
-#: kram/app/browser.py:715
+#: kram/app/browser.py:837
 msgid "Refresh Metadata"
 msgstr "Obnovit metadata"
 
-#: kram/app/browser.py:722
+#: kram/app/browser.py:844
 msgid "Remove from History"
 msgstr "Odebrat z historie"
 
-#: kram/app/browser.py:724
+#: kram/app/browser.py:846
 msgid "Clear Search History"
 msgstr "Vymazat historii hledání"
 
-#: kram/app/browser.py:732 kram/gtk/source_page.py:154
+#: kram/app/browser.py:854 kram/gtk/source_page.py:154
 #: kram/qt/source_page.py:140
 msgid "Update Sources Settings…"
 msgstr "Nastavení zdrojů aktualizací…"
 
-#: kram/app/browser.py:738 kram/gtk/source_page.py:178
+#: kram/app/browser.py:860 kram/gtk/source_page.py:178
 #: kram/gtk/source_page.py:237 kram/qt/source_page.py:172
 #: kram/qt/source_page.py:221
 msgid "Configure…"
 msgstr "Nastavit…"
 
-#: kram/app/browser.py:740
+#: kram/app/browser.py:862
 #, python-brace-format
 msgid "{name} Settings…"
 msgstr "Nastavení {name}…"
 
-#: kram/app/browser.py:792
+#: kram/app/browser.py:914
 #, python-brace-format
 msgid "{n} marking saved to {path}"
 msgid_plural "{n} markings saved to {path}"
@@ -751,11 +754,11 @@ msgstr[0] "{n} označení uloženo do {path}"
 msgstr[1] "{n} označení uložena do {path}"
 msgstr[2] "{n} označení uloženo do {path}"
 
-#: kram/app/browser.py:800
+#: kram/app/browser.py:922
 msgid "Export List as CSV"
 msgstr "Exportovat seznam do CSV"
 
-#: kram/app/browser.py:811 kram/app/markings.py:35
+#: kram/app/browser.py:933 kram/app/markings.py:35
 #, python-brace-format
 msgid ""
 "Could not save {path}:\n"
@@ -766,7 +769,7 @@ msgstr ""
 "\n"
 "{error}"
 
-#: kram/app/browser.py:814
+#: kram/app/browser.py:936
 #, python-brace-format
 msgid "{n} package exported to {path}"
 msgid_plural "{n} packages exported to {path}"
@@ -774,11 +777,11 @@ msgstr[0] "{n} balíček exportován do {path}"
 msgstr[1] "{n} balíčky exportovány do {path}"
 msgstr[2] "{n} balíčků exportováno do {path}"
 
-#: kram/app/browser.py:817
+#: kram/app/browser.py:939
 msgid "CSV files (*.csv);;All files (*)"
 msgstr "Soubory CSV (*.csv);;Všechny soubory (*)"
 
-#: kram/app/browser.py:836
+#: kram/app/browser.py:958
 #, python-brace-format
 msgid ""
 "{n} upgrade or downgrade unmarked: the version lock keeps the installed "
@@ -796,7 +799,7 @@ msgstr[2] ""
 "Zrušeno označení {n} aktualizací nebo návratů verze: zámek ponechává "
 "nainstalované verze"
 
-#: kram/app/browser.py:839
+#: kram/app/browser.py:961
 #, python-brace-format
 msgid "Locking the version of {n} package"
 msgid_plural "Locking the versions of {n} packages"
@@ -804,7 +807,7 @@ msgstr[0] "Zamykání verze {n} balíčku"
 msgstr[1] "Zamykání verzí {n} balíčků"
 msgstr[2] "Zamykání verzí {n} balíčků"
 
-#: kram/app/browser.py:841
+#: kram/app/browser.py:963
 #, python-brace-format
 msgid "Unlocking the version of {n} package"
 msgid_plural "Unlocking the versions of {n} packages"
@@ -812,11 +815,11 @@ msgstr[0] "Odemykání verze {n} balíčku"
 msgstr[1] "Odemykání verzí {n} balíčků"
 msgstr[2] "Odemykání verzí {n} balíčků"
 
-#: kram/app/browser.py:927 kram/app/browser.py:942
+#: kram/app/browser.py:1049 kram/app/browser.py:1066
 msgid "Applying changes"
 msgstr "Použití změn"
 
-#: kram/app/browser.py:967
+#: kram/app/browser.py:1091
 #, python-brace-format
 msgid ""
 "This removes the front end of Kram you are using ({package}). Kram closes "
@@ -825,11 +828,11 @@ msgstr ""
 "Tím se odebere rozhraní Kramu, které právě používáte ({package}). Kram se po "
 "provedení změn zavře; spusťte jej znovu."
 
-#: kram/app/browser.py:970
+#: kram/app/browser.py:1094
 msgid "Conflicting packages"
 msgstr "Konfliktní balíčky"
 
-#: kram/app/browser.py:971
+#: kram/app/browser.py:1095
 #, python-brace-format
 msgid ""
 "{n} installed package conflicts with the marked changes and has to be "
@@ -847,7 +850,7 @@ msgstr[2] ""
 "{n} nainstalovaných balíčků je v konfliktu s označenými změnami a musí být "
 "kvůli nim odebráno:"
 
-#: kram/app/browser.py:1000
+#: kram/app/browser.py:1124
 #, python-brace-format
 msgid ""
 "The changes are applied. They removed the front end of Kram you are using "
@@ -856,7 +859,7 @@ msgstr ""
 "Změny byly provedeny. Odebraly rozhraní Kramu, které používáte ({package}), "
 "takže se Kram nyní zavře. Spusťte jej znovu."
 
-#: kram/app/browser.py:1009
+#: kram/app/browser.py:1133
 msgid ""
 "Undoing the whole transaction needs versions the repositories no longer "
 "have. What is still possible can be undone without them."
@@ -864,11 +867,11 @@ msgstr ""
 "Vrácení celé transakce potřebuje verze, které už repozitáře nemají. Co je "
 "ještě možné, lze vrátit bez nich."
 
-#: kram/app/browser.py:1011
+#: kram/app/browser.py:1135
 msgid "Undo What Is Possible…"
 msgstr "Vrátit, co je možné…"
 
-#: kram/app/browser.py:1013
+#: kram/app/browser.py:1137
 msgid ""
 "They need a version the version lock excludes. Unlock the package (Package → "
 "Unlock Version) or unmark the change."
@@ -876,40 +879,40 @@ msgstr ""
 "Vyžadují verzi, kterou zámek verzí vylučuje. Odemkněte balíček (Balíček → "
 "Odemknout verzi) nebo zrušte označení změny."
 
-#: kram/app/browser.py:1015
+#: kram/app/browser.py:1139
 msgid "Show Locked Packages"
 msgstr "Zobrazit uzamčené balíčky"
 
-#: kram/app/browser.py:1016
+#: kram/app/browser.py:1140
 msgid "Cannot apply changes"
 msgstr "Změny nelze použít"
 
-#: kram/app/browser.py:1017
+#: kram/app/browser.py:1141
 msgid "The marked changes cannot be carried out. Unmark or change them."
 msgstr "Označené změny nelze provést. Zrušte jejich označení nebo je upravte."
 
-#: kram/app/browser.py:1018
+#: kram/app/browser.py:1142
 msgid "This change cannot be carried out."
 msgstr "Tuto změnu nelze provést."
 
-#: kram/app/browser.py:1065 kram/app/browser.py:1078
+#: kram/app/browser.py:1198 kram/app/browser.py:1211
 msgid "Refreshing metadata"
 msgstr "Obnovování metadat"
 
-#: kram/app/browser.py:1073
+#: kram/app/browser.py:1206
 #, python-brace-format
 msgid "Checking {source} for updates"
 msgstr "Kontrola aktualizací {source}"
 
-#: kram/app/browser.py:1084
+#: kram/app/browser.py:1217
 msgid "Downloading metadata again"
 msgstr "Opětovné stahování metadat"
 
-#: kram/app/browser.py:1086
+#: kram/app/browser.py:1219
 msgid "Cleaning the package cache"
 msgstr "Čištění mezipaměti balíčků"
 
-#: kram/app/browser.py:1104
+#: kram/app/browser.py:1237
 #, python-brace-format
 msgid ""
 "Could not read the repositories:\n"
@@ -920,11 +923,11 @@ msgstr ""
 "\n"
 "{error}"
 
-#: kram/app/browser.py:1113
+#: kram/app/browser.py:1246
 msgid "Changing repositories"
 msgstr "Změna repozitářů"
 
-#: kram/app/browser.py:1119
+#: kram/app/browser.py:1252
 #, python-brace-format
 msgid "Removing {n} repository"
 msgid_plural "Removing {n} repositories"
@@ -932,28 +935,28 @@ msgstr[0] "Odebírání {n} repozitáře"
 msgstr[1] "Odebírání {n} repozitářů"
 msgstr[2] "Odebírání {n} repozitářů"
 
-#: kram/app/browser.py:1148
+#: kram/app/browser.py:1281
 msgid "Changing the mirror"
 msgstr "Změna zrcadla"
 
-#: kram/app/browser.py:1148
+#: kram/app/browser.py:1281
 msgid "Changing the mirror settings"
 msgstr "Změna nastavení zrcadel"
 
-#: kram/app/browser.py:1165 kram/app/browser.py:1195
+#: kram/app/browser.py:1298 kram/app/browser.py:1328
 #, python-brace-format
 msgid "Undo Transaction {id}"
 msgstr "Vrácení transakce {id}"
 
-#: kram/app/browser.py:1166
+#: kram/app/browser.py:1299
 msgid "The groups this transaction changed could not be read."
 msgstr "Skupiny změněné touto transakcí nelze načíst."
 
-#: kram/app/browser.py:1180
+#: kram/app/browser.py:1313
 msgid "cannot be marked"
 msgstr "nelze označit"
 
-#: kram/app/browser.py:1191
+#: kram/app/browser.py:1324
 #, python-brace-format
 msgid ""
 "Could not read what the transaction changed:\n"
@@ -964,11 +967,11 @@ msgstr ""
 "\n"
 "{error}"
 
-#: kram/app/browser.py:1191
+#: kram/app/browser.py:1324
 msgid "Undo Transaction"
 msgstr "Vrátit transakci"
 
-#: kram/app/browser.py:1196
+#: kram/app/browser.py:1329
 #, python-brace-format
 msgid "{n} change marked to undo transaction {id}."
 msgid_plural "{n} changes marked to undo transaction {id}."
@@ -976,21 +979,21 @@ msgstr[0] "Označena {n} změna k vrácení transakce {id}."
 msgstr[1] "Označeny {n} změny k vrácení transakce {id}."
 msgstr[2] "Označeno {n} změn k vrácení transakce {id}."
 
-#: kram/app/browser.py:1198
+#: kram/app/browser.py:1331
 #, python-brace-format
 msgid "{package}: installs {version}, {old} is no longer in the repositories"
 msgstr "{package}: nainstaluje se {version}, {old} už v repozitářích není"
 
-#: kram/app/browser.py:1203
+#: kram/app/browser.py:1336
 msgid "Review them, then apply."
 msgstr "Zkontrolujte je a pak je použijte."
 
-#: kram/app/browser.py:1206
+#: kram/app/browser.py:1339
 #, python-brace-format
 msgid "Nothing of transaction {id} can be undone."
 msgstr "Z transakce {id} nelze nic vrátit."
 
-#: kram/app/browser.py:1210
+#: kram/app/browser.py:1343
 #, python-brace-format
 msgid "{n} package cannot be undone:"
 msgid_plural "{n} packages cannot be undone:"
@@ -998,7 +1001,7 @@ msgstr[0] "{n} balíček nelze vrátit:"
 msgstr[1] "{n} balíčky nelze vrátit:"
 msgstr[2] "{n} balíčků nelze vrátit:"
 
-#: kram/app/browser.py:1214
+#: kram/app/browser.py:1347
 #, python-brace-format
 msgid "{n} package comes back in another version:"
 msgid_plural "{n} packages come back in another version:"
@@ -1011,7 +1014,7 @@ msgid "DNF: downloaded packages"
 msgstr "DNF: stažené balíčky"
 
 #: kram/app/cache.py:25 kram/app/cache.py:29 kram/app/cache.py:31
-#: kram/tui/dialogs/cache.py:75 kram/tui/dialogs/cache.py:188
+#: kram/tui/dialogs/cache.py:76 kram/tui/dialogs/cache.py:189
 msgid "Clean"
 msgstr "Vyčistit"
 
@@ -1108,7 +1111,7 @@ msgstr ""
 "dostupné balíčky z Kramu zmizí, dokud se nepodaří „Znovu načíst“."
 
 #: kram/app/cache.py:179 kram/gtk/dialogs/cache.py:70
-#: kram/qt/cache_dialog.py:93 kram/tui/dialogs/cache.py:182
+#: kram/qt/cache_dialog.py:93 kram/tui/dialogs/cache.py:183
 msgid "Cleanup"
 msgstr "Úklid"
 
@@ -1157,8 +1160,8 @@ msgstr "Číst ji může jen root. V terminálu: {command}"
 
 #: kram/app/cache.py:221 kram/gtk/dialogs/cache.py:135
 #: kram/gtk/dialogs/cache.py:248 kram/qt/cache_dialog.py:344
-#: kram/qt/cache_dialog.py:454 kram/tui/dialogs/cache.py:111
-#: kram/tui/dialogs/cache.py:201
+#: kram/qt/cache_dialog.py:454 kram/tui/dialogs/cache.py:112
+#: kram/tui/dialogs/cache.py:202
 msgid "Compare"
 msgstr "Porovnat"
 
@@ -1209,7 +1212,7 @@ msgid "Delete leftover files"
 msgstr "Smazat zbylé soubory"
 
 #: kram/app/cache.py:255 kram/gtk/dialogs/filters.py:150
-#: kram/qt/filters_dialog.py:144 kram/tui/dialogs/filters.py:224
+#: kram/qt/filters_dialog.py:144 kram/tui/dialogs/filters.py:225
 msgid "Delete"
 msgstr "Smazat"
 
@@ -1228,12 +1231,12 @@ msgstr "Nejnovější verze"
 #: kram/app/columns.py:25 kram/app/details.py:95 kram/app/install.py:148
 #: kram/gtk/dialogs/apply.py:68 kram/gtk/dialogs/history.py:88
 #: kram/qt/apply_dialog.py:52 kram/qt/history_dialog.py:65
-#: kram/tui/dialogs/history.py:49
+#: kram/tui/dialogs/history.py:50
 msgid "Package"
 msgstr "Balíček"
 
 #: kram/app/columns.py:25 kram/gtk/dialogs/history.py:91
-#: kram/qt/history_dialog.py:65 kram/tui/dialogs/history.py:52
+#: kram/qt/history_dialog.py:65 kram/tui/dialogs/history.py:53
 msgid "Reason"
 msgstr "Důvod"
 
@@ -1241,7 +1244,7 @@ msgstr "Důvod"
 #: kram/gtk/details.py:167 kram/gtk/dialogs/apply.py:72
 #: kram/gtk/dialogs/history.py:90 kram/qt/apply_dialog.py:52
 #: kram/qt/details.py:58 kram/qt/history_dialog.py:65 kram/tui/details.py:77
-#: kram/tui/dialogs/history.py:51 kram/tui/dialogs/repos.py:57
+#: kram/tui/dialogs/history.py:52 kram/tui/dialogs/repos.py:58
 msgid "Repository"
 msgstr "Repozitář"
 
@@ -1268,7 +1271,7 @@ msgstr "Typ aktualizace"
 
 #: kram/app/columns.py:28 kram/app/details.py:96 kram/app/sidebar.py:36
 #: kram/core/custom_filters.py:53 kram/gtk/dialogs/repos.py:160
-#: kram/qt/repos_dialog.py:70 kram/tui/dialogs/repos.py:61
+#: kram/qt/repos_dialog.py:70 kram/tui/dialogs/repos.py:62
 msgid "Origin"
 msgstr "Původ"
 
@@ -1499,14 +1502,14 @@ msgstr ""
 "{project} nemá sestavení pro Fedoru {release} ({arch}). Přesto povolit?"
 
 #: kram/app/custom_filters.py:120 kram/gtk/dialogs/filters.py:149
-#: kram/qt/filters_dialog.py:143 kram/tui/dialogs/filters.py:363
+#: kram/qt/filters_dialog.py:143 kram/tui/dialogs/filters.py:364
 msgid "New filter"
 msgstr "Nový filtr"
 
 #: kram/app/custom_filters.py:129 kram/gtk/dialogs/filters.py:126
 #: kram/gtk/dialogs/filters.py:285 kram/qt/filters_dialog.py:127
-#: kram/qt/filters_dialog.py:277 kram/tui/dialogs/filters.py:202
-#: kram/tui/dialogs/filters.py:375
+#: kram/qt/filters_dialog.py:277 kram/tui/dialogs/filters.py:203
+#: kram/tui/dialogs/filters.py:376
 msgid "Custom Filters"
 msgstr "Vlastní filtry"
 
@@ -1515,7 +1518,7 @@ msgstr "Vlastní filtry"
 msgid "Delete the filter “{name}”?"
 msgstr "Smazat filtr „{name}“?"
 
-#: kram/app/custom_filters.py:136 kram/tui/sidebar.py:347
+#: kram/app/custom_filters.py:136 kram/tui/sidebar.py:349
 msgid "Edit Filter…"
 msgstr "Upravit filtr…"
 
@@ -1529,8 +1532,8 @@ msgstr "Oznámení"
 
 #: kram/app/details.py:30 kram/gtk/dialogs/copr.py:92
 #: kram/gtk/dialogs/install.py:105 kram/qt/copr_dialog.py:96
-#: kram/qt/install_dialog.py:125 kram/tui/dialogs/copr.py:58
-#: kram/tui/dialogs/install.py:169
+#: kram/qt/install_dialog.py:125 kram/tui/dialogs/copr.py:59
+#: kram/tui/dialogs/install.py:170
 msgid "Description"
 msgstr "Popis"
 
@@ -1539,13 +1542,13 @@ msgid "General"
 msgstr "Obecné"
 
 #: kram/app/details.py:31 kram/gtk/dialogs/install.py:107
-#: kram/qt/install_dialog.py:126 kram/tui/dialogs/install.py:171
+#: kram/qt/install_dialog.py:126 kram/tui/dialogs/install.py:172
 msgid "Dependencies"
 msgstr "Závislosti"
 
 #: kram/app/details.py:31 kram/gtk/dialogs/install.py:108
-#: kram/qt/install_dialog.py:126 kram/tui/dialogs/cache.py:52
-#: kram/tui/dialogs/install.py:173
+#: kram/qt/install_dialog.py:126 kram/tui/dialogs/cache.py:53
+#: kram/tui/dialogs/install.py:174
 msgid "Files"
 msgstr "Soubory"
 
@@ -1554,7 +1557,7 @@ msgid "Versions"
 msgstr "Verze"
 
 #: kram/app/details.py:32 kram/gtk/dialogs/install.py:109
-#: kram/qt/install_dialog.py:127 kram/tui/dialogs/install.py:175
+#: kram/qt/install_dialog.py:127 kram/tui/dialogs/install.py:176
 msgid "Changelog"
 msgstr "Seznam změn"
 
@@ -2002,8 +2005,8 @@ msgid "Unknown origin"
 msgstr "Neznámý původ"
 
 #: kram/app/install.py:44 kram/gtk/dialogs/install.py:55
-#: kram/qt/install_dialog.py:163 kram/tui/dialogs/install.py:134
-#: kram/tui/dialogs/install.py:184
+#: kram/qt/install_dialog.py:163 kram/tui/dialogs/install.py:135
+#: kram/tui/dialogs/install.py:185
 msgid "Install"
 msgstr "Instalovat"
 
@@ -2160,7 +2163,7 @@ msgstr[1] "{n} soubory nelze ověřit: chybí oprávnění ke čtení."
 msgstr[2] "{n} souborů nelze ověřit: chybí oprávnění ke čtení."
 
 #: kram/app/install.py:148 kram/core/search.py:36 kram/gtk/dialogs/repos.py:162
-#: kram/qt/repos_dialog.py:71 kram/tui/dialogs/cache.py:59
+#: kram/qt/repos_dialog.py:71 kram/tui/dialogs/cache.py:60
 msgid "File"
 msgstr "Soubor"
 
@@ -2297,7 +2300,7 @@ msgstr[0] "Mění také {n} další balíček, viz karta Závislosti."
 msgstr[1] "Mění také {n} další balíčky, viz karta Závislosti."
 msgstr[2] "Mění také {n} dalších balíčků, viz karta Závislosti."
 
-#: kram/app/marking.py:24 kram/tui/sidebar.py:345
+#: kram/app/marking.py:24 kram/tui/sidebar.py:347
 msgid "Install Group…"
 msgstr "Nainstalovat skupinu…"
 
@@ -2309,7 +2312,7 @@ msgstr "Nainstalovat skupinu s volitelnými balíčky…"
 msgid "Upgrade Group…"
 msgstr "Aktualizovat skupinu…"
 
-#: kram/app/marking.py:27 kram/tui/sidebar.py:346
+#: kram/app/marking.py:27 kram/tui/sidebar.py:348
 msgid "Remove Group…"
 msgstr "Odebrat skupinu…"
 
@@ -2329,7 +2332,7 @@ msgstr "Aktualizovat prostředí…"
 msgid "Remove Environment…"
 msgstr "Odebrat prostředí…"
 
-#: kram/app/marking.py:123
+#: kram/app/marking.py:128
 #, python-brace-format
 msgid ""
 "{n} installed package depends on the packages marked for removal and has to "
@@ -2347,11 +2350,11 @@ msgstr[2] ""
 "{n} nainstalovaných balíčků závisí na balíčcích označených k odebrání a musí "
 "být také odebrány:"
 
-#: kram/app/marking.py:127
+#: kram/app/marking.py:132
 msgid "Mark"
 msgstr "Označit"
 
-#: kram/app/marking.py:189
+#: kram/app/marking.py:194
 #, python-brace-format
 msgid "{n} package marked for upgrade"
 msgid_plural "{n} packages marked for upgrade"
@@ -2359,7 +2362,7 @@ msgstr[0] "{n} balíček označen k aktualizaci"
 msgstr[1] "{n} balíčky označeny k aktualizaci"
 msgstr[2] "{n} balíčků označeno k aktualizaci"
 
-#: kram/app/marking.py:192
+#: kram/app/marking.py:197
 #, python-brace-format
 msgid "{n} upgrade left out: it cannot be installed now"
 msgid_plural "{n} upgrades left out: they cannot be installed now"
@@ -2367,11 +2370,11 @@ msgstr[0] "{n} aktualizace vynechána: nyní ji nelze nainstalovat"
 msgstr[1] "{n} aktualizace vynechány: nyní je nelze nainstalovat"
 msgstr[2] "{n} aktualizací vynecháno: nyní je nelze nainstalovat"
 
-#: kram/app/marking.py:194
+#: kram/app/marking.py:199
 msgid "Status → Cannot be upgraded now lists them with the reason."
 msgstr "Stav → Nyní nelze aktualizovat je uvádí i s důvodem."
 
-#: kram/app/marking.py:204
+#: kram/app/marking.py:209
 #, python-brace-format
 msgid "{n} unneeded dependency marked for removal"
 msgid_plural "{n} unneeded dependencies marked for removal"
@@ -2379,7 +2382,7 @@ msgstr[0] "{n} nepotřebná závislost označena k odebrání"
 msgstr[1] "{n} nepotřebné závislosti označeny k odebrání"
 msgstr[2] "{n} nepotřebných závislostí označeno k odebrání"
 
-#: kram/app/marking.py:212
+#: kram/app/marking.py:217
 #, python-brace-format
 msgid "{n} package marked"
 msgid_plural "{n} packages marked"
@@ -2387,16 +2390,16 @@ msgstr[0] "Označen {n} balíček"
 msgstr[1] "Označeny {n} balíčky"
 msgstr[2] "Označeno {n} balíčků"
 
-#: kram/app/marking.py:250
+#: kram/app/marking.py:255
 msgid "Checking for upgrades…"
 msgstr "Hledání aktualizací…"
 
-#: kram/app/marking.py:251
+#: kram/app/marking.py:256
 msgid "Nothing to upgrade: its packages are up to date and match the group"
 msgstr ""
 "Není co aktualizovat: balíčky skupiny jsou aktuální a odpovídají skupině"
 
-#: kram/app/marking.py:253
+#: kram/app/marking.py:258
 msgid "It has no optional packages"
 msgstr "Nemá žádné volitelné balíčky"
 
@@ -2642,14 +2645,14 @@ msgstr "Kontrola aktualizací"
 
 #: kram/app/other_updates.py:41 kram/core/filters.py:85
 #: kram/gtk/dialogs/copr.py:53 kram/qt/copr_dialog.py:53
-#: kram/tui/dialogs/copr.py:50
+#: kram/tui/dialogs/copr.py:51
 msgid "Installed"
 msgstr "Nainstalované"
 
 #: kram/app/other_updates.py:41 kram/core/custom_filters.py:48
 #: kram/core/search.py:32 kram/gtk/dialogs/repos.py:157
-#: kram/qt/repos_dialog.py:70 kram/tui/dialogs/filters.py:205
-#: kram/tui/dialogs/repos.py:58
+#: kram/qt/repos_dialog.py:70 kram/tui/dialogs/filters.py:206
+#: kram/tui/dialogs/repos.py:59
 msgid "Name"
 msgstr "Název"
 
@@ -2657,15 +2660,15 @@ msgstr "Název"
 msgid "Available"
 msgstr "Dostupná"
 
-#: kram/app/other_updates.py:80 kram/tui/dialogs/question.py:22
+#: kram/app/other_updates.py:80 kram/tui/dialogs/question.py:23
 msgid "No"
 msgstr "Ne"
 
-#: kram/app/other_updates.py:80 kram/tui/dialogs/question.py:22
+#: kram/app/other_updates.py:80 kram/tui/dialogs/question.py:23
 msgid "Yes"
 msgstr "Ano"
 
-#: kram/app/other_updates.py:192 kram/app/other_updates.py:413
+#: kram/app/other_updates.py:192 kram/app/other_updates.py:412
 #, python-brace-format
 msgid "Needs setup: {settings}"
 msgstr "Vyžaduje nastavení: {settings}"
@@ -2682,7 +2685,7 @@ msgstr "Žádné aktualizace"
 msgid "Not checked yet"
 msgstr "Zatím nezkontrolováno"
 
-#: kram/app/other_updates.py:201 kram/tui/dialogs/apply.py:343
+#: kram/app/other_updates.py:201 kram/tui/dialogs/apply.py:344
 #, python-brace-format
 msgid "{n} update of other sources"
 msgid_plural "{n} updates of other sources"
@@ -2744,59 +2747,59 @@ msgstr[2] ""
 "Má přednost před systémovými balíčky {names}: jeho aktualizace může změnit "
 "chování programů ze systémových balíčků"
 
-#: kram/app/other_updates.py:331 kram/app/other_updates.py:424
+#: kram/app/other_updates.py:330 kram/app/other_updates.py:423
 msgid "Other Updates"
 msgstr "Další aktualizace"
 
-#: kram/app/other_updates.py:333 kram/gtk/sidebar.py:124 kram/qt/sidebar.py:155
+#: kram/app/other_updates.py:332 kram/gtk/sidebar.py:124 kram/qt/sidebar.py:155
 msgid "New: an update source was installed"
 msgstr "Nové: byl nainstalován zdroj aktualizací"
 
-#: kram/app/other_updates.py:334
+#: kram/app/other_updates.py:333
 msgid "Updates of what other software installed, such as Flatpak"
 msgstr "Aktualizace toho, co nainstaloval jiný software, například Flatpak"
 
-#: kram/app/other_updates.py:341
+#: kram/app/other_updates.py:340
 #, python-brace-format
 msgid "{name} — needs setup"
 msgstr "{name} — vyžaduje nastavení"
 
-#: kram/app/other_updates.py:343
+#: kram/app/other_updates.py:342
 #, python-brace-format
 msgid "Not checked until its settings are given: {settings}"
 msgstr "Nekontroluje se, dokud nejsou zadána nastavení: {settings}"
 
-#: kram/app/other_updates.py:347 kram/gtk/source_page.py:183
-#: kram/qt/source_page.py:176 kram/tui/source_page.py:123
+#: kram/app/other_updates.py:346 kram/gtk/source_page.py:183
+#: kram/qt/source_page.py:176 kram/tui/source_page.py:124
 #, python-brace-format
 msgid "The last check failed: {error}"
 msgstr "Poslední kontrola selhala: {error}"
 
-#: kram/app/other_updates.py:360
+#: kram/app/other_updates.py:359
 msgid "The updates of this source that are marked"
 msgstr "Označené aktualizace tohoto zdroje"
 
-#: kram/app/other_updates.py:410
+#: kram/app/other_updates.py:409
 #, python-brace-format
 msgid "{name}: off"
 msgstr "{name}: vypnuto"
 
-#: kram/app/other_updates.py:412
+#: kram/app/other_updates.py:411
 #, python-brace-format
 msgid "{name}: needs setup"
 msgstr "{name}: vyžaduje nastavení"
 
-#: kram/app/other_updates.py:417 kram/notifier/tray.py:248
+#: kram/app/other_updates.py:416 kram/notifier/tray.py:248
 #, python-brace-format
 msgid "{name}: the last check failed"
 msgstr "{name}: poslední kontrola selhala"
 
-#: kram/app/other_updates.py:419
+#: kram/app/other_updates.py:418
 #, python-brace-format
 msgid "{name}: not checked yet"
 msgstr "{name}: zatím nezkontrolováno"
 
-#: kram/app/other_updates.py:422
+#: kram/app/other_updates.py:421
 #, python-brace-format
 msgid "{name}: {n} update"
 msgid_plural "{name}: {n} updates"
@@ -2804,7 +2807,7 @@ msgstr[0] "{name}: {n} aktualizace"
 msgstr[1] "{name}: {n} aktualizace"
 msgstr[2] "{name}: {n} aktualizací"
 
-#: kram/app/other_updates.py:425
+#: kram/app/other_updates.py:424
 msgid ""
 "Kram also updates what other software installed. Each source below is a plug-"
 "in of its own; once it is on, its updates are listed under Other Updates."
@@ -2813,7 +2816,7 @@ msgstr ""
 "samostatný zásuvný modul; jakmile ho zapnete, jeho aktualizace se zobrazí v "
 "části Další aktualizace."
 
-#: kram/app/other_updates.py:546
+#: kram/app/other_updates.py:544
 msgid ""
 "Nothing of it runs before you turn it on: it does not check, and the tray "
 "icon does not count it."
@@ -2821,7 +2824,7 @@ msgstr ""
 "Dokud ho nezapnete, nic z něj se nespustí: nekontroluje aktualizace a ikona "
 "v oznamovací oblasti ho nezapočítává."
 
-#: kram/app/other_updates.py:549
+#: kram/app/other_updates.py:547
 msgid ""
 "Once on, it checks over the network in the background, not on a metered "
 "connection; its settings say how often."
@@ -2859,10 +2862,10 @@ msgstr "Fedora"
 
 #: kram/app/preferences.py:126 kram/gtk/dialogs/copr.py:52
 #: kram/gtk/dialogs/repos.py:158 kram/qt/copr_dialog.py:53
-#: kram/qt/repos_dialog.py:70 kram/tui/app.py:379 kram/tui/app.py:624
-#: kram/tui/dialogs/copr.py:49 kram/tui/dialogs/copr.py:120
-#: kram/tui/dialogs/repos.py:59 kram/tui/dialogs/repos.py:126
-#: kram/tui/window.py:324 kram/tui/window.py:335
+#: kram/qt/repos_dialog.py:70 kram/tui/app.py:425 kram/tui/app.py:705
+#: kram/tui/dialogs/copr.py:50 kram/tui/dialogs/copr.py:121
+#: kram/tui/dialogs/repos.py:60 kram/tui/dialogs/repos.py:127
+#: kram/tui/window.py:340 kram/tui/window.py:351
 msgid "Packages"
 msgstr "Balíčky"
 
@@ -2963,56 +2966,56 @@ msgstr[0] "den"
 msgstr[1] "dny"
 msgstr[2] "dní"
 
-#: kram/app/preferences.py:163
+#: kram/app/preferences.py:164
 msgid "Colour scheme"
 msgstr "Barevné schéma"
 
-#: kram/app/preferences.py:181
+#: kram/app/preferences.py:170
 msgid "Status glyphs"
 msgstr "Symboly stavu"
 
-#: kram/app/preferences.py:182
+#: kram/app/preferences.py:171
 msgid "Symbols, or letters when the terminal is not UTF-8"
 msgstr "Symboly, nebo písmena, když terminál nepoužívá UTF-8"
 
-#: kram/app/preferences.py:183
+#: kram/app/preferences.py:172
 msgid "Letters"
 msgstr "Písmena"
 
-#: kram/app/preferences.py:185
+#: kram/app/preferences.py:174
 msgid "Centre the cursor when scrolling"
 msgstr "Držet kurzor při posouvání uprostřed"
 
-#: kram/app/preferences.py:192
+#: kram/app/preferences.py:181
 msgid "Sidebar width"
 msgstr "Šířka postranního panelu"
 
-#: kram/app/preferences.py:193
+#: kram/app/preferences.py:182
 msgid "Details height"
 msgstr "Výška podrobností"
 
-#: kram/app/preferences.py:195
+#: kram/app/preferences.py:184
 msgid "Pinned panels"
 msgstr "Připnuté panely"
 
-#: kram/app/preferences.py:196
+#: kram/app/preferences.py:185
 msgid "Sidebar and details"
 msgstr "Postranní panel a podrobnosti"
 
-#: kram/app/preferences.py:197 kram/tui/app.py:305
+#: kram/app/preferences.py:186 kram/tui/app.py:335
 msgid "Sidebar"
 msgstr "Postranní panel"
 
-#: kram/app/preferences.py:198 kram/gtk/dialogs/install.py:106
-#: kram/gtk/dialogs/progress.py:67 kram/gtk/ui_port.py:32
-#: kram/qt/install_dialog.py:125 kram/qt/progress_dialog.py:63
-#: kram/tui/app.py:306 kram/tui/app.py:380 kram/tui/dialogs/install.py:179
-#: kram/tui/dialogs/progress.py:160 kram/tui/dialogs/progress.py:300
-#: kram/tui/package_list.py:355
+#: kram/app/preferences.py:187 kram/gtk/dialogs/install.py:106
+#: kram/gtk/dialogs/progress.py:69 kram/gtk/ui_port.py:32
+#: kram/qt/install_dialog.py:125 kram/qt/progress_dialog.py:65
+#: kram/tui/app.py:336 kram/tui/app.py:705 kram/tui/dialogs/install.py:180
+#: kram/tui/dialogs/progress.py:162 kram/tui/dialogs/progress.py:302
+#: kram/tui/package_list.py:365
 msgid "Details"
 msgstr "Podrobnosti"
 
-#: kram/app/preferences.py:199
+#: kram/app/preferences.py:188
 msgid "Neither"
 msgstr "Žádný"
 
@@ -3146,7 +3149,7 @@ msgstr "{path}: {error}"
 msgid "The helper must run as root"
 msgstr "Pomocník musí běžet jako root"
 
-#: kram/app/progress.py:45 kram/app/progress.py:314
+#: kram/app/progress.py:45 kram/app/progress.py:318
 msgid "Cancelled. Nothing was changed."
 msgstr "Zrušeno. Nic nebylo změněno."
 
@@ -3158,18 +3161,18 @@ msgstr "Čekání na ověření…"
 msgid "Another operation is still running. Try again when it has finished."
 msgstr "Probíhá jiná operace. Zkuste to znovu, až skončí."
 
-#: kram/app/progress.py:174 kram/app/progress.py:175 kram/app/upgrade.py:173
+#: kram/app/progress.py:178 kram/app/progress.py:179 kram/app/upgrade.py:173
 #: kram/app/upgrade.py:174
 msgid "Cancelling…"
 msgstr "Rušení…"
 
-#: kram/app/progress.py:195 kram/app/progress.py:412 kram/app/progress.py:419
-#: kram/app/progress.py:457
+#: kram/app/progress.py:199 kram/app/progress.py:416 kram/app/progress.py:423
+#: kram/app/progress.py:469
 #, python-brace-format
 msgid "ERROR: {message}"
 msgstr "CHYBA: {message}"
 
-#: kram/app/progress.py:204
+#: kram/app/progress.py:208
 #, python-brace-format
 msgid "The transaction has {n} package. Downloading…"
 msgid_plural "The transaction has {n} packages. Downloading…"
@@ -3177,45 +3180,45 @@ msgstr[0] "Transakce obsahuje {n} balíček. Stahování…"
 msgstr[1] "Transakce obsahuje {n} balíčky. Stahování…"
 msgstr[2] "Transakce obsahuje {n} balíčků. Stahování…"
 
-#: kram/app/progress.py:223 kram/app/source_apply.py:20 kram/app/upgrade.py:27
+#: kram/app/progress.py:227 kram/app/source_apply.py:20 kram/app/upgrade.py:27
 #, python-brace-format
 msgid "Downloading {name}"
 msgstr "Stahování {name}"
 
-#: kram/app/progress.py:228 kram/app/upgrade.py:29
+#: kram/app/progress.py:232 kram/app/upgrade.py:29
 #, python-brace-format
 msgid "Download failed: {error}"
 msgstr "Stahování selhalo: {error}"
 
-#: kram/app/progress.py:237 kram/app/progress.py:401
+#: kram/app/progress.py:241 kram/app/progress.py:405
 #, python-brace-format
 msgid "Downloaded {done} of {total}"
 msgstr "Staženo {done} z {total}"
 
-#: kram/app/progress.py:245
+#: kram/app/progress.py:249
 msgid "Too late to cancel: the installation has already started."
 msgstr "Na zrušení je pozdě: instalace už začala."
 
-#: kram/app/progress.py:248
+#: kram/app/progress.py:252
 msgid "Preparing the rpm transaction…"
 msgstr "Příprava transakce rpm…"
 
-#: kram/app/progress.py:279
+#: kram/app/progress.py:283
 #, python-brace-format
 msgid "WARNING: {message}"
 msgstr "VAROVÁNÍ: {message}"
 
-#: kram/app/progress.py:280
+#: kram/app/progress.py:284
 #, python-brace-format
 msgid "Scriptlet {script} of {nevra} failed; rpm went on with the transaction"
 msgstr "Skript {script} balíčku {nevra} selhal; rpm pokračoval v transakci"
 
-#: kram/app/progress.py:287
+#: kram/app/progress.py:291
 #, python-brace-format
 msgid "Package {index} of {count}"
 msgstr "Balíček {index} z {count}"
 
-#: kram/app/progress.py:294
+#: kram/app/progress.py:298
 #, python-brace-format
 msgid ""
 "Import the OpenPGP key used to verify packages?\n"
@@ -3232,74 +3235,74 @@ msgstr ""
 "Vytvořen: {created}\n"
 "Zdroj: {url}"
 
-#: kram/app/progress.py:300
+#: kram/app/progress.py:304
 #, python-brace-format
 msgid "Key {key_id}: importing"
 msgstr "Klíč {key_id}: importuje se"
 
-#: kram/app/progress.py:300
+#: kram/app/progress.py:304
 #, python-brace-format
 msgid "Key {key_id}: rejected"
 msgstr "Klíč {key_id}: odmítnut"
 
-#: kram/app/progress.py:303
+#: kram/app/progress.py:307
 msgid "Import key"
 msgstr "Importovat klíč"
 
-#: kram/app/progress.py:313 kram/app/progress.py:446 kram/sources/client.py:75
+#: kram/app/progress.py:317 kram/app/progress.py:450 kram/sources/client.py:75
 msgid "Cancelled."
 msgstr "Zrušeno."
 
-#: kram/app/progress.py:313
+#: kram/app/progress.py:317
 msgid "Nothing was changed."
 msgstr "Nic nebylo změněno."
 
-#: kram/app/progress.py:321 kram/app/progress.py:323 kram/app/progress.py:448
+#: kram/app/progress.py:325 kram/app/progress.py:327 kram/app/progress.py:452
 #: kram/app/upgrade.py:208
 msgid "Done."
 msgstr "Hotovo."
 
-#: kram/app/progress.py:321
+#: kram/app/progress.py:325
 msgid "Packages downloaded."
 msgstr "Balíčky staženy."
 
-#: kram/app/progress.py:325 kram/app/progress.py:411 kram/app/progress.py:456
+#: kram/app/progress.py:329 kram/app/progress.py:415 kram/app/progress.py:468
 msgid "unknown error"
 msgstr "neznámá chyba"
 
-#: kram/app/progress.py:327
+#: kram/app/progress.py:331
 #, python-brace-format
 msgid ""
 "Another package operation is running: {process}. Try again when it has "
 "finished."
 msgstr "Probíhá jiná operace s balíčky: {process}. Zkuste to znovu, až skončí."
 
-#: kram/app/progress.py:336 kram/app/progress.py:348
+#: kram/app/progress.py:340 kram/app/progress.py:352
 msgid ""
 "The updates of other sources are not applied: the package changes did not go "
 "through."
 msgstr "Aktualizace jiných zdrojů nebyly použity: změny balíčků neprošly."
 
-#: kram/app/progress.py:338
+#: kram/app/progress.py:342
 msgid ""
 "The updates of other sources are not applied when the packages are only "
 "downloaded."
 msgstr "Aktualizace jiných zdrojů se nepoužijí, když se balíčky pouze stahují."
 
-#: kram/app/progress.py:347
+#: kram/app/progress.py:351
 msgid "The other update sources were not checked."
 msgstr "Ostatní zdroje aktualizací nebyly zkontrolovány."
 
-#: kram/app/progress.py:380 kram/gtk/dialogs/progress.py:52
-#: kram/qt/progress_dialog.py:49 kram/tui/dialogs/progress.py:94
+#: kram/app/progress.py:384 kram/gtk/dialogs/progress.py:54
+#: kram/qt/progress_dialog.py:51 kram/tui/dialogs/progress.py:95
 msgid "Download"
 msgstr "Stahování"
 
-#: kram/app/progress.py:450 kram/app/progress.py:456
+#: kram/app/progress.py:454 kram/app/progress.py:468
 msgid "Error:"
 msgstr "Chyba:"
 
-#: kram/app/release_watch.py:48 kram/tui/app.py:321
+#: kram/app/release_watch.py:48 kram/tui/app.py:351
 msgid "A new Fedora release"
 msgstr "Nové vydání Fedory"
 
@@ -3313,7 +3316,7 @@ msgid "No metadata yet: use Reload"
 msgstr "Zatím žádná metadata: použijte Znovu načíst"
 
 #: kram/app/repos.py:113 kram/gtk/dialogs/mirrors.py:62
-#: kram/qt/mirrors_dialog.py:71 kram/tui/dialogs/mirrors.py:97
+#: kram/qt/mirrors_dialog.py:71 kram/tui/dialogs/mirrors.py:98
 msgid "Automatic"
 msgstr "Automaticky"
 
@@ -3871,7 +3874,7 @@ msgstr[0] "{shown} zobrazeno, {installed} nainstalováno, {upgrades}."
 msgstr[1] "{shown} zobrazeno, {installed} nainstalováno, {upgrades}."
 msgstr[2] "{shown} zobrazeno, {installed} nainstalováno, {upgrades}."
 
-#: kram/app/status.py:21 kram/tui/dialogs/apply.py:64
+#: kram/app/status.py:21 kram/tui/dialogs/apply.py:65
 #, python-brace-format
 msgid "{install} to install/upgrade, {remove} to remove."
 msgid_plural "{install} to install/upgrade, {remove} to remove."
@@ -4320,7 +4323,7 @@ msgstr "Popis"
 #: kram/gtk/details.py:166 kram/gtk/dialogs/apply.py:70
 #: kram/gtk/dialogs/history.py:89 kram/qt/apply_dialog.py:52
 #: kram/qt/details.py:58 kram/qt/history_dialog.py:65 kram/tui/details.py:77
-#: kram/tui/dialogs/history.py:50
+#: kram/tui/dialogs/history.py:51
 msgid "Version"
 msgstr "Verze"
 
@@ -4329,18 +4332,18 @@ msgid "State"
 msgstr "Stav"
 
 #: kram/gtk/dialogs/apply.py:73 kram/qt/apply_dialog.py:52
-#: kram/tui/dialogs/cache.py:51 kram/tui/dialogs/cache.py:61
-#: kram/tui/dialogs/cache.py:69
+#: kram/tui/dialogs/cache.py:52 kram/tui/dialogs/cache.py:62
+#: kram/tui/dialogs/cache.py:70
 msgid "Size"
 msgstr "Velikost"
 
 #: kram/gtk/dialogs/apply.py:91 kram/qt/apply_dialog.py:101
-#: kram/tui/dialogs/apply.py:211
+#: kram/tui/dialogs/apply.py:212
 msgid "Recommended packages."
 msgstr "Doporučené balíčky."
 
 #: kram/gtk/dialogs/apply.py:92 kram/qt/apply_dialog.py:102
-#: kram/tui/dialogs/apply.py:212
+#: kram/tui/dialogs/apply.py:213
 msgid ""
 "Not required, but suggested by the packages being installed. Uncheck what "
 "you do not want."
@@ -4349,23 +4352,23 @@ msgstr ""
 "toho, co nechcete."
 
 #: kram/gtk/dialogs/apply.py:128 kram/qt/apply_dialog.py:106
-#: kram/tui/dialogs/apply.py:227 kram/tui/dialogs/apply.py:249
+#: kram/tui/dialogs/apply.py:228 kram/tui/dialogs/apply.py:250
 msgid "Recommended package"
 msgstr "Doporučený balíček"
 
 #: kram/gtk/dialogs/apply.py:129 kram/qt/apply_dialog.py:106
-#: kram/tui/dialogs/apply.py:228 kram/tui/dialogs/apply.py:250
+#: kram/tui/dialogs/apply.py:229 kram/tui/dialogs/apply.py:251
 msgid "Recommended by"
 msgstr "Doporučuje"
 
 #: kram/gtk/dialogs/apply.py:130 kram/qt/apply_dialog.py:106
-#: kram/tui/dialogs/apply.py:250
+#: kram/tui/dialogs/apply.py:251
 msgid "Adds"
 msgstr "Přidá"
 
 #: kram/gtk/dialogs/apply.py:166 kram/gtk/dialogs/repos.py:39
 #: kram/qt/apply_dialog.py:158 kram/qt/repos_dialog.py:121
-#: kram/tui/dialogs/apply.py:290
+#: kram/tui/dialogs/apply.py:291
 msgid "Apply changes"
 msgstr "Použít změny"
 
@@ -4379,22 +4382,22 @@ msgstr "Před použitím seznam zkontrolujte."
 
 #: kram/gtk/dialogs/apply.py:219 kram/gtk/dialogs/install.py:133
 #: kram/qt/apply_dialog.py:216 kram/qt/install_dialog.py:154
-#: kram/tui/dialogs/apply.py:307 kram/tui/dialogs/install.py:167
+#: kram/tui/dialogs/apply.py:308 kram/tui/dialogs/install.py:168
 msgid "Equivalent command"
 msgstr "Odpovídající příkaz"
 
 #: kram/gtk/dialogs/apply.py:228 kram/qt/apply_dialog.py:222
-#: kram/tui/dialogs/apply.py:310
+#: kram/tui/dialogs/apply.py:311
 msgid "Download packages only"
 msgstr "Pouze stáhnout balíčky"
 
 #: kram/gtk/dialogs/cache.py:93 kram/qt/cache_dialog.py:293
-#: kram/tui/dialogs/cache.py:191
+#: kram/tui/dialogs/cache.py:192
 msgid "Leftover configuration files"
 msgstr "Zbylé konfigurační soubory"
 
 #: kram/gtk/dialogs/cache.py:94 kram/qt/cache_dialog.py:295
-#: kram/tui/dialogs/cache.py:193
+#: kram/tui/dialogs/cache.py:194
 msgid ""
 "Copies rpm keeps when you had changed a package's configuration file: your "
 "earlier version (.rpmsave) or the package's new default it did not apply "
@@ -4424,12 +4427,12 @@ msgstr "Smazat kopie souborů, které už neexistují"
 #: kram/gtk/dialogs/update_checks.py:58 kram/gtk/files.py:137
 #: kram/qt/cache_dialog.py:334 kram/qt/file_list.py:347
 #: kram/qt/repos_dialog.py:213 kram/qt/update_checks.py:104
-#: kram/tui/details.py:364
+#: kram/tui/details.py:340
 msgid "Show in File Manager"
 msgstr "Zobrazit ve správci souborů"
 
 #: kram/gtk/dialogs/cache.py:138 kram/qt/cache_dialog.py:348
-#: kram/tui/dialogs/cache.py:202
+#: kram/tui/dialogs/cache.py:203
 msgid "Delete…"
 msgstr "Smazat…"
 
@@ -4438,17 +4441,17 @@ msgid "Open in the file manager"
 msgstr "Otevřít ve správci souborů"
 
 #: kram/gtk/dialogs/cache.py:202 kram/qt/cache_dialog.py:243
-#: kram/tui/dialogs/cache.py:499
+#: kram/tui/dialogs/cache.py:500
 msgid "Clean…"
 msgstr "Vyčistit…"
 
 #: kram/gtk/dialogs/cache.py:222 kram/qt/cache_dialog.py:265
-#: kram/tui/dialogs/cache.py:400
+#: kram/tui/dialogs/cache.py:401
 msgid "Shown for your information: it cannot be removed"
 msgstr "Zobrazeno pro informaci: nelze odstranit"
 
 #: kram/gtk/dialogs/cache.py:255 kram/qt/cache_dialog.py:457
-#: kram/tui/dialogs/cache.py:116
+#: kram/tui/dialogs/cache.py:117
 #, python-brace-format
 msgid ""
 "Lines with “-” are in the current file {current}; lines with “+” only in "
@@ -4457,12 +4460,12 @@ msgstr ""
 "Řádky s „-“ jsou v aktuálním souboru {current}; řádky s „+“ jen v {path}."
 
 #: kram/gtk/dialogs/copr.py:31 kram/qt/copr_dialog.py:45
-#: kram/tui/dialogs/copr.py:104
+#: kram/tui/dialogs/copr.py:105
 msgid "COPR repositories"
 msgstr "Repozitáře COPR"
 
 #: kram/gtk/dialogs/copr.py:39 kram/qt/copr_dialog.py:115
-#: kram/tui/dialogs/copr.py:125 kram/tui/dialogs/copr.py:217
+#: kram/tui/dialogs/copr.py:126 kram/tui/dialogs/copr.py:218
 msgid "Enable selected"
 msgstr "Povolit vybraný"
 
@@ -4477,7 +4480,7 @@ msgstr "Povoleno"
 
 #: kram/gtk/dialogs/copr.py:50 kram/gtk/dialogs/copr.py:91
 #: kram/qt/copr_dialog.py:53 kram/qt/copr_dialog.py:96
-#: kram/tui/dialogs/copr.py:48 kram/tui/dialogs/copr.py:56
+#: kram/tui/dialogs/copr.py:49 kram/tui/dialogs/copr.py:57
 msgid "Project"
 msgstr "Projekt"
 
@@ -4486,18 +4489,18 @@ msgid "Hub"
 msgstr "Hub"
 
 #: kram/gtk/dialogs/copr.py:59 kram/qt/copr_dialog.py:66
-#: kram/tui/dialogs/copr.py:209
+#: kram/tui/dialogs/copr.py:210
 msgid "Enable"
 msgstr "Povolit"
 
 #: kram/gtk/dialogs/copr.py:60 kram/qt/copr_dialog.py:67
-#: kram/tui/dialogs/copr.py:121 kram/tui/dialogs/copr.py:209
+#: kram/tui/dialogs/copr.py:122 kram/tui/dialogs/copr.py:210
 msgid "Disable"
 msgstr "Zakázat"
 
 #: kram/gtk/dialogs/copr.py:62 kram/gtk/dialogs/repos.py:71
 #: kram/qt/copr_dialog.py:69 kram/qt/repos_dialog.py:107
-#: kram/tui/dialogs/copr.py:123
+#: kram/tui/dialogs/copr.py:124
 msgid "Remove…"
 msgstr "Odebrat…"
 
@@ -4506,7 +4509,7 @@ msgid "Add a project"
 msgstr "Přidat projekt"
 
 #: kram/gtk/dialogs/copr.py:77 kram/qt/copr_dialog.py:85
-#: kram/tui/dialogs/copr.py:111
+#: kram/tui/dialogs/copr.py:112
 msgid "owner/project, or words to search for"
 msgstr "vlastník/projekt nebo slova k vyhledání"
 
@@ -4515,12 +4518,12 @@ msgid "Search Copr"
 msgstr "Hledat v Copr"
 
 #: kram/gtk/dialogs/copr.py:94 kram/qt/copr_dialog.py:96
-#: kram/tui/dialogs/copr.py:57
+#: kram/tui/dialogs/copr.py:58
 msgid "Builds for this system"
 msgstr "Sestavení pro tento systém"
 
 #: kram/gtk/dialogs/copr.py:99 kram/qt/copr_dialog.py:110
-#: kram/tui/dialogs/copr.py:115
+#: kram/tui/dialogs/copr.py:116
 msgid ""
 "COPR projects are built by community members and are not reviewed by Fedora."
 msgstr "Projekty COPR sestavují členové komunity a Fedora je nekontroluje."
@@ -4530,68 +4533,68 @@ msgid "Remove this condition"
 msgstr "Odebrat tuto podmínku"
 
 #: kram/gtk/dialogs/filters.py:148 kram/qt/filters_dialog.py:142
-#: kram/tui/dialogs/filters.py:223
+#: kram/tui/dialogs/filters.py:224
 msgid "New"
 msgstr "Nový"
 
 #: kram/gtk/dialogs/filters.py:158 kram/qt/filters_dialog.py:157
-#: kram/tui/dialogs/filters.py:210
+#: kram/tui/dialogs/filters.py:211
 msgid "Name:"
 msgstr "Název:"
 
 #: kram/gtk/dialogs/filters.py:162 kram/qt/filters_dialog.py:163
-#: kram/tui/dialogs/filters.py:213
+#: kram/tui/dialogs/filters.py:214
 msgid "Show packages that match:"
 msgstr "Zobrazit balíčky, které odpovídají:"
 
 #: kram/gtk/dialogs/filters.py:164 kram/qt/filters_dialog.py:160
-#: kram/tui/dialogs/filters.py:215
+#: kram/tui/dialogs/filters.py:216
 msgid "all conditions"
 msgstr "všem podmínkám"
 
 #: kram/gtk/dialogs/filters.py:164 kram/qt/filters_dialog.py:161
-#: kram/tui/dialogs/filters.py:215
+#: kram/tui/dialogs/filters.py:216
 msgid "any condition"
 msgstr "kterékoli podmínce"
 
 #: kram/gtk/dialogs/filters.py:173 kram/qt/filters_dialog.py:174
-#: kram/tui/dialogs/filters.py:219
+#: kram/tui/dialogs/filters.py:220
 msgid "Add condition"
 msgstr "Přidat podmínku"
 
 #: kram/gtk/dialogs/history.py:34 kram/qt/history_dialog.py:46
-#: kram/tui/dialogs/history.py:92
+#: kram/tui/dialogs/history.py:93
 msgid "Transaction History"
 msgstr "Historie transakcí"
 
 #: kram/gtk/dialogs/history.py:60 kram/qt/history_dialog.py:55
-#: kram/tui/dialogs/history.py:96
+#: kram/tui/dialogs/history.py:97
 msgid "Filter by package name"
 msgstr "Filtrovat podle názvu balíčku"
 
 #: kram/gtk/dialogs/history.py:75 kram/gtk/dialogs/repos.py:156
 #: kram/qt/history_dialog.py:63 kram/qt/repos_dialog.py:70
-#: kram/tui/dialogs/history.py:38
+#: kram/tui/dialogs/history.py:39
 msgid "ID"
 msgstr "ID"
 
 #: kram/gtk/dialogs/history.py:76 kram/qt/history_dialog.py:63
-#: kram/tui/dialogs/cache.py:60 kram/tui/dialogs/history.py:39
+#: kram/tui/dialogs/cache.py:61 kram/tui/dialogs/history.py:40
 msgid "Date"
 msgstr "Datum"
 
 #: kram/gtk/dialogs/history.py:77 kram/qt/history_dialog.py:63
-#: kram/tui/dialogs/history.py:40
+#: kram/tui/dialogs/history.py:41
 msgid "Changes"
 msgstr "Změny"
 
 #: kram/gtk/dialogs/history.py:78 kram/qt/history_dialog.py:63
-#: kram/tui/dialogs/history.py:41
+#: kram/tui/dialogs/history.py:42
 msgid "User"
 msgstr "Uživatel"
 
 #: kram/gtk/dialogs/history.py:79 kram/qt/history_dialog.py:63
-#: kram/tui/dialogs/history.py:42
+#: kram/tui/dialogs/history.py:43
 msgid "Command"
 msgstr "Příkaz"
 
@@ -4602,7 +4605,7 @@ msgstr ""
 "Dvojitým kliknutím na balíček zavřete historii a zobrazíte balíček v seznamu"
 
 #: kram/gtk/dialogs/history.py:87 kram/qt/history_dialog.py:65
-#: kram/tui/dialogs/history.py:48
+#: kram/tui/dialogs/history.py:49
 msgid "Action"
 msgstr "Akce"
 
@@ -4612,43 +4615,43 @@ msgid "Install Package File"
 msgstr "Instalace souboru balíčku"
 
 #: kram/gtk/dialogs/install.py:84 kram/qt/install_dialog.py:106
-#: kram/tui/dialogs/install.py:159
+#: kram/tui/dialogs/install.py:160
 msgid "What installing it changes"
 msgstr "Co instalace změní"
 
 #: kram/gtk/dialogs/install.py:110 kram/qt/install_dialog.py:127
-#: kram/tui/dialogs/install.py:177
+#: kram/tui/dialogs/install.py:178
 msgid "Scripts"
 msgstr "Skripty"
 
 #: kram/gtk/dialogs/mirrors.py:46 kram/gtk/dialogs/repos.py:161
 #: kram/qt/mirrors_dialog.py:46 kram/qt/repos_dialog.py:71
-#: kram/tui/dialogs/mirrors.py:40 kram/tui/dialogs/repos.py:62
+#: kram/tui/dialogs/mirrors.py:41 kram/tui/dialogs/repos.py:63
 msgid "Mirror"
 msgstr "Zrcadlo"
 
 #: kram/gtk/dialogs/mirrors.py:47 kram/qt/mirrors_dialog.py:46
-#: kram/tui/dialogs/mirrors.py:41
+#: kram/tui/dialogs/mirrors.py:42
 msgid "Country"
 msgstr "Země"
 
 #: kram/gtk/dialogs/mirrors.py:48 kram/qt/mirrors_dialog.py:46
-#: kram/tui/dialogs/mirrors.py:42
+#: kram/tui/dialogs/mirrors.py:43
 msgid "Protocol"
 msgstr "Protokol"
 
 #: kram/gtk/dialogs/mirrors.py:49 kram/qt/mirrors_dialog.py:46
-#: kram/tui/dialogs/mirrors.py:43
+#: kram/tui/dialogs/mirrors.py:44
 msgid "Response"
 msgstr "Odezva"
 
 #: kram/gtk/dialogs/mirrors.py:50 kram/qt/mirrors_dialog.py:46
-#: kram/tui/dialogs/mirrors.py:44
+#: kram/tui/dialogs/mirrors.py:45
 msgid "Speed"
 msgstr "Rychlost"
 
 #: kram/gtk/dialogs/mirrors.py:51 kram/qt/mirrors_dialog.py:46
-#: kram/tui/dialogs/mirrors.py:45
+#: kram/tui/dialogs/mirrors.py:46
 msgid "Note"
 msgstr "Poznámka"
 
@@ -4665,29 +4668,29 @@ msgstr "Použít vybrané zrcadlo"
 msgid "Stop Test"
 msgstr "Zastavit test"
 
-#: kram/gtk/dialogs/progress.py:54 kram/qt/progress_dialog.py:51
-#: kram/tui/dialogs/progress.py:95
+#: kram/gtk/dialogs/progress.py:56 kram/qt/progress_dialog.py:53
+#: kram/tui/dialogs/progress.py:96
 msgid "Installation"
 msgstr "Instalace"
 
-#: kram/gtk/dialogs/progress.py:75 kram/qt/progress_dialog.py:78
-#: kram/tui/dialogs/progress.py:163
+#: kram/gtk/dialogs/progress.py:77 kram/qt/progress_dialog.py:80
+#: kram/tui/dialogs/progress.py:165
 msgid "Close when finished successfully"
 msgstr "Po úspěšném dokončení zavřít"
 
 #: kram/gtk/dialogs/repos.py:46 kram/qt/repos_dialog.py:59
-#: kram/tui/dialogs/repos.py:118
+#: kram/tui/dialogs/repos.py:119
 msgid "Filter…"
 msgstr "Filtrovat…"
 
 #: kram/gtk/dialogs/repos.py:50 kram/qt/repos_dialog.py:64
-#: kram/tui/dialogs/repos.py:123
+#: kram/tui/dialogs/repos.py:124
 msgid "Show debuginfo and source repositories"
 msgstr "Zobrazit repozitáře debuginfo a zdrojové"
 
 #: kram/gtk/dialogs/repos.py:74 kram/gtk/dialogs/repos.py:214
 #: kram/qt/repos_dialog.py:110 kram/qt/repos_dialog.py:224
-#: kram/tui/dialogs/repos.py:128
+#: kram/tui/dialogs/repos.py:129
 msgid "Mirrors…"
 msgstr "Zrcadla…"
 
@@ -4725,12 +4728,12 @@ msgid "All Sources"
 msgstr "Všechny zdroje"
 
 #: kram/gtk/dialogs/settings.py:526 kram/qt/settings_dialog.py:627
-#: kram/tui/dialogs/settings.py:399
+#: kram/tui/dialogs/settings.py:400
 msgid "How it works"
 msgstr "Jak to funguje"
 
 #: kram/gtk/dialogs/settings.py:539 kram/qt/settings_dialog.py:643
-#: kram/tui/dialogs/settings.py:410
+#: kram/tui/dialogs/settings.py:411
 msgid "Settings file"
 msgstr "Soubor nastavení"
 
@@ -4739,7 +4742,7 @@ msgid "Open Folder"
 msgstr "Otevřít složku"
 
 #: kram/gtk/dialogs/settings.py:548 kram/qt/settings_dialog.py:664
-#: kram/tui/dialogs/settings.py:418
+#: kram/tui/dialogs/settings.py:419
 msgid "Restore defaults"
 msgstr "Obnovení výchozího nastavení"
 
@@ -4782,33 +4785,33 @@ msgid "Other update notifiers"
 msgstr "Další upozorňování na aktualizace"
 
 #: kram/gtk/dialogs/upgrade.py:29 kram/qt/upgrade_dialog.py:72
-#: kram/tui/dialogs/upgrade.py:50
+#: kram/tui/dialogs/upgrade.py:51
 msgid "COPR projects: checking…"
 msgstr "Projekty COPR: kontrola…"
 
 #: kram/gtk/dialogs/upgrade.py:37 kram/qt/upgrade_dialog.py:46
-#: kram/tui/dialogs/upgrade.py:130
+#: kram/tui/dialogs/upgrade.py:131
 #, python-brace-format
 msgid "Fedora {version} is available"
 msgstr "Je dostupná Fedora {version}"
 
 #: kram/gtk/dialogs/upgrade.py:45 kram/qt/upgrade_dialog.py:52
-#: kram/tui/dialogs/upgrade.py:133
+#: kram/tui/dialogs/upgrade.py:134
 msgid "Check"
 msgstr "Zkontrolovat"
 
 #: kram/gtk/dialogs/upgrade.py:72 kram/qt/upgrade_dialog.py:92
-#: kram/tui/dialogs/upgrade.py:140
+#: kram/tui/dialogs/upgrade.py:141
 msgid "Release notes"
 msgstr "Poznámky k vydání"
 
 #: kram/gtk/dialogs/upgrade.py:74 kram/qt/upgrade_dialog.py:95
-#: kram/tui/dialogs/upgrade.py:142
+#: kram/tui/dialogs/upgrade.py:143
 msgid "Upgrade guide"
 msgstr "Průvodce aktualizací"
 
 #: kram/gtk/dialogs/upgrade.py:81 kram/qt/upgrade_dialog.py:101
-#: kram/tui/dialogs/upgrade.py:149
+#: kram/tui/dialogs/upgrade.py:150
 #, python-brace-format
 msgid "Open {program}"
 msgstr "Otevřít {program}"
@@ -4856,8 +4859,8 @@ msgstr "Hledat (Ctrl+F)"
 msgid "The list is filtered by the search text"
 msgstr "Seznam je filtrován podle hledaného textu"
 
-#: kram/gtk/sidebar.py:39 kram/gtk/sidebar.py:121 kram/tui/sidebar.py:220
-#: kram/tui/sidebar.py:401 kram/tui/sidebar.py:428
+#: kram/gtk/sidebar.py:39 kram/gtk/sidebar.py:121 kram/tui/sidebar.py:222
+#: kram/tui/sidebar.py:437 kram/tui/sidebar.py:464
 msgid "new"
 msgstr "nové"
 
@@ -4869,29 +4872,29 @@ msgstr "Označit k aktualizaci"
 #: kram/gtk/source_page.py:178 kram/gtk/source_page.py:237
 #: kram/qt/source_page.py:78 kram/qt/source_page.py:123
 #: kram/qt/source_page.py:172 kram/qt/source_page.py:221
-#: kram/tui/source_page.py:68
+#: kram/tui/source_page.py:69
 msgid "Settings…"
 msgstr "Nastavení…"
 
 #: kram/gtk/source_page.py:100 kram/gtk/source_page.py:273
 #: kram/qt/source_page.py:81 kram/qt/source_page.py:235
-#: kram/tui/source_page.py:71 kram/tui/source_page.py:281
+#: kram/tui/source_page.py:72 kram/tui/source_page.py:284
 msgid "Open Web Page"
 msgstr "Otevřít webovou stránku"
 
 #: kram/gtk/source_page.py:134 kram/gtk/source_page.py:233
 #: kram/qt/source_page.py:121 kram/qt/source_page.py:218
-#: kram/tui/source_page.py:67
+#: kram/tui/source_page.py:68
 msgid "Turn On"
 msgstr "Zapnout"
 
 #. TRANSLATORS: the badge in the header of the GTK window when Kram runs as root
 #. TRANSLATORS: the badge on the top line of the terminal front end when it runs as root
-#: kram/gtk/window.py:133 kram/tui/app.py:208
+#: kram/gtk/window.py:133 kram/tui/app.py:226
 msgid "ROOT"
 msgstr "ROOT"
 
-#: kram/gtk/window.py:134 kram/tui/app.py:209
+#: kram/gtk/window.py:134 kram/tui/app.py:227
 msgid "changes need no password"
 msgstr "změny bez hesla"
 
@@ -4903,16 +4906,16 @@ msgstr "Správce balíčků"
 msgid "Clear Search"
 msgstr "Vymazat hledání"
 
-#: kram/gtk/window.py:609 kram/qt/main_window.py:677
+#: kram/gtk/window.py:613 kram/qt/main_window.py:679
 msgid "Open Package File"
 msgstr "Otevřít soubor balíčku"
 
-#: kram/gtk/window.py:610 kram/qt/main_window.py:678 kram/tui/window.py:510
+#: kram/gtk/window.py:614 kram/qt/main_window.py:680 kram/tui/window.py:537
 msgid "RPM packages (*.rpm)"
 msgstr "Balíčky RPM (*.rpm)"
 
-#: kram/gtk/window.py:694 kram/qt/main_window.py:554
-#: kram/tui/dialogs/about.py:72
+#: kram/gtk/window.py:698 kram/qt/main_window.py:556
+#: kram/tui/dialogs/about.py:73
 msgid "A Synaptic-style package manager for Fedora."
 msgstr "Správce balíčků pro Fedoru ve stylu Synaptic."
 
@@ -4959,7 +4962,7 @@ msgstr[0] "{n} dostupná aktualizace"
 msgstr[1] "{n} dostupné aktualizace"
 msgstr[2] "{n} dostupných aktualizací"
 
-#: kram/notifier/tray.py:259 kram/tui/window.py:284
+#: kram/notifier/tray.py:259 kram/tui/window.py:296
 #, python-brace-format
 msgid "The package information is {days} day old"
 msgid_plural "The package information is {days} days old"
@@ -4967,19 +4970,19 @@ msgstr[0] "Informace o balíčcích jsou {days} den staré"
 msgstr[1] "Informace o balíčcích jsou {days} dny staré"
 msgstr[2] "Informace o balíčcích jsou {days} dní staré"
 
-#: kram/qt/about_dialog.py:29 kram/tui/dialogs/about.py:77
-#: kram/tui/dialogs/about.py:118
+#: kram/qt/about_dialog.py:29 kram/tui/dialogs/about.py:78
+#: kram/tui/dialogs/about.py:119
 msgid "What's New"
 msgstr "Co je nového"
 
-#: kram/qt/main_window.py:556 kram/tui/dialogs/about.py:75
+#: kram/qt/main_window.py:558 kram/tui/dialogs/about.py:76
 msgid "Released under the MIT License."
 msgstr "Šířeno pod licencí MIT."
 
-#: kram/qt/progress_dialog.py:87 kram/qt/upgrade_dialog.py:56
-#: kram/tui/dialogs/apply.py:313 kram/tui/dialogs/filters.py:227
-#: kram/tui/dialogs/path.py:88 kram/tui/dialogs/progress.py:166
-#: kram/tui/dialogs/question.py:22 kram/tui/dialogs/upgrade.py:134
+#: kram/qt/progress_dialog.py:89 kram/qt/upgrade_dialog.py:56
+#: kram/tui/dialogs/apply.py:314 kram/tui/dialogs/filters.py:228
+#: kram/tui/dialogs/path.py:89 kram/tui/dialogs/progress.py:168
+#: kram/tui/dialogs/question.py:23 kram/tui/dialogs/upgrade.py:135
 msgid "Cancel"
 msgstr "Zrušit"
 
@@ -5052,37 +5055,42 @@ msgstr "Kram, správce balíčků, v terminálu."
 msgid "open on the packages with an upgrade"
 msgstr "otevřít na balíčcích s aktualizací"
 
-#: kram/tui/__main__.py:15
+#: kram/tui/__main__.py:16
+msgid ""
+"check a colour scheme file and print what is wrong with it, without starting"
+msgstr "zkontrolovat soubor barevného schématu a vypsat, co je v něm špatně, bez spuštění"
+
+#: kram/tui/__main__.py:17
 msgid "install a package file"
 msgstr "nainstalovat soubor balíčku"
 
-#: kram/tui/app.py:287
+#: kram/tui/app.py:317
 #, python-brace-format
 msgid "Make the terminal larger: Kram needs {size}"
 msgstr "Zvětšete terminál: Kram potřebuje {size}"
 
-#: kram/tui/app.py:288 kram/tui/dialogs/wait.py:75 kram/tui/window.py:258
+#: kram/tui/app.py:318 kram/tui/dialogs/wait.py:78 kram/tui/window.py:270
 msgid "quit"
 msgstr "ukončit"
 
-#: kram/tui/app.py:307 kram/tui/search.py:158
+#: kram/tui/app.py:337 kram/tui/search.py:158
 msgid "Search"
 msgstr "Hledat"
 
-#: kram/tui/app.py:308 kram/tui/menu.py:141 kram/tui/sidebar.py:344
+#: kram/tui/app.py:338 kram/tui/menu.py:142 kram/tui/sidebar.py:346
 msgid "Menu"
 msgstr "Nabídka"
 
-#: kram/tui/app.py:309 kram/tui/dialogs/keys.py:85
+#: kram/tui/app.py:339 kram/tui/dialogs/keys.py:85
 msgid "Keys"
 msgstr "Klávesy"
 
-#: kram/tui/app.py:310
+#: kram/tui/app.py:340
 msgid "Focus the list"
 msgstr "Přejít na seznam"
 
-#: kram/tui/columns_editor.py:74 kram/tui/dialogs/copr.py:47
-#: kram/tui/dialogs/repos.py:56
+#: kram/tui/columns_editor.py:74 kram/tui/dialogs/copr.py:48
+#: kram/tui/dialogs/repos.py:57
 msgctxt "short column header"
 msgid "On"
 msgstr "Zap."
@@ -5097,8 +5105,8 @@ msgctxt "column width"
 msgid "Width"
 msgstr "Šířka"
 
-#: kram/tui/columns_editor.py:78 kram/tui/dialogs/settings.py:453
-#: kram/tui/menu.py:142
+#: kram/tui/columns_editor.py:78 kram/tui/dialogs/settings.py:454
+#: kram/tui/menu.py:143
 msgid "move"
 msgstr "přesun"
 
@@ -5150,7 +5158,7 @@ msgctxt "details key hint"
 msgid "filter"
 msgstr "filtr"
 
-#: kram/tui/details.py:67 kram/tui/dialogs/install.py:202
+#: kram/tui/details.py:67 kram/tui/dialogs/install.py:203
 msgctxt "details key hint"
 msgid "list"
 msgstr "seznam"
@@ -5165,201 +5173,201 @@ msgctxt "details key hint"
 msgid "show"
 msgstr "zobrazit"
 
-#: kram/tui/details.py:147 kram/tui/details.py:148
+#: kram/tui/details.py:121 kram/tui/details.py:122
 msgid "Next or previous link"
 msgstr "Další nebo předchozí odkaz"
 
-#: kram/tui/details.py:149
+#: kram/tui/details.py:123
 msgid "Follow the link"
 msgstr "Přejít na odkaz"
 
-#: kram/tui/details.py:357 kram/tui/details.py:358
+#: kram/tui/details.py:333 kram/tui/details.py:334
 msgid "Previous or next tab"
 msgstr "Předchozí nebo další karta"
 
-#: kram/tui/details.py:359
+#: kram/tui/details.py:335
 msgid "A tab by its number"
 msgstr "Karta podle čísla"
 
-#: kram/tui/details.py:360 kram/tui/details.py:505
+#: kram/tui/details.py:336 kram/tui/details.py:555
 msgid "Tabs"
 msgstr "Karty"
 
-#: kram/tui/details.py:361
+#: kram/tui/details.py:337
 msgid "Tree or list"
 msgstr "Strom nebo seznam"
 
-#: kram/tui/details.py:362
+#: kram/tui/details.py:338
 msgid "Filter the files"
 msgstr "Filtrovat soubory"
 
-#: kram/tui/details.py:363
+#: kram/tui/details.py:339
 msgid "Copy the selected paths"
 msgstr "Kopírovat vybrané cesty"
 
-#: kram/tui/details.py:366 kram/tui/details.py:368 kram/tui/sidebar.py:349
-#: kram/tui/sidebar.py:351
+#: kram/tui/details.py:342 kram/tui/details.py:344 kram/tui/sidebar.py:351
+#: kram/tui/sidebar.py:353
 msgid "Make the panel smaller or larger"
 msgstr "Zmenšit nebo zvětšit panel"
 
-#: kram/tui/details.py:452
+#: kram/tui/details.py:457
 msgctxt "details tab strip"
 msgid "advisories"
 msgstr "oznámení"
 
-#: kram/tui/details.py:571
+#: kram/tui/details.py:621
 msgid "No desktop to show it in"
 msgstr "Žádná pracovní plocha, kde to zobrazit"
 
-#: kram/tui/details.py:573
+#: kram/tui/details.py:623
 msgid "The file is not on this system: its package is not installed"
 msgstr "Soubor v tomto systému není: jeho balíček není nainstalován"
 
-#: kram/tui/dialogs/about.py:26
+#: kram/tui/dialogs/about.py:27
 #, python-brace-format
 msgid "Terminal front end, Textual {version}"
 msgstr "Terminálové rozhraní, Textual {version}"
 
-#: kram/tui/dialogs/about.py:68 kram/tui/dialogs/path.py:81
-#: kram/tui/dialogs/question.py:59
+#: kram/tui/dialogs/about.py:69 kram/tui/dialogs/path.py:82
+#: kram/tui/dialogs/question.py:60 kram/tui/source_page.py:149
 msgid "choose"
 msgstr "vybrat"
 
-#: kram/tui/dialogs/about.py:68 kram/tui/dialogs/about.py:120
-#: kram/tui/dialogs/cache.py:113 kram/tui/dialogs/cache.py:225
-#: kram/tui/dialogs/copr.py:106 kram/tui/dialogs/history.py:93
-#: kram/tui/dialogs/install.py:205 kram/tui/dialogs/keys.py:87
-#: kram/tui/dialogs/mirrors.py:80 kram/tui/dialogs/progress.py:53
-#: kram/tui/dialogs/progress.py:234 kram/tui/dialogs/question.py:60
-#: kram/tui/dialogs/repos.py:115 kram/tui/dialogs/settings.py:453
-#: kram/tui/dialogs/upgrade.py:210 kram/tui/menu.py:142 kram/tui/search.py:188
-#: kram/tui/widgets.py:287 kram/tui/widgets.py:554
+#: kram/tui/dialogs/about.py:69 kram/tui/dialogs/about.py:121
+#: kram/tui/dialogs/cache.py:114 kram/tui/dialogs/cache.py:226
+#: kram/tui/dialogs/copr.py:107 kram/tui/dialogs/history.py:94
+#: kram/tui/dialogs/install.py:206 kram/tui/dialogs/keys.py:87
+#: kram/tui/dialogs/mirrors.py:81 kram/tui/dialogs/progress.py:54
+#: kram/tui/dialogs/progress.py:236 kram/tui/dialogs/question.py:61
+#: kram/tui/dialogs/repos.py:116 kram/tui/dialogs/settings.py:454
+#: kram/tui/dialogs/upgrade.py:211 kram/tui/menu.py:143 kram/tui/search.py:188
+#: kram/tui/widgets.py:302 kram/tui/widgets.py:569
 msgid "close"
 msgstr "zavřít"
 
-#: kram/tui/dialogs/about.py:68 kram/tui/dialogs/cache.py:220
-#: kram/tui/dialogs/filters.py:203 kram/tui/dialogs/history.py:93
-#: kram/tui/dialogs/question.py:58 kram/tui/dialogs/upgrade.py:209
+#: kram/tui/dialogs/about.py:69 kram/tui/dialogs/cache.py:221
+#: kram/tui/dialogs/filters.py:204 kram/tui/dialogs/history.py:94
+#: kram/tui/dialogs/question.py:59 kram/tui/dialogs/upgrade.py:210
 msgid "next"
 msgstr "další"
 
-#: kram/tui/dialogs/about.py:78 kram/tui/dialogs/about.py:125
-#: kram/tui/dialogs/cache.py:122 kram/tui/dialogs/cache.py:210
-#: kram/tui/dialogs/install.py:185 kram/tui/dialogs/progress.py:167
-#: kram/tui/dialogs/question.py:22 kram/tui/dialogs/upgrade.py:151
+#: kram/tui/dialogs/about.py:79 kram/tui/dialogs/about.py:126
+#: kram/tui/dialogs/cache.py:123 kram/tui/dialogs/cache.py:211
+#: kram/tui/dialogs/install.py:186 kram/tui/dialogs/progress.py:169
+#: kram/tui/dialogs/question.py:23 kram/tui/dialogs/upgrade.py:152
 msgid "Close"
 msgstr "Zavřít"
 
-#: kram/tui/dialogs/about.py:120 kram/tui/dialogs/cache.py:113
-#: kram/tui/dialogs/keys.py:87 kram/tui/dialogs/progress.py:53
+#: kram/tui/dialogs/about.py:121 kram/tui/dialogs/cache.py:114
+#: kram/tui/dialogs/keys.py:87 kram/tui/dialogs/progress.py:54
 msgid "scroll"
 msgstr "posun"
 
-#: kram/tui/dialogs/apply.py:70
+#: kram/tui/dialogs/apply.py:71
 #, python-brace-format
 msgid "{size} free on {mount}."
 msgstr "{size} volných na {mount}."
 
-#: kram/tui/dialogs/apply.py:291 kram/tui/dialogs/repos.py:114
+#: kram/tui/dialogs/apply.py:292 kram/tui/dialogs/repos.py:115
 msgid "apply"
 msgstr "použít"
 
-#: kram/tui/dialogs/apply.py:291 kram/tui/dialogs/install.py:200
-#: kram/tui/dialogs/upgrade.py:209 kram/tui/window.py:353
+#: kram/tui/dialogs/apply.py:292 kram/tui/dialogs/install.py:201
+#: kram/tui/dialogs/upgrade.py:210 kram/tui/window.py:375
 msgid "copy"
 msgstr "kopírovat"
 
-#: kram/tui/dialogs/apply.py:291 kram/tui/dialogs/install.py:198
+#: kram/tui/dialogs/apply.py:292 kram/tui/dialogs/install.py:199
 msgid "tick"
 msgstr "zaškrtnout"
 
-#: kram/tui/dialogs/apply.py:292 kram/tui/dialogs/filters.py:203
-#: kram/tui/dialogs/path.py:81 kram/tui/dialogs/progress.py:238
-#: kram/tui/dialogs/question.py:60
+#: kram/tui/dialogs/apply.py:293 kram/tui/dialogs/filters.py:204
+#: kram/tui/dialogs/path.py:82 kram/tui/dialogs/progress.py:240
+#: kram/tui/dialogs/question.py:61
 msgid "cancel"
 msgstr "zrušit"
 
-#: kram/tui/dialogs/cache.py:50
+#: kram/tui/dialogs/cache.py:51
 msgid "Cache"
 msgstr "Mezipaměť"
 
-#: kram/tui/dialogs/cache.py:53
+#: kram/tui/dialogs/cache.py:54
 msgid "Location"
 msgstr "Umístění"
 
-#: kram/tui/dialogs/cache.py:68
+#: kram/tui/dialogs/cache.py:69
 msgid "Item"
 msgstr "Položka"
 
-#: kram/tui/dialogs/cache.py:75
+#: kram/tui/dialogs/cache.py:76
 msgid "Download again…"
 msgstr "Stáhnout znovu…"
 
-#: kram/tui/dialogs/cache.py:205
+#: kram/tui/dialogs/cache.py:206
 msgid "Delete unused…"
 msgstr "Smazat nepoužívané…"
 
-#: kram/tui/dialogs/cache.py:208
+#: kram/tui/dialogs/cache.py:209
 msgid "Search all folders…"
 msgstr "Hledat ve všech složkách…"
 
-#: kram/tui/dialogs/cache.py:224
+#: kram/tui/dialogs/cache.py:225
 msgid "compare"
 msgstr "porovnat"
 
-#: kram/tui/dialogs/copr.py:105
+#: kram/tui/dialogs/copr.py:106
 msgid "enable"
 msgstr "povolit"
 
-#: kram/tui/dialogs/copr.py:105 kram/tui/search.py:188
+#: kram/tui/dialogs/copr.py:106 kram/tui/search.py:188
 msgctxt "search key hint"
 msgid "search"
 msgstr "hledat"
 
-#: kram/tui/dialogs/copr.py:108
+#: kram/tui/dialogs/copr.py:109
 msgid "On this system"
 msgstr "V tomto systému"
 
-#: kram/tui/dialogs/copr.py:181
+#: kram/tui/dialogs/copr.py:182
 msgid "try again"
 msgstr "zkusit znovu"
 
-#: kram/tui/dialogs/copr.py:227 kram/tui/dialogs/copr.py:230
+#: kram/tui/dialogs/copr.py:228 kram/tui/dialogs/copr.py:231
 #, python-brace-format
 msgid "{project} is already enabled"
 msgstr "{project} je již povolen"
 
-#: kram/tui/dialogs/copr.py:241
+#: kram/tui/dialogs/copr.py:242
 msgid "No COPR projects yet. Search for one below."
 msgstr "Zatím žádné projekty COPR. Vyhledejte některý níže."
 
-#: kram/tui/dialogs/filters.py:203
+#: kram/tui/dialogs/filters.py:204
 msgid "save"
 msgstr "uložit"
 
-#: kram/tui/dialogs/filters.py:216
+#: kram/tui/dialogs/filters.py:217
 msgid "Conditions"
 msgstr "Podmínky"
 
-#: kram/tui/dialogs/filters.py:226 kram/tui/dialogs/question.py:22
+#: kram/tui/dialogs/filters.py:227 kram/tui/dialogs/question.py:23
 msgid "OK"
 msgstr "OK"
 
-#: kram/tui/dialogs/filters.py:267
+#: kram/tui/dialogs/filters.py:268
 msgid "No filters yet. New makes one."
 msgstr "Zatím žádné filtry. Tlačítko „Nový“ vytvoří filtr."
 
-#: kram/tui/dialogs/history.py:93
+#: kram/tui/dialogs/history.py:94
 msgid "show package"
 msgstr "zobrazit balíček"
 
-#: kram/tui/dialogs/install.py:152
+#: kram/tui/dialogs/install.py:153
 msgid "Install package file"
 msgstr "Instalace souboru balíčku"
 
 #. TRANSLATORS: the terminal's Install package file dialog: the files `rpm -V` found missing or
 #. changed in the installed copy, which a reinstall puts back
-#: kram/tui/dialogs/install.py:165
+#: kram/tui/dialogs/install.py:166
 msgid "What reinstalling repairs"
 msgstr "Co přeinstalace opraví"
 
@@ -5367,162 +5375,162 @@ msgstr "Co přeinstalace opraví"
 msgid "Window"
 msgstr "Okno"
 
-#: kram/tui/dialogs/mirrors.py:80
+#: kram/tui/dialogs/mirrors.py:81
 msgid "use"
 msgstr "použít"
 
-#: kram/tui/dialogs/mirrors.py:86
+#: kram/tui/dialogs/mirrors.py:87
 msgid "Fastest mirror for every repository"
 msgstr "Nejrychlejší zrcadlo pro každý repozitář"
 
-#: kram/tui/dialogs/mirrors.py:92 kram/tui/dialogs/mirrors.py:136
+#: kram/tui/dialogs/mirrors.py:93 kram/tui/dialogs/mirrors.py:137
 msgid "Test speed"
 msgstr "Otestovat rychlost"
 
-#: kram/tui/dialogs/mirrors.py:95
+#: kram/tui/dialogs/mirrors.py:96
 msgid "Use selected mirror"
 msgstr "Použít vybrané zrcadlo"
 
-#: kram/tui/dialogs/mirrors.py:136
+#: kram/tui/dialogs/mirrors.py:137
 msgid "Stop"
 msgstr "Zastavit"
 
-#: kram/tui/dialogs/path.py:81
+#: kram/tui/dialogs/path.py:82
 msgid "complete"
 msgstr "doplnit"
 
-#: kram/tui/dialogs/path.py:86
+#: kram/tui/dialogs/path.py:87
 msgid "Choose"
 msgstr "Vybrat"
 
-#: kram/tui/dialogs/path.py:86
+#: kram/tui/dialogs/path.py:87
 msgid "Open"
 msgstr "Otevřít"
 
-#: kram/tui/dialogs/path.py:86
+#: kram/tui/dialogs/path.py:87
 msgid "Save"
 msgstr "Uložit"
 
-#: kram/tui/dialogs/path.py:128 kram/tui/dialogs/path.py:142
+#: kram/tui/dialogs/path.py:129 kram/tui/dialogs/path.py:143
 #, python-brace-format
 msgid "No such folder: {path}"
 msgstr "Složka neexistuje: {path}"
 
-#: kram/tui/dialogs/path.py:133
+#: kram/tui/dialogs/path.py:134
 #, python-brace-format
 msgid "“{name}” is a folder"
 msgstr "„{name}“ je složka"
 
-#: kram/tui/dialogs/path.py:137
+#: kram/tui/dialogs/path.py:138
 #, python-brace-format
 msgid "No such file: {path}"
 msgstr "Soubor neexistuje: {path}"
 
-#: kram/tui/dialogs/path.py:147
+#: kram/tui/dialogs/path.py:148
 #, python-brace-format
 msgid "“{name}” already exists. Replace it?"
 msgstr "„{name}“ už existuje. Nahradit?"
 
-#: kram/tui/dialogs/path.py:148
+#: kram/tui/dialogs/path.py:149
 msgid "Replace"
 msgstr "Nahradit"
 
-#: kram/tui/dialogs/progress.py:214
+#: kram/tui/dialogs/progress.py:216
 msgid "Your desktop asks for the password in its own window."
 msgstr "Vaše pracovní prostředí se ptá na heslo ve vlastním okně."
 
-#: kram/tui/dialogs/progress.py:234 kram/tui/dialogs/progress.py:236
-#: kram/tui/dialogs/progress.py:238 kram/tui/dialogs/progress.py:240
+#: kram/tui/dialogs/progress.py:236 kram/tui/dialogs/progress.py:238
+#: kram/tui/dialogs/progress.py:240 kram/tui/dialogs/progress.py:242
 msgid "details"
 msgstr "podrobnosti"
 
-#: kram/tui/dialogs/progress.py:234 kram/tui/dialogs/progress.py:236
-#: kram/tui/dialogs/progress.py:238 kram/tui/dialogs/progress.py:240
+#: kram/tui/dialogs/progress.py:236 kram/tui/dialogs/progress.py:238
+#: kram/tui/dialogs/progress.py:240 kram/tui/dialogs/progress.py:242
 msgid "log"
 msgstr "záznam"
 
-#: kram/tui/dialogs/progress.py:236
+#: kram/tui/dialogs/progress.py:238
 msgid "stop"
 msgstr "zastavit"
 
-#: kram/tui/dialogs/progress.py:240 kram/tui/dialogs/upgrade.py:210
+#: kram/tui/dialogs/progress.py:242 kram/tui/dialogs/upgrade.py:211
 msgid "not while it runs"
 msgstr "ne za běhu"
 
 #. TRANSLATORS: the age of a repository's metadata in the terminal's Repositories table
-#: kram/tui/dialogs/repos.py:46
+#: kram/tui/dialogs/repos.py:47
 #, python-brace-format
 msgid "{minutes} min"
 msgstr "{minutes} min"
 
 #. TRANSLATORS: the age of a repository's metadata in the terminal's Repositories table; h: hours
-#: kram/tui/dialogs/repos.py:49
+#: kram/tui/dialogs/repos.py:50
 #, python-brace-format
 msgid "{hours} h"
 msgstr "{hours} h"
 
 #. TRANSLATORS: the age of a repository's metadata in the terminal's Repositories table; d: days
-#: kram/tui/dialogs/repos.py:51
+#: kram/tui/dialogs/repos.py:52
 #, python-brace-format
 msgid "{days} d"
 msgstr "{days} d"
 
-#: kram/tui/dialogs/repos.py:60
+#: kram/tui/dialogs/repos.py:61
 msgctxt "short column header"
 msgid "Prio"
 msgstr "Prio."
 
-#: kram/tui/dialogs/repos.py:63
+#: kram/tui/dialogs/repos.py:64
 msgctxt "short column header"
 msgid "Metadata"
 msgstr "Metadata"
 
 #. TRANSLATORS: why a button of a terminal dialog is off: "Mirrors: This repository has a single address…"
-#: kram/tui/dialogs/repos.py:76
+#: kram/tui/dialogs/repos.py:77
 #, python-brace-format
 msgid "{action}: {reason}"
 msgstr "{action}: {reason}"
 
-#: kram/tui/dialogs/repos.py:114
+#: kram/tui/dialogs/repos.py:115
 msgid "debug/source"
 msgstr "debuginfo/zdroj"
 
-#: kram/tui/dialogs/repos.py:114
+#: kram/tui/dialogs/repos.py:115
 msgid "on/off"
 msgstr "zap./vyp."
 
-#: kram/tui/dialogs/repos.py:130
+#: kram/tui/dialogs/repos.py:131
 msgid "Remove file…"
 msgstr "Odstranit soubor…"
 
-#: kram/tui/dialogs/repos.py:185
+#: kram/tui/dialogs/repos.py:186
 #, python-brace-format
 msgid "turn on {repos}"
 msgstr "zapnout {repos}"
 
-#: kram/tui/dialogs/repos.py:186
+#: kram/tui/dialogs/repos.py:187
 #, python-brace-format
 msgid "turn off {repos}"
 msgstr "vypnout {repos}"
 
-#: kram/tui/dialogs/repos.py:187
+#: kram/tui/dialogs/repos.py:188
 #, python-brace-format
 msgid "Not applied yet: {changes}"
 msgstr "Zatím nepoužito: {changes}"
 
-#: kram/tui/dialogs/repos.py:272
+#: kram/tui/dialogs/repos.py:273
 msgid "The changes to the repositories are not applied yet."
 msgstr "Změny repozitářů zatím nejsou použity."
 
-#: kram/tui/dialogs/repos.py:274
+#: kram/tui/dialogs/repos.py:275
 msgid "Close without applying"
 msgstr "Zavřít bez použití"
 
-#: kram/tui/dialogs/settings.py:111
+#: kram/tui/dialogs/settings.py:112
 msgid "Pages"
 msgstr "Stránky"
 
-#: kram/tui/dialogs/settings.py:357
+#: kram/tui/dialogs/settings.py:358
 msgid ""
 "The top line says so when the package information is older; Reload refreshes "
 "it."
@@ -5530,24 +5538,24 @@ msgstr ""
 "Horní řádek to oznámí, když jsou informace o balíčcích starší; Znovu načíst "
 "je obnoví."
 
-#: kram/tui/dialogs/settings.py:441
+#: kram/tui/dialogs/settings.py:442
 #, python-brace-format
 msgid "Restored: {page}"
 msgstr "Obnoveno: {page}"
 
-#: kram/tui/dialogs/settings.py:452
+#: kram/tui/dialogs/settings.py:453
 msgid "page"
 msgstr "stránka"
 
-#: kram/tui/dialogs/settings.py:452
+#: kram/tui/dialogs/settings.py:453
 msgid "pages"
 msgstr "stránky"
 
-#: kram/tui/dialogs/upgrade.py:144
+#: kram/tui/dialogs/upgrade.py:145
 msgid "To upgrade, run in a terminal:"
 msgstr "Pro přechod na novou verzi spusťte v terminálu:"
 
-#: kram/tui/menu.py:142
+#: kram/tui/menu.py:143
 msgid "run"
 msgstr "spustit"
 
@@ -5583,31 +5591,31 @@ msgctxt "short column header"
 msgid "Download"
 msgstr "Stažení"
 
-#: kram/tui/package_list.py:341 kram/tui/source_page.py:69
+#: kram/tui/package_list.py:351 kram/tui/source_page.py:70
 msgid "Sort"
 msgstr "Řadit"
 
-#: kram/tui/package_list.py:342
+#: kram/tui/package_list.py:352
 msgid "Reverse the sort"
 msgstr "Obrátit řazení"
 
-#: kram/tui/package_list.py:344
+#: kram/tui/package_list.py:354
 msgid "Mark the likely action"
 msgstr "Označit pravděpodobnou akci"
 
-#: kram/tui/package_list.py:347
+#: kram/tui/package_list.py:357
 msgid "Mark for installation or upgrade"
 msgstr "Označit k instalaci nebo aktualizaci"
 
-#: kram/tui/package_list.py:351
+#: kram/tui/package_list.py:361
 msgid "Lock or unlock the version"
 msgstr "Zamknout nebo odemknout verzi"
 
-#: kram/tui/package_list.py:354 kram/tui/source_page.py:72
+#: kram/tui/package_list.py:364 kram/tui/source_page.py:73
 msgid "Context menu"
 msgstr "Místní nabídka"
 
-#: kram/tui/package_list.py:356
+#: kram/tui/package_list.py:366
 msgid "Clear the selection"
 msgstr "Zrušit výběr"
 
@@ -5707,64 +5715,64 @@ msgid "No custom filters. New Filter from Current View is in the menu."
 msgstr ""
 "Žádné vlastní filtry. „Nový filtr z aktuálního zobrazení…“ je v nabídce."
 
-#: kram/tui/sidebar.py:100 kram/tui/sidebar.py:101
+#: kram/tui/sidebar.py:102 kram/tui/sidebar.py:103
 msgid "Fold or unfold"
 msgstr "Sbalit nebo rozbalit"
 
-#: kram/tui/sidebar.py:102
+#: kram/tui/sidebar.py:104
 msgid "Filter the list by the entry"
 msgstr "Filtrovat seznam podle položky"
 
-#: kram/tui/sidebar.py:341 kram/tui/sidebar.py:342
+#: kram/tui/sidebar.py:343 kram/tui/sidebar.py:344
 msgid "Previous or next view"
 msgstr "Předchozí nebo další pohled"
 
-#: kram/tui/sidebar.py:343 kram/tui/sidebar.py:434
+#: kram/tui/sidebar.py:345 kram/tui/sidebar.py:470
 msgid "Views"
 msgstr "Zobrazení"
 
-#: kram/tui/sidebar.py:405
+#: kram/tui/sidebar.py:441
 msgctxt "sidebar key hint"
 msgid "next"
 msgstr "další"
 
-#: kram/tui/sidebar.py:405
+#: kram/tui/sidebar.py:441
 msgctxt "sidebar key hint"
 msgid "prev"
 msgstr "zpět"
 
-#: kram/tui/sidebar.py:406
+#: kram/tui/sidebar.py:442
 msgctxt "sidebar key hint"
 msgid "all"
 msgstr "vše"
 
-#: kram/tui/source_page.py:70
+#: kram/tui/source_page.py:71
 msgid "Mark or unmark"
 msgstr "Označit nebo zrušit označení"
 
-#: kram/tui/source_page.py:117 kram/tui/source_page.py:163
+#: kram/tui/source_page.py:118 kram/tui/source_page.py:166
 msgid "configure"
 msgstr "nastavit"
 
-#: kram/tui/source_page.py:120 kram/tui/source_page.py:126
-#: kram/tui/source_page.py:164 kram/tui/window.py:346
+#: kram/tui/source_page.py:121 kram/tui/source_page.py:127
+#: kram/tui/source_page.py:167 kram/tui/window.py:362
 msgid "settings"
 msgstr "nastavení"
 
-#: kram/tui/source_page.py:120 kram/tui/source_page.py:164
-#: kram/tui/window.py:346
+#: kram/tui/source_page.py:121 kram/tui/source_page.py:167
+#: kram/tui/window.py:362
 msgid "turn on"
 msgstr "zapnout"
 
-#: kram/tui/source_page.py:126
+#: kram/tui/source_page.py:127
 msgid "web page"
 msgstr "webová stránka"
 
-#: kram/tui/source_page.py:147
+#: kram/tui/source_page.py:149
 msgid "update sources settings"
 msgstr "nastavení zdrojů aktualizací"
 
-#: kram/tui/source_page.py:311 kram/tui/window.py:713
+#: kram/tui/source_page.py:314 kram/tui/window.py:740
 msgid "Sort by"
 msgstr "Řadit podle"
 
@@ -5780,26 +5788,11 @@ msgstr "Žádná pracovní plocha, kde to zobrazit: cesta je zkopírována"
 msgid "Copied"
 msgstr "Zkopírováno"
 
-#: kram/tui/widgets.py:287 kram/tui/widgets.py:554
+#: kram/tui/widgets.py:302 kram/tui/widgets.py:569
 msgid "pick"
 msgstr "vybrat"
 
-#: kram/tui/window.py:257
-msgid "Another package manager is running: waiting"
-msgstr "Běží jiný správce balíčků: čeká se"
-
-#. TRANSLATORS: on the top line of the terminal front end; the key that opens its dialog follows
-#: kram/tui/window.py:291
-#, python-brace-format
-msgid "Fedora {version} is out"
-msgstr "Vyšla Fedora {version}"
-
-#: kram/tui/window.py:306
-#, python-brace-format
-msgid "“{text}” in {filter}"
-msgstr "„{text}“ v {filter}"
-
-#: kram/tui/window.py:311
+#: kram/tui/window.py:154
 #, python-brace-format
 msgid "{n} change marked"
 msgid_plural "{n} changes marked"
@@ -5807,47 +5800,62 @@ msgstr[0] "{n} změna označena"
 msgstr[1] "{n} změny označeny"
 msgstr[2] "{n} změn označeno"
 
-#: kram/tui/window.py:344
+#: kram/tui/window.py:269
+msgid "Another package manager is running: waiting"
+msgstr "Běží jiný správce balíčků: čeká se"
+
+#. TRANSLATORS: on the top line of the terminal front end; the key that opens its dialog follows
+#: kram/tui/window.py:303
+#, python-brace-format
+msgid "Fedora {version} is out"
+msgstr "Vyšla Fedora {version}"
+
+#: kram/tui/window.py:318
+#, python-brace-format
+msgid "“{text}” in {filter}"
+msgstr "„{text}“ v {filter}"
+
+#: kram/tui/window.py:360
 msgid "mark"
 msgstr "označit"
 
-#: kram/tui/window.py:344 kram/tui/window.py:353
+#: kram/tui/window.py:360 kram/tui/window.py:375
 msgid "sort"
 msgstr "řadit"
 
-#: kram/tui/window.py:355
+#: kram/tui/window.py:377
 msgid "clear search"
 msgstr "vymazat hledání"
 
-#: kram/tui/window.py:509
+#: kram/tui/window.py:536
 msgid "Open package file"
 msgstr "Otevřít soubor balíčku"
 
-#: kram/tui/window.py:616
+#: kram/tui/window.py:643
 msgid "Nothing is marked"
 msgstr "Nic není označeno"
 
-#: kram/tui/window.py:618
+#: kram/tui/window.py:645
 msgid "No package has an upgrade"
 msgstr "Žádný balíček nemá aktualizaci"
 
-#: kram/tui/window.py:620
+#: kram/tui/window.py:647
 msgid "No upgrade of this kind"
 msgstr "Žádné aktualizace tohoto druhu"
 
-#: kram/tui/window.py:622
+#: kram/tui/window.py:649
 msgid "No unneeded dependencies"
 msgstr "Žádné nepotřebné závislosti"
 
-#: kram/tui/window.py:624
+#: kram/tui/window.py:651
 msgid "Only for one package at a time"
 msgstr "Jen pro jeden balíček najednou"
 
-#: kram/tui/window.py:625 kram/tui/window.py:628
+#: kram/tui/window.py:652 kram/tui/window.py:655
 msgid "Not for this package"
 msgstr "Ne pro tento balíček"
 
-#: kram/tui/window.py:627
+#: kram/tui/window.py:654
 msgid "Not marked"
 msgstr "Neoznačeno"
 

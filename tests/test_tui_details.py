@@ -13,6 +13,7 @@ pytest.importorskip("textual")
 from rich.style import Style  # noqa: E402
 from test_tui_window import rows  # noqa: E402
 from test_tui_window import use_catalog as use_window_catalog  # noqa: E402
+from textual.content import Content  # noqa: E402
 
 from kram.app.details import DETAILS_TAB_KEY  # noqa: E402
 from kram.app.files import FILES_VIEW_KEY  # noqa: E402
@@ -105,8 +106,9 @@ def details(app):
 
 
 def strip(app) -> str:
-    d = details(app)
-    return d.strip_text(d.strip.size.width)[0].plain
+    """The tabs as the top border shows them (Textual 8 keeps a title as markup)."""
+    value = details(app).border_title
+    return value.plain if hasattr(value, "plain") else Content.from_markup(value).plain
 
 
 def text(app) -> str:
@@ -149,14 +151,14 @@ def test_the_keys_of_the_panel():
     assert keys(FilterLine)["escape"] == "close"
 
 
-# ---------------------------------------------------------------- the strip (§7.4.1)
+# ---------------------------------------------------------------- the tabs in the top border (§7.4.1)
 
 @pytest.mark.feature(Feature.DETAILS_TABS, front="tui")
 def test_the_strip_shows_every_tab_when_they_fit_and_the_current_one_when_not(monkeypatch):
     use_catalog(monkeypatch)
 
     async def test(app, pilot):
-        assert strip(app) == " 1 Description │ 2 General │ 3 Dependencies │ 4 Files │ 5 Versions │ 6 Changelog "
+        assert strip(app) == " 1 Description ─ 2 General ─ 3 Dependencies ─ 4 Files ─ 5 Versions ─ 6 Changelog "
         await focus_details(app, pilot)
         d = details(app)
         d.action_tab(1)  # ]
@@ -165,11 +167,33 @@ def test_the_strip_shows_every_tab_when_they_fit_and_the_current_one_when_not(mo
         assert len(current) == 1
         await pilot.resize_terminal(*NARROW)  # the slide-over: the compact form
         await pilot.pause()
-        assert strip(app) == "←  General  →  2/6"
+        assert strip(app) == "←  General  → ─ 2/6"
         d.action_tab(-1)  # [
-        assert strip(app) == "←  Description  →  1/6"
+        assert strip(app) == "←  Description  → ─ 1/6"
         d.action_tab(-1)  # round the end
         assert d.tab == "changelog"
+    run(test)
+
+
+@pytest.mark.feature(Feature.DETAILS_TABS, front="tui")
+def test_a_click_on_a_tab_in_the_top_border_picks_it(monkeypatch):
+    use_catalog(monkeypatch)
+
+    async def test(app, pilot):
+        d = details(app)
+        x = 2 + strip(app).index("4 Files")  # the corner and Textual's space before the title
+        await pilot.click(d, offset=(x, 0))
+        assert d.tab == "files"
+        await pilot.click(d, offset=(2 + strip(app).index("1 Description"), 0))
+        assert d.tab == "description"
+        await pilot.click(d, offset=(x, 1))  # below the border: the document, no tab
+        assert d.tab == "description"
+        await pilot.resize_terminal(*NARROW)  # the arrows of the compact form step
+        await pilot.pause()
+        await pilot.click(d, offset=(2 + strip(app).index("→"), 0))
+        assert d.tab == "general"
+        await pilot.click(d, offset=(2 + strip(app).index("←"), 0))
+        assert d.tab == "description"
     run(test)
 
 
@@ -182,9 +206,12 @@ def test_the_current_tab_is_the_title_chip_and_follows_the_focus(monkeypatch):
         await pilot.pause()
         d = details(app)
 
+        def tab_style(title: str) -> Style:
+            text = d.strip_text(200)[0]
+            return next(s.style for s in text.spans if title in text.plain[s.start:s.end])
+
         def current() -> Style:
-            spans = [s for s in d.strip_text(200)[0].spans if "Description" in d.strip_text(200)[0].plain[s.start:s.end]]
-            return spans[0].style
+            return tab_style("Description")
 
         quiet = current()
         assert quiet.bgcolor is not None and not quiet.bold  # the grey chip of a panel without the focus
@@ -193,10 +220,14 @@ def test_the_current_tab_is_the_title_chip_and_follows_the_focus(monkeypatch):
         await pilot.pause()
         focused = current()
         assert focused.bold and focused.bgcolor.triplet.hex.upper() == "#CBA6F7"  # the accent's, as the title
-        assert focused.bgcolor == d.styles.border_title_background.rich_color
+        assert focused.bgcolor == d.styles.base.border_title_background.rich_color
+        assert not d.styles.border_title_background.a  # the frame's own chip is off: the tab is the chip
+        general = tab_style("General")
+        assert general.bgcolor.triplet.hex.upper() == "#313244" and not general.bold  # the others: quiet chips
         app.main.list.focus()
         await pilot.pause()
         assert current() == quiet
+        assert tab_style("General").bgcolor is None  # without the focus the current tab is the quiet chip: no others
         app.set_scheme("kram-turbo")  # 16 colours: the chip's pair, black on grey
         await pilot.pause()
         assert current() == d.current_style() != role("current")
@@ -276,7 +307,7 @@ def test_long_text_wraps_and_the_panel_scrolls(monkeypatch):
         assert body.scroll_offset.y == body.virtual_size.height - body.scrollable_content_region.height
         body.action_jump(0)  # home
         assert body.scroll_offset.y == 0
-    run(test, NARROW)
+    run(test, (NARROW[0], NARROW[1] - 2))  # the document a few lines longer than the slide-over
 
 
 @pytest.mark.feature(Feature.DETAILS_VERSIONS, front="tui")
@@ -324,7 +355,7 @@ def test_the_advisories_tab_comes_and_goes_and_comes_back(monkeypatch):
         assert "Advisories" not in strip(app)
         app.main.select_key(("pkg0001", "x86_64"))
         await pilot.pause()
-        assert strip(app).startswith(" 1 Description │ 2 General │ 3 Advisories │ 4 Dependencies")
+        assert strip(app).startswith(" 1 Description ─ 2 General ─ 3 Advisories ─ 4 Dependencies")
         tabs = d.strip_text(200)[0]
         span = next(s for s in tabs.spans if "Advisories" in tabs.plain[s.start:s.end])
         assert span.style.color == role("upgradable").color
@@ -340,7 +371,7 @@ def test_the_advisories_tab_comes_and_goes_and_comes_back(monkeypatch):
         await pilot.resize_terminal(*NARROW)
         await pilot.pause()
         tab(app, 1)
-        assert strip(app) == "←  Description  →  1/7  ! advisories"
+        assert strip(app) == "←  Description  → ─ 1/7 ─ ! advisories"
     run(test)
 
 

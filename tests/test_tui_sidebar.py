@@ -201,7 +201,7 @@ def test_the_status_view_lists_its_entries_with_counts(monkeypatch):
 
     async def test(app, pilot):
         sidebar = bar(app)
-        assert sidebar.border_title == "Status"
+        assert sidebar.border_title == f"{app.glyphs.left} Status {app.glyphs.right} 1/6"
         lines = shown(app)
         installed = sidebar.entries.symbols.status[Status.INSTALLED]
         assert lines[0].split() == ["All", "30"] and lines[1].split() == [installed, "Installed", "10"]
@@ -259,6 +259,35 @@ def test_the_cursor_goes_back_to_the_filter_s_entry_when_the_focus_leaves(monkey
     run(test)
 
 
+def view_title(app) -> str:
+    """The view's name in the sidebar's title, between its arrows (§7.2.1)."""
+    g = app.glyphs
+    return bar(app).border_title.split(f"{g.left} ", 1)[1].rsplit(f" {g.right}", 1)[0]
+
+
+@pytest.mark.feature(Feature.SIDEBAR_VIEW_TITLE, front="tui")
+def test_the_title_steps_through_the_views_and_its_arrows_are_clickable(monkeypatch):
+    use_catalog(monkeypatch, catalog())
+
+    async def test(app, pilot):
+        sidebar, g = bar(app), app.glyphs
+        assert sidebar.border_title == f"{g.left} Status {g.right} 1/6"
+        sidebar.action_view(1)  # ]
+        assert sidebar.border_title == f"{g.left} Origin {g.right} 2/6"
+        right = 2 + sidebar.border_title.index(g.right)  # the corner and Textual's space before the title
+        await pilot.click(sidebar, offset=(right, 0))
+        assert view_title(app) == "Groups" and sidebar.border_title.endswith(" 3/6")
+        await pilot.click(sidebar, offset=(2, 0))  # the left arrow
+        await pilot.click(sidebar, offset=(2, 0))
+        assert view_title(app) == "Status"
+        await pilot.click(sidebar, offset=(2 + sidebar.border_title.index("Status"), 0))  # the name: nothing
+        assert view_title(app) == "Status"
+        sidebar.styles.width = 16  # too narrow for the place among the views: it goes, the arrows stay
+        await pilot.pause()
+        assert sidebar.border_title == f"{g.left} Status {g.right}"
+    run(test)
+
+
 @pytest.mark.feature(Feature.SIDEBAR_VIEWS, front="tui")
 def test_changing_the_view_does_not_filter(monkeypatch):
     use_catalog(monkeypatch, catalog())
@@ -266,18 +295,18 @@ def test_changing_the_view_does_not_filter(monkeypatch):
     async def test(app, pilot):
         b, sidebar = app.main.browser, bar(app)
         sidebar.action_view(1)
-        assert sidebar.border_title == "Origin" and b.sidebar.current_view == "origin"
+        assert view_title(app) == "Origin" and b.sidebar.current_view == "origin"
         assert b.filter.id == "status:all" and len(b.packages) == 30
         assert b.sidebar.filter_view == "status" and b.sidebar.current_entry_id == "status:all"
         sidebar.action_view(-1)
         sidebar.action_view(-1)  # round to the last view
-        assert sidebar.border_title == "Custom filters" and b.filter.id == "status:all"
+        assert view_title(app) == "Custom filters" and b.filter.id == "status:all"
         await popup(app, pilot, sidebar.action_views)
         assert isinstance(app.screen, ChoiceList) and app.screen.current == "custom"
         assert app.screen.labels == ["Status", "Origin", "Groups", "Environments", "Search results",
                                      "Custom filters"]
         await answer(app, pilot, "groups")
-        assert sidebar.border_title == "Groups" and b.filter.id == "status:all"
+        assert view_title(app) == "Groups" and b.filter.id == "status:all"
         await choose(app, pilot, "group:games")
         assert b.filter.id == "group:games" and len(b.packages) == 2 and b.sidebar.filter_view == "groups"
         # the filter is saved with its own view, whatever is shown

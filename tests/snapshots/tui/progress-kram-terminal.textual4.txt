@@ -1,8 +1,8 @@
 text:
 | Kram TUI v1.23.4  All  60                                                    Metadata: unknown age |
-|┌─ Status ─────────────────┐┌─ Packages ───────────────────────────────────────────────────────────┐|
+|┌─ ← Status → 1/6 ─────────┐┌─ Packages ───────────────────────────────────────────────────────────┐|
 |│   A╔═ Applying changes ═════════════════════════════════════════════════════════════════════╗    │|
-|│ ■ I║ The transaction has 2 packages. Downloading…                                           ║    │|
+|│ ■ I║ The transaction has 2 packages. Downloading…                                           ║  … │|
 |│ □ N║                                                                                        ║ 10▁│|
 |│ ▲ U║ Downloaded 1.1 MB of 2.9 MB                                                            ║ 2. │|
 |│ * I║ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  40% ║ 2. │|
@@ -31,17 +31,17 @@ text:
 | s Sort                                                                                             |
 styles:
 |abbbbbbbbbbbbbbbbaaaaaccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccca|
-|ddeeeeeeeeddddddddddddddddddaaffffffffffaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|ddeeeeeeeeeeeeeeeeddddddddddaaffffffffffaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |dghgiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaajjjea|
-|dakaaalbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbblllllllllllllllllllllllllllllllllllllllllllammmea|
+|dakaaalbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbblllllllllllllllllllllllllllllllllllllllllllammnea|
 |dacaaallllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllaaaaea|
-|danaaalaaaaaaaaaaaaaaaaaaaaaaaaaaallllllllllllllllllllllllllllllllllllllllllllllllllllllllllllaaaaaa|
-|dakaaaloooooooooooooooooooooooooooooooodddddddddddddddddddddddddddddddddddddddddddddddddppaaalaaaaaa|
+|daoaaalaaaaaaaaaaaaaaaaaaaaaaaaaaallllllllllllllllllllllllllllllllllllllllllllllllllllllllllllaaaaaa|
+|dakaaalppppppppppppppppppppppppppppppppdddddddddddddddddddddddddddddddddddddddddddddddddqqaaalaaaaaa|
 |dacaaallllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllaaaaaa|
-|daqaaalaaaaaaaaaaaalllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllaaaaaa|
-|daraaaldddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddpppaalaaaaaa|
-|danaaallllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllaaaaaa|
-|dasaaalaaaaaaaaallllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllaaaaaa|
+|daraaalaaaaaaaaaaaalllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllaaaaaa|
+|dasaaaldddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddqqqaalaaaaaa|
+|daoaaallllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllaaaaaa|
+|dataaalaaaaaaaaallllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllaaaaaa|
 |daaaaalaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaalaaaaaa|
 |daaaaalalaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaalalaaaaaa|
 |daaaaalalaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaalalaaaaaa|
@@ -55,11 +55,11 @@ styles:
 |daaaaallllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllaaaaad|
 |daaaaalaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaalllllllllllllllllllllllllllllllllllllllllllllllllllaaaaad|
 |daaaaallllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllaaaaad|
-|daaaaalllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllttttttttttlaaaaad|
-|daaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaauuuaaaaaaaaauaaaaaaaaaauaaaaaaaaaaad|
+|daaaaallllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllluuuuuuuuuulaaaaad|
+|daaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavvvaaaaaaaaavaaaaaaaaaavaaaaaaaaaaad|
 |daaaaaaaaaaaaaaaaaaaaaaaaaaddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad|
-|dddduddddddduddddddduddddddddddddddddddddddddddddddddddddddddddddddddddddddudddddddudddddddudddddddd|
-|auaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|ddddvdddddddvdddddddvddddddddddddddddddddddddddddddddddddddddddddddddddddddvdddddddvdddddddvdddddddd|
+|avaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 legend:
 a: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT))
 b: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), bold=False, underline=False)
@@ -74,11 +74,12 @@ j: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', Col
 k: Style(color=Color('color(2)', ColorType.STANDARD, number=2), bgcolor=Color('default', ColorType.DEFAULT))
 l: Style(bgcolor=Color('default', ColorType.DEFAULT))
 m: cursor
-n: Style(color=Color('color(3)', ColorType.STANDARD, number=3), bgcolor=Color('default', ColorType.DEFAULT))
-o: Style(color=Color('color(4)', ColorType.STANDARD, number=4), bgcolor=Color('default', ColorType.DEFAULT))
-p: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), reverse=False)
-q: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bgcolor=Color('default', ColorType.DEFAULT), bold=False, underline=False)
-r: Style(color=Color('color(4)', ColorType.STANDARD, number=4), bgcolor=Color('default', ColorType.DEFAULT), bold=False, underline=False)
-s: Style(color=Color('color(5)', ColorType.STANDARD, number=5), bgcolor=Color('default', ColorType.DEFAULT), bold=False, underline=False)
-t: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), reverse=True)
-u: Style(color=Color('color(3)', ColorType.STANDARD, number=3), bgcolor=Color('default', ColorType.DEFAULT), bold=False, underline=False)
+n: Style(color=Color('color(6)', ColorType.STANDARD, number=6), bgcolor=Color('color(3)', ColorType.STANDARD, number=3), bold=False, underline=False, reverse=True)
+o: Style(color=Color('color(3)', ColorType.STANDARD, number=3), bgcolor=Color('default', ColorType.DEFAULT))
+p: Style(color=Color('color(4)', ColorType.STANDARD, number=4), bgcolor=Color('default', ColorType.DEFAULT))
+q: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), reverse=False)
+r: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bgcolor=Color('default', ColorType.DEFAULT), bold=False, underline=False)
+s: Style(color=Color('color(4)', ColorType.STANDARD, number=4), bgcolor=Color('default', ColorType.DEFAULT), bold=False, underline=False)
+t: Style(color=Color('color(5)', ColorType.STANDARD, number=5), bgcolor=Color('default', ColorType.DEFAULT), bold=False, underline=False)
+u: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), reverse=True)
+v: Style(color=Color('color(3)', ColorType.STANDARD, number=3), bgcolor=Color('default', ColorType.DEFAULT), bold=False, underline=False)

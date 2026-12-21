@@ -10,6 +10,7 @@ While the cursor rests on its way to the next package, the old documents stay, d
 (§7.4.2); the advisories come with the row, so that tab is new at once.
 """
 from rich.cells import cell_len
+from rich.color import Color
 from rich.segment import Segment
 from rich.style import Style
 from rich.text import Text
@@ -22,7 +23,6 @@ from textual.geometry import Size
 from textual.scroll_view import ScrollView
 from textual.strip import Strip
 from textual.timer import Timer
-from textual.widget import Widget
 from textual.widgets import Input
 
 from ..app import preferences
@@ -51,6 +51,7 @@ from .files import FileState
 from .glyphs import Glyphs
 from .package_list import EXTEND, MOVE, fit
 from .palette import filled, role
+from .resize import DraggedEdge
 from .widgets import ChoiceList, hint
 
 FILTER_DELAY_MS = 150  # as the GUIs: a package can have tens of thousands of files, filter once the typing pauses
@@ -84,32 +85,6 @@ def versions_lines(rows: list[VersionRow], width: int, ellipsis: str) -> list[Te
                     + fit(cells[2], state, False, ellipsis).rstrip(), style)
     return [line(titles, role("header")),
             *(line((r.evr, r.repo, r.state), Style(bold=r.bold or None, dim=r.dimmed or None)) for r in rows)]
-
-
-class TabStrip(Widget):
-    """The tabs on one line (§7.4.1): every one when they fit, `1 Description │ 2 General │ …`; else the current
-    one between arrows with its number, and a word when the package has advisories. A click picks a tab, or steps on
-    an arrow."""
-
-    DEFAULT_CSS = "TabStrip { height: 1; }"
-
-    def __init__(self, details: "Details", **kw):
-        super().__init__(**kw)
-        self.details = details
-        self.regions: list[tuple[int, int, str | int]] = []  # (from, to, a tab's name or a step)
-
-    def render(self) -> Text:
-        text, self.regions = self.details.strip_text(self.size.width)
-        return text
-
-    def on_click(self, event: Click) -> None:
-        for start, end, what in self.regions:
-            if start <= event.x < end:
-                if isinstance(what, int):
-                    self.details.action_tab(what)
-                else:
-                    self.details.choose(what)
-                return
 
 
 class FilterLine(Input):
@@ -347,10 +322,13 @@ class DetailsBody(ScrollView, can_focus=True):
 
 
 # feature: DETAILS_TABS
-class Details(Vertical):
+class Details(DraggedEdge, Vertical):
     """The panel. `main` is the MainWindow: the Browser follows the package links, the Ui port the web links, copies
     and shows files."""
 
+    # the quiet chip of the tabs that are not the current one (`other_style`): the scheme's title without the focus
+    panel_name = "details"  # its inner border is dragged (kram.tui.resize)
+    COMPONENT_CLASSES = {"details--tab"}
     # a cell between the left border and the text, as the list's margin
     DEFAULT_CSS = "Details { padding: 0 0 0 1; }"
     BINDINGS = [
@@ -386,24 +364,25 @@ class Details(Vertical):
         self.generation = 0  # bumped when what a tab says changes: the laid-out lines are drawn again
         self.stale = False   # the documents are the last package's, the next one's are on their way
         self.shown_key: tuple[str, str] | None = None
-        self.strip = TabStrip(self, id="details-tabs")
+        self.regions: list[tuple[int, int, str | int]] = []  # where each tab (or arrow) is in the top border
         self.filter = FilterLine(self, id="details-filter", classes="hidden")
         self.body = DetailsBody(self, id="details-body")
         self._filter_timer: Timer | None = None
         self.hints = Text()  # what the bottom border shows
 
     def compose(self) -> ComposeResult:
-        yield self.strip
         yield self.filter
         yield self.body
 
     def on_resize(self) -> None:
+        self.show_tabs()
         self.show_hints()
 
     def refresh_colours(self) -> None:
         """The scheme changed: the laid-out lines carry the old one's colours."""
         self.generation += 1
         self.body.content_changed(to_top=False)
+        self.show_tabs()
         self.show_hints()
 
     # ---------------------------------------------------------------- the tabs
@@ -416,63 +395,117 @@ class Details(Vertical):
             return self.blocked + self.deps_body
         return self.docs.get(name, Doc())
 
+    # feature: DETAILS_TABS
+    def show_tabs(self) -> None:
+        """The tabs are the panel's title (§7.4.1): the frame's own title colours are off, the current tab carries them
+        (`current_style`), the others the hints' colour. Textual draws a title after the corner and a space."""
+        if not self.is_mounted:
+            return
+        inline = self.styles.inline
+        inline.border_title_background = "transparent"
+        inline.border_title_style = "none"
+        text, regions = self.strip_text(max(self.size.width - 4, 0))
+        self.regions = [(start + 2, end + 2, what) for start, end, what in regions]
+        self.border_title = text
+
+    def on_click(self, event: Click) -> None:
+        """A click on a tab in the top border picks it, on an arrow steps."""
+        if self.drag_ended(event) or event.screen_y != self.region.y:
+            return
+        x = event.screen_x - self.region.x
+        for start, end, what in self.regions:
+            if start <= x < end:
+                event.stop()
+                if isinstance(what, int):
+                    self.action_tab(what)
+                else:
+                    self.choose(what)
+                return
+
     def strip_text(self, width: int) -> tuple[Text, list[tuple[int, int, str | int]]]:
         """The strip for `width` cells, and where each tab (or arrow) is on it."""
         tabs, titles, g = self.tabs(), tab_titles(), self.glyphs
+        frame, hints = self.border_styles()
+        other = self.other_style(hints)
         full = Text()
         regions: list[tuple[int, int, str | int]] = []
         for i, name in enumerate(tabs, 1):
             if i > 1:
-                full.append(g.separator, role("rule"))
+                full.append(g.rule, frame)
             if name == self.tab:
                 style = self.current_style()
             elif name == "advisories":
-                style = role("upgradable") + Style(bold=True)
+                style = other + Style(color=role("upgradable").color, bold=True)
             elif name == "dependencies" and self.blocked:
-                style = role("danger")
+                style = other + Style(color=role("danger").color, bold=role("danger").bold)
             else:
-                style = Style()
+                style = other
             start = full.cell_len
             full.append(f" {i} {titles[name]} ", style)
             regions.append((start, full.cell_len, name))
         if full.cell_len <= width:
             return full, regions
         compact = Text()
-        compact.append(g.left, role("muted"))
+        compact.append(f"{g.left} ", hints)  # Textual puts a space before a title
         regions = [(0, compact.cell_len, -1)]
-        compact.append(f"  {titles[self.tab]} ", self.current_style())
-        compact.append(" ")
+        compact.append(f" {titles[self.tab]} ", self.current_style())
         start = compact.cell_len
-        compact.append(g.right, role("muted"))
+        compact.append(f" {g.right} ", hints)
         regions.append((start, compact.cell_len, 1))
-        compact.append(f"  {tabs.index(self.tab) + 1}/{len(tabs)}", role("muted"))
+        compact.append(f"{g.rule} {tabs.index(self.tab) + 1}/{len(tabs)}", frame)
         if self.has_advisories and self.tab != "advisories":
-            compact.append("  ")
+            compact.append(f" {g.rule}", frame)
             start = compact.cell_len
-            compact.append(f"{g.warning} {pgettext('details tab strip', 'advisories')}",
+            compact.append(f" {g.warning} {pgettext('details tab strip', 'advisories')}",
                            role("upgradable") + Style(bold=True))
             regions.append((start, compact.cell_len, "advisories"))
         compact.truncate(width)
         return compact, regions
 
     def on_descendant_focus(self) -> None:
-        self.call_after_refresh(self.strip.refresh)  # the current tab follows the focus (`current_style`)
+        self.call_after_refresh(self.show_tabs)  # the current tab follows the focus (`current_style`)
 
     def on_descendant_blur(self) -> None:
-        self.call_after_refresh(self.strip.refresh)
+        self.call_after_refresh(self.show_tabs)
+
+    def _rich(self, colour) -> Color | None:
+        """A CSS colour as Rich's: none for the terminal's own, a transparent one, or under NO_COLOR."""
+        if (self.is_mounted and self.app.no_color) or not colour.a or colour.ansi == -1:
+            return None
+        return colour.rich_color
+
+    def border_styles(self) -> tuple[Style, Style]:
+        """The frame's colour (the line between the tabs) and the hints' (the tabs that are not the current one)."""
+        base = self.styles.base
+        frame = Style(color=self._rich(base.border_top[1])) if base.border_top[0] not in ("", "none") else Style()
+        return frame, Style(color=self._rich(base.border_subtitle_color)) + base.border_subtitle_style
 
     def current_style(self) -> Style:
         """The current tab's look: the panel's title chip (§4.2), the accent's while the panel has the focus and the quiet
         one without, so that the tab says where the focus is as the title does. A scheme whose title is no chip (no
         background, no reverse: Turbo's) gives the `current` role instead."""
-        styles = self.styles
-        fg, bg, flags = styles.border_title_color, styles.border_title_background, styles.border_title_style
+        base = self.styles.base  # the stylesheet's: the inline ones turn the title's chip off (`show_tabs`)
+        fg, bg, flags = base.border_title_color, base.border_title_background, base.border_title_style
         if not bg.a and not flags.reverse:
             return role("current")
-        no_colour = self.is_mounted and self.app.no_color
-        style = Style(color=None if no_colour or not fg.a or fg.ansi == -1 else fg.rich_color,
-                      bgcolor=None if no_colour or not bg.a or bg.ansi == -1 else bg.rich_color)
-        return style + flags
+        return Style(color=self._rich(fg), bgcolor=self._rich(bg)) + flags
+
+    def focused_here(self) -> bool:
+        focused = self.screen.focused if self.is_mounted else None
+        return focused is not None and self in focused.ancestors_with_self
+
+    def other_style(self, hints: Style) -> Style:
+        """The tabs that are not the current one: quiet chips while the panel has the focus (the title's own chip
+        without it, `details--tab`), the hints' colour without, where the current tab is that quiet chip itself."""
+        if not self.focused_here():
+            return hints
+        chip = self.get_component_styles("details--tab")
+        fg, bg, flags = chip.color, chip.background, chip.text_style
+        if not bg.a and not flags.reverse:
+            return hints
+        if 0 < bg.a < 1:  # a share of a colour ($boost): laid over the panel's background, as Textual lays a title
+            bg = self.styles.background + bg
+        return Style(color=self._rich(fg), bgcolor=self._rich(bg)) + flags
 
     # feature: DETAILS_REMEMBER_TAB
     def choose(self, name: str) -> None:
@@ -501,7 +534,7 @@ class Details(Vertical):
         self.filter.set_class(name != "files" or not self.files.filter_text, "hidden")
         if changed:
             self.body.content_changed(to_top=True)
-        self.strip.refresh()
+        self.show_tabs()
         self.show_hints()
         self.refresh_bindings()
 
@@ -648,7 +681,7 @@ class Details(Vertical):
             return
         if self.tab in tabs:
             self.body.content_changed(to_top)
-        self.strip.refresh()
+        self.show_tabs()
         self.show_hints()
         self.refresh_bindings()
 

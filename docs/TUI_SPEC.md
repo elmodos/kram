@@ -118,7 +118,9 @@ from the same `_()` strings where they exist).
 5.3 Under 40 columns or 12 lines Kram shows only "Make the terminal larger: Kram needs 40×12" centred, and the
 quit key. Nothing else reacts. It comes back as it was when the terminal grows.
 
-5.4 **Top line**: `Kram TUI v` and the version, the shown filter or search and its row count, the number of marks; on the right, the
+5.4 **Top line**: `Kram TUI v` and the version, the shown filter or search and its row count, the marks as a chip
+in the marked colour that says how to apply them (` 3 changes marked  a apply `; a click on it applies, as `a` does:
+`WINDOW_APPLY_CHIP`); on the right, the
 catalog's age (`catalog 3 h old`), the warning of `WINDOW_STATUS_BAR` when the catalog is stale (`! 9 days old: f5
 reload`), `Fedora N is out: r` when `RELEASE_BUTTON` applies, and a `ROOT` badge when Kram runs as root (§11.2).
 What does not fit is dropped from the right, the ROOT badge last.
@@ -176,7 +178,7 @@ panel stays). Focus moving to the list in any way closes a slide-over. Only one 
 | `Enter` | list | focus the details | |
 | `alt+←` | window | back to the previous filter | `back` |
 | `r` | window, while `Fedora N is out` shows | the Fedora N dialog (§10.12) | `RELEASE_BUTTON` |
-| `<` `>` | sidebar, details (pinned) | narrower / wider sidebar, lower / higher details; saved | `WINDOW_PANES_SAVED` |
+| `<` `>` | sidebar, details (pinned) | narrower / wider sidebar, lower / higher details; saved (or drag the inner border, §6.9) | `WINDOW_PANES_SAVED` |
 | `[ ]`, `v` | sidebar | previous / next view, list of views | `SIDEBAR_VIEWS` |
 | `← →` | sidebar | fold / unfold (Environments) | `SIDEBAR_ENVIRONMENTS_TREE` |
 | `Enter` | sidebar | filter the list by the entry | |
@@ -201,7 +203,9 @@ has the focus.
 6.8 Key names in hints and the footer follow §4.5. `?` lists the keys of the focused scope and the window's.
 
 6.9 **Mouse** (should): a click focuses a panel, picks a row, an entry, a tab, a button; the wheel scrolls; a click
-on the status cell does what `space` does; a right click opens the context menu. Nothing needs the mouse.
+on the status cell does what `space` does; a right click opens the context menu; dragging a pinned panel's inner
+border (the sidebar's right one, the details' top one) resizes it like `<` `>` and saves the size where the button is
+let go — a press that does not move stays a click on the tabs or arrows in that border. Nothing needs the mouse.
 
 ## 7. The window
 
@@ -218,7 +222,9 @@ While a held dnf lock is waited for it has `< Quit >`, and `Esc` and `q` quit (`
 ### 7.2 Sidebar (`SIDEBAR_*`)
 
 7.2.1 Views: Status, Origin, Groups, Environments, Search results, Custom filters (`kram/app/sidebar.py` `VIEWS`).
-The view's name is the panel's title. `[` `]` step through views, `v` lists them. A wide and tall terminal lists
+The panel's title is the view between two arrows and its place among the views, `← Status → 1/6`
+(`SIDEBAR_VIEW_TITLE`; in a narrow panel without the place): `[` `]` step through views, and so does a click on
+an arrow; `v` lists them. A wide and tall terminal lists
 them at the bottom with `●` at the current one; the list is not clickable-only: it follows `[ ]`.
 
 7.2.2 Entries come from `SidebarModel`; each on one line: label (indented by level), the count right-aligned and
@@ -296,14 +302,21 @@ key hints (e.g. "No package matches “vim” in Installed. a: all packages").
 
 7.3.10 The bottom border ends with the cursor's position: `12/3253` (`LIST_POSITION`).
 
+7.3.11 The cursor's row, while the list has the focus, ends with `…` (`:` in ASCII) in its last cell, before the
+scrollbar: the row has a menu. `.` opens it, and so does a click on the mark (`LIST_ROW_MENU_MARKER`). The mark stays
+in place when the list scrolls sideways.
+
 ### 7.4 Details (`DETAILS_*`)
 
 7.4.1 Tabs: Description, General, Advisories (only when the package has advisories), Dependencies, Files,
-Versions, Changelog (`TABS`). All of them when they fit: `1 Description │ 2 General │ …`, the current one
-drawn as the panel's title chip (§4.2), so it follows the focus as the title does (the `current` role where the title
-is no chip),
-Advisories in the upgradable colour; else `← Description → 1/7  ! advisories`. `TabChoice` keeps the chosen tab
-across packages and sessions (`DETAILS_REMEMBER_TAB`).
+Versions, Changelog (`TABS`). They are the panel's title, in its top border (the panel has no word of its own and no
+line of tabs): all of them when they fit, `1 Description ─ 2 General ─ …` with a piece of the frame between them,
+the current one drawn as the panel's title chip (§4.2), so it follows the focus as the title does (the `current` role
+where the title is no chip); the others are quiet chips (the title's own without the focus) while the panel has the
+focus, and in the colour of the hints without it, where the current tab is that quiet chip itself; Advisories in
+the upgradable colour; else
+`← Description → ─ 1/7 ─ ! advisories`. A click on a tab picks it, on an arrow steps. `TabChoice` keeps the chosen
+tab across packages and sessions (`DETAILS_REMEMBER_TAB`).
 
 7.4.2 The tab's document comes from `kram/app/details.py` / `doc.py` and is drawn as text: headings bold,
 labels muted, links (§7.4.5) underlined in the info colour. It loads when the cursor rests (`DETAILS_DELAY_MS`);
@@ -752,6 +765,7 @@ NOT_INTENDED (reason). This is the plan the front end was built from; what it su
 | LIST_MULTI_SELECT | §7.3.6 | S |
 | LIST_ROW_TINT | §7.3.5 | P: 16 colours tint glyph and name, not the row |
 | LIST_POSITION | §7.3.10 | S |
+| LIST_ROW_MENU_MARKER | §7.3.11 | S |
 | LIST_SORT | `s`/`S` | S |
 | LIST_STATUS_CLICK | `space`, click on `S` | S |
 | LIST_VERSION_LOCK | `=` | S |
@@ -779,6 +793,7 @@ NOT_INTENDED (reason). This is the plan the front end was built from; what it su
 | SETTINGS_WATCH_RELEASES | the top line's notice follows it | S |
 | SIDEBAR_COUNTS … SIDEBAR_VIEWS | §7.2 | S |
 | SIDEBAR_SECTION_ICONS | — | N (already) |
+| SIDEBAR_VIEW_TITLE | §7.2.1 | S |
 | SYSTEM_FILE_MANAGER, SYSTEM_WEB_LINKS | §12.2 | P: only with a desktop; else copied |
 | SYSTEM_POLKIT | §11 | S |
 | SYSTEM_THEME_FOLLOWS_DESKTOP | — | N (already); the Default 16 colors scheme follows the terminal |
@@ -787,7 +802,8 @@ NOT_INTENDED (reason). This is the plan the front end was built from; what it su
 | WINDOW_FRACTIONAL_SCALE | — | N (already) |
 | WINDOW_HEADER_BUTTONS | the keys `f5 a U` (in the menu and the Keys dialog) | P: keys, not buttons |
 | WINDOW_KEYBOARD_ONLY | everything | S |
-| WINDOW_PANES_SAVED | panel sizes and pins saved | S |
+| WINDOW_PANES_SAVED | panel sizes and pins saved; `<` `>` or a dragged inner border | S |
+| WINDOW_APPLY_CHIP | §5.4 | S |
 | WINDOW_STATUS_BAR | the top line (§5.4) | S |
 
 ## 17. Phases

@@ -319,6 +319,16 @@ def visible_line(segments: list[Segment], base: Style, width: int, frozen: int, 
     return line.adjust_cell_length(width, base)
 
 
+# feature: LIST_ROW_MENU_MARKER
+def with_menu_marker(line: Strip, base: Style, glyphs: Glyphs) -> Strip:
+    """The focused cursor row with the menu's mark in its last cell (§7.3.11): the row has a menu (`.`, a click on
+    the mark). The last cell is the space after the last column, unless the list is scrolled sideways."""
+    width = line.cell_length
+    if width < 2:
+        return line
+    return Strip.join([line.crop(0, width - 1), Strip([Segment(glyphs.menu, over(base, role("key")))])])
+
+
 class PackageTable(ScrollView, can_focus=True):
     """The view. The cursor is a position; a selection of several rows (Shift with the arrows and pages) is a set of
     positions around it, kept through a sort and dropped when the list changes. What the user does reaches its
@@ -513,6 +523,8 @@ class PackageTable(ScrollView, can_focus=True):
             selected = len(self.selection) > 1 and pos in self.selection
             segments, base = row_segments(self.packages, pos, self.columns, cursor, selected, self.glyphs,
                                           self.symbols, self.app.ansi_color)
+            if cursor == "focus":
+                return with_menu_marker(visible_line(segments, base, width, self.frozen, sx), base, self.glyphs)
         return visible_line(segments, base, width, self.frozen, sx)
 
     def _empty_line(self, line: int, width: int) -> Strip:
@@ -709,6 +721,10 @@ class PackageTable(ScrollView, can_focus=True):
         if line >= 1 and len(self.packages):
             pos = self.scroll_offset.y + line - 1
             if pos < len(self.packages):
+                if event.button == 1 and pos == self.cursor and self.has_focus \
+                        and event.x == self.scrollable_content_region.width - 1:
+                    self.action_context_menu((event.screen_x, event.screen_y + 1))  # the menu's mark (§7.3.11)
+                    return
                 if event.button != 3 or pos not in self.selected_positions():
                     self._go(pos, scroll=False)
                 if event.button == 3:

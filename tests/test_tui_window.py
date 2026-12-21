@@ -256,7 +256,8 @@ def test_columns_that_do_not_fit_scroll_sideways_with_status_and_name_in_place(m
         assert table.scroll_offset.x == 8
         frozen = table.frozen
         for old, new in zip(before, after, strict=True):
-            assert new[:frozen] == old[:frozen] and new[frozen:-8] == old[frozen + 8:]
+            # the last cell left out: the cursor's row has the menu's mark there (§7.3.11), which does not scroll
+            assert new[:frozen] == old[:frozen] and new[frozen:-9] == old[frozen + 8:-1]
         await pilot.press("end")
         await pilot.press("left", "left")
         assert table.scroll_offset.x == 0
@@ -512,7 +513,32 @@ def test_status_glyphs_on_utf8_and_letters(monkeypatch):
         b.packages.marks.set(b.packages.row(0), Action.REMOVE)
         b.marker.changed.emit([b.packages.row(5).key, b.packages.row(0).key])
         assert status_cells(app)[5] == "+ " and status_cells(app)[0] == "- "
-        assert top(app).split("  ")[3] == "2 changes marked"
+        assert " 2 changes marked  a apply " in top(app)  # the chip (§5.4)
+    run(test)
+
+
+# ---------------------------------------------------------------- the marks' chip (§5.4)
+
+@pytest.mark.feature(Feature.WINDOW_APPLY_CHIP, front="tui")
+def test_the_marks_are_a_chip_on_the_top_line_and_a_click_on_it_applies(monkeypatch):
+    use_catalog(monkeypatch)
+
+    async def test(app, pilot):
+        b, line = app.main.browser, app.top_line
+        assert "marked" not in top(app)
+        applied = []
+        monkeypatch.setattr(app.main, "run_action", lambda action_id: applied.append(action_id))
+        b.packages.marks.set(b.packages.row(1), Action.INSTALL)
+        b.marker.changed.emit([b.packages.row(1).key])
+        await pilot.pause()
+        text = line.render()
+        start = text.plain.index(" 1 change marked  a apply ")
+        chip = next(s for s in text.spans if s.start == start)
+        assert chip.style.reverse and chip.style.bold and chip.end == start + len(" 1 change marked  a apply ")
+        await pilot.click(line, offset=(1 + start - 1, 0))  # the space before it: nothing
+        assert applied == []
+        await pilot.click(line, offset=(1 + start + 3, 0))  # on it (1: the line's padding)
+        assert applied == ["apply"]
     run(test)
 
 

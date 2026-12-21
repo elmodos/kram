@@ -32,6 +32,7 @@ from .glyphs import UNICODE, Glyphs, StatusGlyphs, status_glyphs
 from .keymap import CONTEXT_KEYS
 from .package_list import MOVE, STATUS_ROLES
 from .palette import filled, over, role
+from .resize import DraggedEdge
 from .widgets import ChoiceList, PopupMenu, hint
 
 PLACEHOLDERS = {
@@ -336,9 +337,10 @@ class ViewList(Static):
 
 
 # feature: SIDEBAR_VIEWS
-class Sidebar(Vertical):
+class Sidebar(DraggedEdge, Vertical):
     """The panel. `main` is the MainWindow: the Browser, the actions of the menu and the dialogs of later steps."""
 
+    panel_name = "sidebar"  # its inner border is dragged (kram.tui.resize)
     BINDINGS = [
         Binding("left_square_bracket", "view(-1)", _("Previous or next view"), show=False),
         Binding("right_square_bracket", "view(1)", _("Previous or next view"), show=False),
@@ -361,6 +363,7 @@ class Sidebar(Vertical):
         self.model: SidebarModel = main.browser.sidebar
         self.entries = EntryList(self, glyphs, id="sidebar-body")
         self.views = ViewList("", id="views")
+        self.title_regions: list[tuple[int, int, int]] = []  # the title's arrows: where, and the step
         self.model.listed.connect(self._listed)
         self.model.entry_changed.connect(lambda index, _entry: self.entries.redraw_entry(index))
 
@@ -372,6 +375,7 @@ class Sidebar(Vertical):
         self.show_view()
 
     def on_resize(self) -> None:
+        self.show_title()
         self.show_hints()
 
     def _listed(self, listing: Listing) -> None:
@@ -383,7 +387,7 @@ class Sidebar(Vertical):
     def show_view(self) -> None:
         """The title and the list of views at the bottom follow the shown view."""
         view = self.model.current_view
-        self.border_title = view_label(view)
+        self.show_title()
         views = Text()
         # feature: SOURCES_SIDEBAR, SOURCES_MARKED_NODES
         shown = self.model.views()  # Other Updates: while an update source is installed
@@ -395,6 +399,38 @@ class Sidebar(Vertical):
             if view_id in attention:
                 views.append_text(self.attention_mark())
         self.views.update(views)
+
+    # feature: SIDEBAR_VIEW_TITLE
+    def title_text(self) -> tuple[str, list[tuple[int, int, int]]]:
+        """`← Status → 1/6` (§7.2.1): the view between the arrows that step, and where it is among the views; with where
+        each arrow is in it, and its step."""
+        ids, g = self.model.views(), self.glyphs
+        view = self.model.current_view
+        left = f"{g.left} "
+        middle = f"{view_label(view)} "
+        right = f"{g.right}"
+        if view not in ids:
+            return view_label(view), []
+        text = f"{left}{middle}{right} {ids.index(view) + 1}/{len(ids)}"
+        if self.size.width and cell_len(text) > self.size.width - 4:  # the corners and the spaces around a title
+            text = f"{left}{middle}{right}"  # the place among the views goes first, the arrows stay
+        at = cell_len(left) + cell_len(middle)
+        return text, [(0, cell_len(g.left), -1), (at, at + cell_len(right), 1)]
+
+    def show_title(self) -> None:
+        text, self.title_regions = self.title_text()
+        self.border_title = text
+
+    def on_click(self, event: Click) -> None:
+        """A click on an arrow of the title steps to the previous or next view."""
+        if self.drag_ended(event) or event.screen_y != self.region.y:
+            return
+        x = event.screen_x - self.region.x - 2  # the corner and Textual's space before a title
+        for start, end, step in self.title_regions:
+            if start <= x < end:
+                event.stop()
+                self.action_view(step)
+                return
 
     # feature: SOURCES_SIDEBAR_INDICATOR
     def attention_mark(self) -> Text:

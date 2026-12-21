@@ -4,9 +4,12 @@ from ..app.parity import Feature
 
 NOT_INTENDED = {
     Feature.LIST_POSITION: "the terminal front end's count in the frame of its list; a GUI list shows it by its scrollbar",
+    Feature.LIST_ROW_MENU_MARKER: "the terminal front end's hint for a menu that has no mouse cue; a GUI row has its right click",
     Feature.MENU_HAMBURGER: "the Qt front end has the menu bar only; the hamburger is GTK's (D12)",
     Feature.SETTINGS_COLOUR_SCHEME_FILES: "the colour schemes of the terminal front end; Qt takes the desktop's theme",
     Feature.SETTINGS_MENU_BAR: "a GTK setting; the Qt front end always has the menu bar",
+    Feature.SIDEBAR_VIEW_TITLE: "the terminal front end's title with arrows; the GUIs switch views by a click on their view buttons",
+    Feature.WINDOW_APPLY_CHIP: "the terminal front end's Apply on its top line; the GUIs have Apply in the header",
     Feature.WINDOW_ROOT_INDICATOR: "not built in the Qt front end for now; to be decided",
 }
 

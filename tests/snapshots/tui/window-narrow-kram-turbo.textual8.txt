@@ -1,10 +1,10 @@
 text:
-| Kram TUI v1.23.4  All  60  2 changes marked                    |
+| Kram TUI v1.23.4  All  60   2 changes marked  a apply          |
 |┌─ Packages ───────────────────────────────────────────────────┐|
 |│ S  Package ↑    Installed        Latest           Repository │|
 |│ ■  pkg0000      1.0-1            1.0-1            fedora     │|
 |│ +  pkg0001                       1.0-1            fedora     │|
-|│ □  pkg0002                       1.0-1            fedora     │|
+|│ □  pkg0002                       1.0-1            fedora   … │|
 |│ -  pkg0003      1.0-1            1.0-1            fedora    ▂│|
 |│ □  pkg0004                       1.0-1            fedora     │|
 |│ □  pkg0005                       1.0-1            fedora     │|
@@ -22,39 +22,41 @@ text:
 |└─────────────────────────────────────── s sort  y copy  3/60 ─┘|
 | s Sort  g Sidebar  d Details  / Searc…  m Menu  ? Keys  q Quit |
 styles:
-|abbbbbbbbbbbbbbbbcccccccccccbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaa|
-|ddeeeeeeeeeedddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|dfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgd|
-|ddhiddddddddddddddddddddddddddddddddddddddddddddddddddddddddddgd|
-|ddfidffffffffffffdddddddddddddddddddddddddddddddddddddddddddddgd|
-|deeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegd|
-|ddjidjjjjjjjjjjjjdddddddddddddddddddddddddddddddddddddddddddddgd|
-|ddiidddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|ddiidddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|ddhidddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|ddiidddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|ddiidddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|ddhidddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|ddiidddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|ddiidddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|ddhidddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|ddiidddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|ddiidddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|ddhidddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd|
-|dgggggggggggggggggggggggggggggggggggggggidddddddddddddddddddddkd|
-|dddddddddddddddddddddddddddddddddddddddddldddddddldddddddddddddd|
-|amcccccccmccccccccccmccccccccccmcccccccccmcccccccmcccccccmccccca|
+|abbbbbbbbbbbbbbbbcccccccccccdddddddddddddddddddddddddddaaaaaaaaa|
+|eeffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|eggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghe|
+|eeijeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeehe|
+|eegjeggggggggggggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeehe|
+|effffffffffffffffffffffffffffffffffffffffffffffffffffffffffffkhe|
+|eeljelllllllllllleeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeehe|
+|eejjeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|eejjeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|eeijeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|eejjeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|eejjeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|eeijeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|eejjeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|eejjeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|eeijeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|eejjeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|eejjeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|eeijeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
+|ehhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjeeeeeeeeeeeeeeeeeeeeeme|
+|eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeneeeeeeeneeeeeeeeeeeeee|
+|aocccccccoccccccccccoccccccccccocccccccccocccccccocccccccoccccca|
 legend:
 a: Style(bgcolor=Color('color(7)', ColorType.STANDARD, number=7))
 b: Style(color=Color('color(0)', ColorType.STANDARD, number=0), bgcolor=Color('color(7)', ColorType.STANDARD, number=7), bold=True)
 c: Style(color=Color('color(0)', ColorType.STANDARD, number=0), bgcolor=Color('color(7)', ColorType.STANDARD, number=7))
-d: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
-e: current
-f: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
-g: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), reverse=True)
-h: Style(color=Color('color(10)', ColorType.STANDARD, number=10), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
-i: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
-j: Style(color=Color('color(9)', ColorType.STANDARD, number=9), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
-k: tint-marked
-l: Style(color=Color('color(11)', ColorType.STANDARD, number=11), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
-m: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bgcolor=Color('color(7)', ColorType.STANDARD, number=7))
+d: Style(color=Color('color(0)', ColorType.STANDARD, number=0), bgcolor=Color('color(7)', ColorType.STANDARD, number=7), bold=True, reverse=True)
+e: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
+f: current
+g: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
+h: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), reverse=True)
+i: Style(color=Color('color(10)', ColorType.STANDARD, number=10), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
+j: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
+k: Style(color=Color('color(11)', ColorType.STANDARD, number=11), bgcolor=Color('color(2)', ColorType.STANDARD, number=2), bold=True)
+l: Style(color=Color('color(9)', ColorType.STANDARD, number=9), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
+m: tint-marked
+n: Style(color=Color('color(11)', ColorType.STANDARD, number=11), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
+o: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bgcolor=Color('color(7)', ColorType.STANDARD, number=7))

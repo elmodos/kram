@@ -2,7 +2,7 @@ text:
 | Kram TUI v1.23.4  All  60                                                    Metadata: unknown age |
 |╔═ Menu ══════════════════════════════════════════════════════╗────────────────────────────────────┐|
 |║ File     │ Mark for Installation                         +  ║Latest           Repository         │|
-|║ Edit     │ Mark for Upgrade                              +  ║1.0-1            fedora             │|
+|║ Edit     │ Mark for Upgrade                              +  ║1.0-1            fedora           … │|
 |║ Package  │ Mark for Reinstallation                          ║1.0-1            fedora          10▁│|
 |║ Settings │ Mark for Removal                              -  ║1.0-1            fedora          2. │|
 |║ Help     │ Mark as Installed by User                        ║1.0-1            fedora          2. │|
@@ -33,8 +33,8 @@ styles:
 |abbbbbbbbbbbbbbbbaaaaaccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccca|
 |aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |adaaaaaaaadedfffffffffffffffffffffffffffffffffffffffffffffffgdahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhia|
-|adaaaaaaaadedcccccccccccccccccccccccccccccccccccccccccccccccadajjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjia|
-|adkkkkkkkkdedaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaia|
+|adaaaaaaaadedcccccccccccccccccccccccccccccccccccccccccccccccadajjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjkia|
+|adlllllllldedaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaia|
 |adaaaaaaaadedaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacadaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |adaaaaaaaadedaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |addddddddddddccccccccccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
@@ -46,20 +46,20 @@ styles:
 |addddddddddddcccccccccccccccccccccccccccccccccccccccccccccccadaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |addddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 |addddddddddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadaiiiiiiiiiiiiiiiieaaaaaaaaaaaaaaaaaaaa|
-|addddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedaaaaaaaaaaaaaablbbbbbbblbbbbbbbbbbbbaa|
+|addddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedaaaaaaaaaaaaaabmbbbbbbbmbbbbbbbbbbbbaa|
 |addddddddddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee|
 |addddddddddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccadaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
 |aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
 |adccccccccccccccccccccddddddddddddddddddddddddddddddddddddddddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
 |adcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccdaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
-|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaalllllaaaaaalllaaaaaaalllaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaammmmmaaaaaammmaaaaaaammmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
 |eaaaaaaaaaaaaaaaaaaaaaaaaaaeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
 |eaaaaaaaaaaaaaaaaaaaaaaaaaaeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
 |eaaaaaaaaaaaaaaaaaaaaaaaaaaeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
 |eaaaaaaaaaaaaaaaaaaaaaaaaaaeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
 |eaaaaaaaaaaaaaaaaaaaaaaaaaaeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaae|
-|eeeeleeeeeeeleeeeeeeleeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeleeeeeeeleeeeeeeleeeeeeee|
-|alaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
+|eeeemeeeeeeemeeeeeeemeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeemeeeeeeemeeeeeeemeeeeeeee|
+|amaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|
 legend:
 a: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT))
 b: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), bold=False, underline=False)
@@ -71,5 +71,6 @@ g: Style(color=Color('color(0)', ColorType.STANDARD, number=0), bgcolor=Color('c
 h: Style(color=Color('default', ColorType.DEFAULT), bgcolor=Color('default', ColorType.DEFAULT), bold=False, dim=True, underline=False)
 i: Style(color=Color('color(8)', ColorType.STANDARD, number=8), bgcolor=Color('default', ColorType.DEFAULT), reverse=True)
 j: cursor
-k: Style(color=Color('color(0)', ColorType.STANDARD, number=0), bgcolor=Color('color(6)', ColorType.STANDARD, number=6))
-l: Style(color=Color('color(3)', ColorType.STANDARD, number=3), bgcolor=Color('default', ColorType.DEFAULT), bold=False, underline=False)
+k: Style(color=Color('color(6)', ColorType.STANDARD, number=6), bgcolor=Color('color(3)', ColorType.STANDARD, number=3), bold=False, underline=False, reverse=True)
+l: Style(color=Color('color(0)', ColorType.STANDARD, number=0), bgcolor=Color('color(6)', ColorType.STANDARD, number=6))
+m: Style(color=Color('color(3)', ColorType.STANDARD, number=3), bgcolor=Color('default', ColorType.DEFAULT), bold=False, underline=False)

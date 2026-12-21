@@ -97,6 +97,7 @@ class Feature(Enum):
     LIST_LOCK_PADLOCK = "list_lock_padlock"
     LIST_MULTI_SELECT = "list_multi_select"
     LIST_POSITION = "list_position"
+    LIST_ROW_MENU_MARKER = "list_row_menu_marker"
     LIST_ROW_TINT = "list_row_tint"
     LIST_SORT = "list_sort"
     LIST_STATUS_CLICK = "list_status_click"
@@ -155,6 +156,7 @@ class Feature(Enum):
     SIDEBAR_GROUP_CHANGE = "sidebar_group_change"
     SIDEBAR_MARK_UPGRADES = "sidebar_mark_upgrades"
     SIDEBAR_SECTION_ICONS = "sidebar_section_icons"
+    SIDEBAR_VIEW_TITLE = "sidebar_view_title"
     SIDEBAR_VIEWS = "sidebar_views"
     SOURCES_APPLY_REVIEW = "sources_apply_review"
     SOURCES_APPLY_RUN = "sources_apply_run"
@@ -179,6 +181,7 @@ class Feature(Enum):
     SYSTEM_WEB_LINKS = "system_web_links"
     TRANSLATIONS_CATALOGS = "translations_catalogs"
     TRAY_SOURCES_BREAKDOWN = "tray_sources_breakdown"
+    WINDOW_APPLY_CHIP = "window_apply_chip"
     WINDOW_BUSY_DIALOG = "window_busy_dialog"
     WINDOW_BUSY_DIALOG_QUIT = "window_busy_dialog_quit"
     WINDOW_BUSY_DIALOG_RESOLVING = "window_busy_dialog_resolving"
@@ -278,6 +281,7 @@ DESCRIPTIONS: dict[Feature, str] = {
     Feature.LIST_LOCK_PADLOCK: 'A padlock on a locked package, and the upgrade it holds back',
     Feature.LIST_MULTI_SELECT: 'Several rows selected at once; the actions apply to all of them',
     Feature.LIST_POSITION: "The list says where the cursor is: row 12 of 3253",
+    Feature.LIST_ROW_MENU_MARKER: "The cursor's row says it has a menu: a … at its end, which opens it",
     Feature.LIST_ROW_TINT: "Rows with a mark are tinted with the mark's colour",
     Feature.LIST_SORT: 'Sorting by a column header, one sort at a time',
     Feature.LIST_VERSION_LOCK: 'Lock Version and Unlock Version: keep a package at its installed version',
@@ -362,6 +366,7 @@ DESCRIPTIONS: dict[Feature, str] = {
     Feature.SIDEBAR_GROUP_CHANGE: 'Groups are installed or removed at once from the sidebar',
     Feature.SIDEBAR_MARK_UPGRADES: "The menu of Upgradable, Security updates and Bug fix updates marks the upgrades they list",
     Feature.SIDEBAR_SECTION_ICONS: 'The section buttons (status, origin, groups, environments, search, custom) have icons',
+    Feature.SIDEBAR_VIEW_TITLE: "The sidebar's title steps through the views: ← Status → 1/6, its arrows clickable",
     Feature.SIDEBAR_VIEWS: "The sidebar's sections: status, origin, groups, environments, search results, custom filters",
     Feature.SOURCES_APPLY_REVIEW:
         "The Apply review has a section per update source after the system packages; Apply works with source marks only",
@@ -416,6 +421,7 @@ DESCRIPTIONS: dict[Feature, str] = {
     Feature.TRAY_SOURCES_BREAKDOWN:
         "The tray icon also counts the update sources counted in the tray; tooltip and menu break the count down per "
         "source",
+    Feature.WINDOW_APPLY_CHIP: "The marks' count on the status line is a chip with Apply's key, which applies them",
     Feature.WINDOW_BUSY_DIALOG: 'A modal dialog over the window while the package catalog loads',
     Feature.WINDOW_BUSY_DIALOG_QUIT: 'That dialog offers Quit while another package manager holds the lock',
     Feature.WINDOW_BUSY_DIALOG_RESOLVING: 'The same dialog while dependencies are resolved',

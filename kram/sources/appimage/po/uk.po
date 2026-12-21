@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kram-source-appimage\n"
 "Report-Msgid-Bugs-To: https://github.com/elmodos/kram/issues\n"
-"POT-Creation-Date: 2026-12-09 18:02+0200\n"
+"POT-Creation-Date: 2026-12-20 23:47+0200\n"
 "PO-Revision-Date: 2026-12-09 14:00+0200\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -58,29 +58,29 @@ msgstr "В індексі немає"
 msgid "Found: {repo}, release {version}"
 msgstr "Знайдено: {repo}, випуск {version}"
 
-#: kram/sources/appimage/source.py:171
+#: kram/sources/appimage/source.py:172
 msgid "No release there has this very file"
 msgstr "Жоден випуск там не містить саме цього файлу"
 
-#: kram/sources/appimage/source.py:184
+#: kram/sources/appimage/source.py:185
 msgid "A GitHub token is needed to check for updates."
 msgstr "Для перевірки оновлень потрібен токен GitHub."
 
-#: kram/sources/appimage/source.py:187
+#: kram/sources/appimage/source.py:188
 msgid "Downloading the index of AppImage apps"
 msgstr "Завантаження індексу застосунків AppImage"
 
-#: kram/sources/appimage/source.py:189
+#: kram/sources/appimage/source.py:190
 #, python-brace-format
 msgid "The list of AppImage apps could not be downloaded: {error}"
 msgstr "Не вдалося завантажити список застосунків AppImage: {error}"
 
-#: kram/sources/appimage/source.py:193 kram/sources/appimage/source.py:208
-#: kram/sources/appimage/source.py:340
+#: kram/sources/appimage/source.py:194 kram/sources/appimage/source.py:209
+#: kram/sources/appimage/source.py:343
 msgid "Cancelled."
 msgstr "Скасовано."
 
-#: kram/sources/appimage/source.py:194
+#: kram/sources/appimage/source.py:195
 #, python-brace-format
 msgid "{count} AppImage file found"
 msgid_plural "{count} AppImage files found"
@@ -88,45 +88,45 @@ msgstr[0] "Знайдено {count} файл AppImage"
 msgstr[1] "Знайдено {count} файли AppImage"
 msgstr[2] "Знайдено {count} файлів AppImage"
 
-#: kram/sources/appimage/source.py:209
+#: kram/sources/appimage/source.py:210
 #, python-brace-format
 msgid "Reading {file}"
 msgstr "Читання {file}"
 
-#: kram/sources/appimage/source.py:216
+#: kram/sources/appimage/source.py:218
 msgid "Not recognised lately: not looked up again yet"
 msgstr "Нещодавно не розпізнано: поки не шукаємо знову"
 
-#: kram/sources/appimage/source.py:228
+#: kram/sources/appimage/source.py:230
 #, python-brace-format
 msgid "Known: {repo}, release {version}"
 msgstr "Відомий: {repo}, випуск {version}"
 
-#: kram/sources/appimage/source.py:234
+#: kram/sources/appimage/source.py:235
 msgid "Up to date"
 msgstr "Найновіший"
 
-#: kram/sources/appimage/source.py:238
+#: kram/sources/appimage/source.py:241
 #, python-brace-format
 msgid "Release {version} has no checksum to verify it: not offered"
 msgstr ""
 "Випуск {version} не має контрольної суми для перевірки: не пропонується"
 
-#: kram/sources/appimage/source.py:241
+#: kram/sources/appimage/source.py:243
 #, python-brace-format
 msgid "Update available: {installed} → {available}"
 msgstr "Доступне оновлення: {installed} → {available}"
 
-#: kram/sources/appimage/source.py:249 kram/sources/appimage/source.py:289
+#: kram/sources/appimage/source.py:250 kram/sources/appimage/source.py:291
 msgid "No permission to replace this file."
 msgstr "Немає дозволу замінити цей файл."
 
-#: kram/sources/appimage/source.py:254
+#: kram/sources/appimage/source.py:256
 msgid "GitHub refused the token: it may have expired or been revoked."
 msgstr ""
 "GitHub відхилив токен: можливо, строк його дії минув або його відкликано."
 
-#: kram/sources/appimage/source.py:262
+#: kram/sources/appimage/source.py:264
 #, python-brace-format
 msgid "{count} AppImage file was not recognised."
 msgid_plural "{count} AppImage files were not recognised."
@@ -134,7 +134,7 @@ msgstr[0] "{count} файл AppImage не розпізнано."
 msgstr[1] "{count} файли AppImage не розпізнано."
 msgstr[2] "{count} файлів AppImage не розпізнано."
 
-#: kram/sources/appimage/source.py:265
+#: kram/sources/appimage/source.py:267
 #, python-brace-format
 msgid "{count} AppImage file is of the old type 1, which is not supported."
 msgid_plural ""
@@ -143,7 +143,7 @@ msgstr[0] "{count} файл AppImage старого типу 1, який не п
 msgstr[1] "{count} файли AppImage старого типу 1, який не підтримується."
 msgstr[2] "{count} файлів AppImage старого типу 1, який не підтримується."
 
-#: kram/sources/appimage/source.py:269
+#: kram/sources/appimage/source.py:271
 #, python-brace-format
 msgid "{count} update has no checksum on GitHub and is not offered."
 msgid_plural "{count} updates have no checksum on GitHub and are not offered."
@@ -154,39 +154,39 @@ msgstr[1] ""
 msgstr[2] ""
 "{count} оновлень не мають контрольної суми на GitHub і не пропонуються."
 
-#: kram/sources/appimage/source.py:285
+#: kram/sources/appimage/source.py:287
 msgid "The file is not there any more."
 msgstr "Цього файлу вже немає."
 
-#: kram/sources/appimage/source.py:287
+#: kram/sources/appimage/source.py:289
 msgid "The file changed since the check: check again."
 msgstr "Файл змінився після перевірки: перевірте ще раз."
 
-#: kram/sources/appimage/source.py:292
+#: kram/sources/appimage/source.py:294
 #, python-brace-format
 msgid "Not enough free space in {folder}."
 msgstr "Недостатньо вільного місця в {folder}."
 
-#: kram/sources/appimage/source.py:303
+#: kram/sources/appimage/source.py:305
 msgid "The download does not match the checksum GitHub published."
 msgstr ""
 "Завантажене не збігається з контрольною сумою, опублікованою на GitHub."
 
-#: kram/sources/appimage/source.py:304
+#: kram/sources/appimage/source.py:306
 msgid "The download is not the size GitHub published."
 msgstr "Розмір завантаженого не збігається з опублікованим на GitHub."
 
-#: kram/sources/appimage/source.py:305
+#: kram/sources/appimage/source.py:307
 #, python-brace-format
 msgid "The download failed: {error}"
 msgstr "Не вдалося завантажити: {error}"
 
-#: kram/sources/appimage/source.py:307
+#: kram/sources/appimage/source.py:309
 #, python-brace-format
 msgid "The file could not be replaced: {error}"
 msgstr "Не вдалося замінити файл: {error}"
 
-#: kram/sources/appimage/source.py:324
+#: kram/sources/appimage/source.py:326
 msgid "This update is not known: check again."
 msgstr "Це оновлення невідоме: перевірте ще раз."
 

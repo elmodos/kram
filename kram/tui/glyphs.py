@@ -57,17 +57,18 @@ class Glyphs:
     sources: str          # before Other Updates in the Status view: what other package systems installed
     spinner: str          # the wait dialog's turning cell, frame by frame
     own: str              # before a colour scheme of the user's own file in the list of schemes ("Installed by user")
+    menu: str             # at the end of the list's cursor row: the row has a menu (§7.3.11)
 
 
 # folding is `+`/`-` on every terminal, as trees in terminals always were: no triangles (T10, the author's wish)
 UNICODE = Glyphs(left="←", right="→", up="↑", down="↓", ellipsis="…", times="×", bullet="●", folded="+",
                  unfolded="-", selected="▌", warning="!", item="•", rule="─", separator="│", branch="├─ ", last="└─ ",
                  through="│  ", panel_border="solid", modal_border="double", yes="✓", no="✗",
-                 sources="▣", spinner="⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏", own="*")
+                 sources="▣", spinner="⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏", own="*", menu="…")
 ASCII = Glyphs(left="<-", right="->", up="^", down="v", ellipsis="...", times="x", bullet="*", folded="+",
                unfolded="-", selected="|", warning="!", item="*", rule="-", separator="|", branch="|- ", last="\\- ",
                through="|  ", panel_border="ascii", modal_border="ascii", yes="+", no="-",
-               sources="&", spinner="|/-\\", own="*")
+               sources="&", spinner="|/-\\", own="*", menu=":")
 
 
 @dataclass(frozen=True)

@@ -346,6 +346,34 @@ def test_colours_opens_and_walks_from_any_scheme(monkeypatch, start):
 
 # ---------------------------------------------------------------- the context menu (§7.7.2)
 
+@pytest.mark.feature(Feature.LIST_ROW_MENU_MARKER, front="tui")
+def test_the_cursor_row_ends_with_the_menu_s_mark_which_opens_it(monkeypatch):
+    use_catalog(monkeypatch)
+
+    async def test(app, pilot):
+        table = app.main.list
+        width = table.scrollable_content_region.width
+
+        def last_cell(y: int) -> str:
+            return table.render_line(y).text[width - 1]
+        assert table.has_focus and last_cell(1) == table.glyphs.menu  # the cursor's row
+        assert last_cell(2) == " "  # the others have none
+        app.main.details.body.focus()
+        await pilot.pause()
+        assert last_cell(1) == " "  # nor the cursor without the focus
+        table.focus()
+        await pilot.press("down")
+        assert last_cell(2) == table.glyphs.menu and last_cell(1) == " "
+        await pilot.click(table, offset=(width - 1, 2))  # a click on the mark: the row's menu
+        await pilot.pause()
+        assert isinstance(app.screen, PopupMenu) and app.screen.title_text == "pkg0001"
+        app.pop_screen()
+        await pilot.click(table, offset=(width - 1, 3))  # the same cell of another row only picks it
+        await pilot.pause()
+        assert len(app.screen_stack) == 1 and table.cursor == 2
+    run(test)
+
+
 @pytest.mark.feature(Feature.LIST_CONTEXT_MENU, front="tui")
 def test_the_row_s_context_menu(monkeypatch):
     use_catalog(monkeypatch)

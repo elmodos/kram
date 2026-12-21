@@ -14,6 +14,7 @@ size (4.0 does), so the switch is made on the resize of the panels' container, `
 """
 import os
 
+from rich.cells import cell_len
 from rich.text import Text
 from textual import events
 from textual.app import App, ComposeResult
@@ -111,6 +112,9 @@ App:ansi .panel { border: $panel-border $border-blurred; border-title-color: $bo
 App:ansi .panel:focus-within { border: $panel-border $accent; border-title-color: $accent;
                                border-subtitle-color: $accent; border-title-style: bold reverse;
                                border-subtitle-style: none; }
+/* the detail tabs that are not the current one, in a focused panel: the title's chip without the focus */
+.panel > .details--tab { color: $text-muted; background: $boost; }
+App:ansi .panel > .details--tab { color: $border-blurred; background: transparent; text-style: reverse; }
 App:ansi .panel.searching, App:ansi .panel.searching:focus-within { border-title-color: $warning;
                                                                     border-title-style: bold reverse; }
 .window { border: $window-border $accent; border-title-color: $accent; border-subtitle-color: $accent;
@@ -261,12 +265,15 @@ class TopLine(Static):
         super().__init__(**kw)
         self.message = ""
         self.status = Text()
+        self.chip: tuple[int, int] | None = None
         self.right: list[Text] = []
         self.root = False  # Kram runs as root: the ROOT badge (§5.4, §11.2)
         self._timer: Timer | None = None
 
-    def set_status(self, status: str | Text) -> None:
+    def set_status(self, status: str | Text, chip: tuple[int, int] | None = None) -> None:
+        """`chip`: where the marks' chip is in `status` (WINDOW_APPLY_CHIP)."""
         self.status = Text(status) if isinstance(status, str) else status
+        self.chip = chip
         self.refresh()
 
     def set_right(self, parts: list[Text]) -> None:
@@ -289,6 +296,15 @@ class TopLine(Static):
 
     def render(self) -> Text:
         return top_line_text(Text(self.message) if self.message else self.status, self.right, self.root, self.size.width)
+
+    def on_click(self, event) -> None:
+        """A click on the marks' chip applies them (WINDOW_APPLY_CHIP), as its key does."""
+        if self.chip is None or self.message:
+            return
+        x = event.x - self.styles.padding.left - cell_len(f"Kram TUI v{__version__}  ")  # where the status starts
+        if self.chip[0] <= x < self.chip[1]:
+            event.stop()
+            self.app.action_run("apply")
 
 
 class TooSmall(Screen):
@@ -407,7 +423,6 @@ class KramApp(App, inherit_bindings=False):
             self.show_status(self._scheme_error, 8000)
         preferences.watch(self._pref_changed)
         self.window.query_one("#packages").border_title = _("Packages")
-        self.window.query_one("#details").border_title = _("Details")
         self.refresh_colours()
         self.window.query_one("#list").focus()
         self.apply_layout()
@@ -642,10 +657,27 @@ class KramApp(App, inherit_bindings=False):
         if self.narrow:
             return
         key = preferences.TUI_SIDEBAR_WIDTH if name == "sidebar" else preferences.TUI_DETAILS_HEIGHT
+        self.set_panel_size(name, preferences.value(key) + step)
+
+    # feature: WINDOW_PANES_SAVED
+    def set_panel_size(self, name: str, size: int, save: bool = True) -> None:
+        """A pinned panel's size, clamped: from `<` `>`, or from its border dragged with the mouse (kram.tui.resize),
+        which shows each step at once (`save` False) and saves where the button is let go."""
+        if self.narrow:
+            return
+        key = preferences.TUI_SIDEBAR_WIDTH if name == "sidebar" else preferences.TUI_DETAILS_HEIGHT
         low, high = preferences.pref(key).range
         body = self.window.query_one(Body).size
         high = min(high, body.width // 2 if name == "sidebar" else body.height - 6)
-        preferences.set_value(key, max(low, min(high, preferences.value(key) + step)))
+        size = max(low, min(high, size))
+        if not save:
+            styles = self.panel(name).styles
+            if name == "sidebar":
+                styles.width = size
+            else:
+                styles.height = size
+            return
+        preferences.set_value(key, size)
         self.apply_layout()
 
     def action_find(self) -> None:
@@ -683,10 +715,13 @@ class KramApp(App, inherit_bindings=False):
     def action_keys(self) -> None:
         """`?`, `f1`: the keys of the focused panel and the window (§10.20)."""
         from .dialogs.keys import KeysDialog, key_sections
+        from .sidebar import view_label
         focused = self.window.focused
         panel = next((n for n in (focused.ancestors_with_self if focused else ()) if n.has_class("panel")), None)
         # the Packages panel's title says what is searched meanwhile
-        scope = (_("Packages") if panel.id == "packages" else str(panel.border_title or "")) if panel is not None else ""
+        scope = (_("Packages") if panel.id == "packages" else _("Details") if panel.id == "details"
+                 else view_label(panel.model.current_view) if panel.id == "sidebar"
+                 else str(panel.border_title or "")) if panel is not None else ""
         self.push_screen(KeysDialog(key_sections(self.window, scope, self.glyphs)))
 
     def list_focused(self) -> None:

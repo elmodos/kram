@@ -2,7 +2,7 @@ text:
 | Kram TUI v1.23.4  All  60                                                    Metadata: unknown age |
 |╔═ Menu ══════════════════════════════════════════════════════╗────────────────────────────────────┐|
 |║ File     │ Mark for Installation                         +  ║Latest           Repository         │|
-|║ Edit     │ Mark for Upgrade                              +  ║1.0-1            fedora             │|
+|║ Edit     │ Mark for Upgrade                              +  ║1.0-1            fedora           … │|
 |║ Package  │ Mark for Reinstallation                          ║1.0-1            fedora          10▁│|
 |║ Settings │ Mark for Removal                              -  ║1.0-1            fedora          2. │|
 |║ Help     │ Mark as Installed by User                        ║1.0-1            fedora          2. │|
@@ -33,33 +33,33 @@ styles:
 |abbbbbbbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
 |cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccddddddddddddddddddddddddddddddddddddd|
 |ceccccccccefegggggggggggggggggggggggggggggggggggggggggggggghiecjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkld|
-|ceccccccccefemmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmcecnnooooooooooooooooooooooooooooooooold|
+|ceccccccccefemmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmcecnnoooooooooooooooooooooooooooooooopld|
 |ceooooooooefeccccccccccccccccccccccccccccccccccccccccccccccccecnndddddddddddddddddddddddddddddddddld|
-|ceccccccccefeccccccccccccccccccccccccccccccccccccccccccccccpcecnnddddddddddddddddddddddddddddddddddd|
+|ceccccccccefeccccccccccccccccccccccccccccccccccccccccccccccqcecnnddddddddddddddddddddddddddddddddddd|
 |ceccccccccefeccccccccccccccccccccccccccccccccccccccccccccccccecnnddddddddddddddddddddddddddddddddddd|
 |ceeeeeeeeeeeemmmmmmmmmmmmmmmmmmccccccccccccccccccccccccccccccecnnddddddddddddddddddddddddddddddddddd|
-|ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccccccpcecnnddddddddddddddddddddddddddddddddddd|
+|ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccccccqcecnnddddddddddddddddddddddddddddddddddd|
 |ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccccccccecnnddddddddddddddddddddddddddddddddddd|
-|ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccccccpcecnnddddddddddddddddddddddddddddddddddd|
+|ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccccccqcecnnddddddddddddddddddddddddddddddddddd|
 |ceeeeeeeeeeeemmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmcecnnddddddddddddddddddddddddddddddddddd|
 |ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccccccccecnnddddddddddddddddddddddddddddddddddd|
 |ceeeeeeeeeeeemmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmcecnnddddddddddddddddddddddddddddddddddd|
 |ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccccccccecnnddddddddddddddddddddddddddddddddddd|
-|ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccccccccecqqllllllllllllllrdddddddddddddddddddd|
-|ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccccccccecnnddddddddddddsdddddddsdddddddddddddd|
-|ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccccccccecnnrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr|
-|ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccpppppcecnnddddddddddddddddddddddddddddddddddr|
-|cfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffcnnddddddddddddddddddddddddddddddddddr|
-|cemmmmmmmmmmmmmmmmmmmmeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecnnddddddddddddddddddddddddddddddddddr|
-|cemmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmecnnddddddddddddddddddddddddddddddddddr|
-|cccccccccccccccccccccccccccccctttttcccccctttccccccctttcccccccccnnddddddddddddddddddddddddddddddddddr|
-|rdnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnddddddddddddddddddddddddddddddddddr|
-|rddddddddddddddddddddddddddrrddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddr|
-|rddddddddddddddddddddddddddrrddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddr|
-|rddddddddddddddddddddddddddrrddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddr|
-|rddddddddddddddddddddddddddrrddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddr|
-|rrrrsrrrrrrrsrrrrrrrsrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrsrrrrrrrsrrrrrrrsrrrrrrrr|
-|auccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
+|ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccccccccecrrllllllllllllllsdddddddddddddddddddd|
+|ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccccccccecnnddddddddddddtdddddddtdddddddddddddd|
+|ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccccccccecnnsssssssssssssssssssssssssssssssssss|
+|ceeeeeeeeeeeeccccccccccccccccccccccccccccccccccccccccccqqqqqcecnndddddddddddddddddddddddddddddddddds|
+|cfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffcnndddddddddddddddddddddddddddddddddds|
+|cemmmmmmmmmmmmmmmmmmmmeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecnndddddddddddddddddddddddddddddddddds|
+|cemmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmecnndddddddddddddddddddddddddddddddddds|
+|ccccccccccccccccccccccccccccccuuuuuccccccuuucccccccuuucccccccccnndddddddddddddddddddddddddddddddddds|
+|sdnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnndddddddddddddddddddddddddddddddddds|
+|sddddddddddddddddddddddddddssdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddds|
+|sddddddddddddddddddddddddddssdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddds|
+|sddddddddddddddddddddddddddssdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddds|
+|sddddddddddddddddddddddddddssdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddds|
+|sssstssssssstssssssstsssssssssssssssssssssssssssssssssssssssssssssssssssssstssssssstssssssstssssssss|
+|avccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
 legend:
 a: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(7)', ColorType.STANDARD, number=7))
 b: Style(color=Color('color(0)', ColorType.STANDARD, number=0), bgcolor=Color('color(7)', ColorType.STANDARD, number=7), bold=True)
@@ -76,9 +76,10 @@ l: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('c
 m: Style(color=Color('color(0)', ColorType.STANDARD, number=0), bgcolor=Color('color(7)', ColorType.STANDARD, number=7), dim=True)
 n: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(0)', ColorType.STANDARD, number=0))
 o: current
-p: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bgcolor=Color('color(7)', ColorType.STANDARD, number=7), dim=True)
-q: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(0)', ColorType.STANDARD, number=0), reverse=True)
-r: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
-s: Style(color=Color('color(11)', ColorType.STANDARD, number=11), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
-t: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bgcolor=Color('color(7)', ColorType.STANDARD, number=7), bold=True)
-u: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bgcolor=Color('color(7)', ColorType.STANDARD, number=7))
+p: Style(color=Color('color(11)', ColorType.STANDARD, number=11), bgcolor=Color('color(2)', ColorType.STANDARD, number=2), bold=True)
+q: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bgcolor=Color('color(7)', ColorType.STANDARD, number=7), dim=True)
+r: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(0)', ColorType.STANDARD, number=0), reverse=True)
+s: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
+t: Style(color=Color('color(11)', ColorType.STANDARD, number=11), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
+u: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bgcolor=Color('color(7)', ColorType.STANDARD, number=7), bold=True)
+v: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bgcolor=Color('color(7)', ColorType.STANDARD, number=7))

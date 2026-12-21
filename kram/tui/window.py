@@ -45,6 +45,7 @@ from collections.abc import Callable
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
+from rich.style import Style
 from rich.text import Text
 
 from .. import instance
@@ -92,6 +93,7 @@ from .dialogs.repos import ReposDialog
 from .dialogs.settings import SettingsScreen
 from .dialogs.upgrade import UpgradeDialog, UpgradeState
 from .dialogs.wait import WaitDialog
+from .keymap import action_key
 from .menu import menu_title, open_table_menu
 from .package_list import PackageTable, column_label
 from .palette import role
@@ -143,6 +145,15 @@ def downloads_dir() -> str:
     except OSError:
         pass
     return str(home / "Downloads") if (home / "Downloads").is_dir() else str(home)
+
+
+# feature: WINDOW_APPLY_CHIP
+def apply_chip(n: int) -> Text:
+    """The marks on the top line (§5.4): a chip in the marked colour that says how to apply them, as a click on it
+    does (`TopLine.chip`)."""
+    words = ngettext("{n} change marked", "{n} changes marked", n).format(n=n)
+    style = role("marked", bar=True) + Style(reverse=True, bold=True)
+    return Text(f" {words}  {action_key('apply')} {_('Apply').lower()} ", style)
 
 
 class MainWindow:
@@ -307,10 +318,14 @@ class MainWindow:
             label = _("“{text}” in {filter}").format(text=text, filter=label)
         line = Text(label)
         line.append(f"  {shown}", role("muted", bar=True))
+        chip = None
         if n := len(b.packages.marks):
             line.append("  ")
-            line.append(ngettext("{n} change marked", "{n} changes marked", n).format(n=n), role("marked", bar=True))
-        self.top.set_status(line)
+            chip = apply_chip(n)
+            chip_at = line.cell_len
+            line.append_text(chip)
+            chip = (chip_at, line.cell_len)
+        self.top.set_status(line, chip)
 
     def show_error(self, error: BaseException) -> None:
         self.top.set_status(error_text(error))

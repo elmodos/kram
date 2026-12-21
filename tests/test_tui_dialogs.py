@@ -530,3 +530,35 @@ def test_the_panels_sizes_and_pins_are_kept(monkeypatch):
         assert app.panel("sidebar").outer_size.width == 30 and preferences.value(preferences.TUI_SIDEBAR_WIDTH) == 32
     run(again)
 
+
+
+@pytest.mark.feature(Feature.WINDOW_PANES_SAVED, front="tui")
+def test_the_panels_inner_borders_can_be_dragged(monkeypatch):
+    use_catalog(monkeypatch)
+
+    async def check(app, pilot):
+        for name in ("sidebar", "details"):
+            app.action_toggle_panel(name)
+        await pilot.pause()
+        sidebar, details = app.panel("sidebar"), app.panel("details")
+        edge = sidebar.region.right - 1
+        await pilot.mouse_down(offset=(edge, sidebar.region.y + 5))
+        await pilot.hover(offset=(edge + 4, sidebar.region.y + 5))
+        await pilot.pause()
+        assert sidebar.outer_size.width == 32 and preferences.value(preferences.TUI_SIDEBAR_WIDTH) == 28
+        await pilot.mouse_up(offset=(edge + 6, sidebar.region.y + 5))
+        await pilot.pause()
+        assert sidebar.outer_size.width == 34 and preferences.value(preferences.TUI_SIDEBAR_WIDTH) == 34
+        top = details.region.y
+        tab = details.tab
+        await pilot.mouse_down(offset=(details.region.x + 30, top))
+        await pilot.hover(offset=(details.region.x + 30, top - 3))
+        await pilot.mouse_up(offset=(details.region.x + 30, top - 3))
+        await pilot.pause()
+        assert details.outer_size.height == 15 and preferences.value(preferences.TUI_DETAILS_HEIGHT) == 15
+        assert details.tab == tab  # the end of a drag is no click on a tab
+        await pilot.mouse_down(offset=(sidebar.region.right - 1, sidebar.region.y + 5))
+        await pilot.mouse_up(offset=(app.size.width - 2, sidebar.region.y + 5))  # past the clamp
+        await pilot.pause()
+        assert preferences.value(preferences.TUI_SIDEBAR_WIDTH) == min(60, app.size.width // 2)
+    run(check)

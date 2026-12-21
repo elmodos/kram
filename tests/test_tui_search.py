@@ -224,7 +224,7 @@ def test_enter_keeps_the_search_within_the_sidebar_entry(monkeypatch):
         await pilot.pause()
         assert not isinstance(app.screen, SearchDialog)
         assert b.sidebar.current_view == "status" and b.sidebar.current_entry_id == "status:installed"
-        assert app.main.sidebar.border_title == "Status"
+        assert " Status " in app.main.sidebar.border_title  # the title shows the view
         assert app.main.sidebar.entries.current_id == "status:installed"
         # only installed rows, ranked (no sorted column), the search and its count in the history
         installed = [i for i, r in enumerate(snap.rows) if r.installed_evr]

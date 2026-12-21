@@ -1,8 +1,8 @@
 text:
 | Kram TUI v1.23.4  All  60                                                    Metadata: unknown age |
-|┌─ St╔═ Apply changes ════════════════════════════════════════════════════════════════════════╗────┐|
+|┌─ ← ╔═ Apply changes ════════════════════════════════════════════════════════════════════════╗────┐|
 |│   A║ 3 to install/upgrade, 1 to remove.  To download: 3.7 kB.   Disk space change: +15.6    ║    │|
-|│ ■ I║ kB.                                                                                    ║    │|
+|│ ■ I║ kB.                                                                                    ║  … │|
 |│ □ N║ ⚠ Essential system packages will be removed: sudo. Make sure this is what you want.    ║ 10▁│|
 |│ ▲ U║                                                                                        ║ 2. │|
 |│ * I║ ┌────────────────────────────────────────────────────────────────────────────────────┐ ║ 2. │|
@@ -56,10 +56,10 @@ styles:
 |deeeeaiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiianneed|
 |deeeeaixxxxxxxxxxxxxxxxxxxxxxxxxxiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiianneed|
 |deeeeaiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiianneed|
-|deeeeaiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiizzzzzzzzziiooooooooooianneed|
+|deeeeaiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiizzzzzzzzziiAAAAAAAAAAianneed|
 |deeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacpppppcccccccpcccccccppppppccccccccpppccccccccaanneed|
-|ddddAddnnnnnjnnnnnnnjnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnjnnnnnnnjnnnnnnnjnnnnnddd|
-|aBccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
+|ddddBddnnnnnjnnnnnnnjnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnjnnnnnnnjnnnnnnnjnnnnnddd|
+|aCccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca|
 legend:
 a: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(7)', ColorType.STANDARD, number=7))
 b: Style(color=Color('color(0)', ColorType.STANDARD, number=0), bgcolor=Color('color(7)', ColorType.STANDARD, number=7), bold=True)
@@ -75,7 +75,7 @@ k: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color(
 l: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), reverse=True)
 m: Style(color=Color('color(10)', ColorType.STANDARD, number=10), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
 n: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(0)', ColorType.STANDARD, number=0))
-o: current
+o: Style(color=Color('color(11)', ColorType.STANDARD, number=11), bgcolor=Color('color(2)', ColorType.STANDARD, number=2), bold=True)
 p: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bgcolor=Color('color(7)', ColorType.STANDARD, number=7), bold=True)
 q: Style(color=Color('color(14)', ColorType.STANDARD, number=14), bgcolor=Color('color(4)', ColorType.STANDARD, number=4))
 r: Style(color=Color('color(7)', ColorType.STANDARD, number=7), bgcolor=Color('color(7)', ColorType.STANDARD, number=7))
@@ -87,5 +87,6 @@ w: Style(color=Color('color(0)', ColorType.STANDARD, number=0), bgcolor=Color('c
 x: Style(color=Color('color(0)', ColorType.STANDARD, number=0), bgcolor=Color('color(6)', ColorType.STANDARD, number=6))
 y: Style(bgcolor=Color('color(6)', ColorType.STANDARD, number=6))
 z: Style(color=Color('color(15)', ColorType.STANDARD, number=15), bgcolor=Color('color(2)', ColorType.STANDARD, number=2), bold=True)
-A: Style(color=Color('color(11)', ColorType.STANDARD, number=11), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
-B: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bgcolor=Color('color(7)', ColorType.STANDARD, number=7))
+A: current
+B: Style(color=Color('color(11)', ColorType.STANDARD, number=11), bgcolor=Color('color(4)', ColorType.STANDARD, number=4), bold=True)
+C: Style(color=Color('color(1)', ColorType.STANDARD, number=1), bgcolor=Color('color(7)', ColorType.STANDARD, number=7))
