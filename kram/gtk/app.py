@@ -113,13 +113,13 @@ class InstallApplication(Adw.Application):
         if self.window is not None:
             self.window.present()
             return
-        from ..core.catalog import Catalog
+        from ..backends import system_backend
         from ..core.worker import DnfWorker
         from ..ipc.client import HelperClient
         from .dialogs.install import InstallWindow
         from .loop import post
         self.dnf, self.helper = DnfWorker(post), HelperClient(post)
-        self.window = InstallWindow(self, self.path, Catalog(), self.dnf, self.helper)
+        self.window = InstallWindow(self, self.path, system_backend().new_catalog(), self.dnf, self.helper)
         self.window.present()
 
     def do_shutdown(self) -> None:

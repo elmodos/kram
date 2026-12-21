@@ -229,7 +229,7 @@ def _resolver(monkeypatch, items, problems=None):
 def test_installable_upgrades_leave_out_what_the_resolver_skips(monkeypatch):
     import libdnf5
 
-    from kram.core.updates import installable_upgrades
+    from kram.backends.dnf.updates import installable_upgrades
     T = libdnf5.transaction
     upgradable = {("gjs", "x86_64"), ("ffmpeg", "x86_64"), ("old-tool", "noarch"), ("kernel-core", "x86_64")}
     # ffmpeg's new build needs a missing library: best=False drops it without a problem
@@ -248,6 +248,6 @@ def test_installable_upgrades_leave_out_what_the_resolver_skips(monkeypatch):
 def test_installable_upgrades_keep_all_when_the_resolve_fails(monkeypatch):
     import libdnf5
 
-    from kram.core.updates import installable_upgrades
+    from kram.backends.dnf.updates import installable_upgrades
     _resolver(monkeypatch, [], problems=libdnf5.base.GoalProblem_SOLVER_ERROR)
     assert installable_upgrades(None, {("gjs", "x86_64")}) == {("gjs", "x86_64")}

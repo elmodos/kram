@@ -9,10 +9,9 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Protocol
 
-from ..core.marks import dnf5_command
+from ..backends import system_backend
 from ..core.model import PreviewItem, Recommendation, TransactionPreview
 from ..core.origin import display_repo
-from ..core.session import current_session
 from ..helper.kram_helper import mount_point, space_shortfall
 from ..i18n import N_, _, ngettext
 from .columns import human_size
@@ -176,11 +175,11 @@ def groups_only_note(preview: TransactionPreview) -> str:
 
 def removal_warning(preview: TransactionPreview, session: tuple[str, frozenset[str]] | None = None) -> str:
     """A loud warning when essential packages, the desktop of the running session (`session`: see
-    kram.core.session.current_session) or very many packages go away; "" otherwise."""
+    Backend.current_session) or very many packages go away; "" otherwise."""
     # a rotated removal (the oldest kernel, next to a new one) leaves the package installed: no warning for it
     going = [i for i in preview.items if i.action == "remove" and not i.rotated]
     critical = sorted({i.name for i in going if i.name in CRITICAL})
-    desktop, session_names = session if session is not None else current_session()
+    desktop, session_names = session if session is not None else system_backend().current_session()
     ending = sorted({i.name for i in going if i.name in session_names})
     removed = len(going)
     warnings = []
@@ -405,7 +404,7 @@ class ApplyReview:
         self._check_space()
 
     def _show_command(self) -> None:
-        self._view.show_command(dnf5_command({**self.request, "download_only": self.download_only})
+        self._view.show_command(system_backend().equivalent_command({**self.request, "download_only": self.download_only})
                                 if self.request else "")
 
     def _check_space(self) -> None:

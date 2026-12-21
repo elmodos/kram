@@ -8,9 +8,9 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Protocol
 
-from ..core.cache import PACKAGEKIT_BLOCKED, CacheReport, clean_user_cache, measure
-from ..core.leftovers import Kind, Leftover, LeftoverReport, classify, diff
-from ..core.leftovers import scan as scan_leftovers
+from ..backends import system_backend
+from ..core.cache import PACKAGEKIT_BLOCKED, CacheReport
+from ..core.leftovers import Kind, Leftover, LeftoverReport, diff
 from ..core.worker import DnfWorker
 from ..i18n import N_, _, ngettext
 from .columns import human_size
@@ -132,7 +132,7 @@ class Cleanup:
         if self._closed:
             return
         self._view.show_measuring()
-        self._dnf.submit(measure, self._show, lambda e: self._note(
+        self._dnf.submit(system_backend().measure_caches, self._show, lambda e: self._note(
             _("Could not count the caches: {error}").format(error=e)))
 
     def _note(self, text: str | None) -> None:
@@ -161,7 +161,7 @@ class Cleanup:
     def clean(self, target: str) -> None:
         if target == USER:
             self._view.set_clean_enabled(USER, False)
-            self._dnf.submit(clean_user_cache, lambda _result: self.refresh(), self._user_clean_failed)
+            self._dnf.submit(system_backend().clean_user_cache, lambda _result: self.refresh(), self._user_clean_failed)
             return
         if target != METADATA:
             self._clean_system(target, self.refresh)
@@ -182,7 +182,7 @@ class Cleanup:
 
     def refresh_leftovers(self) -> None:
         self._view.show_leftovers_status(_("Searching…"))
-        self._dnf.submit(scan_leftovers, self._show_leftovers, self._leftovers_failed)
+        self._dnf.submit(system_backend().find_leftovers, self._show_leftovers, self._leftovers_failed)
 
     def _leftovers_failed(self, error: BaseException) -> None:
         if not self._closed:
@@ -261,6 +261,7 @@ class Cleanup:
 
         def found(result: dict | None) -> None:
             if result is not None:
-                self._dnf.submit(lambda: classify(result.get("files", []), result.get("unreadable", 0)),
+                self._dnf.submit(lambda: system_backend().classify_leftovers(
+                                     result.get("files", []), result.get("unreadable", 0)),
                                  self._show_leftovers)
         self._run_helper({"op": "find_leftovers"}, _("Searching for leftover files"), found)

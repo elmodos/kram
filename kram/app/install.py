@@ -9,10 +9,10 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Protocol
 
-from ..core import local_rpm, proc
+from ..backends import system_backend
+from ..core import proc
 from ..core.local_rpm import LocalRpm, VerifyResult
 from ..core.mainloop import Post
-from ..core.marks import dnf5_command
 from ..core.model import LocalTarget, Requirement, TransactionPreview
 from ..core.origin import display_repo
 from ..core.worker import DnfWorker
@@ -304,7 +304,7 @@ class Install:
             self._busy["resolve"] = _("Resolving dependencies…")
         self._view.show_title(os.path.basename(self.path), "", "")
         self._render()
-        self._reader.submit(lambda: local_rpm.read(file), self._on_read, self._on_read_failed)
+        self._reader.submit(lambda: system_backend().read_local_package(file), self._on_read, self._on_read_failed)
 
         def first():
             target = catalog.open_local(file)
@@ -429,7 +429,7 @@ class Install:
         if r is None or t is None or t.action != "reinstall" or self._verify_proc is not None or self.error:
             return
         self._busy["verify"] = _("Checking the installed files of {name}…").format(name=r.name)
-        cmd = local_rpm.verify_command(r.name, r.version, r.release, r.arch)
+        cmd = system_backend().verify_command(r)
         # parsed: "missing", "(Permission denied)"; rpm that cannot start finishes with nothing to report
         self._verify_proc = proc.run(cmd, post=self._post, env={"LC_ALL": "C.UTF-8"}, done=self._on_verified)
 
@@ -437,7 +437,7 @@ class Install:
         if self._closed or "verify" not in self._busy:
             return
         self._busy.pop("verify")
-        self.verify = local_rpm.parse_verify(stdout)
+        self.verify = system_backend().parse_verify(stdout)
         self._view.show_files(self.rpm.files, repair_lines(self.verify))
         self._render()
 
@@ -521,7 +521,7 @@ class Install:
         v.show_sizes(self.size_line())
         ok = p is not None and p.ok and not self.error and not self._choice_problem
         v.show_warning(removal_warning(p) if ok else "")
-        v.show_command(dnf5_command(self.request()) if t is not None and not blocked else None)
+        v.show_command(system_backend().equivalent_command(self.request()) if t is not None and not blocked else None)
         label, icon = BUTTONS[t.action if t is not None else "install"]
         v.show_button(InstallButton(_(label), icon, not blocked, self.can_install()))
         v.show_status(" ".join(text for text in self._busy.values() if text))

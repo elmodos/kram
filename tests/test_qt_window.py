@@ -21,6 +21,7 @@ from qt_kit import answer_questions, catch_menus, entries  # noqa: E402
 from kram import instance  # noqa: E402
 from kram.app import preferences  # noqa: E402
 from kram.app.icons import MARK_BACKGROUND  # noqa: E402
+from kram.backends import system_backend  # noqa: E402
 from kram.core.filters import UPGRADES_SECURITY  # noqa: E402
 from kram.core.marks import Action  # noqa: E402
 from kram.core.model import (  # noqa: E402
@@ -516,7 +517,7 @@ def test_open_package_file_asks_for_a_file_and_opens_the_installer(window, monke
 
 @pytest.mark.feature(Feature.INSTALL_FILE_ARGUMENT, front="qt")
 def test_kram_file_rpm_runs_the_installer_alone(app, monkeypatch, tmp_path):
-    from kram.core import catalog, worker
+    from kram.core import worker
     from kram.ipc import client
     from kram.qt import __main__ as entry
     from kram.qt import install_dialog
@@ -531,7 +532,7 @@ def test_kram_file_rpm_runs_the_installer_alone(app, monkeypatch, tmp_path):
             seen.append("shown")
     stopped = []
     monkeypatch.setattr(install_dialog, "InstallDialog", Installer)
-    monkeypatch.setattr(catalog, "Catalog", lambda: object())
+    monkeypatch.setattr(system_backend(), "new_catalog", lambda: object())
     monkeypatch.setattr(worker, "DnfWorker", lambda post: SimpleNamespace(shutdown=lambda: stopped.append("dnf")))
     monkeypatch.setattr(client, "HelperClient", lambda post: SimpleNamespace(stop=lambda: stopped.append("helper")))
     monkeypatch.setattr(main_window, "MainWindow", lambda *a: pytest.fail("the main window was made"))

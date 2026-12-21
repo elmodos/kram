@@ -64,7 +64,7 @@ exec "$engine" run --rm -v "$src:/src$opt" "registry.fedoraproject.org/fedora:$r
     echo "### simulate an upgrade to the next release: as a normal user, nothing changes, the metadata is deleted"
     before=$(rpm -qa | sort | sha256sum)
     runuser -u kramuser -- env HOME=/home/kramuser PYTHONPATH=/src python3 -c "
-from kram.core.upgrade_audit import cache_dir, simulate
+from kram.backends.dnf.upgrade_audit import cache_dir, simulate
 import os
 r = simulate(str($(rpm -E %fedora) + 1))
 print(\"resolved\", r.resolved, \"upgrades\", r.upgrades, \"download\", r.download, \"blockers\", len(r.blockers))
@@ -111,7 +111,7 @@ assert not os.path.exists(cache_dir())"
     $d "{\"op\":\"versionlock\",\"action\":\"add\",\"names\":[\"$lockpkg\"]}"
     grep -q "$old" /etc/dnf/versionlock.toml
     PYTHONPATH=/src python3 -c "
-from kram.core.catalog import Catalog
+from kram.backends.dnf.catalog import Catalog
 from kram.core.model import Status
 c = Catalog()
 rows = {r.name: r for r in c.load().rows}
@@ -130,7 +130,7 @@ assert not p.ok and p.versionlock"
     $d "{\"op\":\"versionlock\",\"action\":\"delete\",\"names\":[\"$lockpkg\"]}"
     ! grep -q "$lockpkg" /etc/dnf/versionlock.toml
     PYTHONPATH=/src python3 -c "
-from kram.core.catalog import Catalog
+from kram.backends.dnf.catalog import Catalog
 from kram.core.model import Status
 r = {r.name: r for r in Catalog().load().rows}[\"$lockpkg\"]
 assert not r.locked and r.status is Status.UPGRADABLE and not r.held_evr"
@@ -142,7 +142,7 @@ assert not r.locked and r.status is Status.UPGRADABLE and not r.held_evr"
     $d "{\"op\":\"transaction\",\"environment_install\":[\"custom-environment\"]}"
     dnf5 -q environment list --installed | grep -q custom-environment
     PYTHONPATH=/src python3 -c "
-from kram.core.catalog import Catalog
+from kram.backends.dnf.catalog import Catalog
 c = Catalog()
 snap = c.load()
 env = next(e for e in snap.environments if e.id == \"custom-environment\")
@@ -153,7 +153,7 @@ removal = c.resolve({\"environment_remove\": [env.id]})
 assert (\"remove\", env.key) in [(g.action, g.id) for g in removal.groups]"
     echo "### undo the environment install: the history shows its groups; reverting takes packages and records back"
     envtid=$(PYTHONPATH=/src python3 -c "
-from kram.core.catalog import Catalog
+from kram.backends.dnf.catalog import Catalog
 from kram.core.history import changes_comps, history_rows
 c = Catalog()
 c.load()
@@ -170,7 +170,7 @@ print(tid)")
     diff <(rpm -qa | sort) /tmp/before_env
     echo "### group with its optional packages: the smallest group that has some"
     optgroup=$(PYTHONPATH=/src python3 -c "
-from kram.core.catalog import Catalog
+from kram.backends.dnf.catalog import Catalog
 snap = Catalog().load()
 installed = {r.name for r in snap.rows if r.installed}
 g = min((g for g in snap.groups if g.visible and not g.installed and g.optional and len(g.packages) < 15),

@@ -13,7 +13,7 @@ from s2_s4_list import shoot
 
 import kram.gtk  # noqa: F401
 from kram.app.details import dependencies_doc
-from kram.core.catalog import Catalog
+from kram.backends.dnf.catalog import Catalog
 
 
 def main():

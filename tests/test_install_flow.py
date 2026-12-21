@@ -3,7 +3,7 @@
 from kram.app import install
 from kram.app.doc import plain_text
 from kram.app.icons import ERROR, OK, WARN
-from kram.core import local_rpm
+from kram.backends.dnf import local_rpm
 from kram.core.local_rpm import LocalRpm, Signature, VerifyResult
 from kram.core.model import LocalTarget, PreviewItem, Requirement, TransactionPreview
 

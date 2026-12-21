@@ -11,20 +11,8 @@ from collections.abc import Callable, Iterable
 import libdnf5
 import rpm
 
-from ..helper.kram_helper import build_goal, cmdline_package, local_goal, transaction_space
-from ..i18n import language
-from . import capabilities
-from .evr import split_evr
-from .history import (
-    ITEM_REASONS,
-    HistoryItem,
-    HistoryTransaction,
-    PackageState,
-    comps_install_times,
-    read_items,
-    read_transactions,
-)
-from .model import (
+from ...core.history import HistoryItem, HistoryTransaction, PackageState
+from ...core.model import (
     ENVIRONMENT_PREFIX,
     CatalogSnapshot,
     ChangelogEntry,
@@ -43,8 +31,13 @@ from .model import (
     VersionInfo,
     mark_rotated,
 )
-from .origin import classify
-from .session import current_session
+from ...core.origin import classify
+from ...helper.kram_helper import build_goal, cmdline_package, local_goal, transaction_space
+from ...i18n import language
+from . import provides_index
+from .evr import split_evr
+from .history import ITEM_REASONS, comps_install_times, read_items, read_transactions
+from .rpmdb import current_session
 from .updates import (
     advisories_up_to,
     installable_upgrades,
@@ -423,12 +416,12 @@ class Catalog:
         text = text.strip()
         if not text:
             return []
-        if capabilities.is_glob(text):
-            return sorted(capabilities.match(self._capability_index(), text))
+        if provides_index.is_glob(text):
+            return sorted(provides_index.match(self._capability_index(), text))
         exact = self._keys(lambda q: q.filter_provides([text]))
         if exact or len(text) < MIN_SUBSTRING_QUERY or any(c in text for c in " <>="):
             return exact
-        return sorted(capabilities.match(self._capability_index(), text))
+        return sorted(provides_index.match(self._capability_index(), text))
 
     def _required_names(self) -> set[str]:
         """Every capability name an installed package requires; ~0.2 s for 3000 packages, once per load."""
@@ -440,7 +433,7 @@ class Catalog:
                 for reldep in pkg.get_requires():
                     text = str(reldep)
                     if text.startswith("("):
-                        names |= capabilities.dependency_names(text)
+                        names |= provides_index.dependency_names(text)
                     else:
                         names.add(reldep.get_name())
             self._required = names

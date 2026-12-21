@@ -9,6 +9,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import cache
 
+from ..backends import system_backend
 from ..core.evr import evr_ranks
 from ..core.marks import ACTION_LABELS, Action, MarkSet
 from ..core.model import PkgRow, Reason, Status
@@ -312,7 +313,8 @@ _NO_ADVISORY = len(ADVISORY_LABEL)
 
 def version_ranks(rows: list[PkgRow]) -> dict[str, int]:
     """The rank of every installed and latest version among each other, for sorting the version columns."""
-    return evr_ranks([r.installed_evr for r in rows] + [latest_evr(r) for r in rows])
+    return evr_ranks([r.installed_evr for r in rows] + [latest_evr(r) for r in rows],
+                     system_backend().compare_versions)
 
 
 def sorted_positions(rows: list[PkgRow], visible: list[int], column: int, descending: bool,

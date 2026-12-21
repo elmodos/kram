@@ -44,11 +44,15 @@ podman run --rm -v "$PWD:/src:Z" -w /src registry.fedoraproject.org/fedora:44 ba
 
 ## Layout
 
-- `kram/core/`, `kram/ipc/`, `kram/helper/` and `kram/notifier/` import no Qt; `kram/core/` is where most
-  logic and tests live. The backend reaches the GUI only through `kram.core.mainloop` (a `post` function that
+- `kram/core/`, `kram/backends/`, `kram/ipc/`, `kram/helper/` and `kram/notifier/` import no Qt; `kram/core/` is where
+  most logic and tests live. Background work reaches the GUI only through `kram.core.mainloop` (a `post` function that
   runs a callable on the GUI thread, and a plain `Signal`); `kram/qt/qt_loop.py` is Qt's `post`.
 - `kram/helper/kram_helper.py` is the only code that runs as root. Keep it small; it is the security
   boundary.
+- `kram/backends/` is the system's package manager behind one interface (`kram/backends/base.py`). Only
+  `kram/backends/dnf/` and the helper import `libdnf5` or `rpm`; everything else asks `kram.backends.system_backend()`
+  (`tests/test_backends.py` checks it). `kram/core/` holds the data that goes through the interface and imports no
+  backend.
 - All libdnf5 calls in the GUI process happen on one worker thread (`kram/core/worker.py`).
 - User-visible strings are English in the code and translated with gettext; see
   [docs/TRANSLATING.md](docs/TRANSLATING.md#for-developers).
@@ -58,8 +62,8 @@ podman run --rm -v "$PWD:/src:Z" -w /src registry.fedoraproject.org/fedora:44 ba
 Kram has one toolkit-free layer and several front ends over it, so that a new one (a second GUI, a terminal
 interface, or something remote) does not start from zero:
 
-- `kram/core/` and `kram/app/` import no GUI toolkit (`tests/test_toolkit_free.py` checks it). The logic lives
-  there: the package list and its sorting, marks, search, details, the dialogs' flows, the helper's requests.
+- `kram/core/`, `kram/backends/` and `kram/app/` import no GUI toolkit (`tests/test_toolkit_free.py` checks it). The
+  logic lives there: the package list and its sorting, marks, search, details, the dialogs' flows, the helper's requests.
 - A front end only draws and forwards. Qt is in `kram/qt/`, GTK 4 and libadwaita in `kram/gtk/`.
 - The features are listed in `kram/app/parity.py`. What each front end supports is read from its own sources: a
   `# feature: NAME` comment next to the code, and `kram/<front>/feature_parity.py` for what is not built, not meant to

@@ -21,7 +21,7 @@ def snapshot():
         with open(path, "rb") as f:
             return pickle.load(f)
     try:
-        from kram.core.catalog import Catalog
+        from kram.backends.dnf.catalog import Catalog
         return Catalog().load()
     except Exception as e:  # noqa: BLE001 - no libdnf5 or no cache: made-up rows still answer the speed questions
         print(f"no catalog ({e}); using made-up rows", file=sys.stderr)

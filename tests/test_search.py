@@ -75,10 +75,11 @@ def test_case_insensitive_and_special_chars():
 
 
 def test_evr_order():
-    from kram.core.evr import evr_ranks, split_evr
+    from kram.backends.dnf.evr import evr_cmp, split_evr
+    from kram.core.evr import evr_ranks
     assert split_evr("1:2.3-4.fc44") == ("1", "2.3", "4.fc44")
     assert split_evr("2.3-4") == ("0", "2.3", "4")
-    ranks = evr_ranks(["10.0-1", "9.0-1", "1:1.0-1", "9.0-10", "9.0-2", ""])
+    ranks = evr_ranks(["10.0-1", "9.0-1", "1:1.0-1", "9.0-10", "9.0-2", ""], evr_cmp)
     assert sorted(ranks, key=ranks.get) == ["9.0-1", "9.0-2", "9.0-10", "10.0-1", "1:1.0-1"]
 
 

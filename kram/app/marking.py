@@ -5,7 +5,7 @@ The window decides what is selected and repaints; this decides what a mark means
 takes, the packages that must go with a removal, the marks a reload leaves without a package."""
 from collections.abc import Callable
 
-from ..core.catalog import Catalog
+from ..backends.base import Catalog
 from ..core.filters import upgrades_by_kind
 from ..core.history import UndoStep
 from ..core.mainloop import Signal

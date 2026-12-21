@@ -6,7 +6,7 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Literal
 
-from ..core.evr import evr_cmp
+from ..backends import system_backend
 from ..core.filters import UPGRADES_FIXES, UPGRADES_SECURITY, UPGRADES_SECURITY_HIGH
 from ..core.marks import Action, MarkSet, allowed_actions
 from ..core.model import PkgRow
@@ -231,7 +231,7 @@ def downgrade_items(row: PkgRow | None, details, choose: Callable[[str], None]) 
         return [DynamicItem(_("No older versions in the repositories"), enabled=False)]
     installed = {v.evr for v in details.versions if v.installed}
     older = [v for v in details.versions if not v.installed and not v.locked_out and v.evr not in installed
-             and evr_cmp(v.evr, row.installed_evr) < 0]
+             and system_backend().compare_versions(v.evr, row.installed_evr) < 0]
     if not older:
         return [DynamicItem(_("No older versions in the repositories"), enabled=False)]
     return [DynamicItem(f"{v.evr}  ({v.repo_id})", lambda evr=v.evr: choose(evr)) for v in older]

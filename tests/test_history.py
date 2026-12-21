@@ -134,7 +134,7 @@ def test_reading_comps_from_the_history_database(tmp_path):
     import sqlite3
     from types import SimpleNamespace
 
-    from kram.core.history import read_comps
+    from kram.backends.dnf.history import read_comps
 
     db = sqlite3.connect(tmp_path / "transaction_history.sqlite")
     db.executescript("""
@@ -200,7 +200,7 @@ def test_raw_sql_numbers_are_libdnf5s():
     import pytest
 
     libdnf5 = pytest.importorskip("libdnf5")
-    from kram.core.history import ITEM_ACTIONS, ITEM_REASONS, STATE_OK
+    from kram.backends.dnf.history import ITEM_ACTIONS, ITEM_REASONS, STATE_OK
 
     t = libdnf5.transaction
     actions = {"install": "INSTALL", "upgrade": "UPGRADE", "downgrade": "DOWNGRADE", "reinstall": "REINSTALL",

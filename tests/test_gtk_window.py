@@ -19,6 +19,8 @@ from test_gtk import _texts, _walk, spin  # noqa: E402
 
 from kram import instance  # noqa: E402
 from kram.app import preferences  # noqa: E402
+from kram.backends import system_backend  # noqa: E402
+from kram.backends.dnf import leftovers as dnf_leftovers  # noqa: E402
 from kram.core.marks import Action  # noqa: E402
 from kram.core.model import (  # noqa: E402
     Advisory,
@@ -668,11 +670,10 @@ def test_the_apply_dialog_keeps_apply_off_without_space():
 
 
 def _leftover_dialog(monkeypatch, report, helper_fn):
-    from kram.app import cache as app_cache
     from kram.core import cache
     from kram.gtk.dialogs.cache import CacheDialog
-    monkeypatch.setattr(app_cache, "measure", lambda: cache.CacheReport(None, None, None, None, None))
-    monkeypatch.setattr(app_cache, "scan_leftovers", lambda: report)
+    monkeypatch.setattr(system_backend(), "measure_caches", lambda: cache.CacheReport(None, None, None, None, None))
+    monkeypatch.setattr(system_backend(), "find_leftovers", lambda: report)
     dnf = SimpleNamespace(submit=lambda fn, done, failed=None: done(fn()))
     return CacheDialog(dnf, lambda _target, _done: None, helper=lambda r, t, done: done(helper_fn(r, t)))
 
@@ -697,7 +698,7 @@ def test_the_cleanup_dialog_deletes_unused_copies_and_searches_as_root(monkeypat
     dlg.delete_unused_btn.emit("clicked")
     assert asked and requests[0] == {"op": "remove_leftovers", "paths": ["/etc/yum.repos.d/fedora.repo.rpmsave"]}
     assert [r.get_title() for r in dlg.leftover_rows] == ["/etc/ssh/sshd_config.rpmnew"]
-    monkeypatch.setattr(leftovers, "file_owners", lambda paths: {p: "firewalld" for p in paths})
+    monkeypatch.setattr(dnf_leftovers, "file_owners", lambda paths: {p: "firewalld" for p in paths})
     dlg.search_root_btn.emit("clicked")
     assert [r.get_title() for r in dlg.leftover_rows] == ["/etc/firewalld/firewalld.conf.rpmnew"]
     assert not dlg.search_root_btn.get_visible()
@@ -808,7 +809,7 @@ def _install_page(monkeypatch, rpm, catalog):
     from test_install_flow import Sync
 
     from kram.app import install
-    from kram.core import local_rpm
+    from kram.backends.dnf import local_rpm
     from kram.gtk.dialogs import install as install_dialog
     monkeypatch.setattr(local_rpm, "read", lambda path: rpm)
     monkeypatch.setattr(install, "DnfWorker", lambda post, name: Sync())
@@ -825,7 +826,7 @@ def test_a_reinstall_checks_the_installed_files_first(monkeypatch):
     from test_install_flow import Catalog, make_rpm
 
     from kram.app import install
-    from kram.core import local_rpm
+    from kram.backends.dnf import local_rpm
     from kram.core.local_rpm import VerifyResult
     started = []
     monkeypatch.setattr(install.proc, "run",
@@ -1315,15 +1316,14 @@ def test_reload_s_progress_checks_the_sources_with_their_log(make_window, source
 def test_the_cleanup_dialog_has_a_section_per_source_that_cleans_up(monkeypatch, source_checks):
     from pathlib import Path
 
-    from kram.app import cache as app_cache
     from kram.app.other_updates import OtherUpdates
     from kram.app.source_cleanup import SourceCleanup
     from kram.core import cache, leftovers
     from kram.gtk.dialogs.cache import CacheDialog
     monkeypatch.setattr(SourceCleanup, "_start", lambda self, body, _source_id: body())
     monkeypatch.setenv("PYTHONPATH", str(Path(__file__).parent.parent))
-    monkeypatch.setattr(app_cache, "measure", lambda: cache.CacheReport(None, None, None, None, None))
-    monkeypatch.setattr(app_cache, "scan_leftovers", lambda: leftovers.LeftoverReport([], 0))
+    monkeypatch.setattr(system_backend(), "measure_caches", lambda: cache.CacheReport(None, None, None, None, None))
+    monkeypatch.setattr(system_backend(), "find_leftovers", lambda: leftovers.LeftoverReport([], 0))
     dnf = SimpleNamespace(submit=lambda fn, done, failed=None: done(fn()))
     ran = []
     dlg = CacheDialog(dnf, lambda _target, _done: None, other=OtherUpdates(lambda fn: fn()),

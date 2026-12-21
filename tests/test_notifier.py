@@ -10,6 +10,7 @@ import pytest
 from kram import notifier
 from kram.app.parity import Feature  # noqa: E402  (the feature marks of the parity tests)
 from kram.app.ports import FakeBus
+from kram.backends import system_backend
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -307,7 +308,7 @@ def test_repository_changes_outside_yum_repos_d_are_noticed(tmp_path, monkeypatc
              "distro2": tmp_path / "distro2.d", "libdnf": tmp_path / "libdnf.d"}
     for root in roots.values():
         root.mkdir()
-    monkeypatch.setattr(check, "WATCHED", [str(roots["override"] / "*.repo"), str(roots["distro"] / "*.repo"),
+    monkeypatch.setattr(system_backend(), "watched_files", [str(roots["override"] / "*.repo"), str(roots["distro"] / "*.repo"),
                                            str(roots["distro2"] / "*.repo"), str(roots["libdnf"] / "*")])
     before = check.fingerprint()
     for root, name in ((roots["override"], "99-config_manager.repo"), (roots["distro"], "fedora.repo"),
@@ -318,11 +319,9 @@ def test_repository_changes_outside_yum_repos_d_are_noticed(tmp_path, monkeypatc
 
 
 def test_the_checker_watches_the_repository_locations():
-    from kram.notifier import check
-
     for pattern in ("/etc/dnf/repos.override.d/*.repo", "/usr/share/dnf5/repos.d/*.repo",
                     "/etc/distro.repos.d/*.repo", "/etc/dnf/libdnf5.conf.d/*"):
-        assert pattern in check.WATCHED
+        assert pattern in system_backend().watched_files
 
 
 def test_notifications_without_a_toolkit(monkeypatch, autostart):

@@ -5,16 +5,12 @@ Shared by the catalog (the "Upgradable" filter) and the tray update checker, so 
 import threading
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
 
 import libdnf5
 import rpm
 
-from .model import Advisory
-
-# severities, from the highest advisory type among the upgrades
-LOW, MEDIUM, HIGH = "low", "medium", "high"
-
+from ...core.model import Advisory
+from ..base import HIGH, LOW, MEDIUM, Cancelled, UpdateSummary
 
 # how long to wait for another package manager to release the system repo lock before giving up
 LOCK_WAIT = 120.0
@@ -26,10 +22,6 @@ def is_lock_error(e: BaseException) -> bool:
 
     libdnf5 raises a plain libdnf5.exception.Error; its message is not translated."""
     return "system repo lock" in str(e)
-
-
-class Cancelled(Exception):
-    """A wait was cancelled because the application is closing."""
 
 
 def waiting_for_lock[T](load: Callable[[], T], on_wait: Callable[[], None] | None = None,
@@ -154,14 +146,6 @@ def installable_upgrades(base, upgradable: set[tuple[str, str]]) -> set[tuple[st
         for old in tp.get_replaces():
             done.add((old.get_name(), old.get_arch()))
     return upgradable & done
-
-
-@dataclass(frozen=True)
-class UpdateSummary:
-    count: int
-    severity: str               # LOW, MEDIUM or HIGH
-    security: int               # how many of the `count` packages fix a security advisory
-    metadata_age: int | None    # seconds since the newest repository refresh; None: no metadata at all
 
 
 def summarize(base) -> UpdateSummary:

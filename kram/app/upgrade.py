@@ -1,7 +1,7 @@
 """The "Fedora N" button's dialog: what moving to that release would do. Kram itself never upgrades the system.
 
 Two checks: at once, whether every enabled COPR project builds for the new release (Copr's API, through core.net);
-on the user's word, a simulation of the whole upgrade on the dnf thread (kram.core.upgrade_audit), which can be
+on the user's word, a simulation of the whole upgrade on the dnf thread (Backend.simulate_upgrade), which can be
 cancelled. The front end draws what `UpgradeCheck` tells its `UpgradeView`."""
 import threading
 from collections.abc import Callable
@@ -9,7 +9,9 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Protocol
 
-from ..core import copr, net, upgrade_audit
+from ..backends import system_backend
+from ..backends.base import Cancelled
+from ..core import copr, net
 from ..core.mainloop import Post
 from ..core.model import CatalogSnapshot
 from ..core.upgrade_audit import AuditResult
@@ -22,7 +24,7 @@ from .progress import Bar
 
 COPR_TIMEOUT_S = 30
 MAX_SHOWN_NEEDS = 3
-# keys of the simulation's reports (upgrade_audit.Report)
+# keys of the simulation's reports (kram.core.upgrade_audit.Report)
 AUDIT_MESSAGES = {
     "downloading": N_("Downloading {name}"),
     "downloaded": N_("Downloaded {name} ({size})"),
@@ -164,7 +166,7 @@ class UpgradeCheck:
 
         def report(key: str, params: dict) -> None:  # from the dnf thread
             post(lambda: self._on_report(key, params))
-        self._dnf.submit(lambda: upgrade_audit.simulate(version, cancel, report), self._show_result, self._on_failed)
+        self._dnf.submit(lambda: system_backend().simulate_upgrade(version, cancel, report), self._show_result, self._on_failed)
 
     def cancel(self) -> None:
         if self.running:
@@ -196,7 +198,7 @@ class UpgradeCheck:
 
     def _on_failed(self, error: BaseException) -> None:
         self._finished()
-        if isinstance(error, upgrade_audit.Cancelled):
+        if isinstance(error, Cancelled):
             self._view.show_status(intro(self.target))
             return
         text = _("Could not check: {error}").format(error=error)

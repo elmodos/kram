@@ -10,8 +10,9 @@ from kram.app.parity import Feature  # noqa: E402  (the feature marks of the par
 
 pytest.importorskip("libdnf5")
 
-from kram.app import cache as app_cache
 from kram.app.ports import RecordingUi
+from kram.backends import system_backend
+from kram.backends.dnf import cache as dnf_cache
 from kram.core import cache
 from kram.helper import kram_helper as helper
 
@@ -46,22 +47,22 @@ def test_scan_dnf_separates_packages_from_metadata(tmp_path):
     write(tmp_path / "fedora-1/repodata/primary.xml.zst", 4)
     write(tmp_path / "fedora-1/solv/fedora.solv", 2)
     write(tmp_path / "temporary_files.toml", 1)
-    assert cache.scan_dnf(str(tmp_path)) == (cache.Usage(10, 1), cache.Usage(7, 3))
+    assert dnf_cache.scan_dnf(str(tmp_path)) == (cache.Usage(10, 1), cache.Usage(7, 3))
 
 
 def test_a_missing_cache_is_not_an_empty_one(tmp_path):
-    assert cache.scan_dnf(str(tmp_path / "none")) == (None, None)
-    assert cache.scan_tree(str(tmp_path / "none")) is None
-    assert cache.scan_tree(str(tmp_path)) == cache.Usage()
+    assert dnf_cache.scan_dnf(str(tmp_path / "none")) == (None, None)
+    assert dnf_cache.scan_tree(str(tmp_path / "none")) is None
+    assert dnf_cache.scan_tree(str(tmp_path)) == cache.Usage()
 
 
 def test_packagekit_counts_only_what_cleaning_removes(packagekit):
-    assert cache.scan_packagekit() == cache.Usage(123, 3)
+    assert dnf_cache.scan_packagekit() == cache.Usage(123, 3)
 
 
 def test_packagekit_missing(tmp_path, monkeypatch):
     monkeypatch.setattr(helper, "PACKAGEKIT_CACHE", str(tmp_path / "none"))
-    assert cache.scan_packagekit() is None
+    assert dnf_cache.scan_packagekit() is None
 
 
 def test_clean_keeps_metadata_and_symlinks(packagekit, tmp_path):
@@ -118,7 +119,7 @@ def test_dialog_shows_the_report(monkeypatch):
 
     report = cache.CacheReport(cache.Usage(), cache.Usage(5, 2), None, cache.Usage(2048, 2), "offline",
                                "/var/cache/libdnf5", "/home/u/.cache/libdnf5")
-    monkeypatch.setattr(app_cache, "measure", lambda: report)
+    monkeypatch.setattr(system_backend(), "measure_caches", lambda: report)
     dlg = cache_dialog.CacheDialog(Inline(), lambda _target: None)
     rows = dlg.rows
     assert not rows["dnf_packages"].button.isEnabled()  # empty
@@ -158,7 +159,7 @@ def test_dialog_shrinks_with_wrapped_text_and_scrolls(monkeypatch):
 
     usage = cache.Usage(3 << 30, 467)
     report = cache.CacheReport(usage, usage, usage, usage, None, "/var/cache/libdnf5", "/home/someone/.cache/libdnf5")
-    monkeypatch.setattr(app_cache, "measure", lambda: report)
+    monkeypatch.setattr(system_backend(), "measure_caches", lambda: report)
     dnf = Later()
     dlg = cache_dialog.CacheDialog(dnf, lambda _target: None)
     dlg.show()
@@ -189,9 +190,9 @@ def test_locations_open_real_folders(monkeypatch):
 
 
 def test_a_single_packagekit_release_is_named_in_the_path(packagekit):
-    assert cache.packagekit_release() == ""  # the fixture has 43 and 44
+    assert dnf_cache.packagekit_release() == ""  # the fixture has 43 and 44
     shutil.rmtree(packagekit / "43")
-    assert cache.packagekit_release() == "44"
+    assert dnf_cache.packagekit_release() == "44"
     report = cache.CacheReport(None, None, None, None, None, "/d", "/u", "44")
     metadata = str(packagekit / "44/metadata")
     assert report.locations()["packagekit"] == (f"{metadata}/*/packages", metadata)
@@ -199,11 +200,12 @@ def test_a_single_packagekit_release_is_named_in_the_path(packagekit):
 
 def test_packagekit_release_without_the_cache(tmp_path, monkeypatch):
     monkeypatch.setattr(helper, "PACKAGEKIT_CACHE", str(tmp_path / "none"))
-    assert cache.packagekit_release() == ""
+    assert dnf_cache.packagekit_release() == ""
 
 
 # ---------------------------------------------------------------- leftover configuration files
 
+from kram.backends.dnf import leftovers as dnf_leftovers  # noqa: E402
 from kram.core import leftovers  # noqa: E402
 
 
@@ -239,8 +241,8 @@ def test_the_search_finds_rpms_copies_and_counts_what_it_cannot_read(etc, monkey
 
 def test_leftovers_are_told_apart(etc, monkeypatch):
     (etc / "closed" / "x.rpmnew").unlink()
-    monkeypatch.setattr(leftovers, "file_owners", lambda paths: {p: "openssh-server" for p in paths if "ssh" in p})
-    report = leftovers.scan(str(etc))
+    monkeypatch.setattr(dnf_leftovers, "file_owners", lambda paths: {p: "openssh-server" for p in paths if "ssh" in p})
+    report = dnf_leftovers.scan(str(etc))
     kinds = {os.path.relpath(f.path, etc): (f.kind, f.package) for f in report.files}
     assert kinds == {"app.conf.rpmsave": (leftovers.Kind.SAVED, ""),
                      "ssh/sshd_config.rpmnew": (leftovers.Kind.NEW, "openssh-server"),
@@ -278,8 +280,8 @@ def leftover_dialog(monkeypatch, report, helper_fn):
         def submit(self, fn, on_done, on_error=None):
             on_done(fn())
 
-    monkeypatch.setattr(app_cache, "measure", lambda: cache.CacheReport(None, None, None, None, None))
-    monkeypatch.setattr(app_cache, "scan_leftovers", lambda: report)
+    monkeypatch.setattr(system_backend(), "measure_caches", lambda: cache.CacheReport(None, None, None, None, None))
+    monkeypatch.setattr(system_backend(), "find_leftovers", lambda: report)
     return cache_dialog, cache_dialog.CacheDialog(Inline(), lambda _target, _done: None,
                                                   helper=lambda r, t, done: done(helper_fn(r, t)))
 
@@ -324,7 +326,7 @@ def test_delete_unused_asks_then_runs_the_helper(monkeypatch):
 def test_search_as_root_replaces_the_list(monkeypatch):
     found = [{"path": "/etc/firewalld/firewalld.conf.rpmnew", "size": 1, "mtime": 0, "current": True}]
     module, dlg = leftover_dialog(monkeypatch, REPORT, lambda r, _t: {"ok": True, "files": found, "unreadable": 0})
-    monkeypatch.setattr(leftovers, "file_owners", lambda paths: {p: "firewalld" for p in paths})
+    monkeypatch.setattr(dnf_leftovers, "file_owners", lambda paths: {p: "firewalld" for p in paths})
     dlg.search_root_btn.click()
     assert [(f.path, f.kind, f.package) for f in dlg.leftovers.files] == [
         ("/etc/firewalld/firewalld.conf.rpmnew", K.NEW, "firewalld")]
@@ -411,8 +413,8 @@ def test_the_dialog_has_a_section_per_source_that_cleans_up(monkeypatch, source_
 
     QApplication.instance() or QApplication([])
     _scans_inline(monkeypatch)
-    monkeypatch.setattr(app_cache, "measure", lambda: cache.CacheReport(None, None, None, None, None))
-    monkeypatch.setattr(app_cache, "scan_leftovers", lambda: leftovers.LeftoverReport([], 0))
+    monkeypatch.setattr(system_backend(), "measure_caches", lambda: cache.CacheReport(None, None, None, None, None))
+    monkeypatch.setattr(system_backend(), "find_leftovers", lambda: leftovers.LeftoverReport([], 0))
     ran = []
 
     class Inline:

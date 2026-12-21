@@ -1,5 +1,5 @@
 """The capability index behind Provides searches, and taking requirements apart. No libdnf5."""
-from kram.core.capabilities import dependency_names, match
+from kram.backends.dnf.provides_index import dependency_names, match
 
 KATE, FIREFOX = ("kate", "x86_64"), ("firefox", "x86_64")
 REQUESTS, URLLIB3 = ("python3-requests", "noarch"), ("python3-urllib3", "noarch")

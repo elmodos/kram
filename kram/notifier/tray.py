@@ -35,8 +35,8 @@ MENU_PATH = "/MenuBar"
 NO_WATCHER_GRACE = 60  # seconds without a tray host before the process gives up
 SEPARATOR_ID, BREAKDOWN_ID = 900, 1000  # menu item ids: the breakdown's lines follow BREAKDOWN_ID
 # Kram's own icons (data/icons, installed into hicolor so every icon theme finds them; theme names like Breeze's
-# update-high exist only in some themes) by kram.core.updates' severity, not imported: that would load libdnf5
-# into this long-lived process
+# update-high exist only in some themes) by the severity of the state file
+# (kram.backends.base: LOW, MEDIUM, HIGH)
 ICONS = {level: f"{APP_ID}-update-{level}" for level in ("low", "medium", "high")}
 # the same icons once more, in a folder of our own that the panel searches too (IconThemePath). A panel that was
 # running when Kram got installed has not seen the new hicolor icons (plasmashell caches its icon lookups until it

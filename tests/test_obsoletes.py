@@ -104,7 +104,7 @@ KRAM_QT = [_Pkg("kram-qt", v, False, [_Reldep("kram", "0.12.0")]) for v in ("0.1
 
 
 def test_an_obsoleting_package_of_another_name_is_an_upgrade(monkeypatch):
-    from kram.core.updates import replacements, upgradable_keys
+    from kram.backends.dnf.updates import replacements, upgradable_keys
     base = _fake_dnf(monkeypatch, [_Pkg("kram", "0.11.3", True), _Pkg("kram", "0.11.3", False), *KRAM_QT])
     found = replacements(base)
     assert list(found) == [("kram", "noarch")]
@@ -113,14 +113,14 @@ def test_an_obsoleting_package_of_another_name_is_an_upgrade(monkeypatch):
 
 
 def test_no_replacement_when_the_version_is_not_obsoleted_or_obsoletes_are_off(monkeypatch):
-    from kram.core.updates import replacements
+    from kram.backends.dnf.updates import replacements
     # kram 0.12 (never built, but the Obsoletes says < 0.12.0) is not replaced
     assert replacements(_fake_dnf(monkeypatch, [_Pkg("kram", "0.12.0", True), *KRAM_QT])) == {}
     assert replacements(_fake_dnf(monkeypatch, [_Pkg("kram", "0.11.3", True), *KRAM_QT], obsoletes=False)) == {}
 
 
 def test_an_installed_obsoleter_is_upgraded_not_a_replacement(monkeypatch):
-    from kram.core.updates import replacements
+    from kram.backends.dnf.updates import replacements
     packages = [_Pkg("kram", "0.11.3", True), _Pkg("kram-qt", "0.12.0", True), *KRAM_QT]
     assert replacements(_fake_dnf(monkeypatch, packages)) == {}
 

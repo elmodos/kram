@@ -1064,7 +1064,7 @@ def test_the_install_dialog_shows_the_file_and_installs_it(monkeypatch):
     from test_install_flow import Catalog, Sync, make_rpm
 
     from kram.app import install
-    from kram.core import local_rpm
+    from kram.backends.dnf import local_rpm
     from kram.gtk.dialogs import install as install_dialog
     rpm = make_rpm()
     monkeypatch.setattr(local_rpm, "read", lambda path: rpm)
@@ -1117,7 +1117,7 @@ def test_the_fedora_upgrade_dialog_checks_and_cannot_close_meanwhile():
     assert jobs and not dlg.get_can_close() and dlg.cancel_button.get_visible() and dlg.log_box.get_visible()
     dlg.upgrade._on_report("progress", {"done": 5, "total": 10})
     assert 0.4 < dlg.busy.get_fraction() < 0.6
-    from kram.core import upgrade_audit
+    from kram.backends.dnf import upgrade_audit
     jobs[0][1](upgrade_audit.Cancelled())
     assert dlg.get_can_close() and dlg.check.get_visible()
     win.destroy()

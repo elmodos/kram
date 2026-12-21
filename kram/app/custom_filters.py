@@ -6,7 +6,7 @@ import json
 from collections.abc import Callable
 from typing import Protocol
 
-from ..core.catalog import Catalog
+from ..backends.base import Catalog
 from ..core.custom_filters import CustomFilter, Field, conditions_for_view, load_filters, provides_queries
 from ..core.filters import FilterEntry
 from ..core.model import CatalogSnapshot

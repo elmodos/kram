@@ -199,7 +199,7 @@ def test_install_dialog(app, monkeypatch):
 
     from PySide6.QtCore import Qt
 
-    from kram.core import local_rpm
+    from kram.backends.dnf import local_rpm
     from kram.core.local_rpm import LocalRpm, Signature
     from kram.core.model import LocalTarget, PreviewItem, Recommendation, Requirement, TransactionPreview
     from kram.qt import install_dialog
@@ -361,7 +361,7 @@ def test_install_dialog_checks_the_installed_files_before_a_reinstall(app, monke
     from types import SimpleNamespace
 
     from kram.app import install
-    from kram.core import local_rpm
+    from kram.backends.dnf import local_rpm
     from kram.core.local_rpm import LocalRpm, Signature, VerifyResult
     from kram.core.model import LocalTarget, PreviewItem, TransactionPreview
     from kram.qt import install_dialog

@@ -17,8 +17,8 @@ pytest.importorskip("textual")
 from test_mirrors_flow import A, B, C, Net, probe  # noqa: E402
 from test_tui_window import use_catalog  # noqa: E402
 
-from kram.app import browser as browser_module  # noqa: E402
 from kram.app.parity import Feature  # noqa: E402
+from kram.backends import system_backend  # noqa: E402
 from kram.core.model import CatalogSnapshot, Origin, PkgRow, RepoInfo, Status  # noqa: E402
 from kram.core.settings import store as settings  # noqa: E402
 from kram.tui import root  # noqa: E402
@@ -112,7 +112,7 @@ def run(monkeypatch, test, snaps: list[CatalogSnapshot], size=WIDE, net: Net | N
     settings.set(AUTO_CLOSE_KEY, False)  # the progress dialog stays until Close
     use_catalog(monkeypatch, snaps[0], load=load,
                 repo_package_counts=lambda: Counter({"fedora": 70000, "updates": 9000, "code": 1, "tools": 1}))
-    monkeypatch.setattr(browser_module, "file_owners", lambda paths: {})
+    monkeypatch.setattr(system_backend(), "file_owners", lambda paths: {})
     if net is not None:
         monkeypatch.setattr(window_module, "MirrorsDialog", lambda *a, **kw: MirrorsDialog(
             *a, **kw, fetch=net.fetch, speed_test=net.speed_test))

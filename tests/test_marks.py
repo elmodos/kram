@@ -1,11 +1,11 @@
 from dataclasses import replace
 
+from kram.backends.dnf.command import dnf5_command
 from kram.core.marks import (
     Action,
     MarkSet,
     allowed_actions,
     allowed_group_actions,
-    dnf5_command,
     dump_marks,
     group_request,
     parse_marks,

@@ -10,9 +10,9 @@ from dataclasses import dataclass, field
 from typing import Protocol
 from urllib.parse import urlsplit
 
-from ..core.mirrors import source_of
+from ..backends import system_backend
 from ..core.model import RepoInfo
-from ..core.repo_files import Removal, removal
+from ..core.repo_files import Removal
 from ..i18n import _, ngettext
 from .icons import ORIGIN_LABEL, IconRef
 from .ports import CANCEL, Button, Question, Ui, view_ref
@@ -36,7 +36,7 @@ class RepoLine:
 class ReposData:
     """What the dialog shows, read again after every change. `counts`: available packages per repo; `owners`: .repo
     file -> the package that owns it; `listed`: rows of the package list per repo (its Origin filter); `installed`:
-    installed packages per repo they came from; `variables`: releasever and basearch (kram.core.mirrors)."""
+    installed packages per repo they came from; `variables`: releasever and basearch (Backend.mirror_source)."""
     repos: list[RepoInfo]
     counts: Counter = field(default_factory=Counter)
     owners: dict[str, str] = field(default_factory=dict)
@@ -106,7 +106,7 @@ class Repos:
                 packages, tip = "—", _("No metadata yet: use Reload")
             else:
                 packages, tip = (str(self._counts.get(r.id, 0)) if r.enabled else ""), ""
-            source = source_of(r, self._variables)
+            source = system_backend().mirror_source(r, self._variables)
             mirror, mirror_tip = "", ""
             if source is not None:
                 mirror, mirror_tip = (urlsplit(source.pinned).netloc, source.pinned) if source.pinned \
@@ -141,7 +141,7 @@ class Repos:
         if self.changes():
             return _("Apply or undo the changes first.")
         path = self.repos[repo_id].file_path
-        match removal(path, self._owners.get(path)):
+        match system_backend().repository_removal(path, self._owners.get(path)):
             case Removal.OWNED:
                 return _("The .repo file is part of the installed package {package}.").format(package=self._owners[path])
             case Removal.SYSTEM:
@@ -163,7 +163,7 @@ class Repos:
             return ActionState(False, "")
         if self.changes():
             return ActionState(False, _("Apply or undo the changes first."))
-        if source_of(self.repos[repo_id], self._variables) is None:
+        if system_backend().mirror_source(self.repos[repo_id], self._variables) is None:
             return ActionState(False, _("This repository has a single address: there are no mirrors to choose from."))
         return ActionState(True, "")
 

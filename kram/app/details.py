@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Protocol
 
-from ..core.catalog import Catalog
+from ..backends.base import Catalog
 from ..core.model import PkgDetails, PkgRow
 from ..core.origin import display_repo
 from ..core.worker import DnfWorker

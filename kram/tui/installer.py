@@ -14,7 +14,7 @@ from textual.app import ComposeResult
 from textual.binding import Binding
 
 from ..app.progress import BUSY
-from ..core.catalog import Catalog
+from ..backends import system_backend
 from ..core.worker import DnfWorker
 from ..i18n import _
 from . import loop
@@ -66,7 +66,7 @@ class InstallerApp(KramApp, inherit_bindings=False):
 
     @staticmethod
     def make_catalog():
-        return Catalog()
+        return system_backend().new_catalog()
 
     def run_request(self, request: dict, title: str, done: Callable[[bool], None]) -> None:
         """The installation with its progress dialog, shown by the root flow (MainWindow.run_helper)."""

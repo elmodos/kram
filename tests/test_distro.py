@@ -1,5 +1,6 @@
 """Which Fedora runs here, what Bodhi says, and the dialog about it. No network."""
 import os
+import sys
 
 import pytest
 
@@ -77,6 +78,22 @@ def test_parse_chroots():
         parse_chroots({"error": "no such project"})
 
 
+@pytest.fixture(autouse=True)
+def _delete_dialogs():
+    """Delete the upgrade dialogs a test left behind: they have no parent, and freed by the garbage collector, their
+    nested layouts may go in the wrong order, which crashes PySide6."""
+    yield
+    if "kram.qt.upgrade_dialog" not in sys.modules:
+        return
+    import shiboken6
+    from PySide6.QtWidgets import QApplication
+
+    from kram.qt.upgrade_dialog import UpgradeDialog
+    for widget in QApplication.topLevelWidgets():
+        if isinstance(widget, UpgradeDialog) and shiboken6.isValid(widget):
+            shiboken6.delete(widget)
+
+
 @pytest.fixture
 def dialog():
     pytest.importorskip("libdnf5")
@@ -122,7 +139,7 @@ def test_dialog_lists_copr_projects_without_a_build(dialog):
 
 @pytest.mark.feature(Feature.RELEASE_DIALOG, front="qt")
 def test_dialog_shows_the_simulation(dialog, monkeypatch):
-    from kram.core import upgrade_audit
+    from kram.backends.dnf import upgrade_audit
     from kram.core.upgrade_audit import AuditResult
 
     asked = []
@@ -143,7 +160,7 @@ def test_dialog_shows_the_simulation(dialog, monkeypatch):
 
 
 def test_dialog_reports_a_failed_simulation(dialog, monkeypatch):
-    from kram.core import upgrade_audit
+    from kram.backends.dnf import upgrade_audit
 
     def fail(_version, _cancel, _report):
         raise RuntimeError("no network")
@@ -212,7 +229,7 @@ def test_cancel_takes_the_place_of_check(queued):
 
 
 def test_cancel_stops_the_check_and_returns_to_the_start(queued):
-    from kram.core.upgrade_audit import Cancelled
+    from kram.backends.base import Cancelled
 
     dlg, dnf = queued
     intro = dlg.status.text()
@@ -231,7 +248,7 @@ def test_simulate_raises_cancelled_and_leaves_no_cache(monkeypatch, tmp_path):
     pytest.importorskip("libdnf5")
     import threading
 
-    from kram.core import upgrade_audit
+    from kram.backends.dnf import upgrade_audit
 
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path))
     cancel = threading.Event()
@@ -248,7 +265,7 @@ def test_simulate_raises_cancelled_and_leaves_no_cache(monkeypatch, tmp_path):
 
 def test_a_failure_that_is_not_a_cancel_is_reported(monkeypatch, tmp_path):
     pytest.importorskip("libdnf5")
-    from kram.core import upgrade_audit
+    from kram.backends.dnf import upgrade_audit
 
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path))
     monkeypatch.setattr(upgrade_audit, "_simulate", lambda *_a: (_ for _ in ()).throw(RuntimeError("no network")))
@@ -283,7 +300,7 @@ def test_every_report_has_a_message():
 
     from kram.app.upgrade import AUDIT_MESSAGES
 
-    source = (Path(__file__).parent.parent / "kram/core/upgrade_audit.py").read_text()
+    source = (Path(__file__).parent.parent / "kram/backends/dnf/upgrade_audit.py").read_text()
     keys = set(re.findall(r'report\("(\w+)"', source)) | set(re.findall(r'_say\("(\w+)"', source))
     assert keys - {"progress", "still_downloading"} == set(AUDIT_MESSAGES)  # those two are handled on their own
 
@@ -292,7 +309,7 @@ def test_a_failing_report_cannot_escape_into_libdnf5():
     pytest.importorskip("libdnf5")
     import threading
 
-    from kram.core import upgrade_audit
+    from kram.backends.dnf import upgrade_audit
 
     def broken(_key, _params):
         raise RuntimeError("the dialog is gone")
@@ -303,7 +320,7 @@ def test_a_failing_report_cannot_escape_into_libdnf5():
 
 def test_rows_carry_the_state_marks(dialog, monkeypatch):
     from kram.app.icons import ERROR, INFO, OK, STATE_ICONS, WARN
-    from kram.core import upgrade_audit
+    from kram.backends.dnf import upgrade_audit
     from kram.core.upgrade_audit import AuditResult
 
     kinds = []
@@ -330,7 +347,7 @@ def test_copr_row_mark_follows_the_answer(dialog, monkeypatch):
 
 def test_sort_out_tells_replaced_from_staying():
     pytest.importorskip("libdnf5")
-    from kram.core.upgrade_audit import sort_out
+    from kram.backends.dnf.upgrade_audit import sort_out
 
     without_target = {"libgit2": "libgit2", "claude-desktop": "claude-desktop (@commandline)",
                       "VirtualBox-7.2": "VirtualBox-7.2", "libcollection": "libcollection"}
@@ -356,7 +373,7 @@ class Pkg:
 
 def test_without_target_goes_by_name_and_hides_the_running_releases_repo():
     pytest.importorskip("libdnf5")
-    from kram.core.upgrade_audit import _without_target
+    from kram.backends.dnf.upgrade_audit import _without_target
 
     installed = [Pkg("libreoffice-help-en", "noarch"), Pkg("libgit2"), Pkg("tool", repo="@commandline"),
                  Pkg("gpg-pubkey")]
@@ -410,7 +427,7 @@ def downloads(monkeypatch):
     pytest.importorskip("libdnf5")
     import threading
 
-    from kram.core import upgrade_audit
+    from kram.backends.dnf import upgrade_audit
 
     clock = Clock()
     monkeypatch.setattr(upgrade_audit.time, "monotonic", clock)

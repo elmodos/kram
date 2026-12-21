@@ -8,14 +8,15 @@ import asyncio
 import pytest
 
 pytest.importorskip("textual")
-pytest.importorskip("libdnf5")  # kram.core.cache
+pytest.importorskip("libdnf5")  # kram.backends.dnf.cache
 
 from test_install_flow import Sync  # noqa: E402
 from test_tui_progress import finish, helper, until  # noqa: E402, F401 - helper is a fixture
 from test_tui_window import WIDE, loaded, use_catalog  # noqa: E402
 
-from kram.app import cache as app_cache  # noqa: E402
 from kram.app.parity import Feature  # noqa: E402
+from kram.backends import system_backend  # noqa: E402
+from kram.backends.dnf import leftovers as dnf_leftovers  # noqa: E402
 from kram.core import cache, leftovers  # noqa: E402
 from kram.core.settings import store as settings  # noqa: E402
 from kram.tui.app import KramApp  # noqa: E402
@@ -56,8 +57,8 @@ def run_alone(monkeypatch, test, size=WIDE):
 
 
 async def show(app, pilot, monkeypatch, report, run_helper=None, clean=None) -> CacheDialog:
-    monkeypatch.setattr(app_cache, "measure", lambda: REPORT)
-    monkeypatch.setattr(app_cache, "scan_leftovers", lambda: report)
+    monkeypatch.setattr(system_backend(), "measure_caches", lambda: REPORT)
+    monkeypatch.setattr(system_backend(), "find_leftovers", lambda: report)
     dialog = CacheDialog(Sync(), clean or (lambda target, done: None), app.ui, run_helper=run_helper)
     app.push_screen(dialog)
     await until(pilot, lambda: dialog.is_mounted and bool(dialog.query("#delete-unused")))
@@ -199,7 +200,7 @@ def test_search_all_folders_runs_as_root_and_replaces_the_list(monkeypatch, file
     requests = []
 
     async def test(app, pilot):
-        monkeypatch.setattr(leftovers, "file_owners", lambda paths: {p: "firewalld" for p in paths})
+        monkeypatch.setattr(dnf_leftovers, "file_owners", lambda paths: {p: "firewalld" for p in paths})
         dialog = await show(app, pilot, monkeypatch, files, run_helper=lambda r, t, done: (
             requests.append((r, t)), done({"ok": True, "files": found, "unreadable": 0})))
         dialog.query_one("#search-root", Button).action_press()
@@ -223,8 +224,8 @@ def test_without_a_helper_nothing_needs_root(monkeypatch, files):
 
 def test_cleanup_from_the_menu_cleans_through_the_helper(monkeypatch, helper, files):  # noqa: F811
     settings.set(AUTO_CLOSE_KEY, False)
-    monkeypatch.setattr(app_cache, "measure", lambda: REPORT)
-    monkeypatch.setattr(app_cache, "scan_leftovers", lambda: files)
+    monkeypatch.setattr(system_backend(), "measure_caches", lambda: REPORT)
+    monkeypatch.setattr(system_backend(), "find_leftovers", lambda: files)
     use_catalog(monkeypatch)
     app = KramApp()
 
@@ -263,8 +264,8 @@ def test_a_section_per_source_that_cleans_up(monkeypatch, source_checks):
     ran = []
 
     async def test(app, pilot):
-        monkeypatch.setattr(app_cache, "measure", lambda: REPORT)
-        monkeypatch.setattr(app_cache, "scan_leftovers", lambda: leftovers.LeftoverReport([], 0))
+        monkeypatch.setattr(system_backend(), "measure_caches", lambda: REPORT)
+        monkeypatch.setattr(system_backend(), "find_leftovers", lambda: leftovers.LeftoverReport([], 0))
         dialog = CacheDialog(Sync(), lambda target, done: None, app.ui, other=OtherUpdates(lambda fn: fn()),
                              run_helper=lambda r, t, done, sources=None: ran.append((r, t, sources)))
         app.push_screen(dialog)

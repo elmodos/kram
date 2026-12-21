@@ -8,7 +8,7 @@ import re
 
 import rpm
 
-from .model import VersionLock
+from ...core.model import VersionLock
 
 # package names a versionlock request may carry; must match kram.helper.kram_helper.LOCK_NAME_RE. The first
 # character is never "-", so a name cannot be read as an option of dnf5 or rpm

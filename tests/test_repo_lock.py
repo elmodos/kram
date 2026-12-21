@@ -1,7 +1,7 @@
 """Waiting while another package manager (akmods after a kernel upgrade, dnf) holds the system repo lock."""
 import pytest
 
-from kram.core.updates import is_lock_error, waiting_for_lock
+from kram.backends.dnf.updates import is_lock_error, waiting_for_lock
 
 LOCKED = 'Failed to acquire system repo lock for reading, lock located at "/var/lib/dnf/system-repo.lock"'
 
@@ -77,7 +77,7 @@ def test_a_cancelled_wait_stops_at_once():
     """Closing the application must not wait for the lock: a set `cancel` ends the wait without another poll."""
     import threading
 
-    from kram.core.updates import Cancelled
+    from kram.backends.base import Cancelled
 
     cancel = threading.Event()
     cancel.set()

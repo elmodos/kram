@@ -85,16 +85,25 @@ kram/
   core/            # no toolkit; unit-tested
     mainloop.py    # Post (run on the GUI thread) and a plain Signal: all the backend needs from a toolkit
     worker.py      # DnfWorker: the one libdnf5 thread, results posted back to the GUI thread
-    catalog.py     # libdnf5 → PkgRow snapshot, lazy details, resolve(), provides/file search
     model.py       # PkgRow, Origin, Status, details/preview dataclasses
     origin.py      # origin classification
     filters.py     # sidebar Status / Origin / Groups filters
     search.py      # ranked in-memory search
-    marks.py       # MarkSet, allowed actions, equivalent dnf5 command
-    evr.py         # RPM version ordering
+    marks.py       # MarkSet, allowed actions
+    history.py     # a transaction's rows, planning an undo
     settings.py    # kram.conf, read and written in QSettings' INI format without Qt
     net.py, proc.py  # HTTP requests and programs on threads of their own, answers through Post (stdlib only)
-    …              # history, local_rpm, copr, repo_files, releases, upgrade_audit, versionlock, …
+    …              # copr, distro, releases, custom_filters, …, and the data a backend answers with: cache, leftovers,
+                   # local_rpm, mirrors (with the speed test), repo_files, upgrade_audit
+  backends/        # the system's package manager; the only code besides the helper that imports libdnf5 or rpm
+    __init__.py    # system_backend(): the one backend of this installation, picked at the first call
+    base.py        # the interface: Backend, its Catalog, Capabilities
+    dnf/           # libdnf5 and rpm (tests/test_backends.py: nobody else imports them, nor this package)
+      backend.py   # DnfBackend: imports the modules below when it is asked for something
+      catalog.py   # libdnf5 → PkgRow snapshot, lazy details, resolve(), provides/file search
+      updates.py, versionlock.py, history.py, upgrade_audit.py, provides_index.py   # libdnf5
+      rpmdb.py, evr.py, local_rpm.py                                                # rpm
+      cache.py, leftovers.py, mirrors.py, repo_files.py, command.py (the equivalent dnf5 command)
   app/             # no toolkit: what the window and the dialogs show and do (tests/test_toolkit_free.py)
     ports.py       # what a front end provides: Ui (questions, file dialogs, links), Bus, view_ref
     scheduler.py   # the Scheduler port (timers, idle calls); FakeScheduler for tests
@@ -151,7 +160,7 @@ The list of "official" repos should move to a config file (RHEL/CentOS Stream la
 Table columns: S · Origin · Package · Installed version · Latest version · Update type · Repository · Size ·
 Summary. Sortable by any column; widths and order are saved.
 
-Update types (0.7): `kram.core.updates.upgrade_advisories` reads the advisories (updateinfo) of the versions
+Update types (0.7): `kram.backends.dnf.updates.upgrade_advisories` reads the advisories (updateinfo) of the versions
 between the installed one and the newest available, as `dnf5 advisory list --updates`, and each upgradable
 `PkgRow` carries them, the most important first (`Advisory.level`: the severity of a security advisory, else
 its type). Shown as a dot before the latest version, the Update type column, an Advisories details tab (only for rows
@@ -219,7 +228,7 @@ its work done (in git history: `scripts/perf_search.py`).
   apart): 0.03 s, the same answer for every one of 3093 installed packages.
 - *Provides by part of a name or a glob*: libdnf5 scans every capability in the pool, 0.7-1 s frozen per query
   (and each typed pause queued another). Now an index of capability names -> catalog rows
-  (`kram/core/capabilities.py`), built on the first such search: 1.6 s and ~160 MB here, in short calls that leave
+  (`kram/backends/dnf/provides_index.py`), built on the first such search: 1.6 s and ~160 MB here, in short calls that leave
   the window running; then 20-40 ms per search. It covers the versions the catalog shows (installed and candidate):
   an older build that provided something the current one dropped no longer counts. Exact names, and anything with
   a version ("python(abi) = 3.14"), still go to libdnf5, which is fast for them. A search typed over before the dnf
@@ -375,7 +384,7 @@ a `.desktop` file in `/usr/share/applications`: it means "has a menu entry", so 
 - **What libdnf5 does by itself**: the lock lives in `/etc/dnf/versionlock.toml`, and while loading libdnf5 leaves the
   versions it excludes out of every query. A locked package therefore has no upgrade, its candidate is the locked
   version, Mark All Upgrades and the tray checker (which watches the file) skip it with no code of ours. What the lock
-  holds back is only visible through `PackageSack.get_versionlock_excludes()` (`kram/core/versionlock.py`); a
+  holds back is only visible through `PackageSack.get_versionlock_excludes()` (`kram/backends/dnf/versionlock.py`); a
   `PackageQuery` built from that set applies the excludes again and comes out empty, so it is filtered by hand.
   `get_versionlock_config()` must stay referenced while its entries are read, or their strings are garbage.
 - **Row**: `PkgRow.locks` (the entries for the name, globs such as `kernel*` included), `held_evr` (the newest
@@ -404,7 +413,7 @@ a `.desktop` file in `/usr/share/applications`: it means "has a menu entry", so 
 with dnf-ui, whose 0.8.4 only browses the history). File → Transaction History… (Ctrl+H), a window of its own, not
 modal; Package → Show in History opens it filtered by the package's name.
 - **Reading**: libdnf5's `TransactionHistory` on the worker thread, no root (`transaction_history.sqlite` is world
-  readable); `kram/core/history.py`. The transactions alone take ~5 ms; their packages ~5 ms per transaction (1.1 s for
+  readable); `kram/backends/dnf/history.py`. The transactions alone take ~5 ms; their packages ~5 ms per transaction (1.1 s for
   216 on the development machine), so they load in chunks of 25 jobs after the list shows, the current one first, and
   other worker jobs (search) get their turn in between. The comps groups of a transaction are left out: the Python
   binding returns an unwrapped vector for them.
@@ -523,7 +532,7 @@ would do. It never offers the upgrade itself: that is too much responsibility.
 - **Prototype on the author's laptop** (Fedora 44 → 45): all 16 repositories and 4 COPR projects have builds, yet the
   upgrade does not resolve without erasing: `VirtualBox-7.2` needs `libvpx.so.9`. With erasing: 2993 upgrades, 50 installs,
   20 downgrades, 5366 MB, and 18 installed packages have nothing in 45. So the COPR check alone would have said "fine".
-- **As built (2026-11-09)**: `kram/core/distro.py` (Bodhi, the target, the upgrade program), `kram/core/upgrade_audit.py`
+- **As built (2026-11-09)**: `kram/core/distro.py` (Bodhi, the target, the upgrade program), `kram/backends/dnf/upgrade_audit.py`
   (the simulation; it deletes its metadata as soon as it has the answer, not when the dialog closes, so closing the dialog
   during a check leaves nothing behind), `kram/qt/upgrade_dialog.py` (kept for the session, so a finished check stays).
   A check holds the dnf thread for as long as its download takes, so the dialog cannot be closed meanwhile (it is modal:
@@ -904,6 +913,124 @@ repositories (COPR), so the helper would stay anyway; `auth_admin_keep` asks aga
 once per session; `dnf5daemon-server` is not installed by default; the `v0` API changes between dnf5
 versions; D-Bus with complex types is awkward from PySide6; harder to test in containers. Both at once only
 makes sense as a migration path.
+
+**Decided: Arch-based distributions are not supported** (2026-12-18). Kram's model does not fit Arch and its
+derivatives (EndeavourOS, CachyOS, Manjaro), so there is no pacman backend and no AUR support:
+
+| Arch principle | What Kram does | Conflict |
+|---|---|---|
+| Partial upgrades are unsupported (only `pacman -Syu`) | marking one package for upgrade is the core gesture | the core gesture would have to go |
+| `pacman -Sy` without upgrading is unsafe | Reload refreshes metadata, then Install is the usual flow | the usual flow causes partial upgrades |
+| Read Arch News before upgrading (manual interventions) | Mark All Upgrades → Apply in two clicks | skips the step Arch requires |
+| The AUR is unsupported; the user reads every PKGBUILD | installing would look like any other package | one click contradicts the review |
+| Repositories keep no old versions | downgrades from the repositories | only from the pacman cache or the Arch Linux Archive |
+
+Arch would need a different product (a viewer plus full upgrades), and its derivatives already have pamac and
+Octopi. The `.pacnew` handling would have fit (like Cleanup's `.rpmnew`), and a rolling distribution simply has
+no release upgrade; neither changes the decision. Answer requests for Arch with these reasons. Still open: a
+backend layer for apt (Debian 13, Ubuntu 26.04 and later, Linux Mint), which keeps the mark → review → apply model.
+
+**An apt backend: Kram on Debian, Ubuntu and Linux Mint** (planned 2026-12-18; nothing designed in detail or
+built). Synaptic was written for apt, so the model carries over almost one to one: marks, review, apply, Status and
+Origin, Lock Version, unneeded dependencies. The way there is a backend layer that dnf goes through first.
+Mockups of the window with plugins (the preferred variant: one tab per catalog, the system's packages first):
+https://claude.ai/artifact/NXHBBUNYFYFydjHW8Kjf3v
+
+*Principles.* A backend is native: a Python class in Kram's process with its own root helper, not a plugin over
+the sources protocol (68k rows, resolve and file search need the library in process). Exactly one system backend
+per installation, found at start (`/usr/bin/dnf5`, `/usr/bin/apt-get` with python-apt). The front ends see only the
+backend interface and its capabilities: a view, menu item or dialog that the backend cannot fill is not shown.
+`parity.py` entries get a capability condition, so that feature_parity does not ask apt for comps environments.
+
+*Where it runs* (QA2, decided 2026-12-21; versions from the distributions' archives, nothing run there yet).
+
+| Needs | Debian 12 | Ubuntu 24.04 | Debian 13 | Ubuntu 26.04 |
+|---|---|---|---|---|
+| Python | 3.11 | 3.12 | 3.13 | 3.14 |
+| PySide6 | none | none | 6.8 | 6.10 |
+| libadwaita (1.7 today) / GTK | 1.2 / 4.8 | 1.5 / 4.14 | 1.7 / 4.18 | 1.9 / 4.22 |
+| Textual (4.0 today) | 0.1.13 | 0.1.13 | 2.1.2 | 2.1.2 |
+| python-apt | 2.6 | 2.7 | 3.0 | 3.1 |
+
+- **All three front ends:** Debian 13, Ubuntu 26.04 and later, and the Linux Mint built on it.
+- **GTK and TUI, no Qt:** Ubuntu 24.04 and Mint 22. They have no PySide6; bundling it (75-90 MB, Qt updates on us) or
+  a second set of bindings (PyQt6 on Qt 6.4) is not worth it. GTK needs fallbacks for libadwaita 1.5 and GTK 4.14:
+  `Adw.ToggleGroup` in the sidebar, `Adw.Spinner` in the wait dialog, CSS `var()` and `color-mix()`.
+- **Debian 12 is not supported:** libadwaita 1.2 lacks what nearly every GTK window is built on (`Adw.AlertDialog`,
+  `Adw.ToolbarView`, `Adw.NavigationSplitView`). The TUI alone could be added if users ask.
+- **Textual is bundled everywhere:** no target ships 4.0. It is pure Python; its other dependencies are packaged in
+  all the supported releases.
+- **New code stays compatible with Python 3.12**, and `requires-python` is lowered to it.
+
+*Concepts.*
+
+| Kram today (dnf) | apt |
+|---|---|
+| libdnf5 on the worker thread | python-apt (`apt.Cache`, `apt_pkg.DepCache`) on the same worker |
+| row key `name.arch`, EVR | `name:arch` (multiarch: i386 shown only when installed), dpkg version order |
+| install reason user / dependency / weak / group / external | manual / auto (`apt-mark`); Recommends pulled in are auto |
+| Unneeded dependencies (`dnf autoremove`) | the same (`apt autoremove`) |
+| Repositories: `.repo` files; COPR | deb822 `.sources` and legacy `.list`, components; PPA on Ubuntu in place of COPR |
+| Groups / Environments (comps) | Sections (Synaptic's own view); tasksel tasks as Environments: open |
+| update types from updateinfo (Bodhi) | security only, by origin (`*-security`, `Debian-Security`); no severity, no bugfix type |
+| Lock Version (versionlock) | `apt-mark hold`; pins in `/etc/apt/preferences.d` shown read-only |
+| History and undo (dnf history database) | `/var/log/apt/history.log` (+ rotated `.gz`), read-only; undo as marks |
+| Cleanup `.rpmnew` / `.rpmsave` | `.dpkg-dist`, `.dpkg-old`, `.dpkg-new`, `.ucf-*` |
+| Package Cache | `/var/cache/apt/archives`, `apt clean` / `autoclean` |
+| local `.rpm` installer | local `.deb` (gdebi-style; `apt.debfile.DebPackage`), one file only as today |
+| New Fedora release (we never upgrade) | Ubuntu's meta-release / Mint's mintupgrade / a new Debian stable: report and hand over |
+| Mirrors… | Ubuntu: per-country archive; Debian: deb.debian.org is a CDN. Probably not offered: open |
+| tray checker watches the rpm database | watches `/var/lib/dpkg/status`, `/var/lib/apt/lists`, `/etc/apt` |
+| the dnf lock | `/var/lib/dpkg/lock-frontend`: unattended-upgrades often holds it, so the wait dialog says who |
+
+*Steps* (each its own release; none changes what Fedora users see until the last).
+
+1. **B0, the backend seam.** `kram/backends/base.py` (the `Backend` protocol and `Capabilities`), the dnf code
+   moved to `kram/backends/dnf/`, the helper split into a common frame (JSON lines, `emit`, `ask`, cancel, free
+   space) and dnf operations. The row model becomes generic: an opaque key, versions compared by the backend,
+   a generic reason with the backend's label, backend fields (`arch`, advisories, held version) in extras;
+   backend columns declared like a source manifest's `Column`. Packaging: `kram-common` without libdnf5, a new
+   `kram-backend-dnf`. The whole test suite and feature_parity are the safety net. The largest step: the 39
+   modules of `kram/app` read `PkgRow` fields directly. Built in four parts, each reviewed before the next: the
+   interface and the move, the row model, the helper, the packaging.
+   - *Part 1, as built (2026-12-21):* `system_backend()` gives the one `Backend`. Its methods are what the callers
+     already used of the dnf modules; `new_catalog()` makes the `Catalog`, which keeps its methods. The data that goes
+     through the interface stayed in `kram/core`, which imports no backend. Making the backend loads neither library,
+     so the update check stays cheap when nothing changed. `Capabilities` (groups, environments, COPR, mirrors,
+     advisories, upgrade simulation) is declared, and nothing asks for it yet: dnf has them all.
+   - *Still dnf's or Fedora's outside the backend:* the row model (`name.arch`, EVR, `Reason`, `Origin` and the repo
+     ids in `core/origin.py`), `marks.spec`, the request fields and the helper's events; `core/copr.py` and
+     `core/distro.py` (Fedora's releases, Bodhi) with their dialogs; the fields of `CacheReport` and `LocalRpm`; the
+     list of essential packages in `app/apply_review.py`; texts that name dnf, rpm or Fedora.
+2. **B1, catalog tabs** from the mockups, with the update sources as level-0 catalogs (the Flatpak source checks
+   that the interface is really generic before apt needs it).
+3. **B2, apt read-only.** Snapshot from `apt.Cache`, Status / Origin / Sections, details (Description, General,
+   Dependencies, Versions; Files for installed packages from dpkg's lists; Changelog from `/usr/share/doc`, the
+   network one only on request), search by name and description, Provides through virtual packages.
+4. **B3, apt transactions.** `kram-helper-apt` under pkexec with its own polkit action: marks on a `DepCache`,
+   the problem resolver for the review, download and dpkg progress (status fd) as today's events, cancel during
+   downloads only. Configuration files: dpkg's `--force-confdef --force-confold`, so the new versions land as
+   `.dpkg-dist` and Cleanup offers them. debconf: open (below).
+5. **B4, sources.** Repositories dialog over deb822 and `.list` files (enable, disable, components, remove);
+   PPA add and remove on Ubuntu, with the signing key in `/etc/apt/keyrings`, in place of COPR.
+6. **B5, the rest.** Hold, history and undo, Package Cache, Cleanup, the local `.deb` installer, release
+   reporting, the tray checker, translations of the new strings.
+7. **B6, packaging and tests.** A `debian/` directory, containers `debian:trixie` and `ubuntu:26.04` next to
+   `kram-test:44`, helper tests in them, a channel for the packages (below).
+
+*Open questions.*
+- **QA1** debconf during a transaction: a GUI frontend (`debconf-kde`, `gnome`), our own question dialog through
+  the passthrough frontend, or `noninteractive` with defaults and a note in the log. The TUI over ssh rules out a
+  GUI-only answer.
+- **QA2** Lowest versions: decided, see *Where it runs*.
+- **QA3** Linux Mint has its own Software Sources and Update Manager: does Kram edit sources there, or hand over
+  to mintsources?
+- **QA4** Distribution channel: openSUSE Build Service (Debian and Ubuntu from one place), a Launchpad PPA, or an
+  own apt repository; Debian proper later.
+- **QA5** tasksel tasks as Environments, or no Environments view on apt.
+- **QA6** The product's name line: "a Synaptic-style package manager for Fedora" in the README, metainfo and this
+  plan becomes "…for Fedora, Debian and Ubuntu" only when B6 ships.
+- Snap on Ubuntu is not part of this plan: if ever, it is a plugin like Flatpak.
 
 
 ## 11. Risks

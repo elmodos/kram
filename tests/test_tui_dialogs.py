@@ -18,7 +18,9 @@ from textual.widgets import Input  # noqa: E402
 from kram.app import preferences, release_watch  # noqa: E402
 from kram.app.columns import COL_CANDIDATE, COL_INSTALLED, COL_NAME, COL_REPO  # noqa: E402
 from kram.app.parity import Feature  # noqa: E402
-from kram.core import distro, net, upgrade_audit  # noqa: E402
+from kram.backends import system_backend  # noqa: E402
+from kram.backends.base import Cancelled  # noqa: E402
+from kram.core import distro, net  # noqa: E402
 from kram.core.custom_filters import STATUS_ANY_INSTALLED, Condition, CustomFilter, Field, Op  # noqa: E402
 from kram.core.marks import Action  # noqa: E402
 from kram.core.settings import store as settings  # noqa: E402
@@ -303,8 +305,8 @@ def test_the_release_dialog_checks_and_cannot_close_meanwhile(monkeypatch):
         started.set()
         cancel.wait(5)
         cancelled.append(target)
-        raise upgrade_audit.Cancelled()
-    monkeypatch.setattr(upgrade_audit, "simulate", simulate)
+        raise Cancelled()
+    monkeypatch.setattr(system_backend(), "simulate_upgrade", simulate)
 
     async def test(app, pilot):
         app.action_release()  # r

@@ -1,10 +1,11 @@
-"""kram.core.mirrors: the lists, the speed test against a local server, where a repository's mirrors come from."""
+"""kram.core.mirrors and kram.backends.dnf.mirrors: the lists, the speed test against a local server, where a repository's mirrors come from."""
 import http.server
 import threading
 from types import SimpleNamespace
 
 import pytest
 
+from kram.backends.dnf import mirrors as dnf_mirrors
 from kram.core import mirrors as m
 from kram.core.mirrors import Mirror, MirrorSource, Probe, SourceKind
 
@@ -31,7 +32,7 @@ REPOMD_XML = """<?xml version="1.0"?>
 
 
 def test_metalink_gives_the_http_and_https_mirrors_once():
-    found = m.parse_metalink(METALINK)
+    found = dnf_mirrors.parse_metalink(METALINK)
     assert [(x.url, x.protocol, x.country, x.preference) for x in found] == [
         ("http://a.example/fedora/updates/45/Everything/x86_64/", "http", "DE", 100),
         ("https://a.example/fedora/updates/45/Everything/x86_64/", "https", "DE", 100),
@@ -42,24 +43,24 @@ def test_metalink_gives_the_http_and_https_mirrors_once():
 
 def test_a_metalink_that_is_not_xml_is_a_value_error():
     with pytest.raises(ValueError):
-        m.parse_metalink(b"<html>captive portal")
+        dnf_mirrors.parse_metalink(b"<html>captive portal")
 
 
 def test_mirrorlist_is_one_base_address_a_line():
     body = b"# comment\nhttps://a.example/fedora/\nhttp://b.example/fedora\nftp://c.example/x/\n\nnonsense\n"
-    assert [x.url for x in m.parse_mirrorlist(body)] == ["https://a.example/fedora/", "http://b.example/fedora/"]
+    assert [x.url for x in dnf_mirrors.parse_mirrorlist(body)] == ["https://a.example/fedora/", "http://b.example/fedora/"]
 
 
 def test_baseurl_the_helper_would_accept():
-    assert m.valid_baseurl("https://a.example/f/")
-    assert not m.valid_baseurl("https://a.example/f")
-    assert not m.valid_baseurl("https://a.example/f/$x/")
-    assert not m.valid_baseurl("file:///etc/")
+    assert dnf_mirrors.valid_baseurl("https://a.example/f/")
+    assert not dnf_mirrors.valid_baseurl("https://a.example/f")
+    assert not dnf_mirrors.valid_baseurl("https://a.example/f/$x/")
+    assert not dnf_mirrors.valid_baseurl("file:///etc/")
 
 
 def test_the_largest_data_file_is_what_gets_measured_and_dotdot_never():
-    assert m._parse_repomd((REPOMD_XML % 7).encode()) == (7, "repodata/primary.xml.zck")
-    assert m._parse_repomd(b"nope") == (None, "")
+    assert dnf_mirrors._parse_repomd((REPOMD_XML % 7).encode()) == (7, "repodata/primary.xml.zck")
+    assert dnf_mirrors._parse_repomd(b"nope") == (None, "")
 
 
 # ---------------------------------------------------------------------------------- where a repository's mirrors are
@@ -69,20 +70,20 @@ def repo(**kw):
 
 
 def test_substitute_replaces_known_variables_only():
-    assert m.substitute("x?repo=f$releasever&a=${basearch}&b=$other", {"releasever": "45", "basearch": "x86_64"}) \
+    assert dnf_mirrors.substitute("x?repo=f$releasever&a=${basearch}&b=$other", {"releasever": "45", "basearch": "x86_64"}) \
         == "x?repo=f45&a=x86_64&b=$other"
 
 
 def test_a_repository_with_a_metalink_or_mirrorlist_chooses_automatically():
-    assert m.source_of(repo(metalink="https://ml/"), {}) == MirrorSource(SourceKind.METALINK, "https://ml/", "")
-    assert m.source_of(repo(mirrorlist="https://list/"), {}) == MirrorSource(SourceKind.MIRRORLIST, "https://list/", "")
+    assert dnf_mirrors.source_of(repo(metalink="https://ml/"), {}) == MirrorSource(SourceKind.METALINK, "https://ml/", "")
+    assert dnf_mirrors.source_of(repo(mirrorlist="https://list/"), {}) == MirrorSource(SourceKind.MIRRORLIST, "https://list/", "")
 
 
 def test_a_repository_with_one_address_has_no_mirrors(tmp_path):
     f = tmp_path / "vscode.repo"
     f.write_text("[updates]\nbaseurl=https://one/\n")
-    assert m.source_of(repo(baseurls=("https://one/",), file_path=str(f)), {}) is None
-    assert m.source_of(repo(), {}) is None
+    assert dnf_mirrors.source_of(repo(baseurls=("https://one/",), file_path=str(f)), {}) is None
+    assert dnf_mirrors.source_of(repo(), {}) is None
 
 
 def test_a_pinned_repository_is_found_again_from_its_file(tmp_path):
@@ -90,10 +91,10 @@ def test_a_pinned_repository_is_found_again_from_its_file(tmp_path):
     f.write_text("[updates]\nname=x\nmetalink=https://mirrors.example/metalink?repo=updates-f$releasever&arch=$basearch\n"
                  "[other]\nmetalink=https://other/\n")
     pinned = repo(baseurls=("https://a.example/f/",), file_path=str(f))
-    assert m.source_of(pinned, {"releasever": "45", "basearch": "x86_64"}) == MirrorSource(
+    assert dnf_mirrors.source_of(pinned, {"releasever": "45", "basearch": "x86_64"}) == MirrorSource(
         SourceKind.METALINK, "https://mirrors.example/metalink?repo=updates-f45&arch=x86_64", "https://a.example/f/")
-    assert m.source_of(repo(id="nope", baseurls=("https://a/",), file_path=str(f)), {}) is None
-    assert m.source_of(repo(baseurls=("https://a/",), file_path=str(tmp_path / "missing.repo")), {}) is None
+    assert dnf_mirrors.source_of(repo(id="nope", baseurls=("https://a/",), file_path=str(f)), {}) is None
+    assert dnf_mirrors.source_of(repo(baseurls=("https://a/",), file_path=str(tmp_path / "missing.repo")), {}) is None
 
 
 # ------------------------------------------------------------------------------------------------- the speed test
@@ -141,17 +142,17 @@ def local(server, path="fedora/"):
 
 
 def test_latency_reads_repomd_and_its_revision(server):
-    probe = m.probe_latency(local(server))
+    probe = dnf_mirrors.probe_latency(local(server))
     assert probe.error == "" and probe.latency_s > 0
     assert (probe.revision, probe.sample) == (100, "repodata/primary.xml.zck")
 
 
 def test_a_mirror_that_answers_404_or_nothing_has_an_error(server):
-    probe = m.probe_latency(Mirror(f"http://127.0.0.1:{server.server_port}/", "http"))
+    probe = dnf_mirrors.probe_latency(Mirror(f"http://127.0.0.1:{server.server_port}/", "http"))
     assert probe.latency_s is None and probe.error == "HTTP 404: Not Found"
     server.shutdown()
     server.server_close()
-    assert m.probe_latency(local(server)).error  # connection refused
+    assert dnf_mirrors.probe_latency(local(server)).error  # connection refused
 
 
 def test_speed_is_what_arrived_of_the_sample(server):

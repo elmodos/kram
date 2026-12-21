@@ -3,8 +3,8 @@ import pytest
 
 pytest.importorskip("rpm")
 
-from kram.core import local_rpm
-from kram.core.local_rpm import parse_verify
+from kram.backends.dnf import local_rpm
+from kram.backends.dnf.local_rpm import parse_verify
 
 
 def test_signature_states(monkeypatch):

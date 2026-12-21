@@ -29,8 +29,8 @@ def item(name):
 
 
 def test_a_package_older_than_the_removed_group_is_flagged(monkeypatch):
-    from kram.core import catalog as catalog_module
-    from kram.core.catalog import Catalog
+    from kram.backends.dnf import catalog as catalog_module
+    from kram.backends.dnf.catalog import Catalog
 
     # bolt came with the system (time 100); the environment and its group were installed at 500
     group = comps("sway-desktop", "Sway", packages=("bolt", "sway"))
@@ -67,11 +67,13 @@ def test_session_packages_from_the_session_file_and_the_desktop(tmp_path, monkey
     sessions.mkdir()
     (sessions / "plasma.desktop").write_text("[Desktop Entry]\n")
     monkeypatch.setattr(session, "SESSION_DIRS", (str(sessions),))
-    monkeypatch.setattr(session, "file_owners", lambda paths: {"plasma-workspace"} if paths else set())
-    assert session.session_packages({"DESKTOP_SESSION": str(sessions / "plasma"), "XDG_CURRENT_DESKTOP": "KDE"}) == (
+
+    def owners(paths):
+        return {"plasma-workspace"} if paths else set()
+    assert session.session_packages(owners, {"DESKTOP_SESSION": str(sessions / "plasma"), "XDG_CURRENT_DESKTOP": "KDE"}) == (
         "KDE", {"plasma-workspace"})
-    assert session.session_packages({"DESKTOP_SESSION": "sway", "XDG_CURRENT_DESKTOP": "sway"}) == ("sway", {"sway"})
-    assert session.session_packages({}) == ("", set())
+    assert session.session_packages(owners, {"DESKTOP_SESSION": "sway", "XDG_CURRENT_DESKTOP": "sway"}) == ("sway", {"sway"})
+    assert session.session_packages(owners, {}) == ("", set())
 
 
 def test_a_hidden_group_has_no_removal():

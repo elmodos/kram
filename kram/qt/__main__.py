@@ -49,7 +49,7 @@ def main() -> int:
 
 # feature: INSTALL_FILE_ARGUMENT
 def install_file(arg: str) -> int:
-    from ..core.catalog import Catalog
+    from ..backends import system_backend
     from ..core.worker import DnfWorker
     from ..ipc.client import HelperClient
     from .install_dialog import InstallDialog
@@ -57,7 +57,7 @@ def install_file(arg: str) -> int:
 
     path = QUrl(arg).toLocalFile() if arg.startswith("file:") else arg
     dnf, helper = DnfWorker(post), HelperClient(post)
-    dialog = InstallDialog(path, Catalog(), dnf, helper, load_catalog=True)
+    dialog = InstallDialog(path, system_backend().new_catalog(), dnf, helper, load_catalog=True)
     try:
         dialog.exec()
     finally:

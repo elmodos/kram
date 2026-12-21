@@ -1,7 +1,8 @@
 """Removing a repository: which .repo files the GUI offers and the helper agrees to delete."""
 import pytest
 
-from kram.core.repo_files import REPO_DIR, Removal, removal
+from kram.backends.dnf.repo_files import REPO_DIR, removal
+from kram.core.repo_files import Removal
 from kram.helper import kram_helper as helper
 
 

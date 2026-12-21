@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from typing import Protocol
 from urllib.parse import urlsplit
 
-from ..core import mirrors as core
+from ..backends import system_backend
 from ..core.mainloop import Post
 from ..core.mirrors import Mirror, MirrorSource, Probe, SpeedTest
 from ..core.net import NetError
@@ -85,14 +85,14 @@ def short_name(url: str) -> str:
 class Mirrors:
     def __init__(self, repo_id: str, source: MirrorSource, fastestmirror: bool, view: MirrorsView, ui: Ui, post: Post,
                  *, on_choice: Callable[[MirrorChoice], None] | None = None,
-                 fetch: Callable[..., object] = core.fetch_mirrors,
-                 speed_test: Callable[..., SpeedTest] = SpeedTest):
+                 fetch: Callable[..., object] | None = None,
+                 speed_test: Callable[..., SpeedTest] | None = None):
         """`on_choice(choice)` applies a choice while the dialog stays open. `fetch` and `speed_test` are the
-        network, replaced in the tests."""
+        network: the backend's, replaced in the tests."""
         self.repo_id, self.source, self.fastestmirror = repo_id, source, fastestmirror
         self._view, self._ui, self._post = view_ref(view), ui, post
         self._on_choice = on_choice
-        self._speed_test_factory = speed_test
+        self._speed_test_factory = speed_test or system_backend().speed_test
         self.choice: MirrorChoice | None = None
         self.mirrors: list[Mirror] = []
         self.probes: dict[str, Probe] = {}
@@ -100,7 +100,7 @@ class Mirrors:
         self._finished = False   # a test ran to its end: the rows are ordered by speed
         self._closed = False
         self._status = _("Loading the list of mirrors…")
-        self._request = fetch(source, post=post, done=self._loaded, failed=self._load_failed)
+        self._request = (fetch or system_backend().fetch_mirrors)(source, post=post, done=self._loaded, failed=self._load_failed)
 
     def start(self) -> None:
         """Draw the first state; once the view exists (it is built after this object)."""

@@ -86,7 +86,7 @@ COPR_PROJECT_RE = re.compile(r"^@?[A-Za-z0-9][A-Za-z0-9_.+-]{0,99}/[A-Za-z0-9][A
 COPR_HUB_RE = re.compile(r"^[a-z0-9][a-z0-9.-]{0,252}$")
 COPR_DEFAULT_HUB = "copr.fedorainfracloud.org"
 COPR_ACTIONS = ("enable", "disable", "remove")
-# `dnf5 versionlock` package names; must match kram.core.versionlock.NAME_RE. Never starting with "-"
+# `dnf5 versionlock` package names; must match kram.backends.dnf.versionlock.NAME_RE. Never starting with "-"
 LOCK_NAME_RE = re.compile(r"^[A-Za-z0-9_+][A-Za-z0-9_.+~^-]{0,255}$")
 LOCK_ACTIONS = ("add", "delete")
 SPEC_FIELDS = ("install", "remove", "upgrade", "reinstall", "downgrade", "mark_user", "mark_dep")
@@ -114,7 +114,7 @@ REPO_DIR = "/etc/yum.repos.d"
 # where `dnf5 config-manager setopt` keeps the options it sets, e.g. a repository's "enabled"
 CONFIG_MANAGER_OVERRIDES = "/etc/dnf/repos.override.d/99-config_manager.repo"
 MAX_REMOVE_REPOS = 100
-# a mirror's address for a pinned repository (mirrors); must match kram.core.mirrors.BASEURL_RE. No variables, query,
+# a mirror's address for a pinned repository (mirrors); must match kram.backends.dnf.mirrors.BASEURL_RE. No variables, query,
 # credentials or spaces: the value is written into a .repo file that root reads
 BASEURL_RE = re.compile(r"^https?://[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?(?::\d{1,5})?"
                         r"(?:/[A-Za-z0-9._~%+/-]*)?/$")

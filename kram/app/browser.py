@@ -15,18 +15,17 @@ from pathlib import Path
 from typing import Protocol
 
 from .. import instance
-from ..core.catalog import Catalog
+from ..backends import system_backend
+from ..backends.base import Cancelled, Catalog
 from ..core.csv_export import write_csv
 from ..core.filters import UPGRADES_FIXES, UPGRADES_SECURITY, UPGRADES_SECURITY_HIGH, FilterEntry
 from ..core.history import Change, UndoProblem, UndoStep, changes_comps, plan_undo
 from ..core.mainloop import Post, Signal
 from ..core.marks import Action, group_request
-from ..core.mirrors import MirrorSource, source_of
+from ..core.mirrors import MirrorSource
 from ..core.model import CatalogSnapshot, GroupInfo, PkgRow, RepoInfo, Status, TransactionPreview
-from ..core.repo_files import file_owners
 from ..core.search import MODE_LABELS, Mode, NarrowingSearch, SearchIndex
 from ..core.settings import store as settings
-from ..core.updates import Cancelled
 from ..core.worker import DnfWorker
 from ..i18n import _, ngettext
 from ..ipc.client import HelperClient
@@ -277,7 +276,7 @@ class Browser:
         self.view, self.ui, self._post = view, ui, post
         self.front_package = front_package
         self.dnf = dnf or DnfWorker(post)
-        self.catalog = catalog or Catalog()
+        self.catalog = catalog or system_backend().new_catalog()
         self.helper = helper or HelperClient(post)
         self.snapshot: CatalogSnapshot | None = None
         self.filter: FilterEntry | None = None
@@ -1236,7 +1235,7 @@ class Browser:
             counts, owners = result
             done(ReposData(snap.repos, counts, owners, Counter(r.origin_repo for r in snap.rows),
                            Counter(r.from_repo_id for r in snap.rows if r.installed), self.mirror_variables(snap)))
-        self.dnf.submit(lambda: (self.catalog.repo_package_counts(), file_owners(paths)), ready,
+        self.dnf.submit(lambda: (self.catalog.repo_package_counts(), system_backend().file_owners(paths)), ready,
                         lambda e: self.ui.warn("Kram", _("Could not read the repositories:\n\n{error}").format(
                             error=e)))
 
@@ -1261,7 +1260,7 @@ class Browser:
     def open_mirrors(self, repo_id: str) -> None:
         """The mirrors dialog of a repository, over the Repositories dialog, which stays open."""
         repo = next((r for r in self.snapshot.repos if r.id == repo_id), None) if self.snapshot else None
-        source = source_of(repo, self.mirror_variables()) if repo else None
+        source = system_backend().mirror_source(repo, self.mirror_variables()) if repo else None
         if source is None or self.busy():
             return
         self.view.show_mirrors(repo, source, self.snapshot.fastestmirror, self.apply_mirror_choice)
@@ -1269,7 +1268,7 @@ class Browser:
     def mirror_state(self, snap: CatalogSnapshot, repo_id: str) -> tuple[MirrorSource, bool] | None:
         """(where `repo_id` takes its mirrors from, dnf's fastestmirror) in `snap`; None if it has no mirrors now."""
         repo = next((r for r in snap.repos if r.id == repo_id), None)
-        source = source_of(repo, self.mirror_variables(snap)) if repo else None
+        source = system_backend().mirror_source(repo, self.mirror_variables(snap)) if repo else None
         return (source, snap.fastestmirror) if source is not None else None
 
     def apply_mirror_choice(self, choice: MirrorChoice) -> None:

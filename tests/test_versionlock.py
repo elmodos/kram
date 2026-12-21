@@ -10,10 +10,10 @@ from pathlib import Path
 
 import pytest
 
+from kram.backends.dnf.versionlock import NAME_RE, held_back, locks_for
 from kram.core.custom_filters import STATUS_LOCKED, Condition, CustomFilter, Field, Op, conditions_for_view
 from kram.core.filters import status_filters
 from kram.core.model import Advisory, CatalogSnapshot, Origin, PkgRow, Status, VersionLock
-from kram.core.versionlock import NAME_RE, held_back, locks_for
 
 HELPER = Path(__file__).resolve().parent.parent / "kram" / "helper" / "kram_helper.py"
 LOCK = VersionLock("evr = 3.6a-1.fc44", "Added by 'versionlock add' command on 2026-11-19 10:53:53")

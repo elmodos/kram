@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Protocol
 
-from ..core.catalog import Catalog
+from ..backends.base import Catalog
 from ..core.history import (
     Change,
     HistoryRow,

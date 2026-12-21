@@ -1,13 +1,10 @@
-"""rpm's leftover copies of configuration files (.rpmnew, .rpmsave, .rpmorig), for Settings → Cleanup.
-
-A normal user searches what it can read; the helper searches the rest and deletes."""
+"""The package manager's leftover copies of configuration files (rpm: .rpmnew, .rpmsave, .rpmorig), for
+Settings → Cleanup. The backend finds them (find_leftovers), as far as a normal user can read; the helper searches the
+rest and deletes."""
 import difflib
 import os
 from dataclasses import dataclass
 from enum import Enum
-
-from ..helper import kram_helper
-from .repo_files import file_owners
 
 
 class Kind(Enum):
@@ -38,24 +35,6 @@ class Leftover:
 class LeftoverReport:
     files: list[Leftover]
     unreadable: int  # folders the search could not read: 0 once the helper has searched
-
-
-def classify(found: list[dict], unreadable: int) -> LeftoverReport:
-    """`found`: kram_helper.find_leftover_files() records, from either search."""
-    owners = file_owners(os.path.splitext(f["path"])[0] for f in found if f["current"])
-    files = []
-    for f in found:
-        current = os.path.splitext(f["path"])[0]
-        if not f["current"]:
-            kind = Kind.ORPHAN
-        else:
-            kind = Kind.NEW if f["path"].endswith(".rpmnew") else Kind.SAVED
-        files.append(Leftover(f["path"], f["size"], f["mtime"], kind, owners.get(current, "")))
-    return LeftoverReport(files, unreadable)
-
-
-def scan(root: str = kram_helper.LEFTOVER_ROOT) -> LeftoverReport:
-    return classify(*kram_helper.find_leftover_files(root))
 
 
 def diff(leftover: Leftover) -> str:

@@ -12,7 +12,7 @@ from ..core.settings import store
 TRAY_UNIT = "kram-tray.service"
 STALE_DAYS_DEFAULT = 7
 STALE_DAYS_KEY = "update_checker/stale_days"
-SEVERITIES = ("low", "medium", "high")  # kram.core.updates' and the sources' severities, lowest first
+SEVERITIES = ("low", "medium", "high")  # the backend's (kram.backends.base) and the sources' severities, lowest first
 
 
 def state_file() -> Path:

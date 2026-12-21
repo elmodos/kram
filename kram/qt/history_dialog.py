@@ -19,7 +19,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..app.history import History, PackageLine, TransactionLine, UndoButton, failed_tip, undo_tip
-from ..core.catalog import Catalog
+from ..backends.base import Catalog
 from ..core.history import HistoryRow
 from ..core.worker import DnfWorker
 from ..i18n import _

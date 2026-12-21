@@ -20,7 +20,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from ..core.evr import evr_cmp
+from ..backends import system_backend
 from ..core.filters import FilterEntry
 from ..core.mainloop import Post, Signal
 from ..core.settings import store as settings
@@ -118,10 +118,10 @@ class VersionKey:
         self.text = text
 
     def __lt__(self, other: "VersionKey") -> bool:
-        return evr_cmp(self.text, other.text) < 0
+        return system_backend().compare_versions(self.text, other.text) < 0
 
     def __eq__(self, other: object) -> bool:
-        return isinstance(other, VersionKey) and evr_cmp(self.text, other.text) == 0
+        return isinstance(other, VersionKey) and system_backend().compare_versions(self.text, other.text) == 0
 
 
 # ---------------------------------------------------------------- the list

@@ -17,7 +17,7 @@ from textual import events  # noqa: E402
 
 from kram.app import install  # noqa: E402
 from kram.app.parity import Feature  # noqa: E402
-from kram.core import local_rpm  # noqa: E402
+from kram.backends.dnf import local_rpm  # noqa: E402
 from kram.core.local_rpm import VerifyResult  # noqa: E402
 from kram.core.model import LocalTarget, PreviewItem, Recommendation, Requirement, TransactionPreview  # noqa: E402
 from kram.core.settings import store as settings  # noqa: E402

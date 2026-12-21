@@ -17,26 +17,14 @@ import sys
 import time
 
 from .. import __version__
+from ..backends import system_backend
 from . import TRAY_UNIT, read_state, total, write_state
 from .control import sync_watches
-
-SYSTEM_CACHEDIR = "/var/cache/libdnf5"  # libdnf5's system_cachedir; read from its config only when counting
-WATCHED = [
-    f"{SYSTEM_CACHEDIR}/*/repodata/repomd.xml",  # a repository refreshed (dnf-makecache.timer, Kram's Reload)
-    "/var/lib/rpm/rpmdb.sqlite",                 # a transaction ran
-    "/etc/yum.repos.d/*.repo",                   # a repository enabled, disabled, added or removed
-    "/etc/dnf/repos.override.d/*.repo",          # Kram's own enable and disable (dnf5 config-manager)
-    "/usr/share/dnf5/repos.d/*.repo",            # the distribution's repositories
-    "/etc/distro.repos.d/*.repo",                # the distribution's repositories, as some releases ship them
-    "/etc/dnf/libdnf5.conf.d/*",                 # drop-in configuration
-    "/etc/dnf/dnf.conf",                         # excludes
-    "/etc/dnf/versionlock.toml",
-]
 
 
 def fingerprint() -> list[list]:
     entries = []
-    for pattern in WATCHED:
+    for pattern in system_backend().watched_files:
         for path in sorted(glob.glob(pattern)):
             try:
                 entries.append([path, os.stat(path).st_mtime_ns])
@@ -46,10 +34,8 @@ def fingerprint() -> list[list]:
 
 
 def count() -> dict:
-    from ..core.updates import open_system_base, summarize  # libdnf5: only when something changed
-
     t0 = time.monotonic()
-    summary = summarize(open_system_base())
+    summary = system_backend().update_summary()  # loads libdnf5: only when something changed
     return {"count": summary.count, "severity": summary.severity, "security": summary.security,
             "metadata_age": summary.metadata_age, "checked_at": int(time.time()),
             "seconds": round(time.monotonic() - t0, 2)}
@@ -82,8 +68,7 @@ def main() -> int:
         try:
             counted = count()
         except Exception as e:
-            from ..core.updates import is_lock_error
-            if not is_lock_error(e):
+            if not system_backend().is_lock_error(e):
                 raise
             # another package manager kept the rpm database locked longer than count() waits; its transaction
             # changes the rpm database, which starts this check again, so keep the previous state for now
