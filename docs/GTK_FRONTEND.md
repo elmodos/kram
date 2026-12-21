@@ -526,7 +526,11 @@ from this description if needed.
 - **Status bar**: a bottom bar box: counts text (tooltip with timings), the missing-repositories warning as a link
   button (opens Repositories), metadata age dimmed on the right. Transient messages (`Ui.status`) replace the counts
   text for their timeout, as Qt's `showMessage` does. No `Adw.Toast`s: Kram keeps a Synaptic-like status line.
-- **Dialogs**: `Adw.Dialog` (or `Adw.Window` for the non-modal History) with an `Adw.ToolbarView` + header bar; the
+- **Dialogs**: windows of their own, `kram/gtk/dialog_window.py` (`DialogWindow`, a modal `Adw.Window` used as an
+  `Adw.Dialog`): they can be moved and resized and open at the size they were left at (`gtk/dialogs`). An `Adw.Dialog`
+  is a card inside the main window, of a fixed size (used until 0.20.0). They stack by their transient parent; the
+  questions, the wait dialog and About stay cards, inside the window on top (`topmost`). The non-modal History is an
+  `Adw.Window`. Each has an `Adw.ToolbarView` + header bar; the
   confirm buttons at the bottom right as in Qt (Apply dialogs are reviews, not settings). Message boxes:
   `Adw.AlertDialog` with responses; "details" in an `Gtk.Expander` as the extra child. Notifier and Cleanup settings
   may become `Adw.PreferencesDialog` pages if that reads naturally; decide per dialog when building it.

@@ -830,7 +830,7 @@ Notifications dialog. Changes apply at once (no OK/Cancel, only Close), as the m
 - **Qt**: a dialog with a page tree (icons) on the left and a stacked widget on the right, KPageDialog-like; the
   sources are child entries of Update Sources in the tree (decided); Settings File is the tree's last top-level item
   (decided: no separate list just to look like GTK); only Close at the bottom.
-- **GTK**: as GNOME Settings, not `Adw.PreferencesDialog` (its tabs at the top do not scale): an `Adw.Dialog` with
+- **GTK**: as GNOME Settings, not `Adw.PreferencesDialog` (its tabs at the top do not scale): a window with
   an `Adw.NavigationSplitView`, a `navigation-sidebar` list on the left and `Adw.PreferencesPage`s with
   `SwitchRow`/`ComboRow`/`SpinRow` on the right. Update Sources opens a second-level sidebar (decided; as GNOME
   Settings' former "Devices"): back arrow, "All Sources" (the overview), then one entry per source with its state;

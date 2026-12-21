@@ -402,7 +402,8 @@ def test_the_collapsed_progress_dialog_shrinks_when_the_bars_go():
     client.event.emit({"event": "done", "ok": True})
     spin(lambda: height() < running - 40, 3)
     assert 0 < height() < running - 40
-    dlg.force_close()
+    dlg.set_can_close(True)
+    dlg.close()
     win.destroy()
 
 
@@ -469,25 +470,28 @@ def test_the_progress_log_updates_a_download_s_row_and_wraps_long_lines():
 
 @pytest.mark.feature(Feature.DIALOG_PROGRESS_LOG_COLLAPSE, front="gtk")
 def test_the_progress_log_collapses_is_remembered_and_expands_for_an_error():
-    """The dialog's content height, not its allocation: broadway lays a dialog out again only now and then."""
+    """The window's default size, which it is asked for: these are never shown."""
     from kram.app.progress import LOG_SHOWN_KEY
     from kram.core.mainloop import Signal
     from kram.core.settings import store as settings
     from kram.gtk.dialogs.progress import HEIGHT, ProgressDialog
+
+    def height(dialog) -> int:
+        return dialog.get_default_size().height
     client = SimpleNamespace(event=Signal(), failed=Signal(), request=lambda _r: True, answer=lambda *a: None)
     dlg = ProgressDialog(client, {"op": "transaction"}, "Applying changes", lambda ok, r: None)
-    assert dlg.details.get_expanded() and dlg.get_content_height() == HEIGHT  # expanded at first
+    assert dlg.details.get_expanded() and height(dlg) == HEIGHT  # expanded at first
     dlg.details.set_expanded(False)  # a click on Details
-    assert 0 < dlg.get_content_height() < HEIGHT - 100  # its natural height: no empty area where the log was
+    assert 0 < height(dlg) < HEIGHT - 100  # its natural height: no empty area where the log was
     assert not dlg.details.get_vexpand() and settings.get(LOG_SHOWN_KEY, True) is False
     dlg.details.set_expanded(True)
-    assert dlg.get_content_height() == HEIGHT and settings.get(LOG_SHOWN_KEY, False) is True
+    assert height(dlg) == HEIGHT and settings.get(LOG_SHOWN_KEY, False) is True
     dlg.details.set_expanded(False)
     again = ProgressDialog(client, {"op": "transaction"}, "Applying changes", lambda ok, r: None)
-    assert not again.details.get_expanded() and again.get_content_height() < HEIGHT  # remembered
+    assert not again.details.get_expanded() and height(again) < HEIGHT  # remembered
     again.start()
     client.event.emit({"event": "done", "ok": False, "stage": "exception", "error": "boom"})
-    assert again.details.get_expanded() and again.get_content_height() == HEIGHT  # the error is not hidden
+    assert again.details.get_expanded() and height(again) == HEIGHT  # the error is not hidden
     assert settings.get(LOG_SHOWN_KEY, True) is False  # and the user's choice stays
     again.progress.stop()
 
@@ -919,7 +923,7 @@ def test_the_mirrors_dialog_is_stacked_over_the_open_repositories_dialog(monkeyp
     spin(seconds=0.2)
     host = SimpleNamespace(browser=SimpleNamespace(catalog_loaded=SimpleNamespace(connect=lambda f: None)))
     gtk_window.MainWindow.show_mirrors(host, repo, SOURCE, False, lambda c: None)
-    assert shown == [host] and not closed  # on the window, where libadwaita stacks it over the open Repositories
+    assert shown == [host] and not closed  # on the window, where DialogWindow stacks it over the open Repositories
     win.destroy()
 
 

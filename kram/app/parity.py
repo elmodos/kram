@@ -87,6 +87,8 @@ class Feature(Enum):
     DIALOG_REPOSITORIES_REMOVE_IN_PLACE = "dialog_repositories_remove_in_place"
     DIALOG_REPOSITORIES_SHOW_AUX = "dialog_repositories_show_aux"
     DIALOG_REPOSITORIES_UPDATES_IN_PLACE = "dialog_repositories_updates_in_place"
+    DIALOG_RESIZE = "dialog_resize"
+    DIALOG_SIZES_SAVED = "dialog_sizes_saved"
     DIALOG_WHATS_NEW = "dialog_whats_new"
     DIALOG_WHATS_NEW_OVER_ABOUT = "dialog_whats_new_over_about"
     ICON_NON_PIXELATED = "icon_non_pixelated"
@@ -277,6 +279,8 @@ DESCRIPTIONS: dict[Feature, str] = {
     Feature.DIALOG_REPOSITORIES_REMOVE_IN_PLACE: 'Removing a repository runs over the Repositories dialog, which stays open',
     Feature.DIALOG_REPOSITORIES_SHOW_AUX: "Checkbox 'Show debuginfo and source repositories'",
     Feature.DIALOG_REPOSITORIES_UPDATES_IN_PLACE: 'After a change made from it (a removal, a mirror) the Repositories table shows the new state without closing',
+    Feature.DIALOG_RESIZE: 'The dialogs are windows of their own that can be moved and resized; questions, the wait dialog and About are not',
+    Feature.DIALOG_SIZES_SAVED: 'Each dialog opens at the size the user left it at',
     Feature.DIALOG_WHATS_NEW: "What's New: the release notes, newest first",
     Feature.DIALOG_WHATS_NEW_OVER_ABOUT: "What's New opens over About, which stays open behind it",
     Feature.ICON_NON_PIXELATED: 'The painted status, origin and mark icons are sharp at every screen scale',

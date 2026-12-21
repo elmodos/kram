@@ -8,6 +8,7 @@ from ...app.cache import CACHES, LEFTOVERS_ICONS, CacheLine, Cleanup, LeftoverLi
 from ...app.source_cleanup import CleanupItem, SourceSection
 from ...core.leftovers import Leftover
 from ...i18n import _
+from ..dialog_window import DialogWindow
 from ..icons import first_themed
 from ..ui_port import GtkUi
 from .common import frame, standard_button, text_view, wrapped
@@ -61,19 +62,23 @@ class _SourcePart:
 
 
 # feature: DIALOG_CLEANUP
-class CacheDialog(Adw.PreferencesDialog):
+class CacheDialog(DialogWindow):
     describe = staticmethod(describe)
+
+    SIZE_KEY = "cleanup"
 
     def __init__(self, dnf, clean_system, *, helper: RunHelper | None = None, other=None):
         """`clean_system(target, done)` runs the helper's clean_cache; `helper(request, title, done)` any other
         request (kram.app.cache.Cleanup); `other`: the update sources (kram.app.other_updates.OtherUpdates)."""
-        super().__init__(title=_("Cleanup"), content_width=820, content_height=640, search_enabled=False)
+        super().__init__(_("Cleanup"), 820, 640)
         self.ui = GtkUi(self)
         self.cleanup = Cleanup(dnf, self, self.ui, clean_system, helper, other)
         self.source_parts: dict[str, _SourcePart] = {}
         page = Adw.PreferencesPage()
         self.page = page
-        self.add(page)
+        view = Adw.ToolbarView(content=page)
+        view.add_top_bar(Adw.HeaderBar())
+        self.set_content(view)
 
         self.note_group = Adw.PreferencesGroup(visible=False)
         self.note = wrapped("warning")
@@ -243,9 +248,11 @@ class CacheDialog(Adw.PreferencesDialog):
 
 
 # feature: DIALOG_CLEANUP_COMPARE
-class DiffDialog(Adw.Dialog):
+class DiffDialog(DialogWindow):
+    SIZE_KEY = "compare"
+
     def __init__(self, leftover: Leftover, text: str):
-        super().__init__(title=_("Compare"), content_width=900, content_height=640)
+        super().__init__(_("Compare"), 900, 640)
         header, body = frame(self)
         close = standard_button("_Close")
         close.connect("clicked", lambda _b: self.close())

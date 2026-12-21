@@ -87,8 +87,8 @@ def when_opened(widget, fn: Callable[[], None]) -> None:
 
 
 def when_gone(widget, fn: Callable[[], None]) -> None:
-    """`fn()` once `widget` has left the screen: an Adw.Dialog says "closed" as its closing animation starts, and
-    unmaps when it is over."""
+    """`fn()` once `widget` has left the screen: a dialog says "closed" as its closing animation starts (an
+    Adw.Dialog) or before its window goes, and unmaps when it is over."""
     if not widget.get_mapped():
         fn()
         return

@@ -3,6 +3,7 @@ from collections.abc import Callable
 
 from gi.repository import Adw, Gio, GObject, Gtk, Pango
 
+from ..dialog_window import DialogWindow
 from ..ui_port import gtk_text
 
 
@@ -95,14 +96,14 @@ def standard_button(msgid: str) -> Gtk.Button:
     return Gtk.Button(label=gtk_text(msgid), use_underline=True)
 
 
-def frame(dlg: Adw.Dialog) -> tuple[Adw.HeaderBar, Gtk.Box]:
+def frame(dlg: DialogWindow) -> tuple[Adw.HeaderBar, Gtk.Box]:
     """Give `dlg` a header bar without title buttons (the dialog's own buttons close it) over a padded box."""
     header = Adw.HeaderBar(show_start_title_buttons=False, show_end_title_buttons=False)
     body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=12, margin_end=12,
                    margin_top=6, margin_bottom=12)
     view = Adw.ToolbarView(content=body)
     view.add_top_bar(header)
-    dlg.set_child(view)
+    dlg.set_content(view)
     return header, body
 
 

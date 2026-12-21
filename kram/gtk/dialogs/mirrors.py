@@ -8,19 +8,22 @@ from ...app.mirrors import MirrorLine, Mirrors, dialog_title
 from ...core.mirrors import MirrorSource
 from ...core.model import RepoInfo
 from ...i18n import _
+from ..dialog_window import DialogWindow
 from ..loop import post
 from ..ui_port import GtkUi
 from .common import Node, column, frame, label, standard_button, text_cell, wrapped
 
 
 # feature: DIALOG_MIRRORS
-class MirrorsDialog(Adw.Dialog):
+class MirrorsDialog(DialogWindow):
+    SIZE_KEY = "mirrors"
+
     def __init__(self, repo: RepoInfo, source: MirrorSource, fastestmirror: bool,
                  done: Callable[["MirrorsDialog"], None], *, on_choice=None, **network):
         """`on_choice(choice)` applies a choice while the dialog stays open; `set_state` then shows the new state.
         `done(dialog)` once it closes. `network` replaces the fetching and the speed test, for the tests (see
         kram.app.mirrors.Mirrors)."""
-        super().__init__(title=dialog_title(repo), content_width=900, content_height=540)
+        super().__init__(dialog_title(repo), 900, 540)
         self.mirrors = Mirrors(repo.id, source, fastestmirror, self, GtkUi(self), post, on_choice=on_choice,
                                **network)
         self._done = done

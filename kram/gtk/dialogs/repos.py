@@ -9,12 +9,15 @@ from ...app.repos import RepoLine, Repos, ReposData, matches
 from ...core.model import RepoInfo
 from ...i18n import _
 from .. import icons
+from ..dialog_window import DialogWindow
 from ..ui_port import GtkUi
 from .common import Node, frame, label, standard_button
 
 
 # feature: DIALOG_REPOSITORIES
-class ReposDialog(Adw.Dialog):
+class ReposDialog(DialogWindow):
+    SIZE_KEY = "repos"
+
     def __init__(self, repos: list[RepoInfo], counts: Counter, done: Callable[["ReposDialog", bool], None], *,
                  owners: dict[str, str] | None = None, listed: Counter | None = None,
                  installed: Counter | None = None, variables: dict[str, str] | None = None, on_remove=None,
@@ -26,7 +29,7 @@ class ReposDialog(Adw.Dialog):
         dialog stays open (kram.app.repos.Repos), and `set_data` then shows the new state.
         `done(dialog, accepted)` once it closes; `show_repo` then says whether the user asked to see a repository's
         packages instead of applying changes."""
-        super().__init__(title=_("Repositories"), content_width=1300, content_height=620)
+        super().__init__(_("Repositories"), 1300, 620)
         self._done = done
         self._accepted = False
         self.ui = GtkUi(self)

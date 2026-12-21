@@ -8,6 +8,7 @@ from ...app.filters_edit import FiltersEdit, value_editor
 from ...core.custom_filters import FIELD_LABELS, OP_LABELS, Condition, CustomFilter, Field, Op, ops_for
 from ...core.model import CatalogSnapshot
 from ...i18n import _
+from ..dialog_window import DialogWindow
 from ..loop import GtkScheduler
 from ..ui_port import GtkUi
 from .common import frame, standard_button
@@ -115,15 +116,17 @@ class ConditionRow(Gtk.Box):
 
 
 # feature: DIALOG_CUSTOM_FILTERS
-class FiltersDialog(Adw.Dialog):
+class FiltersDialog(DialogWindow):
     """Edits a copy of the filters; `done((filters, current name))` after OK, `done(None)` when cancelled."""
+
+    SIZE_KEY = "filters"
 
     def __init__(self, filters: list[CustomFilter], snap: CatalogSnapshot | None,
                  done: Callable[[tuple[list[CustomFilter], str | None] | None], None],
                  select: str | None = None, new: CustomFilter | None = None, resolve_provides=None):
         """`resolve_provides(queries, done, failed)` adds the answers to `snap.provides` in the background, then calls
         done, or failed when they cannot be had."""
-        super().__init__(title=_("Custom Filters"), content_width=980, content_height=560)
+        super().__init__(_("Custom Filters"), 980, 560)
         self._snap = snap
         self._done = done
         self._accepted = False

@@ -10,6 +10,7 @@ from ...core import distro, proc
 from ...core.model import CatalogSnapshot
 from ...i18n import _
 from .. import icons
+from ..dialog_window import DialogWindow
 from ..loop import post
 from ..ui_port import GtkUi
 from .common import Node, frame, standard_button, text_view, tree_model, wrapped
@@ -18,11 +19,14 @@ LOG_HEIGHT = 150
 
 
 # feature: RELEASE_DIALOG
-class UpgradeDialog(Adw.Dialog):
+class UpgradeDialog(DialogWindow):
     """Kept by the main window for the session, so a finished check is not repeated when it is opened again."""
 
+    SIZE_KEY = "upgrade"
+    KEPT = True
+
     def __init__(self, target: int, running: int, running_eol: str, snapshot: CatalogSnapshot, dnf):
-        super().__init__(title=f"Fedora {target}", content_width=760, content_height=600)
+        super().__init__(f"Fedora {target}", 760, 600)
         self.target = target
         self.ui = GtkUi(self)
         self.upgrade = UpgradeCheck(target, dnf, post, self)

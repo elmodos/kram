@@ -16,6 +16,7 @@ from ...app.progress import BUSY
 from ...core.worker import DnfWorker
 from ...i18n import _
 from .. import icons
+from ..dialog_window import DialogWindow
 from ..doc_view import DocView, spans_markup
 from ..files import FileList
 from ..loop import post
@@ -251,19 +252,21 @@ class InstallPage(Gtk.Box):
         self._close()
 
 
-class InstallDialog(Adw.Dialog):
+class InstallDialog(DialogWindow):
     """Over the main window; `done(changed_system)` once it closes."""
+
+    SIZE_KEY = "install"
 
     def __init__(self, path: str, catalog, dnf: DnfWorker, helper, basearch: str = "x86_64", marks: int = 0,
                  done: Callable[[bool], None] = lambda changed: None):
-        super().__init__(title=_("Install Package File"), content_width=880, content_height=760)
+        super().__init__(_("Install Package File"), 880, 760)
         self._done = done
         self.page = InstallPage(path, catalog, dnf, helper, self.close, basearch, marks)
-        self.set_child(self.page)
+        self.set_content(self.page)
         self.connect("closed", self._closed)
 
     def present(self, parent: Gtk.Widget | None = None) -> None:
-        Adw.Dialog.present(self, parent)
+        super().present(parent)
         self.page.start()
 
     def _closed(self, _dialog) -> None:

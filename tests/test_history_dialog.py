@@ -201,3 +201,14 @@ def test_double_clicking_a_package_asks_the_window_to_show_it(dialog):
     dlg.list.setCurrentItem(dlg._items[3])  # dnf5 remove fish
     dlg.packages.itemDoubleClicked.emit(dlg.packages.topLevelItem(0), 0)
     assert shown == [("fish", "x86_64")]
+
+
+@pytest.mark.feature(Feature.DIALOG_RESIZE, front="qt")
+@pytest.mark.feature(Feature.DIALOG_SIZES_SAVED, front="qt")
+def test_the_history_window_opens_at_the_size_it_was_left_at(app, dialog):
+    dlg, catalog = dialog
+    dlg.resize(700, 455)
+    dlg.close()
+    again = HistoryDialog(SyncWorker(), catalog, None)
+    assert (again.width(), again.height()) == (700, 455)
+    again.deleteLater()

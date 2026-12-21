@@ -1,4 +1,4 @@
-"""Settings → Preferences… for GTK (docs/PLAN.md §10 "Settings window"), as GNOME Settings: an Adw.Dialog with an
+"""Settings → Preferences… for GTK (docs/PLAN.md §10 "Settings window"), as GNOME Settings: a window with an
 Adw.NavigationSplitView, a `navigation-sidebar` list on the left (Settings File set apart at its bottom) and
 Adw.PreferencesPages on the right. Update Sources opens a second sidebar level: a back arrow, All Sources (the
 overview), then a row per source. Not Adw.PreferencesDialog: its page switcher at the top does not scale. On a
@@ -17,6 +17,7 @@ from ...app.columns import column_title
 from ...app.preferences import Pref
 from ...i18n import _
 from ...sources import secrets
+from ..dialog_window import DialogWindow
 from ..ui_port import GtkUi
 from .update_checks import UpdateChecksPage
 
@@ -308,10 +309,12 @@ class ColumnsEditor(Gtk.ListBox):
 
 
 # feature: SETTINGS_WINDOW
-class SettingsDialog(Adw.Dialog):
+class SettingsDialog(DialogWindow):
+    SIZE_KEY = "settings"
+
     def __init__(self):
         # the smallest size it folds into, which a dialog with breakpoints needs
-        super().__init__(title=sw.window_title(), content_width=900, content_height=640, width_request=360,
+        super().__init__(sw.window_title(), 900, 640, width_request=360,
                          height_request=300)
         self.ui = GtkUi(self)
         self.prefs = PrefRows(self.ui)
@@ -361,11 +364,12 @@ class SettingsDialog(Adw.Dialog):
         self.split = Adw.NavigationSplitView(sidebar=Adw.NavigationPage(title=sw.window_title(), child=self.side),
                                              content=Adw.NavigationPage(title=sw.window_title(), child=self.content),
                                              min_sidebar_width=230, max_sidebar_width=270)
-        self.set_child(self.split)
+        self.set_content(self.split)
         narrow = Adw.Breakpoint.new(Adw.BreakpointCondition.parse(NARROW))
         narrow.add_setter(self.split, "collapsed", True)
         self.add_breakpoint(narrow)
         self.main_list.select_row(self.main_list.get_row_at_index(0))
+        self.set_focus(self.main_list.get_row_at_index(0))  # else GTK gives it to the other list, whose row it selects
 
         focus = Gtk.EventControllerFocus()  # the Update Checks page can change outside Kram (UpdateChecksPage)
         focus.connect("enter", lambda _c: self.update_checks is not None and self.update_checks.refresh())

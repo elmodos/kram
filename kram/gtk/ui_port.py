@@ -12,6 +12,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 
 from ..app.ports import STANDARD, Question, is_web_link, parse_filters
 from ..i18n import _
+from .dialog_window import topmost
 
 CLOSED = "__closed__"
 
@@ -50,8 +51,7 @@ class GtkUi:
     def _toplevel(self) -> Gtk.Window | None:
         """The window the widget given is in: file choosers and launchers want a Gtk.Window as their parent, and a
         dialog or a page is none."""
-        widget = self._window
-        root = widget.get_root() if widget is not None else None
+        root = topmost(self._window)
         return root if isinstance(root, Gtk.Window) else None
 
     # ---------------------------------------------------------------- messages and questions
@@ -80,7 +80,7 @@ class GtkUi:
                 done(None if response == CLOSED else response)
         dialog.connect("response", answered)
         self._open += 1
-        dialog.present(self._window)
+        dialog.present(topmost(self._window))  # a dialog open over the window given would hide it
 
     def _message(self, title: str, text: str, informative: str, details: str) -> None:
         self._alert(Question(title, text, buttons=(STANDARD["ok"],), informative=informative, details=details),
@@ -175,7 +175,7 @@ class GtkUi:
     def is_modal_open(self) -> bool:
         window = self._window
         dialog = window.get_visible_dialog() if isinstance(window, Adw.ApplicationWindow) else None
-        return self._open > 0 or dialog is not None
+        return self._open > 0 or dialog is not None or topmost(window) is not window
 
 
 class GioBus:

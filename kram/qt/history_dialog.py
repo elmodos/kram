@@ -45,7 +45,7 @@ class HistoryDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle(_("Transaction History"))
         self.setWindowFlag(Qt.WindowType.WindowMinMaxButtonsHint)
-        self.resize(1100, 720)
+        self.resize(1100, 720)  # feature: DIALOG_RESIZE
         self.history = History(dnf, catalog, QtScheduler(self), self)
         self._items: dict[int, QTreeWidgetItem] = {}
 
@@ -79,6 +79,7 @@ class HistoryDialog(QDialog):
         lay.addWidget(buttons)
 
         settings = QSettings()
+        # feature-partial: DIALOG_SIZES_SAVED -- the history only; the other dialogs open at their default size
         if geometry := settings.value(GEOMETRY_KEY):
             self.restoreGeometry(geometry)
         if sizes := settings.value(SPLITTER_KEY):

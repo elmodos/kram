@@ -2,13 +2,14 @@
 before anything runs. The view of ApplyReview, as kram.qt.apply_dialog is."""
 from collections.abc import Callable
 
-from gi.repository import Adw, GLib, Gtk, Pango
+from gi.repository import GLib, Gtk, Pango
 
 from ...app.apply_review import ApplyReview, ChangeRow, ChangeSection, Recommendations, RecRow, Resolver
 from ...app.doc import Span
 from ...core.model import TransactionPreview
 from ...i18n import _
 from .. import icons
+from ..dialog_window import DialogWindow
 from ..doc_view import spans_markup
 from .common import Node, column, frame, label, standard_button, text_view, tree_model, wrapped
 
@@ -156,14 +157,16 @@ class RecommendationsList(Gtk.Box):
 
 
 # feature: DIALOG_APPLY
-class ApplyDialog(Adw.Dialog):
+class ApplyDialog(DialogWindow):
     """`done(request)` once it closes: the request to run, or None when cancelled."""
+
+    SIZE_KEY = "apply"
 
     def __init__(self, preview: TransactionPreview, request: dict, basearch: str,
                  done: Callable[[dict | None], None], resolve: Resolver | None = None,
                  sources: list[ChangeSection] | tuple = ()):
         """`sources`: the update sources' sections, after the packages'; `request` empty: those alone."""
-        super().__init__(title=_("Apply changes"), content_width=820, content_height=680)
+        super().__init__(_("Apply changes"), 820, 680)
         self._done = done
         self._accepted = False
         # feature: SOURCES_APPLY_REVIEW

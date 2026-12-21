@@ -72,7 +72,7 @@ else:
             log(name, "ERROR", e)
 
     def close_top(win) -> None:
-        if (dialog := win.get_visible_dialog()) is not None:  # Adw.Dialog: inside the main window
+        if (dialog := win.get_visible_dialog()) is not None:  # a card inside the main window
             dialog.force_close()
             return
         for w in Gtk.Window.list_toplevels():

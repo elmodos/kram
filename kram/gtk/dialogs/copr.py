@@ -8,6 +8,7 @@ from ...app.copr import CoprProjects, EnabledProject, ResultLine
 from ...core.copr import CoprProject
 from ...core.model import CatalogSnapshot
 from ...i18n import _
+from ..dialog_window import DialogWindow
 from ..loop import post
 from ..ui_port import GtkUi
 from .common import column, frame, label, node_list, standard_button, text_cell
@@ -24,11 +25,13 @@ def _button(text: str, icon: str) -> Gtk.Button:
 
 
 # feature: DIALOG_COPR
-class CoprDialog(Adw.Dialog):
+class CoprDialog(DialogWindow):
+    SIZE_KEY = "copr"
+
     def __init__(self, run_helper: Callable[[dict, str], object], show_packages: Callable[[str], None]):
         """`run_helper(request, title)` runs a helper request with a progress dialog (and reloads after it);
         `show_packages(repo id)` shows a repository's packages in the main window, after this dialog closed."""
-        super().__init__(title=_("COPR repositories"), content_width=940, content_height=680)
+        super().__init__(_("COPR repositories"), 940, 680)
         self._show_packages = show_packages
         # feature: DIALOG_COPR_NO_BUILD_QUESTION
         self.copr = CoprProjects(self, GtkUi(self), post, run_helper, self._packages_chosen)

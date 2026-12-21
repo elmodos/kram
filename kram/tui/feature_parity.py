@@ -3,6 +3,8 @@ tests/parity_scan.py, not imported."""
 from ..app.parity import Feature
 
 NOT_INTENDED = {
+    Feature.DIALOG_RESIZE: "a terminal has no windows: a dialog takes its size from the terminal's",
+    Feature.DIALOG_SIZES_SAVED: "a terminal has no windows: a dialog takes its size from the terminal's",
     Feature.ICON_NON_PIXELATED: "a terminal draws no painted icons",
     Feature.INSTANCE_ACTIVATION_TOKEN: "a terminal cannot raise another one: every kram-tui runs on its own",
     Feature.MENU_HAMBURGER: "the hamburger is a GTK header bar button",

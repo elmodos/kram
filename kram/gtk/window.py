@@ -30,6 +30,7 @@ from ..i18n import _
 from . import icons
 from .actions import WindowActions, action_name
 from .details import DetailsView
+from .dialog_window import topmost
 from .dialogs.apply import ApplyDialog
 from .dialogs.cache import CacheDialog
 from .dialogs.copr import CoprDialog
@@ -478,7 +479,7 @@ class MainWindow(Adw.ApplicationWindow):
         if opening:
             self._wait_dialog = WaitDialog(self.close)
             self._wait_dialog.set_wait(wait)
-            self._wait_dialog.present(self)  # libadwaita stacks it over a dialog that is open
+            self._wait_dialog.present(topmost(self))
         else:
             self._wait_dialog.set_wait(wait)
         if shown is None:
@@ -512,7 +513,7 @@ class MainWindow(Adw.ApplicationWindow):
             self.ui.warn(title, _(BUSY))
             done(None)
             return
-        dlg.present(self)  # over the dialog that started it (COPR, Package Cache): libadwaita stacks them
+        dlg.present(self)  # over the dialog that started it (COPR, Package Cache): DialogWindow stacks them
 
     # feature: DIALOG_REPOSITORIES_REMOVE_IN_PLACE, DIALOG_REPOSITORIES_UPDATES_IN_PLACE
     def show_repos(self, data, done: Callable[[ReposChoice | None], None]) -> None:
@@ -534,7 +535,7 @@ class MainWindow(Adw.ApplicationWindow):
 
     # feature: DIALOG_MIRRORS_APPLY_IN_PLACE, DIALOG_MIRRORS_OVER_REPOSITORIES
     def show_mirrors(self, repo, source, fastestmirror: bool, apply: Callable[[MirrorChoice], None]) -> None:
-        # libadwaita stacks it over the Repositories dialog, which stays open behind it; a choice is applied while this
+        # DialogWindow stacks it over the Repositories dialog, which stays open behind it; a choice is applied while this
         # one stays open too, and the reload shows it the new state
         b = self.browser
         shown = [True]
@@ -652,7 +653,7 @@ class MainWindow(Adw.ApplicationWindow):
         dialog = SettingsDialog()
         if page:
             dialog.show_page(page, focus)
-        dialog.present(self)  # libadwaita stacks it over a dialog that is open
+        dialog.present(self)  # DialogWindow stacks it over a dialog that is open
         return dialog
 
     # ---------------------------------------------------------------- menus and clicks
@@ -702,5 +703,5 @@ class MainWindow(Adw.ApplicationWindow):
             # feature: DIALOG_WHATS_NEW
             about.set_release_notes(notes)
             about.set_release_notes_version(__version__)
-        about.present(self)
+        about.present(topmost(self))
 

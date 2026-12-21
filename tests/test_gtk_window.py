@@ -906,8 +906,9 @@ def page_rows(dialog, page_id, kind):
 def test_preferences_opens_the_settings_window_with_its_pages(make_window):
     win = make_window()
     win.acts.by_id["preferences"].activate(None)
-    spin(lambda: win.get_visible_dialog() is not None, 2)
-    dialog = win.get_visible_dialog()
+    from kram.gtk.dialog_window import topmost
+    dialog = topmost(win)
+    assert dialog is not win
     assert dialog.get_title() == "Preferences"
     assert sidebar_titles(dialog.main_list) == ["General", "Appearance", "Update Checks", "Update Sources"]
     assert sidebar_titles(dialog.file_list) == ["Settings File"]  # set apart at the bottom
@@ -1044,7 +1045,7 @@ def test_the_settings_file_page_restores_defaults(make_window, monkeypatch):
     assert win.list.columns[COL_REASON].get_visible()
 
 
-def test_the_settings_window_shows_files_in_the_file_manager_over_the_main_window(make_window, monkeypatch, tmp_path):
+def test_the_settings_window_shows_files_in_the_file_manager_over_itself(make_window, monkeypatch, tmp_path):
     """The launcher wants a Gtk.Window as its parent: a page of the settings window gave itself and raised."""
     from kram.app.ports import FakeBus
     from kram.gtk.dialogs import update_checks
@@ -1067,7 +1068,7 @@ def test_the_settings_window_shows_files_in_the_file_manager_over_the_main_windo
     [folder] = [w for w in _walk(dialog.pages[preferences.SETTINGS_FILE])
                 if isinstance(w, Gtk.Button) and w.get_label() == "Open Folder" and w.get_sensitive()]
     folder.emit("clicked")
-    assert [parent for _path, parent in opened] == [win, win]
+    assert [parent for _path, parent in opened] == [dialog, dialog]
     assert opened[0][0].endswith("org.kde.discover.notifier.desktop") and opened[1][0].endswith("kram.conf")
     dialog.close()
 
