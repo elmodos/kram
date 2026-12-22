@@ -77,6 +77,14 @@
   <content_rating type="oars-1.1"/>
   <translation type="gettext">kram</translation>
   <releases>
+    <release version="0.21.2" date="2026-12-22">
+      <description>
+        <ul>
+          <li>GTK: the Update type column is visible, after the latest version.</li>
+          <li>Package list: advisory tooltips no longer list dozens of packages.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.21.1" date="2026-12-22">
       <description>
         <ul>
