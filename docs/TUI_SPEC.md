@@ -537,7 +537,9 @@ itself (`DIALOG_PROGRESS_REPO_WARNING`). Apply changes logs the skipped reposito
 While authentication runs, `Esc` stops it. Apply changes (a transaction, a package file) then has `< Cancel >`
 while the helper loads the repositories and downloads, and `Esc` does the same (`esc cancel`,
 `DIALOG_PROGRESS_CANCEL_DOWNLOAD`): the helper stops the download, the stage says "Cancelled. Nothing was changed.",
-the marks stay. Once the rpm transaction starts, and for every other request, `Esc` and quit do nothing and the hint
+the marks stay. Reload has them too while the metadata downloads: the stage says "Cancelled. Repositories that were not
+refreshed keep the metadata they had.", and the update sources are not checked. Once the rpm transaction starts, and
+for every other request, `Esc` and quit do nothing and the hint
 says so (`esc not while it runs`, `DIALOG_PROGRESS_CLOSE_LOCK`). Outcomes of authentication (cancelled, not authorized, pkexec missing) show as the dialog's error stage
 with `< Close >`; a cancel the user chose shows nothing more. No Close button until done. The OpenPGP key question is a §10.21 question over it
 (`DIALOG_PROGRESS_KEY_QUESTION`). Waiting for a desktop's polkit window shows "Waiting for authentication… Your

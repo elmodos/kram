@@ -377,8 +377,25 @@ def test_the_progress_dialog_cancels_while_downloading_and_not_once_rpm_runs():
     client.event.emit({"event": "rpm", "step": "prepare"})
     assert not rpm.cancel_button.get_sensitive()
     rpm.progress.stop()
+    # Reload too, while the metadata downloads
+    cancels.clear()
     refresh = ProgressDialog(client, {"op": "refresh"}, "Refreshing metadata", lambda ok, r: None)
-    assert not refresh.cancel_button.get_visible()  # only Apply changes can be cancelled
+    assert refresh.cancel_button.get_visible() and refresh.cancel_button.get_sensitive()
+    refresh.start()
+    refresh.cancel_button.emit("clicked")
+    assert cancels == [1] and not refresh.cancel_button.get_sensitive()
+    client.event.emit({"event": "done", "ok": False, "stage": "cancelled", "key": "refresh_cancelled", "params": {},
+                       "error": "Cancelled. Repositories that were not refreshed keep the metadata they had."})
+    assert refresh.stage.get_text() == "Cancelled. Repositories that were not refreshed keep the metadata they had."
+    refresh.progress.stop()
+    clean = ProgressDialog(client, {"op": "clean_cache", "target": "dnf_metadata"}, "Cleaning", lambda ok, r: None)
+    assert not clean.cancel_button.get_visible()
+    # shown only for the update sources that follow, while the helper's part cannot be stopped: off, never a button
+    # that looks usable and does nothing
+    check = SimpleNamespace(command="check", ok=True, started_text=lambda: "Checking…", names=[])
+    shown = ProgressDialog(client, {"op": "copr"}, "COPR", lambda ok, r: None,
+                           sources=SimpleNamespace(jobs=[check], start=lambda _p: None))
+    assert shown.cancel_button.get_visible() and not shown.cancel_button.get_sensitive()
     win.destroy()
 
 

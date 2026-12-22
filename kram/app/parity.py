@@ -259,7 +259,7 @@ DESCRIPTIONS: dict[Feature, str] = {
     Feature.DIALOG_MIRRORS_SPEED_TEST: 'Test Speed: how fast each mirror answers and downloads, the quickest first; Stop',
     Feature.DIALOG_PROGRESS: 'The progress of a helper request: stage, one bar for the download and then the installation (or for each update source in turn), log; the bar and its label go away once it is over',
     Feature.DIALOG_PROGRESS_AUTO_CLOSE: "Checkbox 'Close when finished successfully', remembered",
-    Feature.DIALOG_PROGRESS_CANCEL_DOWNLOAD: 'Cancel while Apply changes loads the repositories or downloads the packages; nothing is changed and the marks stay. Off once the rpm transaction starts',
+    Feature.DIALOG_PROGRESS_CANCEL_DOWNLOAD: "Cancel while Apply changes loads the repositories or downloads the packages; nothing is changed and the marks stay. Off once the rpm transaction starts. Cancel while Reload downloads the metadata: the repositories not refreshed by then keep what they had and the update sources are not checked. Where Cancel is shown but cannot stop what runs, it is off",
     Feature.DIALOG_PROGRESS_CLOSE_LOCK: 'The dialog cannot be closed while the transaction runs (Esc, close button, window close)',
     Feature.DIALOG_PROGRESS_DOWNLOAD_RATE: 'During the download the label of the bar also says how fast it goes and about how long it still takes',
     Feature.DIALOG_PROGRESS_KEY_QUESTION: 'The GPG key question of a repository, answered in the dialog',

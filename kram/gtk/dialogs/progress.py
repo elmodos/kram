@@ -47,6 +47,7 @@ class ProgressDialog(DialogWindow):
         # feature: DIALOG_PROGRESS_CANCEL_DOWNLOAD
         self.cancel_button = standard_button("_Cancel")
         self.cancel_button.set_visible(p.shows_cancel)
+        self.cancel_button.set_sensitive(p.cancellable)  # never a button that looks usable and does nothing
         self.cancel_button.connect("clicked", lambda _b: self.progress.cancel())
         header.pack_start(self.cancel_button)
 

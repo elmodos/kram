@@ -147,7 +147,7 @@ def test_cancel_while_downloading_keeps_the_dialog_until_the_helper_has_stopped(
     run(monkeypatch, test)
 
 
-def test_esc_cancels_until_rpm_starts_and_a_refresh_has_no_cancel(monkeypatch):
+def test_esc_cancels_until_rpm_starts_and_a_refresh_while_it_downloads(monkeypatch):
     async def test(app, pilot):
         dialog, client, _finished = await show(app, pilot, {"op": "transaction"})
         dialog.action_escape()
@@ -159,6 +159,16 @@ def test_esc_cancels_until_rpm_starts_and_a_refresh_has_no_cancel(monkeypatch):
         dialog.action_escape()
         assert client.cancels == []
         dialog, client, _finished = await show(app, pilot, {"op": "refresh"}, "Refreshing metadata")
+        assert dialog.query_one("#cancel", Button).display
+        dialog.action_escape()
+        assert client.cancels == [1]
+        client.event.emit({"event": "done", "ok": False, "stage": "cancelled", "key": "refresh_cancelled",
+                           "params": {}, "error": "Cancelled. Repositories that were not refreshed keep the metadata "
+                           "they had."})
+        await pilot.pause()
+        assert dialog.stage.text == "Cancelled." and dialog.finished is False
+        assert dialog.stage.detail == "Repositories that were not refreshed keep the metadata they had."
+        dialog, client, _finished = await show(app, pilot, {"op": "clean_cache", "target": "dnf_metadata"}, "Cleaning")
         assert not dialog.query_one("#cancel", Button).display
         dialog.action_escape()
         assert client.cancels == []

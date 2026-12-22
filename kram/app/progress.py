@@ -47,6 +47,7 @@ HELPER_MESSAGES = {
     "file_not_removed": N_("{path}: {error}"),
     "not_root": N_("The helper must run as root"),
     "cancelled": N_("Cancelled. Nothing was changed."),
+    "refresh_cancelled": N_("Cancelled. Repositories that were not refreshed keep the metadata they had."),
     "repos_skipped": N_("Repositories skipped, their metadata could not be downloaded: {names}"),
 }
 FAILED_NAMES_SHOWN = 3  # the repositories named on the stage line; the log has them all
@@ -70,8 +71,9 @@ def shows_rpm(request: dict) -> bool:
 
 
 def can_cancel(request: dict) -> bool:
-    """The Cancel button: Apply changes and a package file's installation, until rpm starts (kram_helper.run_goal)."""
-    return shows_rpm(request)
+    """The Cancel button: Apply changes and a package file's installation, until rpm starts (kram_helper.run_goal),
+    and Reload while the metadata downloads (kram_helper.refresh)."""
+    return shows_rpm(request) or request.get("op") == "refresh"
 
 
 def shows_download(request: dict) -> bool:
@@ -448,8 +450,13 @@ class Progress:
         self.log.settle("done" if self.ok else "skipped")
         if ev.get("stage") == "cancelled":
             self._view.show_progress(Bar(0, 1), None)  # stops the busy animation
-            self._view.show_stage(Stage(_("Cancelled."), "done", _("Nothing was changed.")))
-            self._append(_("Cancelled. Nothing was changed."))
+            if ev.get("key") == "refresh_cancelled":  # the repositories refreshed before the cancel stay refreshed
+                detail = _("Repositories that were not refreshed keep the metadata they had.")
+                self._append(_(HELPER_MESSAGES["refresh_cancelled"]))
+            else:
+                detail = _("Nothing was changed.")
+                self._append(_("Cancelled. Nothing was changed."))
+            self._view.show_stage(Stage(_("Cancelled."), "done", detail))
         elif self.ok:
             if self._rpm_count:
                 self._rpm_over = True
@@ -480,10 +487,13 @@ class Progress:
             if (self.ok and not ev.get("download_only")) or (self.checks and ev.get("stage") != "cancelled"):
                 self._start_sources()  # the sources are checked even when the repositories could not be refreshed
                 return
-            self._skip_sources(_("The updates of other sources are not applied: the package changes did not go "
-                                 "through.") if not self.ok else
-                               _("The updates of other sources are not applied when the packages are only "
-                                 "downloaded."))
+            if self.checks:  # cancelled: the user stopped the whole Reload
+                self._skip_sources(_("The other update sources were not checked."))
+            else:
+                self._skip_sources(_("The updates of other sources are not applied: the package changes did not go "
+                                     "through.") if not self.ok else
+                                   _("The updates of other sources are not applied when the packages are only "
+                                     "downloaded."))
         self._request_done(self.ok)
 
     def on_failed(self, message: str) -> None:

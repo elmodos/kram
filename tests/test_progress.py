@@ -84,14 +84,48 @@ def test_success_fills_the_bar_and_a_failure_says_why():
     assert view.log[-2:] == ["12:00:05  ERROR: helper died", "          more"] and view.bars[-1] == (Bar(0, 1), None)
 
 
-def test_only_apply_changes_can_be_cancelled():
+def test_apply_changes_and_reload_can_be_cancelled():
     assert can_cancel({"op": "transaction"}) and can_cancel({"op": "local_install"})
-    assert not can_cancel({"op": "refresh"}) and not can_cancel({"op": "clean_cache", "target": "dnf_metadata"})
-    p, client, view, _ui, _answered = progress(request={"op": "refresh"})
+    assert can_cancel({"op": "refresh"}) and can_cancel({"op": "refresh", "repos": ["fedora"]})
+    assert not can_cancel({"op": "clean_cache", "target": "dnf_metadata"}) and not can_cancel({"op": "copr"})
+    p, client, view, _ui, _answered = progress(request={"op": "clean_cache", "target": "dnf_metadata"})
     p.start()
-    assert not p.cancellable
+    assert not p.cancellable and not p.shows_cancel
     p.cancel()
     assert client.cancels == [] and view.cancel == []
+
+
+def _check_job(ran):
+    return SimpleNamespace(command="check", ok=True, started_text=lambda: "Checking Fake…",
+                           summary=lambda: "Fake: checked", names=[], run=ran)
+
+
+def test_a_cancelled_reload_says_so_and_skips_the_checks_of_the_sources():
+    started, ended = [], []
+    sources = SimpleNamespace(jobs=[_check_job(started)], start=started.append, cancel=lambda: started.append("x"))
+    view = View()
+    client = SimpleNamespace(event=Signal(), failed=Signal(), request=lambda _r: True, cancels=[])
+    client.cancel = lambda: client.cancels.append(1)
+    p = Progress(client, {"op": "refresh"}, view, RecordingUi([]), now=lambda: datetime(2026, 1, 1, 12, 0, 5),
+                 sources=sources, ended=ended.append)
+    assert p.shows_cancel and p.cancellable  # usable from the start, while the metadata downloads
+    p.start()
+    client.event.emit({"event": "log", "key": "refreshing", "text": "Refreshing repository metadata…"})
+    client.event.emit({"event": "download", "id": 1, "name": "Fedora 44", "total": 0, "done": 0})
+    p.cancel()
+    assert client.cancels == [1] and view.cancel == [False] and view.stages[-1] == Stage("Cancelling…")
+    # the aborted download is no failed repository
+    client.event.emit({"event": "download", "id": 1, "end": True, "ok": False, "cancelled": True, "msg": ""})
+    client.event.emit({"event": "done", "ok": False, "stage": "cancelled", "key": "refresh_cancelled", "params": {},
+                       "error": "Cancelled. Repositories that were not refreshed keep the metadata they had."})
+    assert view.stages[-1] == Stage("Cancelled.", "done",
+                                    "Repositories that were not refreshed keep the metadata they had.")
+    assert view.log[-2:] == ["12:00:05  Cancelled. Repositories that were not refreshed keep the metadata they had.",
+                             "12:00:05  The other update sources were not checked."]
+    assert not any("Download failed" in line or "Done" in line for line in view.log)
+    assert started == [] and not p.sources_ok  # the checks do not start
+    assert ended == [False] and view.done == [False] and not p.ok and not p.running and not p.cancellable
+    assert view.revealed == 0 and p.warning is None  # no error, no warning: the user stopped it
 
 
 def test_a_cancel_while_downloading_says_nothing_changed():

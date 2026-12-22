@@ -36,9 +36,11 @@ Protocol: one JSON request per line on stdin, JSON event lines on stdout.
   {"op": "clean_cache", "target": "dnf_packages"|"dnf_metadata"|"packagekit"}   see clean_cache()
   {"op": "answer", "id": N, "yes": bool}                   reply to a "question" event (only while asked)
   {"op": "cancel"}                                         stop a transaction or local_install while it loads the
-                                                           repositories or downloads the packages; its "done" has
-                                                           stage "cancelled". Ignored once the rpm transaction has
-                                                           started ("rpm" event, step "prepare"), and between requests
+                                                           repositories or downloads the packages, or a refresh
+                                                           while it downloads the metadata; its "done" has stage
+                                                           "cancelled". Ignored once the rpm transaction has started
+                                                           ("rpm" event, step "prepare"), by the other requests, and
+                                                           between requests
   {"op": "quit"}
 Events: {"event": "log"|"resolved"|"download"|"rpm"|"question"|"done", ...}; every request ends with "done".
 A scriptlet is "rpm" step "script" when it starts and step "script_done" when it ends, with its "output" (stdout and
@@ -636,9 +638,32 @@ def refresh(req: dict | None = None) -> None:
     for repo in enabled:
         repo.expire()
     log("refreshing", "Refreshing repository metadata…")
-    base.get_repo_sack().load_repos()
+    # the GUI may cancel while the metadata downloads: an unreachable mirror can keep librepo waiting for its
+    # timeout. The repositories not refreshed by then keep the metadata they had
+    if not run_cancellable(base.get_repo_sack().load_repos, emit_refresh_cancelled):
+        return
     failed = failed_repos(base, download_cb)
     emit("done", ok=True, failed_repos=failed, all_failed=bool(failed) and len(failed) >= len(enabled))
+
+
+def run_cancellable(work, cancelled) -> bool:
+    """Run `work()` while the GUI may cancel (cancel_requested); False after a cancel, whose "done" `cancelled()`
+    has sent. The download callbacks abort on a cancel: libdnf5 then raises, or skips the repositories it could not
+    load (skip_if_unavailable) without a word, so a cancel is looked for after `work` either way."""
+    global _cancellable, _cancelled
+    _cancellable, _cancelled = True, False
+    try:
+        work()
+        stopped = cancel_requested()
+    except Exception:
+        if not cancel_requested():
+            raise
+        stopped = True  # libdnf5's error for the aborted download says nothing the user does not know
+    finally:
+        _cancellable = False
+    if stopped:
+        cancelled()
+    return not stopped
 
 
 def failed_repos(base, download_cb) -> list[dict]:
@@ -1221,6 +1246,12 @@ def expected_scripts(tr) -> int:
 
 def emit_cancelled() -> None:
     fail("cancelled", "cancelled", "Cancelled. Nothing was changed.")
+
+
+def emit_refresh_cancelled() -> None:
+    """A refresh's cancel: the repositories whose download had finished are refreshed already."""
+    fail("cancelled", "refresh_cancelled",
+         "Cancelled. Repositories that were not refreshed keep the metadata they had.")
 
 
 def _run_uninterrupted(tr, test: bool):

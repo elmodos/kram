@@ -79,7 +79,8 @@ class HelperClient:
 
     def cancel(self) -> None:
         """Ask the running request to stop. The helper honours it only while a transaction loads the repositories or
-        downloads: its "done" then has stage "cancelled". Later, or between requests, it is ignored."""
+        downloads, and while a refresh downloads the metadata: its "done" then has stage "cancelled". Later, by other
+        requests, or between requests, it is ignored."""
         if self.busy:
             self._write({"op": "cancel"})
 

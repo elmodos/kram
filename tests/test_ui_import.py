@@ -336,8 +336,24 @@ def test_progress_cancels_while_downloading_and_not_once_rpm_runs(app):
     client.event.emit({"event": "rpm", "step": "prepare"})
     assert not rpm.cancel_button.isEnabled()
     rpm.progress.stop()
+    # Reload too, while the metadata downloads
+    cancels.clear()
     refresh = ProgressDialog(client, {"op": "refresh"}, "Refreshing metadata")
-    assert refresh.cancel_button.isHidden()  # only Apply changes can be cancelled
+    assert not refresh.cancel_button.isHidden() and refresh.cancel_button.isEnabled()
+    refresh.progress.start()
+    refresh.cancel_button.click()
+    assert cancels == [1] and not refresh.cancel_button.isEnabled()
+    client.event.emit({"event": "done", "ok": False, "stage": "cancelled", "key": "refresh_cancelled", "params": {},
+                       "error": "Cancelled. Repositories that were not refreshed keep the metadata they had."})
+    assert "Repositories that were not refreshed keep the metadata they had." in refresh.stage.text()
+    refresh.progress.stop()
+    clean = ProgressDialog(client, {"op": "clean_cache", "target": "dnf_metadata"}, "Cleaning")
+    assert clean.cancel_button.isHidden()
+    # shown only for the update sources that follow, while the helper's part cannot be stopped: off, never a button
+    # that looks usable and does nothing
+    check = SimpleNamespace(command="check", ok=True, started_text=lambda: "Checking…", names=[])
+    shown = ProgressDialog(client, {"op": "copr"}, "COPR", sources=SimpleNamespace(jobs=[check], start=lambda _p: None))
+    assert not shown.cancel_button.isHidden() and not shown.cancel_button.isEnabled()
 
 
 @pytest.mark.feature(Feature.DIALOG_WHATS_NEW, front="qt")

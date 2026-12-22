@@ -82,6 +82,7 @@ class ProgressDialog(QDialog):
         # feature: DIALOG_PROGRESS_CANCEL_DOWNLOAD
         self.cancel_button = self.buttons.addButton(_("Cancel"), QDialogButtonBox.ButtonRole.ActionRole)
         self.cancel_button.setVisible(p.shows_cancel)
+        self.cancel_button.setEnabled(p.cancellable)  # never a button that looks usable and does nothing
         self.cancel_button.clicked.connect(self.progress.cancel)
         lay.addWidget(self.buttons)
         self._show_log(bool(settings.get(LOG_SHOWN_KEY, True)), remember=False)

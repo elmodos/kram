@@ -286,6 +286,121 @@ def test_a_download_error_without_a_cancel_is_an_error(monkeypatch):
     assert not helper._cancellable
 
 
+class _FakeRepo:
+    def __init__(self, repo_id):
+        self.id, self.expired = repo_id, False
+
+    def get_id(self):
+        return self.id
+
+    def get_name(self):
+        return self.id.capitalize()
+
+    def is_enabled(self):
+        return True
+
+    def expire(self):
+        self.expired = True
+
+
+def _refresh_helper(monkeypatch, request_input: str, load):
+    """refresh() over a fake Base: `load(download_cb)` stands for libdnf5's load_repos, which downloads."""
+    import libdnf5
+    helper, fd = _goal_helper(monkeypatch, request_input)
+    repos = [_FakeRepo("fedora"), _FakeRepo("updates")]
+    callbacks = []
+
+    def make_base(download_cb=None, load=True):
+        callbacks.append(download_cb)
+        sack = SimpleNamespace(load_repos=lambda: load_repos())
+        return SimpleNamespace(get_repo_sack=lambda: sack)
+
+    def load_repos():
+        load(callbacks[0])
+    monkeypatch.setattr(helper, "make_base", make_base)
+    monkeypatch.setattr(libdnf5.repo, "RepoQuery", lambda _base: repos)
+    return helper, fd, repos
+
+
+def _without_logs(helper) -> list[dict]:
+    return [e for e in _events(helper) if e["event"] != "log"]
+
+
+REFRESH_CANCELLED = {"event": "done", "ok": False, "stage": "cancelled", "key": "refresh_cancelled", "params": {},
+                     "error": "Cancelled. Repositories that were not refreshed keep the metadata they had."}
+
+
+def test_a_refresh_cancelled_while_the_metadata_downloads_says_so(monkeypatch):
+    """libdnf5 raises for the aborted download: a cancel, no error."""
+    import libdnf5
+
+    def load(download_cb):
+        assert download_cb.progress(1, 0, 0) == libdnf5.repo.DownloadCallbacks.ABORT  # the cancel is seen
+        download_cb.end(1, libdnf5.repo.DownloadCallbacks.TransferStatus_ERROR, "Interrupted by user")
+        raise RuntimeError("Failed to download metadata for repo 'fedora'")
+    helper, fd, repos = _refresh_helper(monkeypatch, '{"op": "cancel"}\n', load)
+    try:
+        helper.refresh({"op": "refresh"})
+    finally:
+        os.close(fd)
+    assert all(r.expired for r in repos)
+    assert _without_logs(helper) == [{"event": "download", "id": 1, "end": True, "ok": False, "cancelled": True,
+                                      "msg": ""}, REFRESH_CANCELLED]
+    assert not helper._cancellable and not helper.cancel_requested()
+
+
+def test_a_refresh_cancelled_while_libdnf5_skips_the_repositories_reports_none_failed(monkeypatch):
+    """With skip_if_unavailable libdnf5 skips the aborted repositories without raising: the cancel is still found,
+    and no failed repositories or "Done." are reported."""
+    import libdnf5
+
+    def load(download_cb):
+        assert download_cb.progress(1, 0, 0) == libdnf5.repo.DownloadCallbacks.ABORT
+        download_cb.end(1, libdnf5.repo.DownloadCallbacks.TransferStatus_ERROR, "Interrupted by user")
+        download_cb.mirror_failure(1, "Curl error (42): Callback aborted", "https://mirror/repomd.xml", None)
+    helper, fd, _repos = _refresh_helper(monkeypatch, '{"op": "cancel"}\n', load)
+    try:
+        helper.refresh({"op": "refresh"})
+    finally:
+        os.close(fd)
+    assert _without_logs(helper)[-1] == REFRESH_CANCELLED
+    assert [e.get("key") for e in _events(helper) if e["event"] == "log"] == ["refreshing"]  # no mirror failure
+
+
+def test_a_cancel_that_arrives_after_the_metadata_loaded_still_ends_cancelled(monkeypatch):
+    """Nothing was downloaded (all in the cache), but the user asked to stop: no "Done." the user did not wait for."""
+    helper, fd, _repos = _refresh_helper(monkeypatch, '{"op": "cancel"}\n', lambda _cb: None)
+    try:
+        helper.refresh({"op": "refresh"})
+    finally:
+        os.close(fd)
+    assert _without_logs(helper) == [REFRESH_CANCELLED]
+
+
+def test_a_refresh_without_a_cancel_is_done_or_fails_as_before(monkeypatch):
+    import libdnf5
+
+    def load(download_cb):
+        assert download_cb.progress(1, 0, 0) == libdnf5.repo.DownloadCallbacks.OK
+    helper, fd, _repos = _refresh_helper(monkeypatch, "", load)
+    try:
+        helper.refresh({"op": "refresh"})
+    finally:
+        os.close(fd)
+    assert _without_logs(helper) == [{"event": "done", "ok": True, "failed_repos": [], "all_failed": False}]
+    assert not helper._cancellable
+
+    def broken(_cb):
+        raise RuntimeError("Failed to load repositories")
+    helper, fd, _repos = _refresh_helper(monkeypatch, "", broken)
+    try:
+        with pytest.raises(RuntimeError):  # main() reports it as a failed "done"
+            helper.refresh({"op": "refresh"})
+    finally:
+        os.close(fd)
+    assert not helper._cancellable
+
+
 def test_the_download_callbacks_abort_on_a_cancel_and_stay_quiet_about_it(monkeypatch):
     import libdnf5
     helper, fd = _goal_helper(monkeypatch, "")
