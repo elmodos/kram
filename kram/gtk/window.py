@@ -153,7 +153,14 @@ class MainWindow(Adw.ApplicationWindow):
         self._header_menus: tuple = ()
         apply = Gtk.Button(label=self.acts.defs["apply"].label, action_name="win.apply",
                            tooltip_text=self.acts.defs["apply"].tip)
-        apply.add_css_class("suggested-action")
+        # blue only while there is something to apply: a dimmed blue button would draw the eye for nothing
+        def accent_when_sensitive(button, _pspec=None):
+            if button.get_sensitive():
+                button.add_css_class("suggested-action")
+            else:
+                button.remove_css_class("suggested-action")
+        apply.connect("notify::sensitive", accent_when_sensitive)
+        accent_when_sensitive(apply)
         for w in (reload, self.reload_split, mark, apply):
             header.pack_start(w)
         self.menu_button = Gtk.MenuButton(icon_name=header_icon("menu"), menu_model=self.acts.main_menu(),

@@ -198,10 +198,12 @@ def test_marks_are_set_unmarked_and_applied(make_window, monkeypatch):
     reviewed = []
     monkeypatch.setattr(win, "review_changes",
                         lambda preview, request, basearch, resolve, done, **_kw: reviewed.append(request))
-    assert not enabled(win, "apply")
+    apply = next(w for w in _walk(win) if isinstance(w, Gtk.Button) and w.get_action_name() == "win.apply")
+    assert not enabled(win, "apply") and not apply.has_css_class("suggested-action")  # blue only when it can run
     select(win, "fish", "zsh")
     run(win, mark(Action.INSTALL))
     assert marks(win) == {"fish": Action.INSTALL, "zsh": Action.INSTALL} and enabled(win, "apply")
+    assert apply.has_css_class("suggested-action")
     select(win, "zsh")
     run(win, "unmark")
     assert marks(win) == {"fish": Action.INSTALL}
@@ -209,7 +211,7 @@ def test_marks_are_set_unmarked_and_applied(make_window, monkeypatch):
     spin(lambda: bool(reviewed), 3)
     assert reviewed and reviewed[0]["install"] == ["fish.x86_64"]
     run(win, "unmark_all")
-    assert marks(win) == {} and not enabled(win, "apply")
+    assert marks(win) == {} and not enabled(win, "apply") and not apply.has_css_class("suggested-action")
 
 
 @pytest.mark.feature(Feature.MARK_UPGRADE_ALL, front="gtk")
