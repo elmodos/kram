@@ -5,6 +5,7 @@ The functions are split by aspect (`cell_text`, `cell_tooltip`, `cell_icon`, `ce
 aspect at a time, many times a second while the list scrolls; `cell` puts them together for a toolkit that wants
 them all at once.
 """
+import textwrap
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import cache
@@ -33,13 +34,38 @@ ALIGN_RIGHT = frozenset((COL_SIZE, COL_DOWNLOAD))
 # Each front end's columns as it comes: the order the list shows them in, and the hidden ones. The terminal's order
 # holds the hideable columns only (S and Package always come first there); the GUIs' holds every column. Kept in the
 # settings (kram.app.preferences.columns_key); the settings window changes `order` and `hidden` only.
+_GUI_ORDER = (COL_STATUS, COL_ORIGIN, COL_NAME, COL_INSTALLED, COL_REASON, COL_CANDIDATE, COL_ADVISORY, COL_REPO,
+              COL_SIZE, COL_DOWNLOAD, COL_SUMMARY)
 DEFAULT_COLUMNS: dict[str, tuple[tuple[int, ...], frozenset[int]]] = {
-    "qt": ((COL_STATUS, COL_ORIGIN, COL_NAME, COL_INSTALLED, COL_REASON, COL_CANDIDATE, COL_ADVISORY, COL_REPO,
-            COL_SIZE, COL_DOWNLOAD, COL_SUMMARY), frozenset({COL_DOWNLOAD})),
-    "gtk": (tuple(range(11)), frozenset({COL_DOWNLOAD})),
+    "qt": (_GUI_ORDER, frozenset({COL_DOWNLOAD})),
+    "gtk": (_GUI_ORDER, frozenset({COL_DOWNLOAD})),
     "tui": ((COL_INSTALLED, COL_REASON, COL_CANDIDATE, COL_ADVISORY, COL_REPO, COL_SIZE, COL_DOWNLOAD, COL_SUMMARY),
             frozenset({COL_REASON, COL_ADVISORY, COL_DOWNLOAD})),
 }
+
+
+# the layout of the GTK setting; one without it was saved with the two newer columns at the end of the list
+GTK_COLUMNS_VERSION = 2
+
+
+def migrate_gtk_columns(state: dict) -> dict:
+    """A `gtk/columns` state saved up to 0.21.1, with the update type and the download size moved from the end of the
+    list, where GTK had them, to their places; a column the user had moved elsewhere stays there. The update type's
+    old default width, which cut off "Security: important", gives way to the new one."""
+    order = state.get("order")
+    if not isinstance(order, list) or state.get("version") == GTK_COLUMNS_VERSION:
+        return state
+    order, last = list(order), []
+    while order and order[-1] in (COL_ADVISORY, COL_DOWNLOAD):
+        last.append(order.pop())
+    for col, after in ((COL_ADVISORY, COL_CANDIDATE), (COL_DOWNLOAD, COL_SIZE)):
+        if col in last:
+            order.insert(order.index(after) + 1 if after in order else len(order), col)
+    state = {**state, "order": order, "version": GTK_COLUMNS_VERSION}
+    widths = state.get("widths")
+    if isinstance(widths, dict) and widths.get(str(COL_ADVISORY)) == 100:
+        state["widths"] = {c: w for c, w in widths.items() if c != str(COL_ADVISORY)}
+    return state
 
 
 def column_title(col: int) -> str:
@@ -92,11 +118,17 @@ def shown_advisories(r: PkgRow) -> tuple:
     return r.advisories or r.held_advisories
 
 
+# an update of many packages has them all in its title; the Advisories tab shows it in full
+TIP_TITLE_WIDTH = 100
+
+
 def advisory_tip(r: PkgRow) -> str | None:
     """The advisories of an upgrade, one per line: "Security: important — FEDORA-2026-… — title"."""
     if not (found := shown_advisories(r)):
         return None
-    return "\n".join(" — ".join(filter(None, (ADVISORY_LABEL[a.level], a.id, a.title))) for a in found)
+    return "\n".join(" — ".join(filter(None, (
+        ADVISORY_LABEL[a.level], a.id,
+        textwrap.shorten(a.title, TIP_TITLE_WIDTH, placeholder=" …", break_on_hyphens=False)))) for a in found)
 
 
 def held_tip(r: PkgRow) -> str:

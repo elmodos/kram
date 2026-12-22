@@ -21,6 +21,7 @@ from ..app.columns import (
     COL_ORIGIN,
     COL_STATUS,
     COL_SUMMARY,
+    DEFAULT_COLUMNS,
     HEADER_TIPS,
     HEADERS,
     HIDEABLE,
@@ -38,7 +39,7 @@ from .icons import set_image
 ICON_COLUMNS = (COL_STATUS, COL_ORIGIN)
 HIDDEN_BY_DEFAULT = (COL_DOWNLOAD,)
 DEFAULT_WIDTHS = {COL_STATUS: 34, COL_ORIGIN: 30, COL_NAME: 240, 3: 150, 4: 90, COL_CANDIDATE: 170, 6: 120, 7: 90,
-                  9: 100, COL_DOWNLOAD: 90}
+                  9: 150, COL_DOWNLOAD: 90}
 TINT_CLASSES = {action: f"kram-mark-{action.value}" for action in MARK_BACKGROUND}
 
 
@@ -138,7 +139,8 @@ class PackageListView(Gtk.ScrolledWindow):
             if col != COL_SUMMARY:
                 column.set_fixed_width(DEFAULT_WIDTHS.get(col, 120))
             self.columns.append(column)
-            view.append_column(column)
+        for col in DEFAULT_COLUMNS["gtk"][0]:  # `columns` is by number, the view in the order shown
+            view.append_column(self.columns[col])
         self._column_actions = Gio.SimpleActionGroup()
         header_menu = Gio.Menu()
         for col in HIDEABLE:  # right-click on the titles: show or hide the columns that may be hidden

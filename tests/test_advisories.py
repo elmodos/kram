@@ -251,3 +251,15 @@ def test_installable_upgrades_keep_all_when_the_resolve_fails(monkeypatch):
     from kram.backends.dnf.updates import installable_upgrades
     _resolver(monkeypatch, [], problems=libdnf5.base.GoalProblem_SOLVER_ERROR)
     assert installable_upgrades(None, {("gjs", "x86_64")}) == {("gjs", "x86_64")}
+
+
+def test_the_tooltip_cuts_a_title_that_lists_many_packages():
+    """An update of dozens of packages has all of them in its title: the tooltip covered half the screen."""
+    from kram.app.columns import TIP_TITLE_WIDTH, advisory_tip
+    title = " ".join(f"cups-filters-{n}-1.fc45" for n in range(60))
+    long = Advisory("FEDORA-2026-7", "security", "moderate", title, 0)
+    tip = advisory_tip(row("cups", long, BUGFIX))
+    first, second = tip.split("\n")
+    assert first.startswith("Security: moderate — FEDORA-2026-7 — cups-filters-0-1.fc45 ") and first.endswith(" …")
+    assert len(first.rsplit(" — ", 1)[1]) <= TIP_TITLE_WIDTH
+    assert second == "Bug fix — FEDORA-2026-4 — FEDORA-2026-4 title"

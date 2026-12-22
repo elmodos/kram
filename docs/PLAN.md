@@ -906,6 +906,18 @@ one without a key is a plain line. What runs stays at the end; a finished row se
   Kram makes a row of them for every source (AppImage needed no change). The new `row` event (protocol 1.2) is for
   work that is no item: Flatpak sends one for each runtime, locale or extension an update brings along.
 
+**The update type is out of sight in GTK, and long advisory tooltips** (found 2026-12-22 on issue #13; done 2026-12-22,
+released in 0.21.2).
+- **Column order in GTK**: the *Update type* column is shown by default, but it is last, after *Summary*, past the
+  window's right edge. Qt moves it after *Latest version*, and *Download size* after *Installed size*
+  (`kram/qt/package_view.py`); GTK keeps the columns in the order of their numbers (`DEFAULT_COLUMNS["gtk"]` in
+  `kram/app/columns.py`, `kram/gtk/package_list.py`). The new default is not enough: GTK saves the column order on
+  every close (`_save_settings` in `kram/gtk/window.py`), so existing users have the old one saved. Move the two
+  once when they are still the last two; any other order stays as the user left it.
+- **Long tooltips**: an advisory covering many packages has all of them in its title, and `advisory_tip`
+  (`kram/app/columns.py`) puts the whole title in the tooltip, which then covers half of the screen. Cut a long title
+  to a line or two; the Advisories tab has the full text.
+
 **Reasonable, but not planned unless users ask for it** (2026-11-06): moving transactions from our helper to
 dnf5daemon, or supporting both. For: no root code of our own, standard dnf polkit actions, local .rpm and
 offline upgrades come almost for free. Against: dnf5daemon 5.4 has no `mark` (install reason) and cannot add

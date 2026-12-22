@@ -26,7 +26,14 @@ from ..i18n import _, ngettext
 from ..notifier import STALE_DAYS_DEFAULT, STALE_DAYS_KEY
 from ..sources import config as source_config
 from ..sources.manifest import Manifest, load_all
-from .columns import DEFAULT_COLUMNS, HIDEABLE, editable_columns, with_editable_columns
+from .columns import (
+    DEFAULT_COLUMNS,
+    GTK_COLUMNS_VERSION,
+    HIDEABLE,
+    editable_columns,
+    migrate_gtk_columns,
+    with_editable_columns,
+)
 from .files import FILES_VIEW_KEY
 
 BOTH = frozenset({"qt", "gtk"})
@@ -365,10 +372,14 @@ def columns_state(toolkit: str) -> dict:
         state = json.loads(value(columns_key(toolkit)))
     except (TypeError, ValueError):
         return {}
-    return state if isinstance(state, dict) else {}
+    if not isinstance(state, dict):
+        return {}
+    return migrate_gtk_columns(state) if toolkit == "gtk" else state
 
 
 def set_columns_state(toolkit: str, state: dict) -> None:
+    if toolkit == "gtk":
+        state = {**state, "version": GTK_COLUMNS_VERSION}
     set_value(columns_key(toolkit), json.dumps(state))
 
 

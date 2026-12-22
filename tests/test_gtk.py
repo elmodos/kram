@@ -5,6 +5,7 @@ build's %check) the module starts GTK's own broadway display server for itself (
 compositor needed, gtk4 ships it.
 """
 import atexit
+import json
 import os
 import shutil
 import subprocess
@@ -1529,3 +1530,36 @@ def test_work_after_a_dialog_waits_for_its_animation_to_end():
     win.set_visible(False)
     assert calls[-1] == "gone again"
     win.destroy()
+
+
+@pytest.mark.feature(Feature.LIST_COLUMNS, front="gtk")
+def test_the_update_type_stands_after_the_latest_version():
+    """It was the last column but one, past the window's right edge (issue #13)."""
+    from kram.app.columns import COL_ADVISORY, COL_CANDIDATE, COL_DOWNLOAD, COL_SIZE, COL_SUMMARY
+    from kram.gtk.package_list import PackageListView
+    order = PackageListView(PackageList()).column_state()["order"]
+    assert order.index(COL_ADVISORY) == order.index(COL_CANDIDATE) + 1
+    assert order.index(COL_DOWNLOAD) == order.index(COL_SIZE) + 1 and order[-1] == COL_SUMMARY
+
+
+@pytest.mark.feature(Feature.LIST_COLUMNS, front="gtk")
+@pytest.mark.parametrize("saved, expected", [
+    # as 0.21.1 saved it on every close
+    ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [0, 1, 2, 3, 4, 5, 9, 6, 7, 10, 8]),
+    # other columns moved by the user stay, the two newer ones still go to their places
+    ([0, 1, 2, 4, 3, 5, 6, 7, 8, 9, 10], [0, 1, 2, 4, 3, 5, 9, 6, 7, 10, 8]),
+    # the user had moved the update type: it stays there
+    ([0, 1, 2, 9, 3, 4, 5, 6, 7, 8, 10], [0, 1, 2, 9, 3, 4, 5, 6, 7, 10, 8]),
+])
+def test_a_column_order_saved_before_moves_the_update_type_once(saved, expected):
+    preferences.set_value(preferences.GTK_COLUMNS, json.dumps({"order": saved, "hidden": [10], "widths": {"9": 80}}))
+    state = preferences.columns_state("gtk")
+    assert state["order"] == expected and state["hidden"] == [10] and state["widths"] == {"9": 80}
+    preferences.set_columns_state("gtk", {**state, "order": saved})  # moved back by the user: it stays
+    assert preferences.columns_state("gtk")["order"] == saved
+
+
+@pytest.mark.feature(Feature.LIST_COLUMNS, front="gtk")
+def test_the_update_type_s_old_width_gives_way_to_the_wider_one():
+    preferences.set_value(preferences.GTK_COLUMNS, json.dumps({"order": list(range(11)), "widths": {"9": 100, "3": 100}}))
+    assert preferences.columns_state("gtk")["widths"] == {"3": 100}
