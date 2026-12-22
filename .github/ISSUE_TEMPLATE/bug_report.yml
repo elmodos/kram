@@ -1,0 +1,59 @@
+name: Bug report
+description: Something in Kram does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you saw. Screenshots can be dragged into this field.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect instead?
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Kram
+        2. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: front-end
+    attributes:
+      label: Front end
+      multiple: true
+      options:
+        - Qt (kram-qt)
+        - GTK (kram-gtk)
+        - Terminal (kram-tui)
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Kram version
+      description: The output of `rpm -qa 'kram*'`
+      placeholder: kram-qt-0.21.1-1.fc44.noarch
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Fedora version and desktop
+      placeholder: Fedora 44, KDE Plasma
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Terminal output
+      description: >-
+        If it helps, start `kram` (or `kram-tui`) from a terminal, reproduce the problem
+        and paste what it printed. Remove anything private first.
+      render: shell

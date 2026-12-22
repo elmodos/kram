@@ -1,0 +1,10 @@
+name: Other
+description: Anything that does not fit the other templates, in your own words
+body:
+  - type: textarea
+    id: message
+    attributes:
+      label: What do you want to tell us?
+      description: Write it in any format you like.
+    validations:
+      required: true
