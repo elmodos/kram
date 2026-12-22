@@ -77,6 +77,14 @@
   <content_rating type="oars-1.1"/>
   <translation type="gettext">kram</translation>
   <releases>
+    <release version="0.21.1" date="2026-12-22">
+      <description>
+        <ul>
+          <li>Reload: Cancel now stops the download of the repositories' metadata, instead of doing nothing until it timed out.</li>
+          <li>GTK: the Apply button turns blue only when there are changes to apply, instead of a dimmed blue button all the time.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.21.0" date="2026-12-21">
       <description>
         <ul>

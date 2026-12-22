@@ -1,5 +1,5 @@
 %global appid io.github.elmodos.Kram
-%global base_version 0.21.0
+%global base_version 0.21.1
 # the first version that is split into kram-common + kram-qt + kram-gtk; the single kram package before it is
 # obsoleted by kram-qt
 %global split_version 0.12.0
@@ -394,6 +394,10 @@ rm -f "$state"
 %{python3_sitelib}/kram/tui/
 
 %changelog
+* Tue Dec 22 2026 Modo Ltunzher <offnormal@gmail.com> - 0.21.1-1
+- Reload: Cancel now stops the download of the repositories' metadata, instead of doing nothing until it timed out
+- GTK: the Apply button turns blue only when there are changes to apply, instead of a dimmed blue button all the time
+
 * Mon Dec 21 2026 Modo Ltunzher <offnormal@gmail.com> - 0.21.0-1
 - The log of Applying changes shows each file's download as a line of its own, with its size and percentage, updated in place
 - The progress window has one bar for the whole work, the download and then the installation, instead of two
