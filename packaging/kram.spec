@@ -1,5 +1,5 @@
 %global appid io.github.elmodos.Kram
-%global base_version 0.21.2
+%global base_version 0.21.3
 # the first version that is split into kram-common + kram-qt + kram-gtk; the single kram package before it is
 # obsoleted by kram-qt
 %global split_version 0.12.0
@@ -394,6 +394,9 @@ rm -f "$state"
 %{python3_sitelib}/kram/tui/
 
 %changelog
+* Thu Dec 24 2026 Modo Ltunzher <offnormal@gmail.com> - 0.21.3-1
+- Unmarking a Flatpak or AppImage update under "Marked" no longer crashes Kram; its row stays in the list until you open another entry
+
 * Tue Dec 22 2026 Modo Ltunzher <offnormal@gmail.com> - 0.21.2-1
 - GTK: the Update type column is visible, after the latest version
 - Package list: advisory tooltips no longer list dozens of packages

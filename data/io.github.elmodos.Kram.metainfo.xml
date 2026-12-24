@@ -77,6 +77,13 @@
   <content_rating type="oars-1.1"/>
   <translation type="gettext">kram</translation>
   <releases>
+    <release version="0.21.3" date="2026-12-24">
+      <description>
+        <ul>
+          <li>Unmarking a Flatpak or AppImage update under "Marked" no longer crashes Kram; its row stays in the list until you open another entry.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.21.2" date="2026-12-22">
       <description>
         <ul>
