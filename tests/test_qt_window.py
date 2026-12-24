@@ -1094,7 +1094,11 @@ def test_a_source_s_updates_are_marked_with_what_they_require(window, source_che
     table = window.source_page.table
     one, platform = table.topLevelItem(0), table.topLevelItem(1)
     one.setCheckState(0, Qt.CheckState.Checked)  # a click on its box
-    QApplication.processEvents()  # taken up once the click is handled
+    from PySide6.QtTest import QTest
+    for _ in range(200):  # taken up once the click is handled: a 0 ms timer
+        if platform.checkState(0) == Qt.CheckState.Checked:
+            break
+        QTest.qWait(10)
     assert platform.checkState(0) == Qt.CheckState.Checked and table.topLevelItem(0) is one  # updated in place
     assert window.browser.other.marked_count() == 2 and window.acts.unmark_all.isEnabled()
     window.acts.unmark_all.trigger()

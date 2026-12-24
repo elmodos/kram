@@ -36,6 +36,9 @@ def test_the_list_may_be_rebuilt_by_a_click_on_its_own_box(qapp):
     rect = widget.table.visualItemRect(widget.table.topLevelItem(0))
     QTest.mouseClick(widget.table.viewport(), Qt.MouseButton.LeftButton,
                      pos=QPoint(rect.left() + 10, rect.center().y()))
-    qapp.processEvents()
+    for _ in range(200):  # the toggle is taken up once the click is handled: a 0 ms timer
+        if widget.row_ids() == ["b"]:
+            break
+        QTest.qWait(10)
     assert widget.row_ids() == ["b"]
     widget.close()
