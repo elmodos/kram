@@ -1099,9 +1099,9 @@ def test_marked_has_a_child_per_source_with_marks(make_window, source_checks):
     model.select("status", "status:marked:fake")
     spin(seconds=0.1)
     assert win.list_stack.get_visible_child_name() == "source"
-    win.browser.other.toggle("fake", "one")  # One goes; the platform it required stays
+    win.browser.other.toggle("fake", "one")  # One stays listed, unmarked, like a package in "Marked"
     spin(seconds=0.1)
-    assert win.source_page.row_ids() == ["platform"]
+    assert win.source_page.row_ids() == ["one", "platform"]
     win.browser.other.toggle("fake", "platform")  # the last one: the child goes, Marked is shown again
     spin(seconds=0.1)
     assert "status:marked:fake" not in [e.id for e in model.entries]

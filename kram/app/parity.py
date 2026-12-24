@@ -421,7 +421,7 @@ DESCRIPTIONS: dict[Feature, str] = {
         "A warning on an update source's row when what it installs for the user shadows installed system packages",
     Feature.SOURCES_MARKED_NODES:
         "Marked has a child per update source that has updates marked, named after it with how many: it lists those "
-        "updates alone, and goes with the last of them",
+        "updates alone (one unmarked there stays until another entry is opened), and goes with the last of them",
     Feature.SOURCES_SIDEBAR:
         "Other Updates at the end of the Status view, the update sources that are on under it with their counts (one "
         "that is off is left out: Other Updates itself turns it on); a source's context menu opens its settings",

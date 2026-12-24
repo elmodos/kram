@@ -268,6 +268,8 @@ def rpm_path(paths: list[str]) -> str | None:
 class Browser:
     """`catalog_loaded(snap)`: after every (re)load. `refreshed()`: the metadata was refreshed (Reload)."""
 
+    _kept: frozenset[str] = frozenset()  # the updates listed on the source's page under "Marked", see _source_page
+
     def __init__(self, view: BrowserView, ui: Ui, scheduler: Scheduler, details: DetailsSink, post: Post,
                  catalog: Catalog | None = None, dnf: DnfWorker | None = None, helper: HelperClient | None = None,
                  front_package: str = ""):
@@ -518,12 +520,21 @@ class Browser:
             self._installed = (snap, {r.name for r in snap.rows if r.installed_evr})
         return self._installed[1]
 
+    def _source_page(self, source_id: str) -> other_updates.Page | None:
+        """The page of the source the sidebar shows. Under "Marked", an update unmarked there stays listed until
+        another entry is opened, like a package in "Marked": its box can be ticked again."""
+        only = other_updates.marked_only(self.filter)
+        page = self.other.page(source_id, only, keep=self._kept)
+        if only and page is not None:
+            self._kept = frozenset(r.id for r in page.rows)
+        return page
+
     def _other_changed(self, source_id: str | None) -> None:
         self.sidebar.refresh_other()
         shown = self.shown_source()
         # the overview ("") lists every source's count: any of them changing changes it
         if shown is not None and (source_id is None or shown in ("", source_id)):
-            page = self.other.page(shown, other_updates.marked_only(self.filter))
+            page = self._source_page(shown)
             if page is not None:
                 self.view.show_source(page)
                 self.view.set_status(page.status)
@@ -592,9 +603,11 @@ class Browser:
 
     def _on_filter(self, entry: FilterEntry) -> None:
         was = self.shown_source()
+        if self.filter is None or entry.id != self.filter.id:
+            self._kept = frozenset()
         self.filter = entry
         if (source_id := other_updates.source_of(entry)) is not None:
-            page = self.other.page(source_id, other_updates.marked_only(entry))
+            page = self._source_page(source_id)
             if page is not None:
                 self.details_loader.clear()
                 self.view.show_source(page)
@@ -746,7 +759,7 @@ class Browser:
         if s is None:
             return
         if (source_id := self.shown_source()) is not None:  # the source's own line (its count, its marks)
-            if (page := self.other.page(source_id, other_updates.marked_only(self.filter))) is not None:
+            if (page := self._source_page(source_id)) is not None:
                 self.view.set_status(page.status)
             return
         self.view.show_counts(s, len(self.packages) if shown is None else shown, *self.packages.marks.counts(), ms)

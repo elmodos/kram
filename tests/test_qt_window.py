@@ -1094,6 +1094,7 @@ def test_a_source_s_updates_are_marked_with_what_they_require(window, source_che
     table = window.source_page.table
     one, platform = table.topLevelItem(0), table.topLevelItem(1)
     one.setCheckState(0, Qt.CheckState.Checked)  # a click on its box
+    QApplication.processEvents()  # taken up once the click is handled
     assert platform.checkState(0) == Qt.CheckState.Checked and table.topLevelItem(0) is one  # updated in place
     assert window.browser.other.marked_count() == 2 and window.acts.unmark_all.isEnabled()
     window.acts.unmark_all.trigger()
@@ -1142,8 +1143,8 @@ def test_marked_has_a_child_per_source_with_marks(window, source_checks):
     assert child is not None and child.text(0) == "Fake   (2)" and parent.child(0) is child
     window.sidebar.select("status", "status:marked:fake")
     assert window.list_stack.currentWidget() is window.source_page
-    window.browser.other.toggle("fake", "one")  # One goes; the platform it required stays
-    assert window.source_page.row_ids() == ["platform"]
+    window.browser.other.toggle("fake", "one")  # One stays listed, unmarked, like a package in "Marked"
+    assert window.source_page.row_ids() == ["one", "platform"]
     assert window.sidebar.item_of("status:marked:fake").text(0) == "Fake   (1)"
     window.browser.other.toggle("fake", "platform")  # the last one: the child goes, Marked is shown again
     assert window.sidebar.item_of("status:marked:fake") is None

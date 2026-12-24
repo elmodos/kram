@@ -806,9 +806,9 @@ def test_marked_has_a_child_per_source_with_marks(monkeypatch, source_checks):
         model.select("status", "status:marked:fake")
         await pilot.pause()
         assert main.source_pane.display
-        main.browser.other.toggle("fake", "one")  # One goes; the platform it required stays
+        main.browser.other.toggle("fake", "one")  # One stays listed, unmarked, like a package in "Marked"
         await pilot.pause()
-        assert main.source_pane.row_ids() == ["platform"]
+        assert main.source_pane.row_ids() == ["one", "platform"]
         main.browser.other.toggle("fake", "platform")  # the last one: the child goes, Marked is shown again
         await pilot.pause()
         assert "status:marked:fake" not in [e.id for e in model.entries]

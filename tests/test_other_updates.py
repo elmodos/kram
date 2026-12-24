@@ -299,3 +299,29 @@ def test_marked_has_a_child_per_source_with_marks_and_lists_them_alone(source_ch
     assert ids[-4:] == ["status:marked", "status:marked:fake", "source:", "source:fake"]
     b.other.toggle("fake", "platform")
     assert "status:marked:fake" not in [e.id for e in sidebar._status_entries()]
+
+
+def test_an_update_unmarked_under_marked_stays_listed_until_another_entry_is_opened(source_checks):
+    b = _browser_with_sources([])
+    shown = []
+    b.view.show_source = lambda page: shown.append(page and [(r.id, r.marked) for r in page.rows])
+    b.details_loader = SimpleNamespace(clear=lambda: None)
+    b.packages = SimpleNamespace(optional=frozenset())
+    b.search = SimpleNamespace(cancel_pending=lambda: None)
+    b.sidebar = SimpleNamespace(refresh_other=lambda: None)
+    b.update_actions = lambda: None
+    b.filter = None
+    b.other.marks_changed.connect(b._other_marks_changed)
+    b.other.mark_all()
+    [under_marked] = b.other.marked_entries()
+    b._on_filter(under_marked)
+    assert shown[-1] == [("one", True), ("platform", True)]
+    b.other.toggle("fake", "one")
+    assert shown[-1] == [("one", False), ("platform", True)]
+    b.other.toggle("fake", "one")
+    assert shown[-1] == [("one", True), ("platform", True)]
+    b.other.toggle("fake", "one")
+    other_entry = b.other.entries()[1]
+    b._on_filter(other_entry)
+    b._on_filter(under_marked)
+    assert shown[-1] == [("platform", True)]

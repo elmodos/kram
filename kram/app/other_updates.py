@@ -364,8 +364,9 @@ class OtherUpdates:
 
     # ---------------------------------------------------------------- a source's page
 
-    def page(self, source_id: str, marked_only: bool = False) -> Page | None:
-        """`marked_only`: the marked updates alone (the child of "Marked")."""
+    def page(self, source_id: str, marked_only: bool = False, keep: frozenset[str] = frozenset()) -> Page | None:
+        """`marked_only`: the marked updates alone (the child of "Marked"), and those of `keep`: the ones it already
+        lists, which stay when they are unmarked."""
         if source_id == "":
             return self.overview()
         m = self.manifest(source_id)
@@ -387,7 +388,7 @@ class OtherUpdates:
         for r in page.rows:
             r.marked = r.id in marked
         if marked_only:
-            page.rows = [r for r in page.rows if r.marked]
+            page.rows = [r for r in page.rows if r.marked or r.id in keep]
         page.checking = source_id in self._checking
         page.error, page.checked_at = kept.get("error", ""), kept.get("checked_at", "")
         if page.error:

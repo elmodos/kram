@@ -1,7 +1,7 @@
 """An update source's page in place of the package list (kram.app.other_updates.Page): its updates in a table with
 the source's own columns, or, while it is off, what it does and Turn On (UPDATE_SOURCES.md S7, D21); for Other
 Updates itself, a card per installed source (D25)."""
-from PySide6.QtCore import QPoint, Qt, QUrl, Signal
+from PySide6.QtCore import QPoint, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QFont, QIcon
 from PySide6.QtWidgets import (
     QFrame,
@@ -245,7 +245,10 @@ class SourcePage(QStackedWidget):
 
     def _item_changed(self, item: QTreeWidgetItem, column: int) -> None:
         if not self._filling and column == 0 and isinstance(item, _Item) and self.page is not None:
-            self.toggled.emit(self.page.source_id, item.row.id)
+            # once the click is handled: what the toggle does may rebuild the list, and deleting the item inside
+            # its own QTreeWidgetItem.setData crashes
+            source_id, row_id = self.page.source_id, item.row.id
+            QTimer.singleShot(0, self, lambda: self.toggled.emit(source_id, row_id))
 
     def _fill(self, page: Page, keep_sort: bool) -> None:
         self._filling = True

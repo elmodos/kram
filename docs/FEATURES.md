@@ -2775,7 +2775,7 @@ Marking a source's updates as packages are marked, with the updates they require
 
 ## SOURCES_MARKED_NODES
 
-Marked has a child per update source that has updates marked, named after it with how many: it lists those updates alone, and goes with the last of them
+Marked has a child per update source that has updates marked, named after it with how many: it lists those updates alone (one unmarked there stays until another entry is opened), and goes with the last of them
 
 **qt**: tested
 - code: [kram/qt/sidebar.py](../kram/qt/sidebar.py) `Sidebar._draw`
