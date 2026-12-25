@@ -386,6 +386,7 @@ def test_local_install_refuses_a_package_changed_after_the_review(tmp_path, monk
     work = tmp_path / "work"
     work.mkdir()
     goals = []
+    monkeypatch.setenv("PKEXEC_UID", str(os.getuid()))  # as root (CI) the helper opens the file as its caller
     monkeypatch.setattr(helper, "private_workdir", lambda: str(work))
     monkeypatch.setattr(helper, "run_goal", lambda *args, **kwargs: goals.append(args))
     monkeypatch.setattr(helper, "_proto", io.StringIO())
