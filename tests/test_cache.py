@@ -377,6 +377,24 @@ def test_clone_copies_everything_even_when_writes_are_short(tmp_path, monkeypatc
     assert open(path, "rb").read() == data
 
 
+def test_local_install_refuses_a_package_changed_after_the_review(tmp_path, monkeypatch):
+    import hashlib
+    rpm = tmp_path / "fish.rpm"
+    rpm.write_bytes(b"reviewed")
+    reviewed = hashlib.sha256(rpm.read_bytes()).hexdigest()
+    rpm.write_bytes(b"swapped")
+    work = tmp_path / "work"
+    work.mkdir()
+    goals = []
+    monkeypatch.setattr(helper, "private_workdir", lambda: str(work))
+    monkeypatch.setattr(helper, "run_goal", lambda *args, **kwargs: goals.append(args))
+    monkeypatch.setattr(helper, "_proto", io.StringIO())
+    helper.local_install({"op": "local_install", "path": str(rpm), "sha256": reviewed})
+    done = events()[-1]
+    assert (done["event"], done["ok"], done["key"]) == ("done", False, "file_changed")
+    assert not goals and not work.exists()
+
+
 @pytest.mark.feature(Feature.DIALOG_CLEANUP_COMPARE, front="qt")
 def test_compare_shows_the_two_files_as_a_coloured_diff(etc, monkeypatch):
     new = leftovers.Leftover(str(etc / "ssh" / "sshd_config.rpmnew"), 10, 0, K.NEW, "openssh-server")
